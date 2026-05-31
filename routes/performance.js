@@ -17,7 +17,7 @@ function allPerformance(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
 
   const students = db.prepare(
-    `SELECT id, username FROM users WHERE role='analyst' AND is_active=1 ORDER BY username`
+    `SELECT id, username, display_name FROM users WHERE role='analyst' AND is_active=1 ORDER BY username`
   ).all();
 
   const rows = students.map(s => {

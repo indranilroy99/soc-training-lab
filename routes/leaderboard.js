@@ -22,7 +22,7 @@ function getLeaderboard(req, res) {
 
   if (!_lbCache || (now - _lbCacheTs) > cfg.LB_CACHE_TTL_MS) {
     const rows = db.prepare(
-      `SELECT u.id, u.username,
+      `SELECT u.id, u.username, u.display_name,
          COALESCE(lab.score,0) + COALESCE(closure.score,0) as score,
          COALESCE(lab.correct_answers,0) as correct_answers,
          COALESCE(progress.labs_done,0) as labs_done,
@@ -53,7 +53,7 @@ function getLeaderboard(req, res) {
   const board = _lbCache.map((r, i) => ({
     rank:            r.score > 0 ? i + 1 : 0,
     id:              r.id,
-    username:        r.username,
+    username:        r.display_name || r.username,
     score:           r.score,
     labs_done:       r.labs_done,
     correct_answers: r.correct_answers,

@@ -69,7 +69,7 @@ async function router(req, res) {
   // All /api/admin/* routes require admin role — checked here BEFORE dispatching
   // to individual handlers (each handler also calls requireAdmin internally).
   if (url.startsWith('/api/admin/')) {
-    const { requireAdmin } = require('./middleware/auth');
+    const { requireAdmin } = require('../middleware/auth');
     const _adminCheck = requireAdmin(req, res);
     if (!_adminCheck) return; // 403 already sent — analyst or unauthenticated request
     // fall through — individual handlers do their own requireAdmin call
@@ -104,7 +104,7 @@ async function router(req, res) {
   if (method === 'GET' && gradReportMatch) return gradRoutes.getStudentReport(req, res, gradReportMatch[1]);
   // Drafts — return per-question drafts for a lab slug
   if (method === 'GET' && url.startsWith('/api/me/drafts/')) {
-    const user = require('./middleware/auth').requireAuth(req, res);
+    const user = require('../middleware/auth').requireAuth(req, res);
     if (!user) return;
     const slug = url.replace('/api/me/drafts/', '');
     const { db } = require('./db');
