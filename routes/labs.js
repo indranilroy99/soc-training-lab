@@ -129,7 +129,19 @@ async function submitAnswer(req, res, slug) {
     : (() => {
         // Text matching: extract significant keywords (>3 chars) from correct answer
         const keywords = correctLower.split(/\s+/).filter(w => w.length > 3);
-        if (!keywords.length) return subLower === correctLower;
+        if (!keywords.length) {
+          // Short exact answers (numbers, hex like "200", "47", "4d 5a", "8.4 MB"):
+          // exact match OR the answer appears as a whole token in the submission.
+          // "the count is 200" → matches "200". "about 2000" → does NOT match "200".
+          if (subLower === correctLower) return true;
+          const idx = subLower.indexOf(correctLower);
+          if (idx === -1) return false;
+          const before = idx === 0 ? '' : subLower[idx - 1];
+          const after  = idx + correctLower.length >= subLower.length
+                           ? '' : subLower[idx + correctLower.length];
+          const notAlphaNum = c => !c || !/[0-9a-z]/.test(c);
+          return notAlphaNum(before) && notAlphaNum(after);
+        }
 
         // Require at least 60% of keywords AND the answer must not be trivially short
         const matched  = keywords.filter(k => subLower.includes(k)).length;
