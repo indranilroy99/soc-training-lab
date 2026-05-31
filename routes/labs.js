@@ -115,8 +115,17 @@ async function submitAnswer(req, res, slug) {
   const subLower     = submitted.toLowerCase();
   const correctLower = String(question.correct_answer || '').trim().toLowerCase();
 
+  // For choice questions: normalize both sides to just the leading letter.
+  // The frontend submits full option text ("C) Containment, Eradication, and Recovery")
+  // but correct_answer is stored as a single letter ("C"). We extract the first letter
+  // from whichever side is the longer form so the comparison always works.
+  function normalizeChoice(s) {
+    const m = s.trim().match(/^([a-d])/i);   // grab leading A/B/C/D
+    return m ? m[1].toLowerCase() : s;
+  }
+
   const isCorrect = question.answer_type === 'choice'
-    ? subLower === correctLower
+    ? normalizeChoice(subLower) === normalizeChoice(correctLower)
     : (() => {
         // Text matching: extract significant keywords (>3 chars) from correct answer
         const keywords = correctLower.split(/\s+/).filter(w => w.length > 3);
