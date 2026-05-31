@@ -1247,9 +1247,11 @@ const Pages = {
           <td>
             <div style="display:flex;gap:6px;align-items:center">
               <button class="btn btn-outline btn-xs" onclick="Pages.showAnalyst(${u.id})">Profile</button>
+              ${u.role !== 'admin' ? `
               <button class="btn btn-outline btn-xs" onclick="Pages.toggleUser(${u.id}, ${u.is_active})">${u.is_active?'Disable':'Enable'}</button>
-              <button class="btn btn-outline btn-xs" onclick="Pages.resetPw(${u.id}, ${JSON.stringify(String(u.username || ''))})">Reset PW</button>
-              <button class="btn btn-red btn-xs" onclick="Pages.deleteUser(${u.id}, ${JSON.stringify(String(u.username || ''))})">Delete</button>
+              <button class="btn btn-outline btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.resetPw(this.dataset.uid, this.dataset.uname)">Reset PW</button>
+              <button class="btn btn-red btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.deleteUser(this.dataset.uid, this.dataset.uname)">Delete</button>
+              ` : `<span style="font-size:11px;color:var(--dim);padding:0 4px">Admin — protected</span>`}
             </div>
           </td>
         </tr>`;
@@ -1301,7 +1303,7 @@ const Pages = {
   },
 
   deleteUser(userId, username) {
-    App._deleteTarget = userId;
+    App._deleteTarget = String(userId);   // data attribute gives a string; keep consistent
     document.getElementById('del-username').textContent = username;
     Modals.open('modal-confirm-delete');
   },

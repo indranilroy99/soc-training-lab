@@ -65,6 +65,16 @@ async function router(req, res) {
   if (method === 'POST' && url === '/api/auth/login')  return authRoutes.login(req, res);
   if (method === 'POST' && url === '/api/auth/logout') return authRoutes.logout(req, res);
 
+  // ── Router-level admin guard (defense in depth) ──────────────────────
+  // All /api/admin/* routes require admin role — checked here BEFORE dispatching
+  // to individual handlers (each handler also calls requireAdmin internally).
+  if (url.startsWith('/api/admin/')) {
+    const { requireAdmin } = require('./middleware/auth');
+    const _adminCheck = requireAdmin(req, res);
+    if (!_adminCheck) return; // 403 already sent — analyst or unauthenticated request
+    // fall through — individual handlers do their own requireAdmin call
+  }
+
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
   if (method === 'GET'  && url === '/api/me/report')    return userRoutes.getMyReport(req, res);
