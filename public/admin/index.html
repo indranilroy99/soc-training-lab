@@ -781,7 +781,9 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <button class="modal-close" onclick="Modals.close('modal-confirm-delete')">✕</button>
     </div>
     <div class="modal-body">
-      <p class="confirm-text">Permanently delete <strong id="del-username">–</strong>? This removes all their progress and answers. <strong style="color:var(--red)">This cannot be undone.</strong></p>
+      <p class="confirm-text">Are you sure you want to permanently delete <strong id="del-username">–</strong>?</p>
+      <p style="font-size:12px;color:var(--dim);margin-top:8px">This will remove their account, all lab progress, answers, scores, streaks, and sessions. <strong style="color:var(--red)">This action is permanent and cannot be undone.</strong></p>
+      <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(227,82,5,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="Modals.close('modal-confirm-delete')">Cancel</button>
@@ -1222,7 +1224,7 @@ const Pages = {
     }
     wrap.innerHTML = `<table>
       <thead><tr>
-        <th>Analyst</th><th>Status</th><th>Score</th>
+        <th>Analyst</th><th>Role</th><th>Status</th><th>Score</th>
         <th>Labs Done</th><th>Last Active</th><th>Actions</th>
       </tr></thead>
       <tbody>${users.map(u => {
@@ -3383,24 +3385,21 @@ const AdminBatch = {
   async doReset() {
     const note = document.getElementById('batch-note').value;
     const btn  = document.getElementById('batch-confirm-btn');
-    btn.disabled = true; btn.textContent = 'Processing...';
+    btn.disabled = true; btn.textContent = 'Deleting...';
     try {
       const res = await API.post('/api/admin/batch/reset', {
-        confirm: 'RESET', note, delete_users: this._deleteMode,
+        confirm: 'RESET', note, delete_users: true,
       });
       btn.disabled = false;
-      btn.textContent = this._deleteMode ? 'Delete All Analysts' : 'Reset All Progress';
+      btn.textContent = 'Delete All Analysts & Start Fresh';
       if (!res.ok) { toast(res.data?.error || 'Reset failed', 'error'); return; }
       this.hide();
-      const msg = this._deleteMode
-        ? 'All analyst accounts deleted. Import new users to start the next batch.'
-        : 'All progress reset. Analysts can log in again with forced password change.';
-      toast(msg, 'success', 6000);
+      toast('All analyst accounts deleted. Platform is clean — import new students to begin.', 'success', 6000);
       Pages.loadOverview();
       Pages.loadUsers();
     } catch(e) {
       btn.disabled = false;
-      btn.textContent = this._deleteMode ? 'Delete All Analysts' : 'Reset All Progress';
+      btn.textContent = 'Delete All Analysts & Start Fresh';
       toast('Reset failed: ' + e.message, 'error');
     }
   },
@@ -3520,34 +3519,17 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- ── BATCH RESET MODAL ─────────────────────────────────────── -->
 <div id="batch-modal" style="display:none" class="rc-overlay" onclick="if(event.target===this)AdminBatch.hide()">
   <div style="background:var(--card);border:1px solid rgba(239,68,68,.4);border-radius:8px;width:100%;max-width:480px;padding:28px">
-    <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px">Batch Reset — New Cohort</div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
-      This will wipe <strong>all analyst progress</strong> — lab answers, scores, alert closures, streaks, achievements.
-      User accounts are kept. Use this when starting a new class/batch.
+    <div style="font-size:16px;font-weight:700;color:var(--red);margin-bottom:6px">New Batch Reset — Delete All Analysts</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px">
+      This will <strong>permanently delete all analyst accounts</strong> and all their data — lab answers, scores, streaks, sessions, and alert history.
+      Only admin accounts are kept. Import a new CSV to start the next batch.
     </div>
-    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:14px">
-      This cannot be undone. All student progress will be permanently erased.
+    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
+      ⚠ This cannot be undone. Every analyst account and all their training data will be erased permanently.
     </div>
-    <div style="margin-bottom:12px">
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Note (optional)</div>
-      <input type="text" id="batch-note" placeholder="e.g. Batch 2 — June 2025" style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
-    </div>
-    <!-- Reset mode selection -->
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-      <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:var(--input-bg)">
-        <input type="radio" name="batch-mode" id="batch-mode-progress" value="progress" checked onchange="AdminBatch.updateMode()" style="margin-top:2px;accent-color:var(--blue)">
-        <div>
-          <div style="font-size:13px;font-weight:600;color:var(--text)">Reset Progress Only</div>
-          <div style="font-size:11.5px;color:var(--dim);margin-top:2px">Keep all analyst accounts. Wipe all scores, lab progress, streaks, and alert history. Analysts must change password on next login.</div>
-        </div>
-      </label>
-      <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid rgba(239,68,68,.4);border-radius:4px;cursor:pointer;background:rgba(239,68,68,.04)">
-        <input type="radio" name="batch-mode" id="batch-mode-delete" value="delete" onchange="AdminBatch.updateMode()" style="margin-top:2px;accent-color:var(--red)">
-        <div>
-          <div style="font-size:13px;font-weight:600;color:var(--red)">Delete All Analyst Accounts</div>
-          <div style="font-size:11.5px;color:var(--dim);margin-top:2px">Remove every analyst account and all their data. Only admin accounts are kept. Import new users after reset.</div>
-        </div>
-      </label>
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Batch Note (optional)</div>
+      <input type="text" id="batch-note" placeholder="e.g. Batch 2 — June 2026" style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
     </div>
     <div style="margin-bottom:16px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Type RESET to confirm</div>
@@ -3555,7 +3537,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn btn-outline" onclick="AdminBatch.hide()">Cancel</button>
-      <button class="btn btn-red" id="batch-confirm-btn" onclick="AdminBatch.doReset()" disabled>Reset All Progress</button>
+      <button class="btn btn-red" id="batch-confirm-btn" onclick="AdminBatch.doReset()" disabled>Delete All Analysts &amp; Start Fresh</button>
     </div>
   </div>
 </div>

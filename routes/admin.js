@@ -156,8 +156,14 @@ function deleteUser(req, res, userId) {
     db.prepare(`DELETE FROM users WHERE id=?`).run(uid);
   })();
 
+  // Audit log: record the deletion in batch_resets for the admin audit trail
+  try {
+    db.prepare(`INSERT INTO batch_resets (reset_by, note, users_affected) VALUES (?,?,?)`)
+      .run(admin.id, `USER_DELETE: ${target.username} (id=${uid}) deleted by admin ${admin.username}`, 1);
+  } catch { /* batch_resets may not exist on older installs */ }
+
   invalidateLeaderboardCache();  // user removed — refresh cache
-  return ok(res, { deleted: target.username });
+  return ok(res, { deleted: target.username, id: uid, logged: true });
 }
 
 // ── GET /api/admin/progress ──────────────────────────────────────────────
