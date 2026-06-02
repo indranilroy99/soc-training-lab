@@ -19,7 +19,7 @@ module.exports = {
 
   // ── Auth & Sessions ───────────────────────────────────────────────────────
   SESSION_TTL_HOURS:         168,   // 7 days — sessions persist across the week
-  SESSION_TOUCH_INTERVAL_MS: 168 * 60 * 60 * 1000, // always touch — extends on every request
+  SESSION_TOUCH_INTERVAL_MS: 2 * 60 * 1000,        // touch every 2 min — keeps last_seen_at current
   SESSION_BYTES:             48,            // token entropy bytes
 
   // ── Login rate limiting ───────────────────────────────────────────────────

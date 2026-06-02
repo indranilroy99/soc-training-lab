@@ -6,7 +6,13 @@
 
 const cluster = require('cluster');
 const os      = require('os');
+const fs      = require('fs');
+const path    = require('path');
 const cfg     = require('./config');
+
+// Ensure upload directory exists before workers spawn
+const uploadDir = path.join(__dirname, 'uploads', 'capstone');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 if (cluster.isPrimary) {
   const numWorkers = Math.min(

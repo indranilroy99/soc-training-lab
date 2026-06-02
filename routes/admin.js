@@ -47,7 +47,7 @@ function listUsers(req, res) {
       LEFT JOIN (SELECT user_id, SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) s FROM user_answers GROUP BY user_id) lab ON lab.user_id=u.id
       LEFT JOIN (SELECT user_id, SUM(points_awarded) s FROM alert_closures WHERE is_correct=1 GROUP BY user_id) cls ON cls.user_id=u.id
       LEFT JOIN (SELECT user_id, COUNT(DISTINCT lab_id) AS labs_done FROM user_progress WHERE status='completed' GROUP BY user_id) prog ON prog.user_id=u.id
-      LEFT JOIN (SELECT user_id, MAX(COALESCE(last_seen_at, expires_at)) AS last_seen, MAX(expires_at) AS expires_at FROM sessions GROUP BY user_id) sess ON sess.user_id=u.id
+      LEFT JOIN (SELECT user_id, MAX(last_seen_at) AS last_seen, MAX(expires_at) AS expires_at FROM sessions GROUP BY user_id) sess ON sess.user_id=u.id
       ORDER BY is_online DESC, u.username ASC
     `).all();
   } catch (e1) {

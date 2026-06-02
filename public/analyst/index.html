@@ -1622,7 +1622,7 @@ const Pages = {
     // Build resume banner if applicable
     let resumeBanner = '';
     if (resumeLab) {
-      const lastActive = me.last_active_at ? new Date(me.last_active_at).toLocaleDateString() : 'recently';
+      const lastActive = me.last_active_at ? new Date(me.last_active_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'}) : 'recently';
       resumeBanner = `<div style="background:var(--blue);color:#fff;padding:12px 14px;border-radius:4px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
         <div>
           <div style="font-weight:600;font-size:13px">← Continue where you left off</div>
@@ -1993,9 +1993,9 @@ const Pages = {
     if (!container) {
       container = document.createElement('div');
       container.id = 'capstone-submit-panel';
-      container.style.cssText = 'margin-top:32px';
+      container.style.cssText = 'margin-top:32px;padding:0 4px 32px';
       const qPanel = document.getElementById('questions-panel');
-      if (qPanel && qPanel.parentNode) qPanel.parentNode.appendChild(container);
+      if (qPanel) qPanel.insertAdjacentElement('afterend', container);
     }
 
     // Load existing submission
