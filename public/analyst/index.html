@@ -2929,8 +2929,8 @@ const Pages = {
           return `<div class="ach-card ${a.earned ? 'earned' : ''}">
             <span class="ach-earned-ribbon">✓</span>
             <div class="ach-badge-wrap ach-cat-${cat}">
-              <span>${icon}</span>
-              ${!a.earned ? '<span class="ach-lock">🔒</span>' : ''}
+              <div class="ach-svg-icon">${icon}</div>
+              ${!a.earned ? '<span class="ach-lock"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>' : ''}
             </div>
             <div class="ach-title">${escapeHtml(a.title)}</div>
             <div class="ach-desc">${escapeHtml(a.description)}</div>
@@ -3337,7 +3337,7 @@ const AchPopup = {
     const popup = document.createElement('div');
     popup.className = 'ach-popup';
     popup.innerHTML = `
-      <div style="width:44px;height:44px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${a.icon || '🏅'}</div>
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--green);padding:10px;box-sizing:border-box">${a.icon || '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>'}</div>
       <div>
         <div class="ach-popup-title">🎉 Achievement Unlocked!</div>
         <div class="ach-popup-name">${escapeHtml(a.title || a.id)}</div>
