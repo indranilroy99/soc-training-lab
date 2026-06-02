@@ -68,10 +68,12 @@ function getLab(req, res, slug) {
 
   // Evidence may be a plain text string OR a JSON array — return as-is
   // JSON.parse would silently fail for plain text, so we preserve the original
-  const evidence = lab.evidence || null;
+  const evidence       = lab.evidence || null;
+  const evidence_files = (() => { try { return JSON.parse(lab.evidence_files||'[]'); } catch { return []; } })();
+  const tools          = (() => { try { return JSON.parse(lab.tools||'[]'); } catch { return []; } })();
 
   return ok(res, {
-    ...lab, alert_refs, evidence,
+    ...lab, alert_refs, evidence, evidence_files, tools,
     questions: questionsWithStatus,
     progress: prog || { status: 'not_started', score: 0 },
   });

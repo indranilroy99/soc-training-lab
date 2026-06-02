@@ -1,0 +1,56 @@
+Return-Path: <bounce@securenotify-alerts.com>
+Received: from mail.securenotify-alerts.com (213.108.47.91)
+        by mx1.fincorp.local (Postfix) with ESMTP id A4F2B1A0031
+        for <emily.watson@fincorp.local>; Thu, 18 Apr 2024 02:09:41 +0000 (UTC)
+Authentication-Results: mx1.fincorp.local;
+        spf=none (mx1.fincorp.local: domain of securenotify-alerts.com does not
+        designate permitted sender hosts)
+        smtp.mailfrom=securenotify-alerts.com;
+        dkim=none (message not signed) header.d=none;
+        dmarc=permerror action=none header.from=microsoft.com
+Received-SPF: None (mx1.fincorp.local: securenotify-alerts.com does not
+        designate permitted sender hosts)
+X-IncomingHeaderCount: 12
+From: Microsoft Security Team <security-alert@microsoft.com>
+To: Emily Watson <emily.watson@fincorp.local>
+Reply-To: account-verify-noreply2024@gmail.com
+Subject: [Action Required] Unusual sign-in activity detected on your account
+Date: Thu, 18 Apr 2024 02:09:38 +0000
+Message-ID: <20240418020938.FC2B4@securenotify-alerts.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: 8bit
+X-Mailer: PHPMailer 6.4.1
+
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; color: #2a2a2a;">
+<table width="600" cellpadding="0" cellspacing="0">
+<tr><td style="background:#0078d4; padding:20px;">
+  <img src="cid:image-removed" alt="Microsoft" height="24">
+</td></tr>
+<tr><td style="padding:30px;">
+  <h2 style="color:#0078d4">Your Microsoft account has unusual activity</h2>
+  <p>We detected an unusual sign-in attempt to your Microsoft account 
+  <strong>emily.watson@fincorp.local</strong></p>
+  <p><strong>Sign-in details:</strong></p>
+  <table style="font-size:13px;border-collapse:collapse;width:100%">
+    <tr style="background:#f5f5f5"><td style="padding:8px">Country/Region</td><td style="padding:8px"><strong>Russia/Moscow</strong></td></tr>
+    <tr><td style="padding:8px">IP Address</td><td style="padding:8px"><strong>185.220.101.47</strong></td></tr>
+    <tr style="background:#f5f5f5"><td style="padding:8px">Platform</td><td style="padding:8px"><strong>Unknown device</strong></td></tr>
+    <tr><td style="padding:8px">Time</td><td style="padding:8px"><strong>April 18, 2024 at 2:03 AM UTC</strong></td></tr>
+  </table>
+  <p>If this was you, you can safely dismiss this message.<br>
+  If this wasn't you, please verify your identity immediately to secure your account.</p>
+  <p><a href="http://85.239.53.219/verify?token=ew1bWFpbCI6ImVtaWx5LndhdHNvbkBmaW5jb3JwLmxvY2FsIiwidXNlcmlkIjoiMTIzNDU2Nzg5MCJ9" 
+     style="background:#0078d4;color:#fff;padding:12px 24px;text-decoration:none;border-radius:3px;display:inline-block">
+     Verify Your Identity</a></p>
+  <p style="font-size:12px;color:#888;margin-top:30px">
+    Microsoft Corporation, One Microsoft Way, Redmond, WA 98052<br>
+    This email was sent to emily.watson@fincorp.local
+  </p>
+</td></tr>
+</table>
+</body>
+</html>

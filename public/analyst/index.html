@@ -1740,6 +1740,41 @@ const Pages = {
     }).join('');
   },
 
+  renderEvidenceFiles(lab) {
+    if (!lab.evidence_files || !lab.evidence_files.length) return '';
+    const extIcons = { eml:'📧', pcap:'🔬', json:'📋', log:'📄', txt:'📄', pcapng:'🔬' };
+    const extLabels = { eml:'Email File', pcap:'Network Capture', json:'JSON Log', log:'Log File', txt:'Text Log', pcapng:'Network Capture' };
+    const items = lab.evidence_files.map(ef => {
+      const ext   = (ef.filename||'').split('.').pop().toLowerCase();
+      const icon  = extIcons[ext] || '📁';
+      const label = ef.label || extLabels[ext] || ef.filename;
+      const url   = `/evidence/${ef.type}/${ef.filename}`;
+      const hint  = ef.hint || 'Download · open in Wireshark, text editor, or mail client · analyse · answer questions below';
+      return `<a href="${escapeHtml(url)}" download="${escapeHtml(ef.filename)}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--text);transition:border-color .15s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
+        <span style="font-size:22px;flex-shrink:0">${icon}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px;margin-bottom:2px">${escapeHtml(label)}</div>
+          <div style="font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(ef.filename)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(hint)}</div>
+        </div>
+        <span style="flex-shrink:0;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px">↓ Download</span>
+      </a>`;
+    }).join('');
+    const toolChips = (lab.tools||['Wireshark','Text Editor','Terminal']).map(t =>
+      `<span style="font-size:11px;padding:3px 8px;border-radius:3px;background:var(--card);border:1px solid var(--border);color:var(--dim)">${escapeHtml(t)}</span>`
+    ).join('');
+    return `<div style="margin-bottom:24px;border:2px solid var(--blue);border-radius:8px;overflow:hidden">
+      <div style="background:var(--blue);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+        <span style="color:#fff;font-weight:700;font-size:13px;letter-spacing:.4px">📁 EVIDENCE FILES</span>
+        <span style="color:rgba(255,255,255,.8);font-size:11px">Download · Analyse · Answer the questions below</span>
+      </div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:8px">${items}</div>
+      <div style="padding:8px 12px 10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--dim);font-weight:600">Recommended tools:</span>${toolChips}
+      </div>
+    </div>`;
+  },
+
   renderLabView(lab) {
     document.getElementById('lab-breadcrumb').textContent = lab.title;
     document.getElementById('lab-view-title').textContent = lab.title;
@@ -1815,7 +1850,9 @@ const Pages = {
     });
 
     const panel = document.getElementById('questions-panel');
-    panel.innerHTML = lab.questions.map((q, i) => {
+    // Prepend evidence files section if this lab has them
+    const evidenceHtml = Pages.renderEvidenceFiles(lab);
+    panel.innerHTML = evidenceHtml + lab.questions.map((q, i) => {
       // All questions accessible — no sequential locking
       // Penalties (wrong attempts, hints) discourage guessing without hard blocking
       return Pages._renderQuestion(q, i, lab.slug, false, lab.questions.length);

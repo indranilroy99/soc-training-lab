@@ -26,6 +26,8 @@ const MIME = {
   '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
   '.svg':'image/svg+xml', '.ico':'image/x-icon',
   '.woff2':'font/woff2', '.woff':'font/woff', '.webp':'image/webp',
+  '.eml':'message/rfc822', '.pcap':'application/vnd.tcpdump.pcap',
+  '.log':'text/plain', '.txt':'text/plain',
 };
 
 function serveFile(res, filePath) {
@@ -38,7 +40,11 @@ function serveFile(res, filePath) {
   const mime = MIME[ext] || 'application/octet-stream';
   fs.readFile(resolved, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': ext==='.html' ? 'no-store' : 'public, max-age=3600' });
+    const isEvidence = resolved.includes(path.sep + 'evidence' + path.sep);
+    const disposition = isEvidence ? `attachment; filename="${path.basename(resolved)}"` : undefined;
+    const headers = { 'Content-Type': mime, 'Cache-Control': ext==='.html' ? 'no-store' : 'public, max-age=3600' };
+    if (disposition) headers['Content-Disposition'] = disposition;
+    res.writeHead(200, headers);
     res.end(data);
   });
 }

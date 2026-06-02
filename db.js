@@ -85,6 +85,8 @@ function runMigrations() {
     [`ALTER TABLE labs ADD COLUMN evidence TEXT`,                             'labs.evidence'],
     [`ALTER TABLE labs ADD COLUMN lab_id TEXT`,                              'labs.lab_id'],
     [`ALTER TABLE labs ADD COLUMN session_tag TEXT`,                         'labs.session_tag'],
+    [`ALTER TABLE labs ADD COLUMN evidence_files TEXT`,                       'labs.evidence_files'],
+    [`ALTER TABLE labs ADD COLUMN tools TEXT`,                                'labs.tools'],
     [`ALTER TABLE questions ADD COLUMN alert_ref TEXT`,                      'questions.alert_ref'],
     [`ALTER TABLE questions ADD COLUMN hint_levels TEXT`,                    'questions.hint_levels'],
     [`ALTER TABLE user_answers ADD COLUMN hints_used INTEGER DEFAULT 0`,     'user_answers.hints_used'],

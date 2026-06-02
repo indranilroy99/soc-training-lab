@@ -1,0 +1,142 @@
+{
+  "incident": "Operation Nightfall — AWS Cloud Stage",
+  "account_id": "123456789012",
+  "region": "us-east-1",
+  "export_period": "2024-04-18T02:20:00Z to 2024-04-18T02:35:00Z",
+  "Records": [
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAIOSFODNN7EXAMPLE",
+        "arn": "arn:aws:iam::123456789012:user/emily.watson",
+        "accountId": "123456789012",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:22:01Z",
+      "eventName": "GetCallerIdentity",
+      "eventSource": "sts.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "userAgent": "aws-cli/2.7.0 Python/3.10.0 Linux/5.15.0",
+      "requestParameters": null,
+      "responseElements": null,
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:22:14Z",
+      "eventName": "ListAttachedUserPolicies",
+      "eventSource": "iam.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "userAgent": "aws-cli/2.7.0",
+      "requestParameters": { "userName": "emily.watson" },
+      "responseElements": null,
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:22:31Z",
+      "eventName": "ListBuckets",
+      "eventSource": "s3.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "userAgent": "aws-cli/2.7.0",
+      "requestParameters": null,
+      "responseElements": {
+        "buckets": [
+          { "name": "fincorp-prod-customer-data", "creationDate": "2022-03-15T00:00:00Z" },
+          { "name": "fincorp-backups", "creationDate": "2022-03-15T00:00:00Z" },
+          { "name": "fincorp-dev-assets", "creationDate": "2023-01-10T00:00:00Z" }
+        ]
+      },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:23:44Z",
+      "eventName": "ListObjectsV2",
+      "eventSource": "s3.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "requestParameters": { "bucketName": "fincorp-prod-customer-data", "prefix": "" },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:24:07Z",
+      "eventName": "GetObject",
+      "eventSource": "s3.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "requestParameters": {
+        "bucketName": "fincorp-prod-customer-data",
+        "key": "exports/customer-records-2024-Q1.csv"
+      },
+      "additionalEventData": { "bytesTransferredOut": 487293441 },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:25:19Z",
+      "eventName": "CreateUser",
+      "eventSource": "iam.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "requestParameters": { "userName": "s3-backup-svc" },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:25:33Z",
+      "eventName": "AttachUserPolicy",
+      "eventSource": "iam.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "requestParameters": {
+        "userName": "s3-backup-svc",
+        "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+      },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.08",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "emily.watson",
+        "accessKeyId": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "eventTime": "2024-04-18T02:26:01Z",
+      "eventName": "DeleteTrail",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "sourceIPAddress": "85.239.53.219",
+      "requestParameters": { "name": "fincorp-prod-trail" },
+      "errorCode": null
+    }
+  ]
+}
