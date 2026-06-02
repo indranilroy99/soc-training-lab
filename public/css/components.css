@@ -989,23 +989,33 @@
 .text-purple { color: var(--purple, #8B5CF6); }
 
 /* ── Achievement SVG Icons ───────────────────────────────────────────────────
-   SVG icons inside badge circles — sized, coloured by category
+   Detailed 48×48 SVG badge icons — color-themed per category
    ─────────────────────────────────────────────────────────────────────────── */
 .ach-svg-icon {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: currentColor;
+  flex-shrink: 0;
 }
 .ach-svg-icon svg {
-  width: 100%;
-  height: 100%;
+  width: 42px;
+  height: 42px;
   display: block;
+  overflow: visible;
 }
 
-/* Category icon colours */
+/* Earned — full category colour */
+.ach-card.earned .ach-cat-general   .ach-svg-icon { color: #3B82F6; }
+.ach-card.earned .ach-cat-labs      .ach-svg-icon { color: #8B5CF6; }
+.ach-card.earned .ach-cat-score     .ach-svg-icon { color: #EAB308; }
+.ach-card.earned .ach-cat-skill     .ach-svg-icon { color: #22C55E; }
+.ach-card.earned .ach-cat-soc       .ach-svg-icon { color: #EF4444; }
+.ach-card.earned .ach-cat-specialist .ach-svg-icon { color: #14B8A6; }
+.ach-card.earned .ach-cat-streak    .ach-svg-icon { color: #F97316; }
+
+/* Category colours also on the badge wrap itself (for non-earned) */
 .ach-cat-general   .ach-svg-icon { color: #3B82F6; }
 .ach-cat-labs      .ach-svg-icon { color: #8B5CF6; }
 .ach-cat-score     .ach-svg-icon { color: #EAB308; }
@@ -1014,16 +1024,19 @@
 .ach-cat-specialist .ach-svg-icon { color: #14B8A6; }
 .ach-cat-streak    .ach-svg-icon { color: #F97316; }
 
-/* Locked state — grey out the SVG */
-.ach-card:not(.earned) .ach-svg-icon { color: #4B5563; }
+/* Locked state — desaturated grey, slightly dimmed */
+.ach-card:not(.earned) .ach-svg-icon {
+  color: #4B5563 !important;
+  opacity: 0.7;
+}
 
-/* Lock icon */
+/* Lock overlay badge */
 .ach-lock {
   position: absolute;
-  bottom: -4px; right: -4px;
-  width: 22px; height: 22px;
+  bottom: -2px; right: -2px;
+  width: 20px; height: 20px;
   background: var(--card2);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 50%;
   display: flex;
   align-items: center;

@@ -1777,6 +1777,252 @@ const App = {
 };
 
 // ── PAGES ───────────────────────────────────────────────
+
+// ── Achievement SVG Icon Library ─────────────────────────────────────────────
+// Each icon is a self-contained SVG string keyed by achievement icon ID.
+// Designed for 48x48 viewBox, themed per category.
+const ACH_ICONS = {
+  // ── GENERAL ─────────────────────────────────────────────────────────────────
+  'lock': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8" y="22" width="32" height="22" rx="4" fill="currentColor" opacity=".18"/>
+    <rect x="8" y="22" width="32" height="22" rx="4" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M14 22v-6a10 10 0 0 1 20 0v6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="24" cy="33" r="3" fill="currentColor"/>
+    <line x1="24" y1="36" x2="24" y2="39" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`,
+
+  'star-burst': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="10" fill="currentColor" opacity=".2"/>
+    <path d="M24 4l3.5 7.5 8-1.5-5 6.5 2 8.5-8.5-3.5L15.5 25l2-8.5-5-6.5 8 1.5z" fill="currentColor" opacity=".5"/>
+    <path d="M24 8l2.8 6 6.6-1.2-4 5.2 1.6 6.8-6.8-2.8-6.8 2.8 1.6-6.8-4-5.2 6.6 1.2z" stroke="currentColor" stroke-width="1.8" fill="none"/>
+    <circle cx="24" cy="24" r="5" fill="currentColor"/>
+    <path d="M24 2v6M24 40v6M2 24h6M40 24h6M8.7 8.7l4.2 4.2M35.1 35.1l4.2 4.2M39.3 8.7l-4.2 4.2M12.9 35.1l-4.2 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  'flask': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 6h12M16 6v16l-8 18a2 2 0 0 0 1.8 2.8h28.4A2 2 0 0 0 40 40L32 22V6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M13 32h22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="19" cy="36" r="2" fill="currentColor" opacity=".7"/>
+    <circle cx="27" cy="39" r="1.5" fill="currentColor" opacity=".5"/>
+    <circle cx="32" cy="35" r="1.2" fill="currentColor" opacity=".6"/>
+    <path d="M20 16h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+  </svg>`,
+
+  // ── LABS ─────────────────────────────────────────────────────────────────────
+  'book': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 36V10a2 2 0 0 1 2-2h24a2 2 0 0 1 2 2v26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M6 36a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-2H8a2 2 0 0 0-2 2z" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="2"/>
+    <line x1="14" y1="16" x2="26" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="14" y1="21" x2="26" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="14" y1="26" x2="22" y2="26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M34 8v28" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+    <path d="M40 10h2v28h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".3"/>
+  </svg>`,
+
+  'bolt': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M28 4L10 26h14l-4 18L44 22H30z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M28 4L10 26h14l-4 18L44 22H30z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="22" y1="10" x2="14" y2="24" stroke="currentColor" stroke-width="1.2" opacity=".4" stroke-linecap="round"/>
+    <line x1="32" y1="8" x2="26" y2="20" stroke="currentColor" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>
+  </svg>`,
+
+  'star-multi': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="24,4 28.5,16.5 42,16.5 31.5,24.5 35.5,37 24,29.5 12.5,37 16.5,24.5 6,16.5 19.5,16.5" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="24,8 27.5,18 38,18 29.5,24 32.5,34.5 24,28.5 15.5,34.5 18.5,24 10,18 20.5,18" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="24" cy="22" r="4" fill="currentColor"/>
+  </svg>`,
+
+  'monitor': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="6" width="40" height="28" rx="3" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M16 42h16M24 34v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="10" y="12" width="12" height="10" rx="1.5" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="26" y="12" width="12" height="4" rx="1" fill="currentColor" opacity=".3" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="26" y="19" width="8" height="3" rx="1" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="24" cy="30" r="1.5" fill="currentColor" opacity=".6"/>
+  </svg>`,
+
+  'cert': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 3l4.5 3.5 5.5-.5 1.5 5.5 5 2.5-1.5 5.5 3 4.5-4 3.5.5 5.5-5.5 1-3 4.5-5.5-2.5-5.5 2.5-3-4.5-5.5-1 .5-5.5-4-3.5 3-4.5-1.5-5.5 5-2.5 1.5-5.5 5.5.5z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M24 3l3.5 2.8 4.3-.4 1.2 4.3 3.9 1.9-1.2 4.3 2.4 3.5-3.1 2.8.4 4.3-4.3.8-2.4 3.5-4.3-1.9-4.3 1.9-2.4-3.5-4.3-.8.4-4.3-3.1-2.8 2.4-3.5-1.2-4.3 3.9-1.9 1.2-4.3 4.3.4z" stroke="currentColor" stroke-width="1.5" opacity=".4" fill="none"/>
+    <circle cx="24" cy="24" r="7" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2"/>
+    <path d="M20 24l3 3 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 33l-3 8 8-3M29 33l3 8-8-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+  </svg>`,
+
+  // ── SCORE ─────────────────────────────────────────────────────────────────────
+  'medal': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="30" r="14" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="24" cy="30" r="10" stroke="currentColor" stroke-width="1.8" opacity=".5"/>
+    <path d="M18 6h12l-4 14H22z" fill="currentColor" opacity=".4" stroke="currentColor" stroke-width="2"/>
+    <text x="24" y="35" text-anchor="middle" font-size="10" font-weight="900" font-family="monospace" fill="currentColor">100</text>
+    <path d="M16 8l-6 6M32 8l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  'star-score': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="24,5 29,18 43,18 32,27 36,40 24,32 12,40 16,27 5,18 19,18" fill="currentColor" opacity=".2"/>
+    <polygon points="24,5 29,18 43,18 32,27 36,40 24,32 12,40 16,27 5,18 19,18" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="24,10 28,20 39,20 30.5,26.5 33.5,37 24,31 14.5,37 17.5,26.5 9,20 20,20" fill="currentColor" opacity=".35"/>
+    <circle cx="24" cy="24" r="4" fill="currentColor"/>
+  </svg>`,
+
+  'trophy': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M15 6h18v16a9 9 0 0 1-18 0z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M6 8h9v8a4.5 4.5 0 0 1-9 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".6"/>
+    <path d="M33 8h9v8a4.5 4.5 0 0 1-9 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".6"/>
+    <path d="M24 32v6M16 44h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M18 38h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    <path d="M20 16l2.5 2.5L26 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+
+  'diamond': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 6h20l10 12-20 24L4 18z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M4 18h40M14 6l4 12M34 6l-4 12M14 6L4 18M34 6l10 12" stroke="currentColor" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+    <path d="M14 18l10 24M34 18L24 42" stroke="currentColor" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+    <path d="M14 18h20" stroke="currentColor" stroke-width="1.6" opacity=".4"/>
+    <circle cx="24" cy="18" r="3" fill="currentColor" opacity=".6"/>
+  </svg>`,
+
+  // ── SKILL ─────────────────────────────────────────────────────────────────────
+  'brain': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="18" cy="20" r="12" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2"/>
+    <circle cx="30" cy="20" r="12" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2"/>
+    <circle cx="14" cy="24" r="4" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+    <circle cx="24" cy="18" r="4" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+    <circle cx="34" cy="24" r="4" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+    <line x1="18" y1="24" x2="24" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+    <line x1="24" y1="22" x2="30" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+    <line x1="14" y1="28" x2="14" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="34" y1="28" x2="34" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="14" y1="36" x2="34" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="36" r="3" fill="currentColor" opacity=".5"/>
+  </svg>`,
+
+  'star-perfect': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5" opacity=".2" stroke-dasharray="3 3"/>
+    <polygon points="24,6 27.6,16.9 39,16.9 30,23.5 33.6,34.4 24,28 14.4,34.4 18,23.5 9,16.9 20.4,16.9" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="24,10 27,18.5 36,18.5 29,23.5 31.5,32 24,27.5 16.5,32 19,23.5 12,18.5 21,18.5" fill="currentColor" opacity=".6"/>
+    <circle cx="24" cy="22" r="3" fill="currentColor"/>
+  </svg>`,
+
+  'check': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="18" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="24" cy="24" r="13" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+    <path d="M14 24l7 7 14-14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 6v4M24 38v4M6 24h4M38 24h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".3"/>
+  </svg>`,
+
+  'target': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" opacity=".3"/>
+    <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="2" opacity=".5"/>
+    <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2" opacity=".7"/>
+    <circle cx="24" cy="24" r="3" fill="currentColor"/>
+    <line x1="24" y1="4" x2="24" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+    <line x1="24" y1="38" x2="24" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+    <line x1="4" y1="24" x2="10" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+    <line x1="38" y1="24" x2="44" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  // ── SOC ──────────────────────────────────────────────────────────────────────
+  'bell': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 6a14 14 0 0 1 14 14v8l4 6H6l4-6v-8A14 14 0 0 1 24 6z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M20 34a4 4 0 0 0 8 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="24" y1="6" x2="24" y2="2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="34" cy="14" r="5" fill="currentColor" opacity=".8"/>
+    <line x1="33" y1="14" x2="35" y2="14" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="34" y1="13" x2="34" y2="15" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+
+  'eye': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 24s7-14 20-14 20 14 20 14-7 14-20 14S4 24 4 24z" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="24" r="8" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="24" cy="24" r="4" fill="currentColor"/>
+    <circle cx="27" cy="21" r="1.5" fill="white" opacity=".7"/>
+    <line x1="34" y1="10" x2="38" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>
+    <line x1="14" y1="10" x2="10" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  'shield': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 4L6 12v14c0 10 8 18 18 22 10-4 18-12 18-22V12z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M24 10l-12 5.5v9c0 7 5.5 12.5 12 15.5 6.5-3 12-8.5 12-15.5v-9z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M17 24l5 5 10-10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+
+  'detective': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="12" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="20" cy="20" r="8" stroke="currentColor" stroke-width="1.6" opacity=".4"/>
+    <line x1="29" y1="29" x2="43" y2="43" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="20" cy="20" r="3" fill="currentColor" opacity=".6"/>
+    <path d="M14 12a8 8 0 0 1 8-2M12 18l2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  // ── SPECIALIST ───────────────────────────────────────────────────────────────
+  'terminal': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="8" width="40" height="32" rx="3" fill="currentColor" opacity=".1" stroke="currentColor" stroke-width="2.4"/>
+    <rect x="4" y="8" width="40" height="8" rx="3" fill="currentColor" opacity=".2"/>
+    <circle cx="12" cy="12" r="1.8" fill="#EF4444"/>
+    <circle cx="18" cy="12" r="1.8" fill="#EAB308"/>
+    <circle cx="24" cy="12" r="1.8" fill="#22C55E"/>
+    <path d="M10 24l6 4-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="20" y1="32" x2="32" y2="32" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`,
+
+  'server': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="8" width="36" height="10" rx="2" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="6" y="22" width="36" height="10" rx="2" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="6" y="36" width="36" height="6" rx="2" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="34" cy="13" r="2" fill="currentColor" opacity=".7"/>
+    <circle cx="34" cy="27" r="2" fill="currentColor" opacity=".7"/>
+    <line x1="12" y1="13" x2="26" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+    <line x1="12" y1="27" x2="26" y2="27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+    <line x1="12" y1="39" x2="36" y2="39" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  'cloud': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M36 34H14a10 10 0 1 1 2-19.8A12 12 0 1 1 36 34z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M20 28l4-6 4 6M24 22v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+    <path d="M30 22h4M30 26h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".4"/>
+  </svg>`,
+
+  'network': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="10" r="5" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="8" cy="36" r="5" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="40" cy="36" r="5" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="24" cy="28" r="4" fill="currentColor" opacity=".4" stroke="currentColor" stroke-width="2"/>
+    <line x1="24" y1="15" x2="24" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="21" y1="30" x2="12" y2="32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="27" y1="30" x2="36" y2="32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="28" r="1.5" fill="currentColor"/>
+    <circle cx="24" cy="10" r="2" fill="currentColor"/>
+    <circle cx="8" cy="36" r="2" fill="currentColor" opacity=".6"/>
+    <circle cx="40" cy="36" r="2" fill="currentColor" opacity=".6"/>
+  </svg>`,
+
+  // ── STREAK ───────────────────────────────────────────────────────────────────
+  'calendar': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="8" width="40" height="36" rx="3" fill="currentColor" opacity=".1" stroke="currentColor" stroke-width="2.4"/>
+    <path d="M4 18h40" stroke="currentColor" stroke-width="2" opacity=".6"/>
+    <line x1="14" y1="4" x2="14" y2="12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="34" y1="4" x2="34" y2="12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    <rect x="10" y="24" width="6" height="6" rx="1" fill="currentColor" opacity=".5"/>
+    <rect x="21" y="24" width="6" height="6" rx="1" fill="currentColor" opacity=".5"/>
+    <rect x="32" y="24" width="6" height="6" rx="1" fill="currentColor" opacity=".5"/>
+    <rect x="10" y="34" width="6" height="6" rx="1" fill="currentColor" opacity=".3"/>
+    <rect x="21" y="34" width="6" height="6" rx="1" fill="currentColor" opacity=".7"/>
+  </svg>`,
+
+  'flame': `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 4c0 8-10 12-10 20a10 10 0 0 0 20 0c0-4-2-7-4-9-1 4-4 6-4 6s-1-8 4-17c-2 4-6 8-6 8z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 18c0 5-5 8-5 12a5 5 0 0 0 10 0c0-4-5-7-5-12z" fill="currentColor" opacity=".5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="24" cy="30" r="3.5" fill="currentColor" opacity=".7"/>
+  </svg>`,
+};
+
+// Fallback icon for unknown keys
+const ACH_ICON_DEFAULT = `<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2.4" opacity=".4"/>
+  <polygon points="24,12 27.5,21 37,21 29.5,27 32,36 24,30.5 16,36 18.5,27 11,21 20.5,21" fill="currentColor" opacity=".6"/>
+</svg>`;
+
 const Pages = {
   _currentCat: 'all',
 
@@ -2929,7 +3175,7 @@ const Pages = {
         html += `<div class="ach-section-hdr"><span class="hdr-icon">${meta.icon}</span>${escapeHtml(meta.label)}<span style="margin-left:auto;font-size:10px;color:var(--dim)">${earnedInCat}/${items.length}</span></div>`;
         html += `<div class="ach-grid anim-fade-up">`;
         html += items.map(a => {
-          const icon = a.icon || '🏅';
+          const icon = ACH_ICONS[a.icon] || ACH_ICON_DEFAULT;
           const earnedDate = a.earned && a.earned_at
             ? new Date(a.earned_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
             : null;
@@ -3344,7 +3590,7 @@ const AchPopup = {
     const popup = document.createElement('div');
     popup.className = 'ach-popup';
     popup.innerHTML = `
-      <div style="width:44px;height:44px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--green);padding:10px;box-sizing:border-box">${a.icon || '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>'}</div>
+      <div style="width:48px;height:48px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--green);padding:8px;box-sizing:border-box">${(ACH_ICONS[a.icon] || ACH_ICON_DEFAULT)}</div>
       <div>
         <div class="ach-popup-title">🎉 Achievement Unlocked!</div>
         <div class="ach-popup-name">${escapeHtml(a.title || a.id)}</div>
