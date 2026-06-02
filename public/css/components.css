@@ -691,7 +691,7 @@
 /* content-visibility removed — caused scroll suppression in some browsers */
 
 /* Smooth scroll for the content area */
-#content { scroll-behavior: smooth; }
+/* scroll-behavior removed from #content */
 
 /* Font display swap — prevent invisible text during font load */
 @font-face {
