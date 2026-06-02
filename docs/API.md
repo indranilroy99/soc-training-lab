@@ -1,0 +1,101 @@
+# API Reference
+
+All routes except `/health`, `/`, `/login.html`, `/analyst`, `/admin` require:
+
+```
+Authorization: Bearer <token>
+```
+
+Token is returned by `POST /api/auth/login`.
+
+---
+
+## Auth
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/api/auth/login` | Login. Returns `{ token, user }` |
+| POST | `/api/auth/logout` | Invalidates session token |
+
+---
+
+## Analyst
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/me` | Current user stats, score, rank, streak |
+| GET | `/api/me/performance` | Weighted DPS score + 4-pillar breakdown |
+| GET | `/api/me/drafts/:slug` | Autosaved draft answers for a lab |
+| GET | `/api/me/position` | Last known lab + question position |
+| POST | `/api/me/position` | Save current lab + question position |
+| POST | `/api/user/password` | Change own password |
+
+## Labs
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/labs` | All visible labs with user progress |
+| GET | `/api/labs/:slug` | Lab detail — questions, evidence_files, progress |
+| POST | `/api/labs/:slug/submit` | Submit answer. Returns correct/wrong + earned pts |
+| POST | `/api/labs/:slug/hint` | Request a hint. Deducts from potential points |
+| POST | `/api/labs/:slug/reset` | Reset progress on a lab |
+| GET | `/api/labs/:slug/notes` | Get lab notes |
+| PUT | `/api/labs/:slug/notes` | Save lab notes (max 10,000 chars) |
+
+## Alerts
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/alerts` | All alerts — filter by severity, category, status, search |
+| GET | `/api/alerts/:id` | Single alert with raw log, IOCs, timeline, MITRE |
+| POST | `/api/alerts/:id/status` | Close as TP or FP. Triggers rubric scoring |
+| GET | `/api/alerts/:id/incident` | Fetch incident record |
+| POST | `/api/alerts/:id/incident` | Create or update incident record |
+| POST | `/api/alerts/:id/escalate` | Escalate to L2/L3 |
+| GET | `/api/alerts/:id/escalations` | Escalation history |
+
+## Achievements & Leaderboard
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/achievements` | All 25 achievements with earned status + streak info |
+| GET | `/api/leaderboard` | All analysts ranked by score (10-second cache) |
+
+---
+
+## Admin
+
+All routes below require `role = admin`.
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/api/admin/stats` | Platform-wide stats |
+| GET | `/api/admin/users` | All analysts with score, labs, last session |
+| POST | `/api/admin/users` | Create analyst account |
+| PUT | `/api/admin/users/:id` | Update account (active status, password reset) |
+| DELETE | `/api/admin/users/:id` | Delete account + all progress |
+| POST | `/api/admin/users/import` | Bulk import analysts from CSV |
+| GET | `/api/admin/progress` | Lab completion matrix — all users × all labs |
+| GET | `/api/admin/performance/all` | DPS scores for all students |
+| GET | `/api/admin/labs` | All labs with question count + completion stats |
+| POST | `/api/admin/labs` | Create a lab |
+| PUT | `/api/admin/labs/:id` | Update lab metadata |
+| DELETE | `/api/admin/labs/:id` | Delete lab |
+| GET | `/api/admin/labs/:id/questions` | All questions for a lab |
+| POST | `/api/admin/labs/:id/questions` | Add a question |
+| PUT | `/api/admin/questions/:id` | Edit a question |
+| DELETE | `/api/admin/questions/:id` | Delete a question |
+| GET | `/api/admin/analysts/:id/profile` | Full profile — labs, questions, weak areas, activity |
+| GET | `/api/admin/analysts/:id/activity` | Alert triage history |
+| GET | `/api/admin/report/:id` | Analyst report card |
+
+---
+
+## Health
+
+```
+GET /health
+→ { "ok": true, "pid": 1234 }
+```
+
+No auth required.

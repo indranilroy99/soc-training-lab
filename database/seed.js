@@ -60,31 +60,16 @@ const hash = p => bcrypt.hashSync(p, 10);
 const run  = (sql, params = []) => db.prepare(sql).run(...params);
 const get  = (sql, params = []) => db.prepare(sql).get(...params);
 
-// ── users ─────────────────────────────────────────────────
-const users = [
-  { username: 'admin',       password: 'Admin@2024',   role: 'admin'   },
-  { username: 'analyst_01',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_02',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_03',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_04',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_05',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_06',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_07',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_08',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_09',  password: 'Analyst@2024', role: 'analyst' },
-  { username: 'analyst_10',  password: 'Analyst@2024', role: 'analyst' },
-];
-
-for (const u of users) {
-  const existing = get('SELECT id FROM users WHERE username = ?', [u.username]);
-  if (!existing) {
-    const isAdmin = u.role === 'admin';
-    const forcePw = u.role === 'admin' ? 0 : 1;
-    run('INSERT INTO users (username, password_hash, role, is_active, force_pw_change) VALUES (?,?,?,1,?)',
-      [u.username, hash(u.password), u.role, forcePw]);
-  }
+// ── admin account (only created if no admin exists yet) ───────────
+const existingAdmin = get('SELECT id FROM users WHERE role = ?', ['admin']);
+if (!existingAdmin) {
+  run('INSERT INTO users (username, password_hash, role, is_active, force_pw_change) VALUES (?,?,?,1,0)',
+    ['admin', hash('Admin@2024'), 'admin']);
+  console.log('✓ Admin account created (first run)');
+} else {
+  console.log('✓ Admin account already exists — skipped');
 }
-console.log('✓ Users seeded');
+// Analysts are created only via the admin panel or CSV import — never by seed.
 
 // ── SOC alerts (200 real-world incidents across T1/T2/T3) ──────────
 
