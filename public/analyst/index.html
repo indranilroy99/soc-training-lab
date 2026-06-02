@@ -955,15 +955,18 @@ input, textarea, select { font-family: var(--font); }
           <button class="btn btn-outline btn-sm" onclick="Pages.openMyReport()" style="flex-shrink:0">View Report</button>
         </div>
         <div style="margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:4px" id="prof-dps-wrap">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                    <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Performance Score</span>
-                    <span style="font-size:10px;color:var(--dim)">Weighted 0–100</span>
+                  <div id="prof-dps-loading" class="loading-state" style="padding:20px"><div class="spinner"></div>Loading score...</div>
+                  <div id="prof-dps-content" style="display:none">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                      <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Performance Score</span>
+                      <span style="font-size:10px;color:var(--dim)">Weighted 0–100</span>
+                    </div>
+                    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
+                      <span style="font-size:32px;font-weight:700;font-family:var(--mono);color:var(--blue)" id="prof-dps">0</span>
+                      <span style="font-size:11px;color:var(--dim)">/100</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px" id="prof-dps-breakdown"></div>
                   </div>
-                  <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
-                    <span style="font-size:32px;font-weight:700;font-family:var(--mono);color:var(--blue)" id="prof-dps">–</span>
-                    <span style="font-size:11px;color:var(--dim)">/100</span>
-                  </div>
-                  <div style="display:flex;flex-direction:column;gap:5px" id="prof-dps-breakdown"></div>
                 </div>
               </div>
             </div>
@@ -2660,9 +2663,11 @@ const Pages = {
 
     // Load performance score
     API.get('/api/me/performance').then(p => {
+      const loadEl    = document.getElementById('prof-dps-loading');
+      const contentEl = document.getElementById('prof-dps-content');
+      if (loadEl)    loadEl.style.display    = 'none';
+      if (contentEl) contentEl.style.display = '';
       if (!p || typeof p.dps === 'undefined') return;
-      const wrap = document.getElementById('prof-dps-wrap');
-      if (wrap) wrap.style.display = '';
       const el = (id) => document.getElementById(id);
       if (el('prof-dps'))   el('prof-dps').textContent   = p.dps;
       if (el('prof-dps-breakdown') && p.breakdown) {
@@ -2677,7 +2682,10 @@ const Pages = {
             </div>
           </div>`).join('');
       }
-    }).catch(() => {});
+    }).catch(() => {
+      const loadEl = document.getElementById('prof-dps-loading');
+      if (loadEl) loadEl.innerHTML = '<span style="color:var(--muted);font-size:12px">Could not load score — check connection.</span>';
+    });
 
     // Load triage history
     fetch('/api/me/closures', { headers: API.headers() })
