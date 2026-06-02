@@ -653,6 +653,10 @@ input, textarea, select { font-family: var(--font); }
         <span class="nav-label">My Labs</span>
         <span class="nav-badge" id="badge-labs">6</span>
       </div>
+      <div class="nav-item" data-page="artefacts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span class="nav-label">Artefacts</span>
+      </div>
       <div class="nav-item" data-page="achievements">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
         <span class="nav-label">Achievements</span>
@@ -781,9 +785,37 @@ input, textarea, select { font-family: var(--font); }
           <button class="filter-tab" data-cat="Digital Forensics">Forensics</button>
           <button class="filter-tab" data-cat="Exfiltration">Exfil</button>
           <button class="filter-tab" data-cat="Phishing Detection">Phishing</button>
+          <button class="filter-tab" data-cat="Phishing Analysis">Phishing Analysis</button>
+          <button class="filter-tab" data-cat="Network Security Monitoring">NSM</button>
           <button class="filter-tab" data-cat="Additional Labs">Real-World CVEs</button>
         </div>
         <div class="labs-grid" id="labs-grid"><div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div>Loading labs...</div></div>
+      </div>
+
+      <!-- ARTEFACTS -->
+      <div class="page" id="page-artefacts">
+        <div class="page-hdr">
+          <h1 class="page-title">Artefacts</h1>
+          <p class="page-sub">All evidence files used in labs. Download individually or select multiple and download as a zip.</p>
+        </div>
+
+        <!-- Filter bar -->
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="artefact-type-tabs">
+            <button class="filter-tab active" data-atype="all" onclick="Pages.filterArtefacts('all',this)">All</button>
+            <button class="filter-tab" data-atype="phishing" onclick="Pages.filterArtefacts('phishing',this)">📧 Phishing</button>
+            <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">🔬 Network</button>
+            <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">🏆 Capstone</button>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <span id="artefact-sel-count" style="font-size:12px;color:var(--dim)">0 selected</span>
+            <button class="btn btn-outline btn-sm" id="artefact-sel-all-btn" onclick="Pages.artefactSelectAll()">Select All</button>
+            <button class="btn btn-sm" id="artefact-dl-selected" onclick="Pages.artefactDownloadSelected()" style="display:none">↓ Download Selected</button>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div id="artefacts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px"></div>
       </div>
 
       <!-- LEADERBOARD -->
@@ -1487,12 +1519,13 @@ const App = {
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
 
-    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
+    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', artefacts:'Artefacts', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
     document.getElementById('bc-cur').textContent = labels[page] || page;
 
     if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); }
     if (page === 'soc')          SocDash.load();
     if (page === 'labs')         Pages.renderLabsGrid(Pages._currentCat || 'all');
+    if (page === 'artefacts')    Pages.renderArtefacts('all');
     if (page === 'leaderboard')  Pages.leaderboard();
     if (page === 'profile')      Pages.profile();
     if (page === 'achievements') Pages.loadAchievements();
@@ -1775,6 +1808,147 @@ const Pages = {
     </div>`;
   },
 
+
+  // ── ARTEFACTS ──────────────────────────────────────────────────────────────
+  _artefactSelected: new Set(),
+
+  _artefactCatalogue: [
+    // Phishing
+    {type:'phishing', filename:'chase-bank-spoof.eml',        label:'Chase Bank Security Alert',        lab:'ev-phishing-chase-spoof',        desc:'SPF pass but Reply-To mismatch. Tier 1 guided lab.'},
+    {type:'phishing', filename:'cibc-bank-spoof.eml',         label:'CIBC Bank — Domain Spoof',          lab:'ev-phishing-cibc-spoof',          desc:'Typosquatted domain (caib.com). SPF fail. Tier 1.'},
+    {type:'phishing', filename:'namecheap-legit.eml',         label:'Namecheap Renewal (Legit)',         lab:'ev-phishing-namecheap-legit',     desc:'All auth passes. False positive exercise. Tier 1.'},
+    {type:'phishing', filename:'microsoft-cred-capture.eml',  label:'Microsoft Account Security Alert', lab:'ev-phishing-cred-capture',        desc:'Credential capture. SPF none, Reply-To gmail. Tier 1.'},
+    {type:'phishing', filename:'malware-invoice.eml',         label:'Invoice — .ISO Malware Delivery',  lab:'ev-phishing-malware-invoice',     desc:'.iso attachment. BEC pretext. SPF fail. Tier 1.'},
+    {type:'phishing', filename:'coinbase-spoof.eml',          label:'Coinbase SPF-Pass Spoof',           lab:'ev-phishing-coinbase-spf-pass',   desc:'SPF passes but display name tricks. Tier 2.'},
+    {type:'phishing', filename:'google-service-abuse.eml',    label:'Google Infrastructure Abuse',      lab:'ev-phishing-google-abuse',        desc:'All auth passes. Legit Google infra abused. Tier 2.'},
+    {type:'phishing', filename:'false-positive-exercise.eml', label:'False Positive — Clean Email',     lab:'ev-phishing-false-positive',      desc:'Legitimate email. All auth passes. Tier 2.'},
+    {type:'phishing', filename:'mashreq-bank-spoof.eml',      label:'Mashreq Bank — Complete Auth Fail',lab:'ev-phishing-mashreq-spoof',       desc:'SPF none, DKIM fail, DMARC fail. Tier 2.'},
+    {type:'phishing', filename:'ftx-insurance-fraud.eml',     label:'FTX Insurance — All Auth Pass',    lab:'ev-phishing-challenge-all-pass',  desc:'All auth passes. ESP abuse. Advanced challenge.'},
+    {type:'phishing', filename:'unicode-visual-deception.eml',label:'Unicode Strikethrough Deception',  lab:'ev-phishing-challenge-unicode',   desc:'U+0336 combining chars for filter evasion. Advanced.'},
+    {type:'phishing', filename:'microsoft-account-spoof.eml', label:'Microsoft Account Spoof (PP)',     lab:null, desc:'SPF none, DKIM none, DMARC none. Reference sample.'},
+    {type:'phishing', filename:'manpower-bec.eml',            label:'Manpower BEC',                     lab:null, desc:'DKIM pass, Reply-To mismatch. Reference sample.'},
+    {type:'phishing', filename:'legit-bank-forward.eml',      label:'Legit Bank Forward (FP)',          lab:null, desc:'All auth passes. Forwarded legit alert. Reference.'},
+    {type:'phishing', filename:'metamask-wallet-spoof.eml',   label:'MetaMask Wallet Spoof',            lab:null, desc:'SPF pass, DKIM pass, base64 body. Reference.'},
+    {type:'phishing', filename:'facebook-empty-sender.eml',   label:'Facebook — Empty From Sender',     lab:null, desc:'Empty From address. SPF none. Reference sample.'},
+    {type:'phishing', filename:'stellar-crypto-scam.eml',     label:'Stellar Crypto Scam',              lab:null, desc:'SPF none, DKIM fail. Reference sample.'},
+    {type:'phishing', filename:'bradesco-bank-brazil.eml',    label:'Bradesco Bank (Brazil)',           lab:null, desc:'All auth missing. Base64 body. Reference.'},
+    {type:'phishing', filename:'metamask-homograph.eml',      label:'MetaMask Homograph Attack',        lab:null, desc:'All auth pass. Reply-To mismatch. Reference.'},
+    {type:'phishing', filename:'dating-spam.eml',             label:'Dating Spam (SPF Pass)',           lab:null, desc:'SPF pass, DKIM none, Reply-To mismatch.'},
+    {type:'phishing', filename:'gaming-spam.eml',             label:'Gaming Spam (DMARC Fail)',         lab:null, desc:'SPF none, DKIM none, DMARC fail.'},
+    {type:'phishing', filename:'solar-panels-dutch.eml',      label:'Solar Panels Spam (Dutch)',        lab:null, desc:'No auth. Reply-To mismatch. Non-English.'},
+    {type:'phishing', filename:'calidad-spanish.eml',         label:'Calidad Industrial (Spanish)',     lab:null, desc:'DKIM pass, Reply-To mismatch. Spanish language.'},
+    {type:'phishing', filename:'package-delivery-french.eml', label:'Package Delivery Scam (French)',   lab:null, desc:'DMARC fail. French language phish.'},
+    {type:'phishing', filename:'stayfriends-spoof.eml',       label:'Stayfriends/Coca-Cola Spoof',      lab:null, desc:'SPF pass, DKIM none. German language.'},
+    // Network
+    {type:'network',  filename:'c2-beacon-2021.pcap',         label:'C2 Beaconing PCAP (2021)',         lab:'ev-network-c2-beacon',            desc:'3,679 pkts. C2 to 103.232.55.148, URI /service/. Mixed legit.'},
+    {type:'network',  filename:'api-c2-2024.pcap',            label:'API-Based C2 PCAP (2024)',         lab:'ev-network-api-c2',               desc:'9,902 pkts. C2 85.239.53.219. Task polling. Telegram. ipify.'},
+    {type:'network',  filename:'domain-compromise-2023.pcap', label:'Domain Compromise PCAP (2023)',    lab:'ev-network-domain-compromise',    desc:'55,207 pkts. work4us.org AD. 86607.dat staging. 31MB.'},
+    // Capstone
+    {type:'capstone', filename:'nightfall-phishing.eml',       label:'Nightfall — Initial Phishing Email',   lab:'graduation-capstone', desc:'Microsoft spoof targeting emily.watson@fincorp.local.'},
+    {type:'capstone', filename:'nightfall-windows-events.json',label:'Nightfall — Windows Event Log',        lab:'graduation-capstone', desc:'PowerShell dropper, sched task, LSASS, new admin account.'},
+    {type:'capstone', filename:'nightfall-auth-log.txt',       label:'Nightfall — Linux Auth Log',           lab:'graduation-capstone', desc:'SSH brute force + lateral movement from 85.239.53.219.'},
+    {type:'capstone', filename:'nightfall-cloudtrail.json',    label:'Nightfall — AWS CloudTrail',           lab:'graduation-capstone', desc:'487MB S3 exfil, backdoor IAM user, DeleteTrail.'},
+  ],
+
+  filterArtefacts(type, btn) {
+    document.querySelectorAll('#artefact-type-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    Pages._renderArtefactCards(type);
+  },
+
+  renderArtefacts(type='all') {
+    Pages._artefactSelected.clear();
+    Pages._updateArtefactSelUI();
+    Pages._renderArtefactCards(type);
+  },
+
+  _renderArtefactCards(type='all') {
+    const grid = document.getElementById('artefacts-grid');
+    if (!grid) return;
+    const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
+    const extIcon = f => { const e=f.split('.').pop().toLowerCase(); return {eml:'📧',pcap:'🔬',json:'📋',txt:'📄',log:'📄'}[e]||'📁'; };
+    const extLabel= f => { const e=f.split('.').pop().toLowerCase(); return {eml:'Email File (.eml)',pcap:'Network Capture (.pcap)',json:'JSON Log (.json)',txt:'Text Log (.txt)'}[e]||f; };
+    const typeBadgeColor = {phishing:'#3B82F6',network:'#10B981',capstone:'#F59E0B'};
+    grid.innerHTML = cat.map((a,i) => {
+      const url = `/evidence/${a.type}/${a.filename}`;
+      const sel = Pages._artefactSelected.has(a.filename);
+      return `<div class="artefact-card ${sel?'selected':''}" data-filename="${escapeHtml(a.filename)}" data-type="${a.type}" style="background:var(--card);border:1px solid ${sel?'var(--blue)':'var(--border)'};border-radius:8px;padding:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s;position:relative" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)">
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
+          <div style="font-size:24px;flex-shrink:0;margin-top:2px">${extIcon(a.filename)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:13px;margin-bottom:3px;line-height:1.3">${escapeHtml(a.label)}</div>
+            <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">${escapeHtml(a.filename)}</div>
+          </div>
+          <input type="checkbox" class="artefact-cb" ${sel?'checked':''} style="width:16px;height:16px;flex-shrink:0;accent-color:var(--blue);cursor:pointer" onclick="event.stopPropagation();Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this.closest('.artefact-card'))">
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">${escapeHtml(a.desc)}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;color:#fff;background:${typeBadgeColor[a.type]||'#6B7280'};text-transform:uppercase;letter-spacing:.4px">${a.type}</span>
+          ${a.lab ? `<button class="btn btn-outline btn-sm" style="font-size:11px;padding:2px 8px" onclick="event.stopPropagation();App.openLab('${escapeHtml(a.lab)}')">Open Lab →</button>` : ''}
+          <a href="${escapeHtml(url)}" download="${escapeHtml(a.filename)}" onclick="event.stopPropagation()" style="margin-left:auto;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:3px 10px;border-radius:4px;text-decoration:none">↓ Download</a>
+        </div>
+      </div>`;
+    }).join('');
+  },
+
+  _artefactToggleSelect(filename, cardEl) {
+    const sel = Pages._artefactSelected;
+    if (sel.has(filename)) sel.delete(filename); else sel.add(filename);
+    if (cardEl) {
+      cardEl.style.borderColor = sel.has(filename) ? 'var(--blue)' : 'var(--border)';
+      const cb = cardEl.querySelector('.artefact-cb');
+      if (cb) cb.checked = sel.has(filename);
+    }
+    Pages._updateArtefactSelUI();
+  },
+
+  artefactSelectAll() {
+    const grid = document.getElementById('artefacts-grid');
+    if (!grid) return;
+    const cards = grid.querySelectorAll('.artefact-card');
+    const allSelected = cards.length > 0 && [...cards].every(c => Pages._artefactSelected.has(c.dataset.filename));
+    if (allSelected) {
+      // Deselect all
+      cards.forEach(c => { Pages._artefactSelected.delete(c.dataset.filename); c.style.borderColor='var(--border)'; c.querySelector('.artefact-cb').checked=false; });
+    } else {
+      // Select all visible
+      cards.forEach(c => { Pages._artefactSelected.add(c.dataset.filename); c.style.borderColor='var(--blue)'; c.querySelector('.artefact-cb').checked=true; });
+    }
+    Pages._updateArtefactSelUI();
+  },
+
+  _updateArtefactSelUI() {
+    const n = Pages._artefactSelected.size;
+    const countEl = document.getElementById('artefact-sel-count');
+    const dlBtn   = document.getElementById('artefact-dl-selected');
+    const selAllBtn = document.getElementById('artefact-sel-all-btn');
+    if (countEl) countEl.textContent = n === 0 ? '0 selected' : `${n} selected`;
+    if (dlBtn) dlBtn.style.display = n > 0 ? 'inline-flex' : 'none';
+    if (selAllBtn) {
+      const grid = document.getElementById('artefacts-grid');
+      const total = grid ? grid.querySelectorAll('.artefact-card').length : 0;
+      selAllBtn.textContent = (n === total && total > 0) ? 'Deselect All' : 'Select All';
+    }
+  },
+
+  artefactDownloadSelected() {
+    // Download each selected file individually (browser triggers multiple downloads)
+    const cat = Pages._artefactCatalogue;
+    let count = 0;
+    Pages._artefactSelected.forEach(filename => {
+      const entry = cat.find(a => a.filename === filename);
+      if (!entry) return;
+      const a = document.createElement('a');
+      a.href = `/evidence/${entry.type}/${filename}`;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      setTimeout(() => { a.click(); document.body.removeChild(a); }, count * 400);
+      count++;
+    });
+    toast(`Downloading ${count} file${count!==1?'s':''}…`, 'success');
+  },
+
   renderLabView(lab) {
     document.getElementById('lab-breadcrumb').textContent = lab.title;
     document.getElementById('lab-view-title').textContent = lab.title;
@@ -1837,6 +2011,7 @@ const Pages = {
 
     // All required alerts viewed — render normally
     Pages._activeLabSlug = lab.slug;
+    App.currentLabData = lab; // make evidence_files accessible inside renderQuestion
     Pages._activeLabQuestionIds = lab.questions.map(q => q.id);
     Pages._labDraftAnswers = {};
     Pages._draftAnswers = Pages._draftAnswers || {}; // From server
@@ -2017,6 +2192,17 @@ const Pages = {
           <button class="q-hint-btn" onclick="Pages.requestHint('${slug}', ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
           <div class="q-hint-text ${hintsUsed > 0 ? 'visible' : ''}" id="q-hint-${q.id}">${hintsUsed > 0 ? escapeHtml(q.hint_plan?.[hintsUsed - 1] || '') : ''}</div>
         </div>
+        ${(App.currentLabData && App.currentLabData.evidence_files && App.currentLabData.evidence_files.length) ? `
+        <div style="margin:10px 0;padding:10px 12px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:6px">
+          <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">📁 Lab Artefacts</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${App.currentLabData.evidence_files.map(ef => {
+              const ext = (ef.filename||'').split('.').pop().toLowerCase();
+              const icon = {eml:'📧',pcap:'🔬',json:'📋',txt:'📄'}[ext]||'📁';
+              return `<a href="/evidence/${ef.type}/${ef.filename}" download="${ef.filename}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(59,130,246,.2)" title="${ef.hint||ef.filename}">${icon} ${ef.filename} <span style="opacity:.6">↓</span></a>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
         <div class="q-actions">
           ${done
             ? `<span style="color:var(--blue);font-size:12.5px;font-weight:600">✓ Solved (+${q.pts_earned} pts)</span>`
@@ -3473,11 +3659,12 @@ window.addEventListener('popstate', (e) => {
     const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
-    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
+    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', artefacts:'Artefacts', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
     document.getElementById('bc-cur').textContent = labels[page] || page;
     if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); }
     if (page === 'soc')          SocDash.load();
     if (page === 'labs')         Pages.renderLabsGrid(Pages._currentCat || 'all');
+    if (page === 'artefacts')    Pages.renderArtefacts('all');
     if (page === 'leaderboard')  Pages.leaderboard();
     if (page === 'profile')      Pages.profile();
     if (page === 'achievements') Pages.loadAchievements();
