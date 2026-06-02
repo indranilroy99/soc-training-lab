@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; }
+#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: auto; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -2927,7 +2927,7 @@ const Pages = {
         if (!items || items.length === 0) continue;
         const earnedInCat = items.filter(i => i.earned).length;
         html += `<div class="ach-section-hdr">${escapeHtml(meta.label)}<span class="ml-auto text-xs text-dim">${earnedInCat}/${items.length}</span></div>`;
-        html += `<div class="ach-grid anim-fade-up">`;
+        html += `<div class="ach-grid">`;
         html += items.map(a => {
           const icon = a.icon || '🏅';
           const earnedDate = a.earned && a.earned_at
