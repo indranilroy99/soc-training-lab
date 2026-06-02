@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/css/components.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -921,7 +922,7 @@ input, textarea, select { font-family: var(--font); }
               <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input id="lab-search" type="text" placeholder="Search labs…" autocomplete="off"
                 style="width:100%;height:34px;padding:0 12px 0 32px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);outline:none;box-sizing:border-box"
-                oninput="Pages.filterLabSearch(this.value)">
+                oninput="Pages._searchDebounce(this.value)">
             </div>
             <select id="lab-diff-filter" onchange="Pages.filterLabSearch(document.getElementById('lab-search').value)"
               style="height:34px;padding:0 10px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);outline:none;cursor:pointer">
@@ -4029,6 +4030,18 @@ window.addEventListener('popstate', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', App.init);
+
+// Handle browser back/forward buttons — keeps URL hash in sync with visible page
+window.addEventListener('popstate', () => {
+  const hash = location.hash ? location.hash.slice(1) : '';
+  if (hash.startsWith('lab/')) {
+    const slug = hash.slice(4);
+    if (slug) { App.openLab(slug, true); return; }
+  }
+  const validPages = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
+  if (hash && validPages.includes(hash)) App.navigate(hash);
+  else App.navigate('dashboard');
+});
 
 // ── IR WORKFLOW FUNCTIONS ───────────────────────────────
 let _irAlertId = null;

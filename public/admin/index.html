@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/css/components.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1105,17 +1106,27 @@ const App = {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
     // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings'];
-    const startPage = initialPage && validAdminPages.includes(initialPage) ? initialPage : 'overview';
+    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile'];
+    let startPage = 'overview';
+    if (initialPage) {
+      // Handle #analyst/123 — open analyst profile directly on refresh
+      if (initialPage.startsWith('analyst/')) {
+        const uid = parseInt(initialPage.slice(8));
+        if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
+      } else if (validAdminPages.includes(initialPage)) {
+        startPage = initialPage;
+      }
+    }
     App.navigate(startPage);
   },
 
-  navigate(page) {
+  navigate(page, subId = null) {
     // Push to navigation history and sync browser URL hash
     App._navHistory.push(page);
-    if (App._navHistory.length > 50) App._navHistory.shift(); // cap history
-    if (window.location.hash !== '#' + page) {
-      history.pushState({ page }, '', '#' + page);
+    if (App._navHistory.length > 50) App._navHistory.shift();
+    const hashVal = (page === 'analyst-profile' && subId) ? 'analyst/' + subId : page;
+    if (window.location.hash !== '#' + hashVal) {
+      history.pushState({ page, subId }, '', '#' + hashVal);
     }
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1511,7 +1522,8 @@ const Pages = {
   },
 
   async showAnalyst(userId) {
-    Pages.showPage('analyst-profile');
+    App._lastAnalystId = userId;
+    App.navigate('analyst-profile', userId);
 
     // Reset everything
     ['ap-username','ap-subtitle','ap-score','ap-rank','ap-labs','ap-acc','ap-alerts','ap-streak','ap-last-seen','ap-dps']
@@ -3497,6 +3509,18 @@ window.addEventListener('popstate', (e) => {
 document.addEventListener('DOMContentLoaded', () => {
   const hashPage = location.hash ? location.hash.slice(1) : null;
   App.init(hashPage);
+});
+
+// Handle browser back/forward buttons
+window.addEventListener('popstate', (e) => {
+  const hash = location.hash ? location.hash.slice(1) : 'overview';
+  if (hash.startsWith('analyst/')) {
+    const uid = parseInt(hash.slice(8));
+    if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
+  }
+  const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings'];
+  if (validAdminPages.includes(hash)) App.navigate(hash);
+  else App.navigate('overview');
 });
 </script>
 

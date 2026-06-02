@@ -667,3 +667,60 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PERFORMANCE — CSS containment, will-change, rendering hints
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Contain layout/style on page sections so reflows don't cascade */
+.page          { contain: layout style; }
+.lab-card      { contain: layout style; }
+.ach-card      { contain: layout style; }
+.artefact-card { contain: content; }
+.card          { contain: layout style; }
+
+/* Tell GPU to pre-composite elements that will animate */
+.hover-lift        { will-change: transform; }
+.ach-card.earned   { will-change: transform; }
+.ach-badge-wrap    { will-change: transform; }
+.btn               { will-change: opacity; }
+.filter-tab        { will-change: background, color; }
+
+/* Off-screen sections: skip rendering until visible */
+.page:not(.active) { content-visibility: hidden; }
+
+/* Smooth scroll for the content area */
+#content { scroll-behavior: smooth; }
+
+/* Font display swap — prevent invisible text during font load */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-display: swap;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hardware-accelerated transitions — use transform instead of top/left */
+.lab-card, .artefact-card, .ach-card, .btn {
+  transform: translateZ(0);  /* force GPU layer */
+}
+
+/* Prevent layout shift on image/icon load */
+.ach-badge-wrap, .ach-icon {
+  font-size: 32px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
