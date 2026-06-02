@@ -66,6 +66,8 @@ Analysts are created only through the admin panel or CSV import — the seed nev
 | RAM | 512 MB minimum, 1 GB recommended |
 | Disk | 500 MB (code + database + evidence files) |
 
+> **Ubuntu note:** Ubuntu 25.04 has been tested and confirmed working. The next Long-Term Support release is Ubuntu 26.04 LTS ("Resolute Raccoon"). For production classroom deployments, Ubuntu 24.04 LTS is recommended for its longer support window. Ubuntu 25.04 is an interim release supported for 9 months.
+
 > The one-liner installer handles all system dependencies automatically — `build-essential`, `python3`, `libsqlite3-dev`, `curl`, `git`, Apache, and Node.js 22. Run on a fresh Ubuntu 24.04 LTS machine and it will work end to end.
 
 ---
