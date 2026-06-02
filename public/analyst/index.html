@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: auto; overflow-x: hidden; }
+#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -584,13 +584,14 @@ input, textarea, select { font-family: var(--font); }
   top: -50%; left: -60%;
   width: 40%; height: 200%;
   background: linear-gradient(105deg, transparent, rgba(255,255,255,.04), transparent);
-  transform: skewX(-20deg);
+  transform: skewX(-20deg) translateX(-300%);
+  will-change: transform;
   animation: shine-sweep 4s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes shine-sweep {
-  0%, 100% { left: -60%; }
-  50%       { left: 120%; }
+  0%, 100% { transform: skewX(-20deg) translateX(-300%); }
+  50%       { transform: skewX(-20deg) translateX(600%); }
 }
 
 /* Badge icon container */

@@ -94,7 +94,7 @@ input, select, textarea { font-family: var(--font); }
 .bc-cur { color: var(--text); font-weight: 600; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .admin-badge-label { font-size: 11px; color: var(--dim); }
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: auto; overflow-x: hidden; }
+#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
