@@ -164,7 +164,7 @@ seed_db() {
   else
     info "Seeding database..."
     node database/seed.js
-    success "Database seeded — 1 admin + 10 analysts + 6 labs + 50 SOC alerts"
+    success "Database seeded — admin account + 101 labs + 503 questions + 219 SOC alerts"
   fi
 }
 
@@ -323,9 +323,9 @@ main() {
   echo -e "  ${BOLD}Analyst View:${RESET}   http://${LOCAL_IP}/analyst"
   echo ""
   echo -e "  ${BOLD}Default Credentials${RESET}"
-  echo -e "  Admin    →  ${CYAN}admin${RESET}         /  ${CYAN}Admin@2024${RESET}"
-  echo -e "  Analysts →  ${CYAN}analyst_01${RESET}    /  ${CYAN}Analyst@2024${RESET}"
-  echo -e "              (analyst_01 through analyst_10)"
+  echo -e "  Admin  →  ${CYAN}admin${RESET}  /  ${CYAN}Admin@2024${RESET}"
+  echo -e "  ${YELLOW}Change this immediately via Admin → Manage Users.${RESET}"
+  echo -e "  Analysts are created via the Admin panel or CSV import."
   echo ""
   echo -e "  ${YELLOW}Change all passwords via the Admin panel before sharing with users.${RESET}"
   echo ""

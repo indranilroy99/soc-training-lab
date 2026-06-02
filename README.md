@@ -4,11 +4,20 @@ A self-hosted SOC analyst training platform for classroom deployment.
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
-## Quick Start
+## Install
+
+**One-liner:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
+```
+
+Detects your OS (Ubuntu, Debian, RHEL, macOS), installs Node.js if needed, clones the repo to `/var/www/diaas-sec`, seeds the database, configures an Apache reverse proxy, and registers a systemd/launchd service so it starts automatically on boot.
+
+**Or manually:**
 
 ```bash
 git clone https://github.com/indranilroy99/soc-training-lab ~/diaas-sec
