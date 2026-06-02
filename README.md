@@ -5,6 +5,7 @@ A self-hosted SOC analyst training platform for classroom deployment. Built on N
 ![Node.js](https://img.shields.io/badge/Node.js-22_LTS-339933?logo=node.js&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-25.04_%2F_24.04_LTS-E95420?logo=ubuntu&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-Component_System-1572B6?logo=css3&logoColor=white)
 
 ---
 
@@ -130,13 +131,39 @@ nohup node server.js >> logs/server.log 2>&1 &
 - **Auto-scored labs** — choice and free-text questions with hints, explanations, and partial credit
 - **SOC alert triage** — 219 alerts with a 5-step IR rubric engine that scores written responses
 - **Performance scoring (DPS 0–100)** — weighted across lab accuracy, alert quality, efficiency, coverage
-- **Achievements** — 25 badges with category-specific designs (earned/locked states, animations)
+- **Achievements** — 25 emoji badges with category-specific designs, shine animations, earned/locked states
 - **Artefacts page** — all 37 evidence files browsable with filter tabs and bulk download
 - **Capstone submission** — analysts submit written IR reports + files (PDF, Word, images); admins review and mark pass/fail with feedback
 - **Analyst profiles** — admins see per-analyst lab activity, stuck questions, alert history, DPS breakdown, and capstone submissions
 - **URL-based navigation** — refreshing any page stays exactly where you are (including inside labs and analyst profiles)
 - **Leaderboard** — real-time ranked by score
 - **Streaks** — daily login streaks with bonus XP
+
+---
+
+## Frontend
+
+Built with **vanilla HTML, CSS, and JavaScript** — no frameworks, no build step, no npm for the frontend.
+
+### CSS Component System (`public/css/components.css`)
+
+A shared stylesheet imported by both the analyst and admin dashboards:
+
+| Category | Classes | Purpose |
+|---|---|---|
+| Typography | `.text-xs` → `.text-2xl`, `.font-bold`, `.label`, `.label-sm` | Consistent text scale |
+| Layout | `.row`, `.row-between`, `.flex`, `.col-gap-*`, `.gap-*` | Flex/grid helpers |
+| Colour | `.text-blue/green/red/yellow/dim/muted` | Semantic colour tokens |
+| Spacing | `.mb-*`, `.mt-*`, `.p-*` | Margin/padding scale |
+| Badges | `.badge`, `.badge-blue/green/red/…`, `.status-badge`, `.type-badge` | Pill labels |
+| Components | `.panel`, `.card-plain`, `.list-row`, `.dl-link`, `.artefact-pill` | UI blocks |
+| Tables | `.data-tbl`, `.th-left`, `.th-center`, `.td`, `.td-mono` | Table styles |
+| Forms | `.form-input`, `.form-select` | Input fields with focus ring |
+| States | `.state-empty`, `.state-error`, `.skeleton` | Loading/empty/error |
+| Animation | `.anim-fade-up`, `.anim-scale-in`, `.stagger` | Entrance animations |
+| Performance | `contain: layout style`, `will-change`, `content-visibility: hidden` | Rendering hints |
+
+Inline styles reduced by **44%** since the CSS system was introduced (311 → 210 analyst, 328 → 177 admin). Remaining inline styles are either JS-toggled `display:none`, dynamic runtime values (`${pct}%`), or truly unique one-off dimensions.
 
 ---
 
