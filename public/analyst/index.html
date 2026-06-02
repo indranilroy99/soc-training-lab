@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/components.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -788,7 +789,7 @@ input, textarea, select { font-family: var(--font); }
           <button class="filter-tab" data-cat="Network Security Monitoring">NSM</button>
           <button class="filter-tab" data-cat="Additional Labs">Real-World CVEs</button>
         </div>
-        <div class="labs-grid" id="labs-grid"><div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div>Loading labs...</div></div>
+        <div class="labs-grid stagger" id="labs-grid"><div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div>Loading labs...</div></div>
       </div>
 
       <!-- ARTEFACTS -->
@@ -1762,7 +1763,7 @@ const Pages = {
       // Locked graduation lab
       if (l.locked) {
         const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
-        return `<div class="lab-card graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
+        return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
           <div style="position:absolute;top:0;left:0;right:0;background:var(--purple);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
           <div style="padding:14px">
             <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">${escapeHtml(l.title)}</div>
@@ -1779,7 +1780,7 @@ const Pages = {
       const btnText = l.status === 'completed' ? 'Review' : l.status === 'in_progress' ? 'Continue' : 'Start Lab';
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
       const isGrad = l.slug === 'graduation-capstone';
-      return `<div class="lab-card ${l.status === 'completed' ? 'completed' : ''} ${isGrad ? 'graduation' : ''}" style="${isGrad ? 'padding-top:18px;position:relative' : ''}" onclick="App.openLab('${l.slug}')">
+      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''} ${isGrad ? 'graduation' : ''}" style="${isGrad ? 'padding-top:18px;position:relative' : ''}" onclick="App.openLab('${l.slug}')">
         ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--purple);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
         <div class="lab-card-top">
           <div class="lab-card-badges">
@@ -1912,7 +1913,7 @@ const Pages = {
     grid.innerHTML = cat.map((a,i) => {
       const url = `/evidence/${a.type}/${a.filename}`;
       const sel = Pages._artefactSelected.has(a.filename);
-      return `<div class="artefact-card ${sel?'selected':''}" data-filename="${escapeHtml(a.filename)}" data-type="${a.type}" style="background:var(--card);border:1px solid ${sel?'var(--blue)':'var(--border)'};border-radius:8px;padding:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s;position:relative" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)">
+      return `<div class="artefact-card" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)">
         <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
           <div style="font-size:24px;flex-shrink:0;margin-top:2px">${extIcon(a.filename)}</div>
           <div style="flex:1;min-width:0">

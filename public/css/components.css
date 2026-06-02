@@ -1,0 +1,669 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIAAS-SEC  —  Shared Component Library
+   Imported by: /analyst/index.html  and  /admin/index.html
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Typography Scale ──────────────────────────────────────────────────────── */
+.text-2xs   { font-size: 9px;   }
+.text-xs    { font-size: 10px;  }
+.text-sm    { font-size: 11px;  }
+.text-base  { font-size: 12px;  }
+.text-md    { font-size: 13px;  }
+.text-lg    { font-size: 14px;  }
+.text-xl    { font-size: 16px;  }
+.text-2xl   { font-size: 18px;  }
+.text-3xl   { font-size: 22px;  }
+
+.font-normal  { font-weight: 400; }
+.font-medium  { font-weight: 500; }
+.font-semibold{ font-weight: 600; }
+.font-bold    { font-weight: 700; }
+.font-black   { font-weight: 800; }
+.font-mono    { font-family: var(--mono); }
+
+/* Uppercase section labels — the "CATEGORY" / "DIFFICULTY" headers */
+.label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--dim);
+  display: block;
+}
+.label-sm {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+}
+
+/* ── Colour Utilities ──────────────────────────────────────────────────────── */
+.text-blue    { color: var(--blue);   }
+.text-green   { color: var(--green);  }
+.text-red     { color: var(--red);    }
+.text-yellow  { color: var(--yellow); }
+.text-orange  { color: var(--orange); }
+.text-muted   { color: var(--muted);  }
+.text-dim     { color: var(--dim);    }
+.text-text    { color: var(--text);   }
+
+/* ── Flex Utilities ─────────────────────────────────────────────────────────  */
+.flex         { display: flex; }
+.flex-col     { display: flex; flex-direction: column; }
+.flex-wrap    { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.items-start  { align-items: flex-start; }
+.items-end    { align-items: flex-end; }
+.justify-between { justify-content: space-between; }
+.justify-center  { justify-content: center; }
+.justify-end     { justify-content: flex-end; }
+.flex-1       { flex: 1; }
+.flex-shrink-0{ flex-shrink: 0; }
+.min-w-0      { min-width: 0; }
+
+.row          { display: flex; align-items: center; }
+.row-between  { display: flex; align-items: center; justify-content: space-between; }
+.row-end      { display: flex; align-items: center; justify-content: flex-end; }
+
+.gap-1  { gap: 4px;  }
+.gap-2  { gap: 6px;  }
+.gap-3  { gap: 8px;  }
+.gap-4  { gap: 10px; }
+.gap-5  { gap: 12px; }
+.gap-6  { gap: 16px; }
+
+/* ── Spacing Utilities ──────────────────────────────────────────────────────  */
+.mb-1 { margin-bottom: 4px;  }
+.mb-2 { margin-bottom: 6px;  }
+.mb-3 { margin-bottom: 8px;  }
+.mb-4 { margin-bottom: 10px; }
+.mb-5 { margin-bottom: 14px; }
+.mb-6 { margin-bottom: 16px; }
+.mb-8 { margin-bottom: 20px; }
+
+.mt-1 { margin-top: 4px;  }
+.mt-2 { margin-top: 8px;  }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 20px; }
+.mt-8 { margin-top: 28px; }
+
+.p-2  { padding: 6px;    }
+.p-3  { padding: 10px;   }
+.p-4  { padding: 12px;   }
+.p-5  { padding: 14px;   }
+.p-6  { padding: 16px;   }
+
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Badge Components ───────────────────────────────────────────────────────
+   Usage: <span class="badge badge-blue">Phishing</span>
+   ─────────────────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge-blue   { color: var(--blue);   background: rgba(59,130,246,.1);   border-color: rgba(59,130,246,.25);  }
+.badge-green  { color: var(--green);  background: rgba(34,197,94,.1);    border-color: rgba(34,197,94,.25);   }
+.badge-red    { color: var(--red);    background: rgba(239,68,68,.1);    border-color: rgba(239,68,68,.25);   }
+.badge-yellow { color: var(--yellow); background: rgba(234,179,8,.1);    border-color: rgba(234,179,8,.25);   }
+.badge-orange { color: var(--orange); background: rgba(249,115,22,.1);   border-color: rgba(249,115,22,.25);  }
+.badge-dim    { color: var(--muted);  background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+.badge-solid-blue   { color: #fff; background: var(--blue);   }
+.badge-solid-green  { color: #fff; background: var(--green);  }
+.badge-solid-red    { color: #fff; background: var(--red);    }
+.badge-solid-yellow { color: #000; background: var(--yellow); }
+.badge-solid-orange { color: #fff; background: var(--orange); }
+.badge-lg { font-size: 11px; padding: 3px 10px; border-radius: 4px; }
+
+/* Status badges — for submission status, lab status, etc. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #fff;
+}
+.status-submitted { background: #3B82F6; }
+.status-reviewed  { background: #F59E0B; }
+.status-passed    { background: #10B981; }
+.status-failed    { background: #EF4444; }
+.status-completed { background: #10B981; }
+.status-in_progress { background: #3B82F6; }
+.status-not_started { background: rgba(255,255,255,.1); color: var(--muted); }
+
+/* ── Panel / Section ────────────────────────────────────────────────────────
+   A bordered content section with optional header
+   ─────────────────────────────────────────────────────────────────────────── */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.panel + .panel { margin-top: 12px; }
+
+.panel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--card2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  gap: 8px;
+}
+.panel-hdr .panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.panel-body { padding: 12px 14px; }
+
+/* Info panel — blue tinted, for hints and notices */
+.info-panel {
+  background: rgba(59,130,246,.06);
+  border: 1px solid rgba(59,130,246,.2);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.info-panel .info-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+/* Warning panel — amber tinted, for instructor feedback */
+.warn-panel {
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.25);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.warn-panel .warn-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #F59E0B;
+  margin-bottom: 4px;
+}
+
+/* ── Score / Stat Cells ─────────────────────────────────────────────────────
+   Used in profile cards and dashboards
+   ─────────────────────────────────────────────────────────────────────────── */
+.stat-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.stat-cell .stat-val {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.stat-cell .stat-val.blue  { color: var(--blue);  }
+.stat-cell .stat-val.green { color: var(--green); }
+.stat-cell .stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+}
+
+/* ── Progress Bar ─────────────────────────────────────────────────────────── */
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--blue);
+  transition: width 0.5s ease;
+}
+.progress-bar .fill.green  { background: var(--green);  }
+.progress-bar .fill.red    { background: var(--red);    }
+.progress-bar .fill.orange { background: var(--orange); }
+
+/* Tall version for pillar breakdowns */
+.progress-bar-lg {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-lg .fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Download Link ────────────────────────────────────────────────────────── */
+.dl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+  background: rgba(59,130,246,.1);
+  border: 1px solid rgba(59,130,246,.2);
+  padding: 3px 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.dl-link:hover {
+  background: rgba(59,130,246,.18);
+  border-color: rgba(59,130,246,.4);
+}
+
+/* Evidence file download pill — used inside lab question artefact panel */
+.artefact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--blue);
+  background: rgba(59,130,246,.08);
+  border: 1px solid rgba(59,130,246,.15);
+  padding: 4px 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.artefact-pill:hover { background: rgba(59,130,246,.16); }
+.artefact-pill .ext  { font-weight: 400; opacity: 0.6; }
+
+/* ── Artefact Card ──────────────────────────────────────────────────────────
+   Used on the Artefacts page grid
+   ─────────────────────────────────────────────────────────────────────────── */
+.artefact-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  position: relative;
+}
+.artefact-card:hover {
+  border-color: rgba(59,130,246,.4);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.06);
+  transform: translateY(-1px);
+}
+.artefact-card.selected {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+.artefact-card .card-icon  { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.artefact-card .card-name  { font-weight: 600; font-size: 13px; margin-bottom: 3px; line-height: 1.3; }
+.artefact-card .card-file  { font-size: 11px; color: var(--dim); font-family: var(--mono); }
+.artefact-card .card-desc  { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+.artefact-card .card-footer{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.type-badge-phishing { color: #fff; background: #3B82F6; }
+.type-badge-network  { color: #fff; background: #10B981; }
+.type-badge-capstone { color: #000; background: #F59E0B; }
+.type-badge-malware  { color: #fff; background: #EF4444; }
+.type-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ── Capstone Submission Panel ─────────────────────────────────────────────── */
+.capstone-panel {
+  border: 2px solid var(--blue);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 32px;
+}
+.capstone-panel-hdr {
+  background: var(--blue);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.capstone-panel-hdr .title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+}
+.capstone-panel-body { padding: 16px; }
+
+.report-textarea {
+  width: 100%;
+  min-height: 280px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: var(--mono);
+  resize: vertical;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+  line-height: 1.6;
+}
+.report-textarea:focus {
+  outline: none;
+  border-color: rgba(59,130,246,.5);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.06);
+}
+
+/* ── Filter Tabs ─────────────────────────────────────────────────────────────
+   The horizontal tab rows above lab grids, artefacts, etc.
+   ─────────────────────────────────────────────────────────────────────────── */
+.filter-tab {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.filter-tab:hover:not(.active) {
+  color: var(--text);
+  background: rgba(255,255,255,.04);
+}
+.filter-tab.active {
+  color: var(--blue);
+  background: rgba(59,130,246,.1);
+  border-color: rgba(59,130,246,.25);
+  font-weight: 600;
+}
+
+/* ── Table Base ──────────────────────────────────────────────────────────────
+   Shared table styles for data tables in both pages
+   ─────────────────────────────────────────────────────────────────────────── */
+.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.data-tbl thead tr { border-bottom: 1px solid var(--border); }
+.data-tbl thead th {
+  padding: 9px 14px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--dim);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-tbl thead th.tc { text-align: center; }
+.data-tbl thead th.tr { text-align: right; }
+.data-tbl tbody tr {
+  border-bottom: 1px solid rgba(30,33,40,.5);
+  transition: background 0.1s;
+}
+.data-tbl tbody tr:hover { background: rgba(255,255,255,.02); }
+.data-tbl tbody td { padding: 10px 14px; color: var(--muted); vertical-align: middle; }
+.data-tbl tbody td.bold { font-weight: 600; color: var(--text); }
+.data-tbl tbody td.mono { font-family: var(--mono); color: var(--text); }
+.data-tbl tbody td.tc   { text-align: center; }
+.data-tbl tbody td.blue { color: var(--blue); font-family: var(--mono); font-weight: 700; }
+
+/* ── Empty / Error / Loading States ─────────────────────────────────────────
+   Reusable wrappers for empty content areas
+   ─────────────────────────────────────────────────────────────────────────── */
+.state-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+.state-empty .state-icon { font-size: 28px; opacity: 0.5; }
+.state-empty .state-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.state-empty .state-sub   { font-size: 12px; color: var(--dim); }
+
+.state-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.2);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--red);
+}
+
+/* ── Skeleton Loader ────────────────────────────────────────────────────────
+   For loading states that match the content shape
+   ─────────────────────────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, rgba(255,255,255,.04) 50%, var(--border) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 3px;
+}
+.skeleton-text  { height: 12px; width: 60%; }
+.skeleton-title { height: 16px; width: 40%; }
+.skeleton-row   { height: 40px; width: 100%; margin-bottom: 4px; }
+
+/* ── Animations ──────────────────────────────────────────────────────────────
+   Subtle entrance animations for content that loads asynchronously
+   ─────────────────────────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(.97); }
+  to   { opacity: 1; transform: scale(1);   }
+}
+
+.anim-fade-up   { animation: fadeUp   0.22s ease forwards; }
+.anim-fade-in   { animation: fadeIn   0.18s ease forwards; }
+.anim-scale-in  { animation: scaleIn  0.18s ease forwards; }
+
+/* Staggered children — add to a parent to stagger child animations */
+.stagger > *:nth-child(1)  { animation-delay: 0ms;   }
+.stagger > *:nth-child(2)  { animation-delay: 40ms;  }
+.stagger > *:nth-child(3)  { animation-delay: 80ms;  }
+.stagger > *:nth-child(4)  { animation-delay: 120ms; }
+.stagger > *:nth-child(5)  { animation-delay: 160ms; }
+.stagger > *:nth-child(6)  { animation-delay: 200ms; }
+.stagger > *:nth-child(7)  { animation-delay: 240ms; }
+.stagger > *:nth-child(8)  { animation-delay: 280ms; }
+
+/* ── Button Improvements ────────────────────────────────────────────────────
+   Transitions for all .btn elements
+   ─────────────────────────────────────────────────────────────────────────── */
+.btn { transition: opacity 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Micro-interactions ──────────────────────────────────────────────────────
+   Hover effects for interactive cards and rows
+   ─────────────────────────────────────────────────────────────────────────── */
+.hover-lift {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+
+.hover-highlight {
+  transition: background 0.12s;
+}
+.hover-highlight:hover {
+  background: rgba(255,255,255,.03) !important;
+}
+
+/* Clickable row cursor */
+.row-clickable { cursor: pointer; }
+.row-clickable:hover td { color: var(--text) !important; }
+
+/* ── Score Display ───────────────────────────────────────────────────────────
+   The big DPS number in the profile and report card
+   ─────────────────────────────────────────────────────────────────────────── */
+.score-big {
+  font-family: var(--mono);
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--blue);
+  line-height: 1;
+}
+.score-medium {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1;
+}
+.score-denom {
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+/* ── Pillar Bar ──────────────────────────────────────────────────────────────
+   Performance pillar breakdown row
+   ─────────────────────────────────────────────────────────────────────────── */
+.pillar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.pillar-row:last-child { margin-bottom: 0; }
+.pillar-row .pillar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+.pillar-row .pillar-label { color: var(--dim); }
+.pillar-row .pillar-score { font-family: var(--mono); color: var(--text); font-weight: 600; }
+.pillar-row .pillar-weight { color: var(--dim); font-weight: 400; }
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────────
+   title= attribute tooltip — styled via CSS for all elements with data-tip
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1C1C1C;
+  color: var(--text);
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  border: 1px solid var(--border);
+  z-index: 1000;
+}
+[data-tip]:hover::after { opacity: 1; }
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────────
+   Consistent thin scrollbar for both pages
+   ─────────────────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+/* ── Capstone Admin Review ───────────────────────────────────────────────────
+   Submission card in admin analyst profile → Capstone Reports tab
+   ─────────────────────────────────────────────────────────────────────────── */
+.submission-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  animation: fadeUp 0.2s ease forwards;
+}
+.submission-card-hdr {
+  background: var(--card2);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.submission-card-body { padding: 12px 14px; }
+.report-text-preview {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--text);
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  line-height: 1.5;
+}
+
+/* ── Dark focus ring ─────────────────────────────────────────────────────────
+   Accessible focus indicator that works on dark backgrounds
+   ─────────────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(59,130,246,.6);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

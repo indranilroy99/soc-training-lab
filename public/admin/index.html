@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/components.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -1366,8 +1367,7 @@ const Pages = {
       }
       const bar = (pct, color) => `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
       
-      wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
-        <thead><tr style="border-bottom:1px solid var(--border)">
+      wrap.innerHTML = `<table class="data-tbl"><thead><tr>
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Rank</th>
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Analyst</th>
           <th style="padding:9px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Score</th>
@@ -1588,8 +1588,7 @@ const Pages = {
         if (!stuck.length) {
           stuckEl.innerHTML = '<div style="padding:20px;color:var(--dim);font-size:13px;text-align:center">No stuck questions — great work.</div>';
         } else {
-          stuckEl.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
-            <thead><tr style="border-bottom:1px solid var(--border)">
+          stuckEl.innerHTML = `<table class="data-tbl"><thead><tr>
               <th style="padding:8px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Lab</th>
               <th style="padding:8px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Category</th>
               <th style="padding:8px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Question</th>
@@ -1682,8 +1681,7 @@ const Pages = {
               <span style="color:var(--red)">Wrong: <strong>${hist.length-correct}</strong></span>
               <span>Accuracy: <strong>${hist.length > 0 ? Math.round(correct/hist.length*100) : 0}%</strong></span>
             </div>
-            <table style="width:100%;border-collapse:collapse;font-size:12.5px">
-              <thead><tr style="border-bottom:1px solid var(--border)">
+            <table class="data-tbl"><thead><tr>
                 <th style="padding:8px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Alert</th>
                 <th style="padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Sev</th>
                 <th style="padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Classification</th>
