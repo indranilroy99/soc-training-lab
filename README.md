@@ -9,21 +9,41 @@ A self-hosted SOC analyst training platform for classroom deployment.
 
 ## Install
 
-**One-liner:**
+### Ubuntu 24.04 LTS — one-liner (recommended)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
 ```
 
-Detects your OS (Ubuntu, Debian, RHEL, macOS), installs Node.js if needed, clones the repo to `/var/www/diaas-sec`, seeds the database, configures an Apache reverse proxy, and registers a systemd/launchd service so it starts automatically on boot.
+Tested on **Ubuntu 24.04 LTS** and **Ubuntu 22.04 LTS**. The installer automatically installs every dependency:
 
-**Or manually:**
+| Dependency | Purpose |
+|---|---|
+| Node.js 22 LTS | Runtime (via NodeSource) |
+| `build-essential` | Compile native modules (better-sqlite3) |
+| `python3` | Required by node-gyp (native module compiler) |
+| `libsqlite3-dev` | SQLite development headers |
+| `git`, `curl`, `ca-certificates` | Core tools |
+| Apache2 | Reverse proxy (serves on port 80) |
+| systemd service | Auto-starts on boot |
+
+After install: clones repo to `/var/www/diaas-sec`, seeds the database, configures Apache reverse proxy on port 80, and registers a systemd service.
+
+### Already installed? Check for missing deps
+
+```bash
+bash /var/www/diaas-sec/check-deps.sh
+```
+
+Checks all dependencies, shows what is missing, and offers to auto-fix.
+
+### Manual install
 
 ```bash
 git clone https://github.com/indranilroy99/soc-training-lab ~/diaas-sec
 cd ~/diaas-sec
 npm install
-mkdir -p logs
+mkdir -p logs uploads/capstone
 node database/seed.js
 nohup node server.js >> logs/server.log 2>&1 &
 ```
@@ -41,20 +61,29 @@ Analysts are created only through the admin panel or CSV import — the seed nev
 
 | | |
 |---|---|
-| Node.js | 18 or higher |
-| OS | Ubuntu 20.04+, Debian 11+, macOS 12+ |
-| RAM | 512 MB minimum |
-| Disk | 500 MB (includes evidence files) |
+| Node.js | 22 LTS (auto-installed by `install.sh`) |
+| OS | **Ubuntu 24.04 LTS** (primary) · Ubuntu 22.04 LTS · Debian 11/12 · macOS 12+ |
+| RAM | 512 MB minimum, 1 GB recommended |
+| Disk | 500 MB (code + database + evidence files) |
+
+> The one-liner installer handles all system dependencies automatically — `build-essential`, `python3`, `libsqlite3-dev`, `curl`, `git`, Apache, and Node.js 22. Run on a fresh Ubuntu 24.04 LTS machine and it will work end to end.
 
 ---
 
 ## Update
 
 ```bash
-cd ~/diaas-sec
+cd /var/www/diaas-sec
 git pull origin main
 npm install
+mkdir -p logs uploads/capstone
 node database/seed.js
+sudo systemctl restart diaas-sec
+```
+
+If not using systemd:
+
+```bash
 pkill -f "node server.js"; sleep 1
 nohup node server.js >> logs/server.log 2>&1 &
 ```

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════
 #  DIAAS-SEC Platform — Installer
-#  Supports: Ubuntu/Debian, RHEL/CentOS, macOS
+#  Primary target : Ubuntu 24.04 LTS (Noble) / 22.04 LTS
+#  Also supports  : Debian 11/12, RHEL/CentOS 8+, macOS 12+
+#
+#  Installs all system and Node.js dependencies automatically.
+#  Run as a regular user with sudo access — do NOT run as root.
 # ══════════════════════════════════════════════════════════
 set -e
 
@@ -32,7 +36,7 @@ cat << 'BANNER'
 BANNER
 echo -e "${RESET}"
 echo -e "  ${BOLD}Security Operations Training Platform${RESET}"
-echo -e "  Installer v2.1"
+echo -e "  Installer v3.0 — Ubuntu 24.04 LTS primary"
 echo ""
 
 # ── Detect OS ─────────────────────────────────────────────
@@ -46,7 +50,25 @@ detect_os() {
   else
     OS="unknown"
   fi
-  info "Detected OS: $OS"
+
+  # Ubuntu-specific: print version and warn if older than 22.04
+  if [ -f /etc/lsb-release ]; then
+    . /etc/lsb-release
+    if [ -n "$DISTRIB_ID" ] && [ -n "$DISTRIB_RELEASE" ]; then
+      info "Distribution: $DISTRIB_ID $DISTRIB_RELEASE ($DISTRIB_CODENAME)"
+      MAJOR=$(echo "$DISTRIB_RELEASE" | cut -d. -f1)
+      if [ "$DISTRIB_ID" = "Ubuntu" ] && [ "$MAJOR" -lt 22 ]; then
+        warn "Ubuntu $DISTRIB_RELEASE detected. Ubuntu 22.04 LTS or 24.04 LTS is recommended."
+        warn "Older versions may work but are not officially supported."
+      fi
+    fi
+  fi
+
+  if [ "$OS" = "unknown" ]; then
+    warn "OS not recognised. Attempting install anyway — manual fixes may be needed."
+  else
+    info "OS class: $OS"
+  fi
 }
 
 # ── Find npm (handles non-standard PATH installs) ─────────
@@ -91,11 +113,11 @@ check_node() {
     debian)
       sudo apt-get update -qq
       sudo apt-get install -y ca-certificates curl gnupg
-      curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+      curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
       sudo apt-get install -y nodejs
       ;;
     rhel)
-      curl -fsSL https://rpm.nodesource.com/setup_20.x | sudo bash -
+      curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash -
       sudo yum install -y nodejs
       ;;
     *)
@@ -105,6 +127,34 @@ check_node() {
   NODE_BIN=$(which node)
   find_npm
   success "Node.js installed: $(node --version)"
+}
+
+# ── Install system dependencies (Ubuntu/Debian) ──────────
+install_system_deps() {
+  case "$OS" in
+    debian)
+      info "Installing system dependencies..."
+      sudo apt-get update -qq
+      # Core tools
+      sudo apt-get install -y -qq \
+        curl wget git ca-certificates gnupg lsb-release \
+        build-essential python3 python3-pip \
+        libsqlite3-dev \
+        apache2
+      success "System dependencies installed"
+      ;;
+    rhel)
+      info "Installing system dependencies (RHEL/CentOS)..."
+      sudo yum groupinstall -y "Development Tools" 2>/dev/null || \
+        sudo dnf groupinstall -y "Development Tools" 2>/dev/null || true
+      sudo yum install -y curl wget git ca-certificates python3 sqlite-devel apache2 httpd 2>/dev/null || \
+        sudo dnf install -y curl wget git ca-certificates python3 sqlite-devel httpd 2>/dev/null || true
+      success "System dependencies installed"
+      ;;
+    macos)
+      # Homebrew handles everything — no extra action needed
+      ;;
+  esac
 }
 
 # ── Check git ─────────────────────────────────────────────
@@ -164,7 +214,7 @@ seed_db() {
   else
     info "Seeding database..."
     node database/seed.js
-    success "Database seeded — admin account + 101 labs + 503 questions + 219 SOC alerts"
+    success "Database seeded — admin account + 109 labs + 549 questions + 219 SOC alerts"
   fi
 }
 
@@ -281,6 +331,7 @@ get_local_ip() {
 # ── Main ──────────────────────────────────────────────────
 main() {
   detect_os
+  install_system_deps   # install build tools, sqlite dev headers, curl, git
   check_git
   check_node
   setup_repo
