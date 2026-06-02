@@ -28,6 +28,8 @@ const MIME = {
   '.woff2':'font/woff2', '.woff':'font/woff', '.webp':'image/webp',
   '.eml':'message/rfc822', '.pcap':'application/vnd.tcpdump.pcap',
   '.log':'text/plain', '.txt':'text/plain',
+  '.exe':'application/octet-stream', '.xlsm':'application/vnd.ms-excel.sheet.macroenabled.12',
+  '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
 function serveFile(res, filePath) {

@@ -806,6 +806,7 @@ input, textarea, select { font-family: var(--font); }
             <button class="filter-tab" data-atype="phishing" onclick="Pages.filterArtefacts('phishing',this)">📧 Phishing</button>
             <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">🔬 Network</button>
             <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">🏆 Capstone</button>
+            <button class="filter-tab" data-atype="malware" onclick="Pages.filterArtefacts('malware',this)">⚠️ Malware</button>
           </div>
           <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
             <span id="artefact-sel-count" style="font-size:12px;color:var(--dim)">0 selected</span>
@@ -1802,7 +1803,7 @@ const Pages = {
 
   renderEvidenceFiles(lab) {
     if (!lab.evidence_files || !lab.evidence_files.length) return '';
-    const extIcons = { eml:'📧', pcap:'🔬', json:'📋', log:'📄', txt:'📄', pcapng:'🔬' };
+    const extIcons = { eml:'📧', pcap:'🔬', json:'📋', log:'📄', txt:'📄', pcapng:'🔬', exe:'⚠️', docx:'📄', xlsm:'📊', pdf:'📕' };
     const extLabels = { eml:'Email File', pcap:'Network Capture', json:'JSON Log', log:'Log File', txt:'Text Log', pcapng:'Network Capture' };
     const items = lab.evidence_files.map(ef => {
       const ext   = (ef.filename||'').split('.').pop().toLowerCase();
@@ -1870,6 +1871,12 @@ const Pages = {
     {type:'network',  filename:'c2-beacon-2021.pcap',         label:'C2 Beaconing PCAP (2021)',         lab:'ev-network-c2-beacon',            desc:'3,679 pkts. C2 to 103.232.55.148, URI /service/. Mixed legit.'},
     {type:'network',  filename:'api-c2-2024.pcap',            label:'API-Based C2 PCAP (2024)',         lab:'ev-network-api-c2',               desc:'9,902 pkts. C2 85.239.53.219. Task polling. Telegram. ipify.'},
     {type:'network',  filename:'domain-compromise-2023.pcap', label:'Domain Compromise PCAP (2023)',    lab:'ev-network-domain-compromise',    desc:'55,207 pkts. work4us.org AD. 86607.dat staging. 31MB.'},
+    // Malware Samples
+    {type:'malware',  filename:'screensaver-malware.exe',      label:'Screensaver Malware — PE32 .NET Sample',   lab:'ev-malware-pe-static',   desc:'Real PE32 .NET malware disguised as .scr file. Static analysis only.'},
+    {type:'malware',  filename:'bank-payment-maldoc.docx',     label:'Bank Payment Advice — Word MalDoc',        lab:'ev-malware-maldoc-word', desc:'BEC-pretexted Word document. No macros (.docx format). Inspect XML.'},
+    {type:'malware',  filename:'suspicious-pdf-link.pdf',      label:'Suspicious PDF — Embedded URI',            lab:'ev-malware-pdf-uri',     desc:'PDF with full-page clickable redirect to afarm.net/uxz1b.'},
+    {type:'malware',  filename:'pdf-vba-eicar-dropper.pdf',    label:'PDF VBA Dropper — EICAR Test (Safe)',      lab:'ev-malware-pdf-dropper', desc:'OpenAction JS drops eicar-dropper.doc. Safe Didier Stevens sample.'},
+    {type:'malware',  filename:'macro-excel-maldoc.xlsm',      label:'Macro-Enabled Excel — VBA Maldoc',         lab:'ev-malware-xlsm',        desc:'Contains xl/vbaProject.bin. xlsm format. Analyse with olevba.'},
     // Capstone
     {type:'capstone', filename:'nightfall-phishing.eml',       label:'Nightfall — Initial Phishing Email',   lab:'graduation-capstone', desc:'Microsoft spoof targeting emily.watson@fincorp.local.'},
     {type:'capstone', filename:'nightfall-windows-events.json',label:'Nightfall — Windows Event Log',        lab:'graduation-capstone', desc:'PowerShell dropper, sched task, LSASS, new admin account.'},
@@ -1895,7 +1902,7 @@ const Pages = {
     const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
     const extIcon = f => { const e=f.split('.').pop().toLowerCase(); return {eml:'📧',pcap:'🔬',json:'📋',txt:'📄',log:'📄'}[e]||'📁'; };
     const extLabel= f => { const e=f.split('.').pop().toLowerCase(); return {eml:'Email File (.eml)',pcap:'Network Capture (.pcap)',json:'JSON Log (.json)',txt:'Text Log (.txt)'}[e]||f; };
-    const typeBadgeColor = {phishing:'#3B82F6',network:'#10B981',capstone:'#F59E0B'};
+    const typeBadgeColor = {phishing:'#3B82F6',network:'#10B981',capstone:'#F59E0B',malware:'#EF4444'};
     grid.innerHTML = cat.map((a,i) => {
       const url = `/evidence/${a.type}/${a.filename}`;
       const sel = Pages._artefactSelected.has(a.filename);
