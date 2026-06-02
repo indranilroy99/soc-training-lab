@@ -11,6 +11,33 @@ const db = new DB(DB_PATH);
 db.pragma('journal_mode = WAL');
 db.exec(fs.readFileSync(SCHEMA_PATH, 'utf8'));
 
+// ── Run all column migrations before seeding (idempotent) ─────────────────
+const migrations = [
+  [`ALTER TABLE labs ADD COLUMN is_visible INTEGER DEFAULT 1`,             'labs.is_visible'],
+  [`ALTER TABLE labs ADD COLUMN evidence TEXT`,                             'labs.evidence'],
+  [`ALTER TABLE labs ADD COLUMN lab_id TEXT`,                              'labs.lab_id'],
+  [`ALTER TABLE labs ADD COLUMN session_tag TEXT`,                         'labs.session_tag'],
+  [`ALTER TABLE labs ADD COLUMN evidence_files TEXT`,                      'labs.evidence_files'],
+  [`ALTER TABLE labs ADD COLUMN tools TEXT`,                               'labs.tools'],
+  [`ALTER TABLE questions ADD COLUMN alert_ref TEXT`,                      'questions.alert_ref'],
+  [`ALTER TABLE questions ADD COLUMN hint_levels TEXT`,                    'questions.hint_levels'],
+  [`ALTER TABLE user_answers ADD COLUMN hints_used INTEGER DEFAULT 0`,     'user_answers.hints_used'],
+  [`ALTER TABLE users ADD COLUMN display_name TEXT`,                       'users.display_name'],
+  [`ALTER TABLE users ADD COLUMN institution TEXT`,                        'users.institution'],
+  [`ALTER TABLE users ADD COLUMN force_pw_change INTEGER DEFAULT 0`,       'users.force_pw_change'],
+  [`ALTER TABLE users ADD COLUMN session_tag TEXT`,                        'users.session_tag'],
+  [`ALTER TABLE users ADD COLUMN last_lab_slug TEXT`,                      'users.last_lab_slug'],
+  [`ALTER TABLE users ADD COLUMN last_question_id INTEGER`,                'users.last_question_id'],
+  [`ALTER TABLE users ADD COLUMN last_active_at TEXT`,                     'users.last_active_at'],
+  [`ALTER TABLE users ADD COLUMN profile_image TEXT`,                      'users.profile_image'],
+];
+for (const [sql] of migrations) {
+  try { db.exec(sql); } catch (e) {
+    if (!e.message.includes('duplicate column name')) throw e;
+  }
+}
+console.log('✓ Schema migrations applied');
+
 // Ensure escalations table exists (idempotent)
 db.exec(`
 CREATE TABLE IF NOT EXISTS escalations (
