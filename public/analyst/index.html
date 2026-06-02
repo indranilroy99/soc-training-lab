@@ -180,9 +180,9 @@ input, textarea, select { font-family: var(--font); }
 .lab-card.completed { border-left: 2px solid var(--blue); }
 .lab-card-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .lab-card-badges { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
-.lab-card-labid { font-size: 10.5px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; letter-spacing: 0.02em; }
+
 .lab-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
-.lab-card-session-tag { font-size: 11px; color: var(--dim); margin-bottom: 10px; }
+
 .lab-card-desc { font-size: 11.5px; color: var(--dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lab-card-bottom { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lab-progress { flex: 1; }
@@ -1314,15 +1314,19 @@ const App = {
 
     await App.loadLabs();
 
-    // Restore page: prefer URL hash (set by navigate() and persists through refresh),
-    // fall back to localStorage, then dashboard
-    const validPages = ['dashboard','soc','labs','leaderboard','profile','achievements'];
-    const hashPage   = location.hash ? location.hash.slice(1) : null;
-    const lastPage   = localStorage.getItem('diaas_last_page');
+    // Restore page: prefer URL hash (set by navigate() / openLab() and persists through refresh)
+    const validPages  = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
+    const hash        = location.hash ? location.hash.slice(1) : '';
+    const lastPage    = localStorage.getItem('diaas_last_page');
     const lastLabSlug = localStorage.getItem('diaas_last_lab_slug');
 
-    if (hashPage && validPages.includes(hashPage)) {
-      App.navigate(hashPage);
+    if (hash.startsWith('lab/')) {
+      // Refresh while inside a lab — restore that exact lab
+      const slugFromHash = hash.slice(4);
+      if (slugFromHash) { App.openLab(slugFromHash, true); return; }
+    }
+    if (hash && validPages.includes(hash)) {
+      App.navigate(hash);
     } else if (lastLabSlug && lastPage === 'lab-view') {
       App.openLab(lastLabSlug, true);
     } else if (lastPage && lastPage !== 'lab-view' && validPages.includes(lastPage)) {
@@ -1522,6 +1526,10 @@ const App = {
     // Save current page state (clear lab state when navigating away from lab)
     localStorage.setItem('diaas_last_page', page);
     localStorage.removeItem('diaas_last_lab_slug');
+    // Clear the lab hash so refresh doesn't re-open a lab after navigating away
+    if (window.location.hash.startsWith('#lab/')) {
+      history.replaceState({ page }, '', '#' + page);
+    }
 
     document.getElementById('lab-view').classList.remove('active');
     document.getElementById('topbar').style.display = '';       // restore main topbar
@@ -1554,6 +1562,11 @@ const App = {
     localStorage.setItem('diaas_last_page', 'lab-view');
     localStorage.setItem('diaas_last_lab_slug', slug);
     API.post('/api/me/position', { lab_slug: slug, question_id: 0 }).catch(() => {});
+
+    // Push lab URL into hash so browser refresh restores this exact lab
+    if (window.location.hash !== '#lab/' + slug) {
+      history.pushState({ page: 'lab-view', slug }, '', '#lab/' + slug);
+    }
 
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1767,9 +1780,7 @@ const Pages = {
             <span class="cat">${escapeHtml(l.category)}</span>
             ${l.status === 'completed' ? '<span style="margin-left:auto;font-size:10px;color:var(--blue);font-weight:700">✓ COMPLETED</span>' : ''}
           </div>
-          ${l.lab_id ? `<div class="lab-card-labid">[${escapeHtml(l.lab_id)}]</div>` : ''}
           <div class="lab-card-title">${escapeHtml(l.title)}</div>
-          ${l.session_tag ? `<div class="lab-card-session-tag">${escapeHtml(l.session_tag)}</div>` : ''}
           <div class="lab-card-desc">${escapeHtml(l.description)}</div>
         </div>
         <div class="lab-card-bottom">
