@@ -839,7 +839,7 @@ input, textarea, select { font-family: var(--font); }
       <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--dim)">STREAK</span>
       <div>
         <div style="font-size:16px;font-weight:700;color:#F97316;font-family:var(--mono);line-height:1" id="streak-count">0</div>
-        <div style="font-size:10px;color:var(--dim)">day streak</div>
+        <div class="text-xs text-dim">day streak</div>
       </div>
     </div>
     <!-- XP Bar -->
@@ -1093,13 +1093,13 @@ input, textarea, select { font-family: var(--font); }
                     <span style="color:var(--dim)">Total Score</span><span style="color:var(--green);font-family:var(--mono);font-weight:700" id="prof-score">0</span>
                   </div>
                   <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
-                    <span style="color:var(--dim)">Rank</span><span style="color:var(--text);font-weight:600" id="prof-rank">#–</span>
+                    <span style="color:var(--dim)">Rank</span><span class="text-text font-semibold" id="prof-rank">#–</span>
                   </div>
                   <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
-                    <span style="color:var(--dim)">Labs Completed</span><span style="color:var(--text);font-weight:600" id="prof-done">0</span>
+                    <span style="color:var(--dim)">Labs Completed</span><span class="text-text font-semibold" id="prof-done">0</span>
                   </div>
                   <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px">
-                    <span style="color:var(--dim)">Accuracy</span><span style="color:var(--text);font-weight:600" id="prof-acc">–</span>
+                    <span style="color:var(--dim)">Accuracy</span><span class="text-text font-semibold" id="prof-acc">–</span>
                   </div>
                 </div>
                 <!-- Performance Score -->
@@ -1122,11 +1122,11 @@ input, textarea, select { font-family: var(--font); }
                   <div id="prof-dps-content" style="display:none">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                       <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Performance Score</span>
-                      <span style="font-size:10px;color:var(--dim)">Weighted 0–100</span>
+                      <span class="text-xs text-dim">Weighted 0–100</span>
                     </div>
                     <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
                       <span style="font-size:32px;font-weight:700;font-family:var(--mono);color:var(--blue)" id="prof-dps">0</span>
-                      <span style="font-size:11px;color:var(--dim)">/100</span>
+                      <span class="text-sm text-dim">/100</span>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:5px" id="prof-dps-breakdown"></div>
                   </div>
@@ -1145,7 +1145,7 @@ input, textarea, select { font-family: var(--font); }
                 <div class="form-group">
                   <label class="form-label">New Password</label>
                   <input type="password" class="form-input" id="pw-new" placeholder="New password">
-                  <div style="font-size:11px;color:var(--dim);margin-top:4px">8+ chars · uppercase · lowercase · digit or special char</div>
+                  <div class="text-sm text-dim mt-1">8+ chars · uppercase · lowercase · digit or special char</div>
                 </div>
                 <div class="form-group">
                   <label class="form-label">Confirm New Password</label>
@@ -1188,7 +1188,7 @@ input, textarea, select { font-family: var(--font); }
             <div class="streak-best" id="ach-streak-best">Longest streak: 0 days</div>
           </div>
           <div style="margin-left:auto;text-align:right">
-            <div style="font-size:12px;color:var(--dim)">Keep it up — log in daily</div>
+            <div class="text-base text-dim">Keep it up — log in daily</div>
           </div>
         </div>
         <div class="ach-stats-row">
@@ -1232,13 +1232,13 @@ input, textarea, select { font-family: var(--font); }
             </div>
             <div class="lab-info-meta" id="lab-meta"></div>
             <div class="q-progress-row">
-              <div style="font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--dim)">Question Progress</div>
+              <div class="label-sm">Question Progress</div>
               <div class="q-dots" id="q-dots"></div>
             </div>
             <!-- Notes tab -->
             <div style="padding:10px 20px;border-top:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                <span style="font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--dim)">My Notes</span>
+                <span class="label-sm">My Notes</span>
                 <span class="notes-saved-status" id="notes-status"></span>
               </div>
               <textarea class="notes-textarea" id="lab-notes-input" placeholder="Type investigation notes here...&#10;&#10;• What you found&#10;• IOCs to remember&#10;• Steps taken&#10;&#10;Notes are saved automatically."></textarea>
@@ -1819,7 +1819,7 @@ const Pages = {
       return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="App.openLab('${l.slug}')">
         <div style="flex:1;min-width:0">
           <div style="font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(l.title)}</div>
-          <div style="font-size:11px;color:var(--dim)">${escapeHtml(l.category)} · ${escapeHtml(l.difficulty)}</div>
+          <div class="text-sm text-dim">${escapeHtml(l.category)} · ${escapeHtml(l.difficulty)}</div>
         </div>
         <div style="font-size:11.5px;font-weight:600;color:${statusColor};white-space:nowrap">${statusText}</div>
       </div>`;
@@ -2207,7 +2207,7 @@ const Pages = {
    What controls would prevent this attack from succeeding in future?">${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
           </div>
 
-          <div style="margin-bottom:16px">
+          <div class="mb-6">
             <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Supporting Files</label>
             <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Accepted: PDF, Word (.docx/.doc), TXT, Markdown, PNG, JPG, GIF, WebP — max 10MB per file, max 5 files</div>
             <input type="file" id="cs-file-input" multiple accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp"
@@ -2505,7 +2505,7 @@ const Pages = {
       </div>
       <div class="q-card-body">
         ${inputHtml}
-        <div style="margin-bottom:10px">
+        <div class="mb-4">
           <button class="q-hint-btn" onclick="Pages.requestHint('${slug}', ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
           <div class="q-hint-text ${hintsUsed > 0 ? 'visible' : ''}" id="q-hint-${q.id}">${hintsUsed > 0 ? escapeHtml(q.hint_plan?.[hintsUsed - 1] || '') : ''}</div>
         </div>
@@ -2522,7 +2522,7 @@ const Pages = {
         </div>` : ''}
         <div class="q-actions">
           ${done
-            ? `<span style="color:var(--blue);font-size:12.5px;font-weight:600">✓ Solved (+${q.pts_earned} pts)</span>`
+            ? `<span class="text-blue font-semibold">✓ Solved (+${q.pts_earned} pts)</span>`
             : `<button class="btn btn-green btn-sm" onclick="Pages.submitAnswer('${slug}', ${q.id}, '${q.answer_type}')" ${locked ? 'disabled' : ''}>Submit Answer</button>
                <span class="q-attempts">${hintsUsed > 0 ? `Hints used: ${hintsUsed}/3` : ''}</span>
                <span class="autosave-indicator" id="autosave-${q.id}" style="font-size:11px;color:var(--muted);margin-left:8px;font-style:italic"></span>`
@@ -2613,7 +2613,7 @@ const Pages = {
         const dot = document.getElementById('qdot-' + questionId);
         if (dot) dot.classList.add('done');
         const actEl = card ? card.querySelector('.q-actions') : null;
-        if (actEl) actEl.innerHTML = `<span style="color:var(--blue);font-size:12.5px;font-weight:600">✓ Solved (+${d.pts} pts)</span>`;
+        if (actEl) actEl.innerHTML = `<span class="text-blue font-semibold">✓ Solved (+${d.pts} pts)</span>`;
         const inp = document.getElementById('q-input-' + questionId);
         if (inp) inp.disabled = true;
         document.querySelectorAll(`#q-choices-${questionId} .q-choice`).forEach(el => { el.classList.add('correct'); el.style.pointerEvents = 'none'; });
@@ -2943,7 +2943,7 @@ const Pages = {
         }).join('');
         html += '</div>';
       }
-      document.getElementById('ach-content').innerHTML = html || '<div style="color:var(--dim);padding:40px;text-align:center">No achievements yet. Start completing labs!</div>';
+      document.getElementById('ach-content').innerHTML = html || '<div class="state-empty">No achievements yet. Start completing labs!</div>';
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div style="color:var(--red);padding:20px">Failed to load achievements.</div>'; }
   },
 
@@ -2951,7 +2951,7 @@ const Pages = {
     try {
       const paths = await API.get('/api/paths');
       if (!Array.isArray(paths) || paths.length === 0) {
-        document.getElementById('paths-content').innerHTML = '<div style="color:var(--dim);padding:40px;text-align:center">No learning paths available yet.</div>';
+        document.getElementById('paths-content').innerHTML = '<div class="state-empty">No learning paths available yet.</div>';
         return;
       }
       const diffIcon = { Beginner:'🟢', Intermediate:'🟡', Advanced:'🟠', Expert:'🔴' };
@@ -3220,7 +3220,7 @@ const SocDash = {
               <span id="alert-detail-status-badge" style="font-size:11.5px;font-weight:600;color:var(--muted);text-transform:capitalize">${escapeHtml(a.status||'open')}</span>
             </div>
             <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">${escapeHtml(a.title)}</div>
-            <div style="font-size:12px;color:var(--muted)">${escapeHtml(a.description||'')}</div>
+            <div class="text-base text-muted">${escapeHtml(a.description||'')}</div>
           </div>
           <button class="alert-detail-close" onclick="document.getElementById('alert-detail-overlay').remove()">✕</button>
         </div>
@@ -3248,7 +3248,7 @@ const SocDash = {
           <pre style="background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:11px;color:var(--muted);overflow-x:auto;white-space:pre-wrap;word-break:break-all">${escapeHtml(a.raw_log)}</pre>` : ''}
 
           ${iocs.length > 0 ? `<div class="alert-section-title">Indicators of Compromise</div>
-          <div style="margin-bottom:4px">${iocs.map(i => `<span class="ioc-tag">${escapeHtml(i)}</span>`).join('')}</div>` : ''}
+          <div class="mb-1">${iocs.map(i => `<span class="ioc-tag">${escapeHtml(i)}</span>`).join('')}</div>` : ''}
 
           ${timeline.length > 0 ? `<div class="alert-section-title">Timeline</div>
           <div class="alert-timeline">${timeline.map(e => `
@@ -4255,20 +4255,20 @@ window.irUpdateStatusBadge = function(newStatus) {
       <!-- First + Last name row -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
         <div>
-          <label style="font-size:11px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px">First Name <span style="color:var(--red)">*</span></label>
+          <label class="label mb-1">First Name <span style="color:var(--red)">*</span></label>
           <input type="text" id="fpw-first-name" placeholder="First name" autocomplete="given-name"
             style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
         </div>
         <div>
-          <label style="font-size:11px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px">Last Name <span style="color:var(--red)">*</span></label>
+          <label class="label mb-1">Last Name <span style="color:var(--red)">*</span></label>
           <input type="text" id="fpw-last-name" placeholder="Last name" autocomplete="family-name"
             style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
         </div>
       </div>
 
       <!-- Institution -->
-      <div style="margin-bottom:16px">
-        <label style="font-size:11px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px">Institution / Organisation <span style="color:var(--red)">*</span></label>
+      <div class="mb-6">
+        <label class="label mb-1">Institution / Organisation <span style="color:var(--red)">*</span></label>
         <input type="text" id="fpw-institution" placeholder="e.g. Acme Corp, University of..." autocomplete="organization"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       </div>
@@ -4278,13 +4278,13 @@ window.irUpdateStatusBadge = function(newStatus) {
 
       <!-- Password -->
       <div style="margin-bottom:12px">
-        <label style="font-size:11px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px">New Password <span style="color:var(--red)">*</span></label>
+        <label class="label mb-1">New Password <span style="color:var(--red)">*</span></label>
         <input type="password" id="fpw-new" placeholder="New password" autocomplete="new-password"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
-        <div style="font-size:11px;color:var(--dim);margin-top:4px">8+ chars · A-Z · a-z · digit or special char</div>
+        <div class="text-sm text-dim mt-1">8+ chars · A-Z · a-z · digit or special char</div>
       </div>
-      <div style="margin-bottom:16px">
-        <label style="font-size:11px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px">Confirm Password <span style="color:var(--red)">*</span></label>
+      <div class="mb-6">
+        <label class="label mb-1">Confirm Password <span style="color:var(--red)">*</span></label>
         <input type="password" id="fpw-confirm" placeholder="Repeat password" autocomplete="new-password"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       </div>

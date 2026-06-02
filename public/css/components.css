@@ -331,6 +331,7 @@
 .artefact-card .card-file  { font-size: 11px; color: var(--dim); font-family: var(--mono); }
 .artefact-card .card-desc  { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
 .artefact-card .card-footer{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.artefact-cb { width:16px; height:16px; accent-color:var(--blue); cursor:pointer; flex-shrink:0; }
 .type-badge-phishing { color: #fff; background: #3B82F6; }
 .type-badge-network  { color: #fff; background: #10B981; }
 .type-badge-capstone { color: #000; background: #F59E0B; }

@@ -492,24 +492,24 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:20px" id="perf-formula">
           <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:10px">DPS Scoring Formula Weights</div>
           <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
-            <div style="display:flex;align-items:center;gap:8px">
+            <div class="row gap-3">
               <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">40%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Lab Accuracy</div><div style="font-size:11px;color:var(--dim)">pts earned / pts possible</div></div>
+              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Lab Accuracy</div><div class="text-sm text-dim">pts earned / pts possible</div></div>
             </div>
             <div style="color:var(--border)">+</div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <div class="row gap-3">
               <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">30%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Alert Quality</div><div style="font-size:11px;color:var(--dim)">correct closures + IR depth</div></div>
+              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Alert Quality</div><div class="text-sm text-dim">correct closures + IR depth</div></div>
             </div>
             <div style="color:var(--border)">+</div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <div class="row gap-3">
               <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">20%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Efficiency</div><div style="font-size:11px;color:var(--dim)">no hints, no retries</div></div>
+              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Efficiency</div><div class="text-sm text-dim">no hints, no retries</div></div>
             </div>
             <div style="color:var(--border)">+</div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <div class="row gap-3">
               <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">10%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Coverage</div><div style="font-size:11px;color:var(--dim)">% of platform engaged</div></div>
+              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Coverage</div><div class="text-sm text-dim">% of platform engaged</div></div>
             </div>
             <div style="margin-left:auto;font-size:11px;color:var(--dim);font-style:italic">Student scores appear in the table below as analysts complete labs and close alerts</div>
           </div>
@@ -1250,7 +1250,7 @@ const Pages = {
           <td class="td-main" style="display:flex;align-items:center;gap:8px">
             <span style="width:8px;height:8px;border-radius:50%;background:${isOnline?'var(--green)':'var(--border)'};flex-shrink:0" title="${isOnline?'Online now':'Offline'}"></span>
             <span style="cursor:pointer;color:var(--blue)" onclick="Pages.showAnalyst(${u.id})">${escapeHtml(u.username)}</span>
-            ${u.display_name ? `<span style="font-size:11px;color:var(--dim)">(${escapeHtml(u.display_name)})</span>` : ''}
+            ${u.display_name ? `<span class="text-sm text-dim">(${escapeHtml(u.display_name)})</span>` : ''}
           </td>
           <td><span class="chip ${u.role==='admin'?'chip-orange':'chip-blue'}">${escapeHtml(u.role)}</span></td>
           <td><span class="chip ${u.is_active?'chip-blue':'chip-red'}">${u.is_active?'Active':'Disabled'}</span></td>
@@ -1477,12 +1477,12 @@ const Pages = {
         </div>
         <div style="padding:12px 14px">
           ${s.report_text ? `
-          <div style="margin-bottom:10px">
+          <div class="mb-4">
             <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Investigation Report</div>
             <div style="background:var(--card);border:1px solid var(--border);border-radius:4px;padding:10px;font-size:12px;color:var(--text);max-height:200px;overflow-y:auto;white-space:pre-wrap;font-family:var(--mono)">${escapeHtml(s.report_text)}</div>
           </div>` : ''}
           ${s.files && s.files.length ? `
-          <div style="margin-bottom:10px">
+          <div class="mb-4">
             <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Submitted Files</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               ${s.files.map(f => `
@@ -1625,7 +1625,7 @@ const Pages = {
         const notStarted = (d.lab_activity || []).filter(l => l.status === 'not_started');
         const renderLabSection = (labs, title) => {
           if (!labs.length) return '';
-          return `<div style="margin-bottom:16px">
+          return `<div class="mb-6">
             <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);padding:8px 14px;background:var(--bg);border-top:1px solid var(--border)">${title} (${labs.length})</div>
             ${labs.map(lab => {
               const statusColor = lab.status==='completed' ? 'var(--green)' : lab.status==='in_progress' ? 'var(--blue)' : 'var(--dim)';
@@ -1649,9 +1649,9 @@ const Pages = {
                   <span style="font-size:13px;font-weight:600;color:var(--text);flex:1">${escapeHtml(lab.title)}</span>
                   <span style="font-size:11.5px;color:var(--dim)">${escapeHtml(lab.category || '')}</span>
                   <span style="font-family:var(--mono);font-size:12px;color:var(--blue)">${lab.score_earned}/${lab.max_score} pts</span>
-                  <span style="font-size:11px;color:var(--dim)">${lab.questions_correct}/${lab.questions_total} questions</span>
-                  ${time !== '–' ? `<span style="font-size:11px;color:var(--dim)">${time}</span>` : ''}
-                  <span style="font-size:11px;color:var(--dim)">▼</span>
+                  <span class="text-sm text-dim">${lab.questions_correct}/${lab.questions_total} questions</span>
+                  ${time !== '–' ? `<span class="text-sm text-dim">${time}</span>` : ''}
+                  <span class="text-sm text-dim">▼</span>
                 </div>
                 <div style="display:none;overflow:hidden">
                   ${qRows ? `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
@@ -3550,7 +3550,7 @@ window.addEventListener('popstate', (e) => {
     <div class="rc-header">
       <div>
         <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px">Import Users from CSV</div>
-        <div style="font-size:12px;color:var(--dim)">Upload a CSV file to create multiple analyst accounts at once</div>
+        <div class="text-base text-dim">Upload a CSV file to create multiple analyst accounts at once</div>
       </div>
       <button class="btn btn-outline btn-sm" onclick="AdminCSV.closeImport()">Close</button>
     </div>
@@ -3577,7 +3577,7 @@ window.addEventListener('popstate', (e) => {
            ondrop="event.preventDefault();this.classList.remove('drag-over');AdminCSV.handleFile(event.dataTransfer.files[0])">
         <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none" onchange="AdminCSV.handleFile(this.files[0])">
         <div style="font-size:13px;color:var(--muted)">Drop CSV file here or click to browse</div>
-        <div style="font-size:11px;color:var(--dim);margin-top:4px">Max 200 users per import</div>
+        <div class="text-sm text-dim mt-1">Max 200 users per import</div>
       </div>
       <!-- Preview -->
       <div id="csv-preview" style="display:none">
@@ -3609,7 +3609,7 @@ window.addEventListener('popstate', (e) => {
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Batch Note (optional)</div>
       <input type="text" id="batch-note" placeholder="e.g. Batch 2 — June 2026" style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
     </div>
-    <div style="margin-bottom:16px">
+    <div class="mb-6">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Type RESET to confirm</div>
       <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(239,68,68,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
     </div>
