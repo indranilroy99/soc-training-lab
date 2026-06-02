@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#content { flex: 1; min-height: 0; height: 0; overflow-y: auto; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -538,7 +538,6 @@ input, textarea, select { font-family: var(--font); }
   align-items: center;
   gap: 8px;
 }
-.ach-section-hdr .hdr-icon { font-size: 14px; }
 
 /* Badge card */
 .ach-grid {
@@ -2927,7 +2926,7 @@ const Pages = {
         const items = byCategory[cat];
         if (!items || items.length === 0) continue;
         const earnedInCat = items.filter(i => i.earned).length;
-        html += `<div class="ach-section-hdr"><span class="hdr-icon">${meta.icon}</span>${escapeHtml(meta.label)}<span style="margin-left:auto;font-size:10px;color:var(--dim)">${earnedInCat}/${items.length}</span></div>`;
+        html += `<div class="ach-section-hdr">${escapeHtml(meta.label)}<span class="ml-auto text-xs text-dim">${earnedInCat}/${items.length}</span></div>`;
         html += `<div class="ach-grid anim-fade-up">`;
         html += items.map(a => {
           const icon = a.icon || '🏅';

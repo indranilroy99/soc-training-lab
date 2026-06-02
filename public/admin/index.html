@@ -94,7 +94,7 @@ input, select, textarea { font-family: var(--font); }
 .bc-cur { color: var(--text); font-weight: 600; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .admin-badge-label { font-size: 11px; color: var(--dim); }
-#content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#content { flex: 1; min-height: 0; height: 0; overflow-y: auto; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -1371,9 +1371,11 @@ const Pages = {
     if (!wrap) return;
     wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading performance data...</div>';
     try {
-      const rows = await API.get('/api/admin/performance/all');
-      if (!Array.isArray(rows) || rows.length === 0) {
-        wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No student data yet.</div></div>';
+      const raw = await API.get('/api/admin/performance/all');
+      // API returns array directly (unwrapped by _unwrap); handle both cases
+      const rows = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : []);
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="state-empty"><div class="state-icon">📊</div><div class="state-title">No student data yet</div><div class="state-sub">Performance data appears once analysts complete labs or close alerts.</div></div>';
         return;
       }
       const bar = (pct, color) => `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
@@ -1409,8 +1411,11 @@ const Pages = {
         </tbody>
       </table>`;
     } catch(e) {
-      console.error(e);
-      wrap.innerHTML = '<div class="text-red p-8">Failed to load performance data.</div>';
+      console.error('[Performance] Load error:', e);
+      wrap.innerHTML = `<div class="state-error" style="margin:20px">
+        ⚠ Could not load performance data — ${e.message || 'network error'}.
+        <button onclick="Pages.loadPerformance()" class="btn btn-outline btn-sm" style="margin-left:12px">Retry</button>
+      </div>`;
     }
   },
 
