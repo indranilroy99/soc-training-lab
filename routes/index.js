@@ -113,7 +113,7 @@ async function router(req, res) {
     const user = require('../middleware/auth').requireAuth(req, res);
     if (!user) return;
     const slug = url.replace('/api/me/drafts/', '');
-    const { db } = require('./db');
+    const { db } = require('../db');
     const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(slug);
     if (!lab) return jsonRes(res, 200, { ok: true, drafts: {} });
     const rows = db.prepare(
