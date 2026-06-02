@@ -66,8 +66,3 @@ Full documentation is in [`docs/`](docs/):
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Adding labs, questions, routes, and rubrics |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common errors and fixes |
 
----
-
-## License
-
-MIT
