@@ -688,7 +688,7 @@
 .filter-tab        { will-change: background, color; }
 
 /* Off-screen sections: skip rendering until visible */
-.page:not(.active) { content-visibility: hidden; }
+/* content-visibility removed — caused scroll suppression in some browsers */
 
 /* Smooth scroll for the content area */
 #content { scroll-behavior: smooth; }
