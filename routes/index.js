@@ -86,6 +86,20 @@ async function router(req, res) {
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
   if (method === 'GET'  && url === '/api/me/report')    return userRoutes.getMyReport(req, res);
+
+  // Capstone submission routes
+  const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
+  if (csMatch) {
+    const [,cSlug, cAction] = csMatch;
+    if (method === 'POST' && cAction === 'submit')     return capstoneRoutes.submitCapstone(req, res, cSlug);
+    if (method === 'GET'  && cAction === 'submission') return capstoneRoutes.getMySubmission(req, res, cSlug);
+  }
+  const adminSubMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/capstone-submissions$/);
+  if (method === 'GET'  && adminSubMatch) return capstoneRoutes.adminGetSubmissions(req, res, parseInt(adminSubMatch[1]));
+  const adminFileMatch = url.match(/^\/api\/admin\/capstone-files\/(\d+)\/download$/);
+  if (method === 'GET'  && adminFileMatch) return capstoneRoutes.adminDownloadFile(req, res, parseInt(adminFileMatch[1]));
+  const adminReviewMatch = url.match(/^\/api\/admin\/capstone-submissions\/(\d+)\/review$/);
+  if (method === 'PUT'  && adminReviewMatch) return capstoneRoutes.adminReviewSubmission(req, res, parseInt(adminReviewMatch[1]));
   if (method === 'GET'  && url === '/api/me/closures')   return userRoutes.getMyClosures(req, res);
   if (method === 'POST' && url === '/api/user/password') return userRoutes.changePassword(req, res);
   if (method === 'PUT'  && url === '/api/me/profile')       return userRoutes.updateProfile(req, res);

@@ -784,7 +784,6 @@ input, textarea, select { font-family: var(--font); }
           <button class="filter-tab" data-cat="Defense Evasion">Evasion</button>
           <button class="filter-tab" data-cat="Digital Forensics">Forensics</button>
           <button class="filter-tab" data-cat="Exfiltration">Exfil</button>
-          <button class="filter-tab" data-cat="Phishing Detection">Phishing</button>
           <button class="filter-tab" data-cat="Phishing Analysis">Phishing Analysis</button>
           <button class="filter-tab" data-cat="Network Security Monitoring">NSM</button>
           <button class="filter-tab" data-cat="Additional Labs">Real-World CVEs</button>
@@ -1586,6 +1585,11 @@ const App = {
       Pages.renderLabView(lab);
       // Init notes auto-save
       setTimeout(() => Notes.init(slug), 50);
+      // Load capstone submission if this is a capstone lab
+      const CAPSTONE_SLUGS = new Set(['lab-s2-20','lab-s3c-14','lab-s3c-15','lab-sp-22','graduation-capstone']);
+      if (CAPSTONE_SLUGS.has(slug)) {
+        Pages.renderCapstoneSubmission(slug);
+      }
     } catch(e) { toast('Failed to load lab', 'error'); }
   },
 
@@ -1981,6 +1985,120 @@ const Pages = {
       count++;
     });
     toast(`Downloading ${count} file${count!==1?'s':''}…`, 'success');
+  },
+
+  async renderCapstoneSubmission(slug) {
+    // Ensure container exists
+    let container = document.getElementById('capstone-submit-panel');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'capstone-submit-panel';
+      container.style.cssText = 'margin-top:32px';
+      const qPanel = document.getElementById('questions-panel');
+      if (qPanel && qPanel.parentNode) qPanel.parentNode.appendChild(container);
+    }
+
+    // Load existing submission
+    let existing = null;
+    try { const r = await API.get('/api/labs/' + slug + '/capstone/submission'); existing = r.submission; } catch {}
+
+    const statusColors = { submitted:'#3B82F6', reviewed:'#F59E0B', passed:'#10B981', failed:'#EF4444' };
+    const statusLabels = { submitted:'Submitted — Pending Review', reviewed:'Reviewed', passed:'✓ Passed', failed:'✗ Needs Revision' };
+
+    container.innerHTML = `
+      <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden">
+        <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
+          <span style="color:#fff;font-weight:700;font-size:14px;letter-spacing:.3px">📋 CAPSTONE REPORT SUBMISSION</span>
+          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#6B7280'};color:#fff">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
+        </div>
+        <div style="padding:16px">
+          <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
+            Write your incident investigation report below covering all 5 sections. Attach supporting files (screenshots, reports, notes) as PDF, Word, images, or text. Your instructor will review and mark your submission.
+          </p>
+
+          ${existing && existing.admin_notes ? `
+          <div style="background:rgba(245,158,11,.1);border:1px solid #F59E0B;border-radius:6px;padding:12px;margin-bottom:14px">
+            <div style="font-size:12px;font-weight:700;color:#F59E0B;margin-bottom:4px">Instructor Feedback</div>
+            <div style="font-size:13px;color:var(--text)">${escapeHtml(existing.admin_notes)}</div>
+          </div>` : ''}
+
+          <div style="margin-bottom:12px">
+            <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Investigation Report</label>
+            <textarea id="cs-report-text" style="width:100%;min-height:280px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:13px;color:var(--text);font-family:var(--mono);resize:vertical;box-sizing:border-box" placeholder="Structure your report:
+
+1. WHAT HAPPENED
+   Describe the incident — what was the attack type, when did it start, what systems were affected?
+
+2. HOW IT HAPPENED
+   Walk through the attack chain step by step. Reference the evidence files and MITRE ATT&CK techniques.
+
+3. IMPACT
+   What data, systems, or users were affected? Quantify where possible.
+
+4. CONTAINMENT ACTIONS
+   What immediate steps would you take to contain this incident?
+
+5. PREVENTION / LESSONS LEARNED
+   What controls would prevent this attack from succeeding in future?">${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
+          </div>
+
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Supporting Files</label>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Accepted: PDF, Word (.docx/.doc), TXT, Markdown, PNG, JPG, GIF, WebP — max 10MB per file, max 5 files</div>
+            <input type="file" id="cs-file-input" multiple accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp"
+              style="width:100%;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--dim);cursor:pointer">
+            ${existing && existing.files && existing.files.length ? `
+            <div style="margin-top:8px;font-size:12px;color:var(--dim)">
+              <strong>Previously submitted files:</strong><br>
+              ${existing.files.map(f => `<span style="display:inline-block;background:var(--card);border:1px solid var(--border);border-radius:3px;padding:2px 8px;margin:2px 4px 2px 0;font-family:var(--mono)">${escapeHtml(f.original_name)} (${Math.round(f.file_size/1024)}KB)</span>`).join('')}
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Re-submitting will replace all previously uploaded files.</div>
+            </div>` : ''}
+          </div>
+
+          <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:var(--blue);color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px" id="cs-submit-btn">
+            📤 ${existing ? 'Resubmit Report' : 'Submit Report'}
+          </button>
+          <span id="cs-submit-status" style="margin-left:12px;font-size:12px;color:var(--dim)"></span>
+        </div>
+      </div>`;
+  },
+
+  async submitCapstoneReport(slug) {
+    const btn    = document.getElementById('cs-submit-btn');
+    const status = document.getElementById('cs-submit-status');
+    const text   = document.getElementById('cs-report-text');
+    const files  = document.getElementById('cs-file-input');
+
+    if (!text.value.trim()) { toast('Please write your investigation report before submitting.', 'error'); return; }
+
+    btn.disabled = true; btn.textContent = '⏳ Uploading...';
+    status.textContent = '';
+
+    const fd = new FormData();
+    fd.append('report_text', text.value.trim());
+    if (files.files) { for (const f of files.files) fd.append('files', f); }
+
+    try {
+      const token = localStorage.getItem('diaas_token');
+      const resp  = await fetch('/api/labs/' + slug + '/capstone/submit', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token },
+        body: fd,
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+      toast('Report submitted successfully!', 'success');
+      status.textContent = `✓ Submitted — ${data.files_saved} file(s) saved`;
+      btn.textContent = '📤 Resubmit Report';
+      btn.disabled = false;
+      if (data.warnings && data.warnings.length) {
+        status.textContent += ' (warnings: ' + data.warnings.join('; ') + ')';
+      }
+    } catch(e) {
+      toast('Submission failed: ' + e.message, 'error');
+      btn.disabled = false;
+      btn.textContent = '📤 Submit Report';
+    }
   },
 
   renderLabView(lab) {

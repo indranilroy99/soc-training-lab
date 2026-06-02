@@ -623,6 +623,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <button class="filter-tab" onclick="Pages.switchProfileTab('labs',this)">Labs &amp; Questions</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('alerts',this)">Alert Triage</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('activity',this)">Activity Feed</button>
+          <button class="filter-tab" onclick="Pages.switchProfileTab('capstone',this)">📋 Capstone Reports</button>
         </div>
 
         <!-- ── TAB: Overview ─────────────────────────────────────────────── -->
@@ -1430,11 +1431,85 @@ const Pages = {
   _profileData: null,
 
   switchProfileTab(tab, btn) {
-    ['overview','labs','alerts','activity'].forEach(t => {
+    ['overview','labs','alerts','activity','capstone'].forEach(t => {
       document.getElementById('ap-tab-' + t).style.display = t === tab ? '' : 'none';
     });
     document.querySelectorAll('#ap-tabs .filter-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
+    if (tab === 'capstone' && Pages._profileData) Pages.loadCapstoneSubmissions(Pages._profileData.user.id);
+  },
+
+  async loadCapstoneSubmissions(userId) {
+    const container = document.getElementById('ap-capstone-list');
+    if (!container) return;
+    container.innerHTML = '<div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>';
+
+    let data;
+    try { data = await API.get('/api/admin/analysts/' + userId + '/capstone-submissions'); }
+    catch { container.innerHTML = '<p style="padding:20px;color:var(--muted)">Failed to load submissions</p>'; return; }
+
+    const subs = (data && data.submissions) || [];
+    if (!subs.length) {
+      container.innerHTML = '<p style="padding:20px;color:var(--muted)">No capstone reports submitted yet.</p>';
+      return;
+    }
+
+    const statusColors = { submitted:'#3B82F6', reviewed:'#F59E0B', passed:'#10B981', failed:'#EF4444' };
+    const statusLabels = { submitted:'Pending Review', reviewed:'Reviewed', passed:'Passed', failed:'Needs Revision' };
+
+    container.innerHTML = subs.map(s => `
+      <div style="border:1px solid var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden">
+        <div style="background:var(--card2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <span style="font-weight:600;font-size:13px">${escapeHtml(s.lab_title||s.lab_slug)}</span>
+            <span style="font-size:11px;color:var(--dim);margin-left:8px">${new Date(s.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>
+          </div>
+          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[s.status]||'#6B7280'};color:#fff">${statusLabels[s.status]||s.status}</span>
+        </div>
+        <div style="padding:12px 14px">
+          ${s.report_text ? `
+          <div style="margin-bottom:10px">
+            <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">Investigation Report</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:4px;padding:10px;font-size:12px;color:var(--text);max-height:200px;overflow-y:auto;white-space:pre-wrap;font-family:var(--mono)">${escapeHtml(s.report_text)}</div>
+          </div>` : ''}
+          ${s.files && s.files.length ? `
+          <div style="margin-bottom:10px">
+            <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Submitted Files</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${s.files.map(f => `
+                <a href="/api/admin/capstone-files/${f.id}/download" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(59,130,246,.2)">
+                  ↓ ${escapeHtml(f.original_name)} <span style="opacity:.6;font-weight:400">${Math.round(f.file_size/1024)}KB</span>
+                </a>`).join('')}
+            </div>
+          </div>` : ''}
+          ${s.admin_notes ? `
+          <div style="background:rgba(245,158,11,.1);border:1px solid #F59E0B;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
+            <strong>Your notes:</strong> ${escapeHtml(s.admin_notes)}
+          </div>` : ''}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="cs-status-${s.id}" style="font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text)">
+              <option value="submitted" ${s.status==='submitted'?'selected':''}>Pending Review</option>
+              <option value="reviewed" ${s.status==='reviewed'?'selected':''}>Reviewed</option>
+              <option value="passed" ${s.status==='passed'?'selected':''}>Passed</option>
+              <option value="failed" ${s.status==='failed'?'selected':''}>Needs Revision</option>
+            </select>
+            <input type="text" id="cs-notes-${s.id}" value="${escapeHtml(s.admin_notes||'')}" placeholder="Add feedback for student (optional)"
+              style="flex:1;min-width:200px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text)">
+            <button onclick="Pages.saveCapstoneReview(${s.id})" style="background:var(--blue);color:#fff;border:none;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer">
+              Save Review
+            </button>
+          </div>
+        </div>
+      </div>`).join('');
+  },
+
+  async saveCapstoneReview(subId) {
+    const status = document.getElementById('cs-status-' + subId)?.value;
+    const notes  = document.getElementById('cs-notes-'  + subId)?.value || '';
+    try {
+      await API.put('/api/admin/capstone-submissions/' + subId + '/review', { status, admin_notes: notes });
+      toast('Review saved', 'success');
+    } catch(e) { toast('Failed to save review: ' + e.message, 'error'); }
   },
 
   async showAnalyst(userId) {

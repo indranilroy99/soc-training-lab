@@ -75,3 +75,49 @@ Full documentation is in [`docs/`](docs/):
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Adding labs, questions, routes, and rubrics |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common errors and fixes |
 
+---
+
+## Uninstall / Full Cleanup
+
+To completely remove the platform and return the machine to its original state:
+
+```bash
+# 1. Stop the server
+pkill -f "node server.js" 2>/dev/null
+sleep 1
+
+# 2. Remove the application directory (code + database + evidence files + uploads)
+sudo rm -rf /var/www/diaas-sec
+
+# 3. Remove any systemd service (if configured)
+sudo systemctl stop diaas-sec 2>/dev/null
+sudo systemctl disable diaas-sec 2>/dev/null
+sudo rm -f /etc/systemd/system/diaas-sec.service
+sudo systemctl daemon-reload
+
+# 4. Remove Apache reverse proxy config (if configured by install.sh)
+sudo rm -f /etc/apache2/sites-enabled/diaas-sec.conf
+sudo rm -f /etc/apache2/sites-available/diaas-sec.conf
+sudo systemctl reload apache2 2>/dev/null
+
+# 5. Remove Nginx config (if used instead)
+sudo rm -f /etc/nginx/sites-enabled/diaas-sec
+sudo rm -f /etc/nginx/sites-available/diaas-sec
+sudo systemctl reload nginx 2>/dev/null
+
+# 6. Remove log files
+sudo rm -rf /var/log/diaas-sec
+
+# 7. Verify nothing is left running on port 3000
+lsof -i :3000
+```
+
+After these steps the machine is clean — no database, no uploaded files, no service, no web server config, no residuals.
+
+> If you installed Node.js specifically for this platform and want to remove it too:
+> ```bash
+> # Remove Node.js (nvm install)
+> rm -rf ~/.nvm
+> # Or if installed via apt
+> sudo apt remove nodejs npm
+> ```

@@ -240,3 +240,29 @@ CREATE TABLE IF NOT EXISTS deleted_users_archive (
 
 CREATE INDEX IF NOT EXISTS idx_deleted_archive_user ON deleted_users_archive(original_user_id);
 CREATE INDEX IF NOT EXISTS idx_deleted_archive_username ON deleted_users_archive(username);
+
+-- Capstone report submissions
+CREATE TABLE IF NOT EXISTS capstone_submissions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lab_slug    TEXT    NOT NULL,
+  report_text TEXT,
+  status      TEXT    NOT NULL DEFAULT 'submitted',  -- submitted | reviewed | passed | failed
+  admin_notes TEXT,
+  reviewed_by INTEGER REFERENCES users(id),
+  reviewed_at TEXT,
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, lab_slug)
+);
+
+-- Files attached to capstone submissions
+CREATE TABLE IF NOT EXISTS capstone_files (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  submission_id   INTEGER NOT NULL REFERENCES capstone_submissions(id) ON DELETE CASCADE,
+  original_name   TEXT    NOT NULL,
+  stored_name     TEXT    NOT NULL UNIQUE,
+  mime_type       TEXT    NOT NULL,
+  file_size       INTEGER NOT NULL,
+  uploaded_at     TEXT    NOT NULL DEFAULT (datetime('now'))
+);
