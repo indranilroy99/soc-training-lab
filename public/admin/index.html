@@ -598,7 +598,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             <p class="page-sub" id="ap-subtitle">–</p>
           </div>
           <div style="margin-left:auto;display:flex;gap:10px">
-            <div id="ap-grade-badge" style="display:none;padding:6px 16px;border-radius:4px;font-size:20px;font-weight:800;font-family:var(--mono)"></div>
+            
             <div id="ap-dps-badge" style="display:none;padding:6px 16px;background:var(--card);border:1px solid var(--border);border-radius:4px;text-align:center">
               <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--blue)" id="ap-dps">–</div>
               <div style="font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Performance</div>
@@ -1364,7 +1364,6 @@ const Pages = {
         wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No student data yet.</div></div>';
         return;
       }
-      const gradeColor = g => ({ 'A+':'var(--green)', A:'var(--green)', B:'var(--blue)', C:'var(--yellow)', D:'var(--orange)', F:'var(--red)' }[g] || 'var(--dim)');
       const bar = (pct, color) => `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
       
       wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
@@ -1372,7 +1371,7 @@ const Pages = {
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Rank</th>
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Analyst</th>
           <th style="padding:9px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Score</th>
-          <th style="padding:9px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Grade</th>
+          
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Lab Accuracy (40%)</th>
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Alert Quality (30%)</th>
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Efficiency (20%)</th>
@@ -1385,7 +1384,7 @@ const Pages = {
             <td style="padding:10px 14px;font-family:var(--mono);color:var(--dim)">${i + 1}</td>
             <td style="padding:10px 14px;font-weight:600;color:var(--text)">${escapeHtml(r.username)}</td>
             <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue)">${r.dps}</td>
-            <td style="padding:10px 14px;text-align:center;font-weight:700;font-size:14px;color:${gradeColor(r.grade)}">${r.grade}</td>
+            <td style="padding:10px 14px;text-align:center;font-weight:700;font-size:14px;color:
             <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.lab_accuracy.score}%</span>${bar(r.breakdown.lab_accuracy.score,'var(--blue)')}</td>
             <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.alert_quality.score}%</span>${bar(r.breakdown.alert_quality.score,'var(--cyan)')}</td>
             <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.efficiency.score}%</span>${bar(r.breakdown.efficiency.score,'var(--green)')}</td>
@@ -1541,18 +1540,9 @@ const Pages = {
         ? new Date(d.stats.last_seen).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})
         : 'Never');
 
-      // ── Grade badge ──────────────────────────────────────────────────
+      // ── DPS badge ─────────────────────────────────────────────────────────
       if (d.performance) {
-        const gradeBadge = document.getElementById('ap-grade-badge');
-        const dpsBadge   = document.getElementById('ap-dps-badge');
-        if (gradeBadge) {
-          const gradeColors = { 'A+':'var(--green)', A:'var(--green)', B:'var(--blue)', C:'var(--yellow)', D:'var(--orange)', F:'var(--red)' };
-          gradeBadge.textContent = d.performance.grade;
-          gradeBadge.style.color = gradeColors[d.performance.grade] || 'var(--dim)';
-          gradeBadge.style.background = 'var(--card)';
-          gradeBadge.style.border = `1px solid ${gradeColors[d.performance.grade] || 'var(--border)'}`;
-          gradeBadge.style.display = '';
-        }
+        const dpsBadge = document.getElementById('ap-dps-badge');
         if (dpsBadge) { dpsBadge.style.display = ''; setEl('ap-dps', d.performance.dps); }
       }
 
@@ -2918,9 +2908,6 @@ function buildReportHTML(d) {
   });
   const allTags = [...new Set([...stackOrder, ...Object.keys(labsByStack)])].filter(k=>labsByStack[k]);
 
-  // ── Grade styling (subtle, monochrome) ───────────────────────────────────
-  const gradeLabel = perf.grade || '—';
-  const gradeHint  = {'A+':'Exceptional','A':'Excellent','B':'Good','C':'Satisfactory','D':'Needs Work','F':'Incomplete'}[gradeLabel] || '';
 
   // ── Verdict ───────────────────────────────────────────────────────────────
   const verdictLabel = grad.verdict || '';
@@ -3057,10 +3044,6 @@ a{color:inherit;text-decoration:none}
 .perf-cell .sup{font-size:13px;font-weight:400;color:#AAA}
 .perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-top:3px}
 
-/* ── Grade cell ─────────────────────────────────────────── */
-.grade-wrap{display:inline-flex;flex-direction:column;align-items:center}
-.grade-val{font-size:22px;font-weight:700;border:2px solid #1C1C1C;padding:2px 14px;color:#1C1C1C;line-height:1.3}
-.grade-hint{font-size:9px;color:#AAA;margin-top:3px;text-transform:uppercase;letter-spacing:.8px}
 
 /* ── Pillar bars ────────────────────────────────────────── */
 .pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #DEDAD4;margin-bottom:13px}
@@ -3178,9 +3161,6 @@ a{color:inherit;text-decoration:none}
       <div class="sub">DPS Score / 100</div>
     </div>
     <div class="perf-cell">
-      <div class="grade-wrap">
-        <div class="grade-val">${gradeLabel}</div>
-        <div class="grade-hint">${gradeHint}</div>
       </div>
     </div>
     <div class="perf-cell">

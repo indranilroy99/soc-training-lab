@@ -26,7 +26,6 @@ function allPerformance(req, res) {
       id:       s.id,
       username: s.username,
       dps:      p.dps,
-      grade:    p.grade,
       breakdown: p.breakdown,
       raw:       p.raw,
     };

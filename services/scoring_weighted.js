@@ -86,17 +86,8 @@ function getStudentPerformance(userId) {
     coverageScore * 0.10
   );
 
-  // ── Grade ─────────────────────────────────────────────────────────────
-  const grade =
-    dps >= 90 ? 'A+' :
-    dps >= 80 ? 'A'  :
-    dps >= 70 ? 'B'  :
-    dps >= 60 ? 'C'  :
-    dps >= 50 ? 'D'  : 'F';
-
   return {
     dps,
-    grade,
     breakdown: {
       lab_accuracy:   { score: Math.round(labAccuracy),   weight: 40, label: 'Lab Accuracy'      },
       alert_quality:  { score: Math.round(alertScore),    weight: 30, label: 'Alert Quality'      },
