@@ -922,6 +922,8 @@ input, textarea, select { font-family: var(--font); }
                 <div class="profile-avatar" id="profile-avatar">A</div>
                 <div class="profile-username" id="profile-username">–</div>
                 <div class="profile-role">SOC Analyst</div>
+                <div id="profile-display-name" style="font-size:13px;font-weight:600;color:var(--text);margin-top:4px;display:none"></div>
+                <div id="profile-institution" style="font-size:11px;color:var(--dim);margin-top:2px;display:none"></div>
                 <div style="height:16px"></div>
                 <div style="display:flex;flex-direction:column;gap:10px">
                   <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
@@ -1369,7 +1371,21 @@ const App = {
       document.getElementById('prof-done').textContent  = me.labs_done;
       document.getElementById('prof-acc').textContent   = me.accuracy + '%';
       document.getElementById('profile-username').textContent = me.username;
-      document.getElementById('profile-avatar').textContent   = me.username.slice(0,2).toUpperCase();
+      // Show display_name and institution on profile card
+      const profileInitials = me.display_name
+        ? me.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()
+        : me.username.slice(0,2).toUpperCase();
+      document.getElementById('profile-avatar').textContent = profileInitials;
+      const dispNameEl = document.getElementById('profile-display-name');
+      const instEl     = document.getElementById('profile-institution');
+      if (dispNameEl && me.display_name) {
+        dispNameEl.textContent = me.display_name;
+        dispNameEl.style.display = 'block';
+      }
+      if (instEl && me.institution) {
+        instEl.textContent = me.institution;
+        instEl.style.display = 'block';
+      }
       // Update sidebar with display_name if set
       if (me.display_name) {
         document.getElementById('sidebar-username').textContent = me.display_name;
@@ -2480,6 +2496,13 @@ const Pages = {
       setInput('prof-email',        me.email);
       setInput('prof-institution',  me.institution);
       setInput('prof-bio',          me.bio);
+      // Sync visible profile card elements
+      const _dispNameEl = document.getElementById('profile-display-name');
+      const _instEl     = document.getElementById('profile-institution');
+      const _avatarEl   = document.getElementById('profile-avatar');
+      if (_dispNameEl) { _dispNameEl.textContent = me.display_name || ''; _dispNameEl.style.display = me.display_name ? 'block' : 'none'; }
+      if (_instEl)     { _instEl.textContent     = me.institution  || ''; _instEl.style.display     = me.institution  ? 'block' : 'none'; }
+      if (_avatarEl)   { _avatarEl.textContent   = me.display_name ? me.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase() : (me.username||'A').slice(0,2).toUpperCase(); }
       // Avatar
       const initials = (me.display_name || me.username || 'A').charAt(0).toUpperCase();
       const avatarEl  = document.getElementById('profile-avatar-initials');
@@ -2688,8 +2711,30 @@ const Pages = {
     if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
     if (!r.ok) { toast(r.data?.error || 'Failed to save profile', 'error'); return; }
     this._pendingAvatar = null;
+    // Immediately update meData so report card reflects new values without reload
+    if (App.meData) {
+      App.meData.display_name = body.display_name;
+      App.meData.institution  = body.institution;
+      App.meData.email        = body.email;
+      App.meData.dob          = body.dob;
+      App.meData.bio          = body.bio;
+    }
+    // Sync profile card elements immediately
+    const _dn  = document.getElementById('profile-display-name');
+    const _ins = document.getElementById('profile-institution');
+    const _av  = document.getElementById('profile-avatar');
+    const _su  = document.getElementById('sidebar-username');
+    const _sa  = document.getElementById('sidebar-avatar');
+    if (_dn)  { _dn.textContent  = body.display_name || ''; _dn.style.display  = body.display_name ? 'block' : 'none'; }
+    if (_ins) { _ins.textContent = body.institution  || ''; _ins.style.display = body.institution  ? 'block' : 'none'; }
+    if (body.display_name) {
+      const initials = body.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+      if (_av) _av.textContent = initials;
+      if (_su) _su.textContent = body.display_name;
+      if (_sa) _sa.textContent = initials;
+    }
     toast('Profile saved.', 'success');
-    App.loadMe(); // refresh sidebar
+    App.loadMe(); // refresh score/rank from server
   },
 
   async changePassword() {
