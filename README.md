@@ -9,13 +9,13 @@ A self-hosted SOC analyst training platform for classroom deployment.
 
 ## Install
 
-### Ubuntu 24.04 LTS — one-liner (recommended)
+### Ubuntu 25.04 / 24.04 LTS — one-liner (recommended)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
 ```
 
-Tested on **Ubuntu 24.04 LTS** and **Ubuntu 22.04 LTS**. The installer automatically installs every dependency:
+Tested on **Ubuntu 25.04**, **Ubuntu 24.04 LTS**, and **Ubuntu 22.04 LTS**. The installer automatically installs every dependency:
 
 | Dependency | Purpose |
 |---|---|
@@ -62,7 +62,7 @@ Analysts are created only through the admin panel or CSV import — the seed nev
 | | |
 |---|---|
 | Node.js | 22 LTS (auto-installed by `install.sh`) |
-| OS | **Ubuntu 24.04 LTS** (primary) · Ubuntu 22.04 LTS · Debian 11/12 · macOS 12+ |
+| OS | **Ubuntu 25.04** (tested) · Ubuntu 24.04 LTS · Ubuntu 22.04 LTS · Debian 11/12 · macOS 12+ |
 | RAM | 512 MB minimum, 1 GB recommended |
 | Disk | 500 MB (code + database + evidence files) |
 

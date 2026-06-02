@@ -29,7 +29,7 @@ if [ -f /etc/lsb-release ]; then
   echo -e "\n  OS: ${BOLD}${DISTRIB_DESCRIPTION}${RESET}"
   MAJOR=$(echo "$DISTRIB_RELEASE" | cut -d. -f1)
   if [ "$DISTRIB_ID" = "Ubuntu" ] && [ "$MAJOR" -ge 22 ]; then
-    ok "Ubuntu $DISTRIB_RELEASE — supported"
+    ok "Ubuntu $DISTRIB_RELEASE — supported ✓"
   elif [ "$DISTRIB_ID" = "Ubuntu" ]; then
     miss "Ubuntu $DISTRIB_RELEASE — upgrade to 22.04 or 24.04 LTS recommended"
   fi

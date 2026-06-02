@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════
 #  DIAAS-SEC Platform — Installer
-#  Primary target : Ubuntu 24.04 LTS (Noble) / 22.04 LTS
+#  Primary target : Ubuntu 25.04 · Ubuntu 24.04 LTS (Noble) · 22.04 LTS
 #  Also supports  : Debian 11/12, RHEL/CentOS 8+, macOS 12+
+#  Tested on      : Ubuntu 25.04, Ubuntu 24.04 LTS, Ubuntu 22.04 LTS
 #
 #  Installs all system and Node.js dependencies automatically.
 #  Run as a regular user with sudo access — do NOT run as root.
@@ -58,7 +59,7 @@ detect_os() {
       info "Distribution: $DISTRIB_ID $DISTRIB_RELEASE ($DISTRIB_CODENAME)"
       MAJOR=$(echo "$DISTRIB_RELEASE" | cut -d. -f1)
       if [ "$DISTRIB_ID" = "Ubuntu" ] && [ "$MAJOR" -lt 22 ]; then
-        warn "Ubuntu $DISTRIB_RELEASE detected. Ubuntu 22.04 LTS or 24.04 LTS is recommended."
+        warn "Ubuntu $DISTRIB_RELEASE detected. Ubuntu 22.04+, 24.04 LTS, or 25.04 is recommended."
         warn "Older versions may work but are not officially supported."
       fi
     fi
