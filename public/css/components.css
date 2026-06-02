@@ -725,3 +725,265 @@
   align-items: center;
   justify-content: center;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRODUCTION ADDITIONS — fills every remaining inline style gap
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Hidden (static) — for elements that start hidden and are shown by JS */
+.hidden   { display: none; }
+
+/* Overflow helpers */
+.scroll-x { overflow-x: auto; }
+.scroll-y { overflow-y: auto; }
+
+/* Margin auto */
+.ml-auto  { margin-left: auto; }
+.mr-auto  { margin-right: auto; }
+.mx-auto  { margin: 0 auto; }
+
+/* Flex combinations */
+.flex-1-min { flex: 1; min-width: 0; }
+.row-wrap    { display: flex; align-items: center; flex-wrap: wrap; }
+.row-wrap-gap{ display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.col-gap-4   { display: flex; flex-direction: column; gap: 10px; }
+.col-gap-6   { display: flex; flex-direction: column; gap: 16px; }
+.row-gap-1   { display: flex; align-items: center; gap: 4px; }
+.row-gap-2   { display: flex; align-items: center; gap: 6px; }
+.row-gap-5   { display: flex; align-items: center; gap: 14px; }
+.row-gap-6   { display: flex; align-items: center; gap: 16px; }
+.row-gap-24  { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+
+/* Grid helpers */
+.grid-2col  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-full  { grid-column: 1 / -1; }
+
+/* Cursor */
+.pointer    { cursor: pointer; }
+
+/* Padding helpers */
+.p-0        { padding: 0; }
+.p-2        { padding: 6px; }
+.p-3        { padding: 10px; }
+.p-4        { padding: 12px; }
+.p-5        { padding: 14px; }
+.p-6        { padding: 16px; }
+.p-8        { padding: 20px; }
+.px-4       { padding-left: 12px; padding-right: 12px; }
+.py-2       { padding-top: 6px; padding-bottom: 6px; }
+.pb-2       { padding-bottom: 6px; }
+
+/* Text utilities */
+.text-border { color: var(--border); }
+.text-green  { color: var(--green); }
+.italic      { font-style: italic; }
+.line-h-1    { line-height: 1; }
+.text-no-wrap{ white-space: nowrap; }
+
+/* Mono score — big numeric values */
+.mono-lg   { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--blue); }
+.mono-bold { font-family: var(--mono); font-weight: 600; }
+.mono-score{ font-family: var(--mono); color: var(--blue); font-weight: 700; }
+.mono-xs   { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+
+/* Table cell helpers — used in JS-generated tables */
+.th-center {
+  padding: 7px 14px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.th-left {
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+}
+.td       { padding: 9px 14px; }
+.td-mono  { padding: 9px 14px; font-family: var(--mono); }
+.td-muted { padding: 10px 14px; font-size: 11.5px; color: var(--muted); }
+.td-center{ padding: 9px 14px; text-align: center; }
+.td-right { padding: 9px 14px; text-align: right; }
+
+/* Table section header row (inside tbody) */
+.tbl-section-hdr {
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+/* List row — bordered item row with space-between layout */
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  gap: 10px;
+}
+.list-row:last-child { border-bottom: none; }
+
+/* Inline pill — tiny label pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.pill-dim    { background: rgba(255,255,255,.05); color: var(--dim); }
+.pill-blue   { background: rgba(59,130,246,.12);  color: var(--blue); }
+.pill-green  { background: rgba(34,197,94,.12);   color: var(--green); }
+.pill-red    { background: rgba(239,68,68,.12);   color: var(--red); }
+.pill-yellow { background: rgba(234,179,8,.12);   color: var(--yellow); }
+
+/* Section divider — text above a separator */
+.section-sep {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--dim);
+  margin-bottom: 5px;
+}
+
+/* SOC alert row */
+.alert-row-sep { border-bottom: 1px solid rgba(30,33,40,.4); }
+
+/* Score streak number */
+.streak-num { font-size: 28px; font-weight: 800; font-family: var(--mono); color: var(--orange); line-height: 1; }
+.streak-best{ font-size: 12px; color: var(--dim); }
+
+/* Flex gap helpers missing */
+.gap-7  { gap: 20px; }
+.gap-8  { gap: 24px; }
+
+/* Width helpers */
+.w-full  { width: 100%; }
+.w-auto  { width: auto; }
+.max-w-xs{ max-width: 320px; }
+.max-w-sm{ max-width: 480px; }
+
+/* Input search wrapper */
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Capstone highlight header */
+.capstone-hdr-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #F1F5F9;
+  letter-spacing: 0.3px;
+}
+
+/* DPS badge in admin analyst profile */
+.dps-badge {
+  display: none;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* Inline note / sub-hint under field */
+.field-note {
+  font-size: 11.5px;
+  color: var(--dim);
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+/* Orange accent text (DIAAS branding) */
+.text-brand {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #E35205;
+  margin-bottom: 14px;
+}
+
+/* Spinner centred */
+.spinner-center { margin: 0 auto 10px; }
+
+/* Progress fill gradient */
+.progress-fill-blue {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), #6366F1);
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* Card plain — no header, just border + padding */
+.card-plain {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+/* Form inputs — replaces the repeated input field inline styles */
+.form-input {
+  width: 100%;
+  height: 36px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+  font-family: var(--font);
+}
+.form-input:focus { border-color: rgba(59,130,246,.5); }
+.form-input.with-icon { padding: 0 12px 0 32px; }
+
+.form-select {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.form-select:focus { border-color: rgba(59,130,246,.5); }
+
+/* Col gap */
+.col-gap-2 { display: flex; flex-direction: column; gap: 10px; }
+.col-gap-3 { display: flex; flex-direction: column; gap: 12px; }
+
+/* Purple accent (graduation/cert) */
+.text-purple { color: var(--purple, #8B5CF6); }

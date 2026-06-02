@@ -341,7 +341,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <span style="font-size:15px;font-weight:600;color:#F1F5F9;letter-spacing:0.3px;font-family:var(--font)">DIAAS-SEC</span>
+      <span class="capstone-hdr-text">DIAAS-SEC</span>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Admin Controls</div>
@@ -375,14 +375,14 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div class="admin-chip" onclick="App.navigate('settings')" style="cursor:pointer" title="Account settings">
+      <div class="admin-chip" onclick="App.navigate('settings')" class="pointer" title="Account settings">
         <div class="admin-avatar" id="sidebar-avatar">A</div>
         <div class="admin-info">
           <div class="a-name" id="sidebar-username">Admin</div>
-          <div class="a-role" style="color:var(--muted);font-size:10.5px">Administrator Profile</div>
+          <div class="a-role" class="text-muted text-xs">Administrator Profile</div>
         </div>
       </div>
-      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="App.logout()">
+      <button class="btn btn-outline btn-sm" class="w-full mt-2 justify-center" onclick="App.logout()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Logout
       </button>
@@ -417,14 +417,14 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <div class="stat-card"><div class="stat-label">Labs Completed</div><div class="stat-val" id="st-labs">–</div><div class="stat-sub">across all analysts</div></div>
           <div class="stat-card"><div class="stat-label">Avg Score</div><div class="stat-val" id="st-score">–</div><div class="stat-sub">pts per analyst</div></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="grid-2col">
           <div class="card">
             <div class="card-hdr"><span class="card-title">Top Performers</span></div>
-            <div style="overflow-x:auto" id="overview-top"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+            <div class="scroll-x" id="overview-top"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
           </div>
           <div class="card">
             <div class="card-hdr"><span class="card-title">Lab Completion Rates</span></div>
-            <div style="padding:16px" id="overview-labs"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+            <div class="p-6" id="overview-labs"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
           </div>
         </div>
       </div>
@@ -436,7 +436,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             <h1 class="page-title">Manage Users</h1>
             <p class="page-sub">Create, enable, disable, and reset analyst accounts.</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div class="row gap-3">
             <div class="search-wrap">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input class="search-input" type="text" id="user-search" placeholder="Search users..." oninput="Pages.filterUsers()">
@@ -468,10 +468,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div class="card">
           <div class="card-hdr">
             <span class="card-title">Analyst × Lab Matrix</span>
-            <div style="display:flex;gap:10px;align-items:center;font-size:11px;color:var(--dim)">
-              <span style="display:flex;align-items:center;gap:4px"><span class="chip chip-blue" style="padding:1px 6px">Done</span> Completed</span>
-              <span style="display:flex;align-items:center;gap:4px"><span class="chip chip-orange" style="padding:1px 6px">WIP</span> In Progress</span>
-              <span style="display:flex;align-items:center;gap:4px"><span class="chip chip-dim" style="padding:1px 6px">–</span> Not Started</span>
+            <div class="row gap-4 text-sm text-dim">
+              <span class="row-gap-1"><span class="chip chip-blue" class="pill pill-dim">Done</span> Completed</span>
+              <span class="row-gap-1"><span class="chip chip-orange" class="pill pill-dim">WIP</span> In Progress</span>
+              <span class="row-gap-1"><span class="chip chip-dim" class="pill pill-dim">–</span> Not Started</span>
             </div>
           </div>
           <div class="matrix-wrap" id="matrix-wrap">
@@ -489,29 +489,29 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <p class="page-sub">Weighted Performance Score (0–100) across all students. Formula: Lab Accuracy 40% · Alert Quality 30% · Efficiency 20% · Coverage 10%.</p>
         </div>
         <!-- DPS Formula reference (not student data — these are weighting constants) -->
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:20px" id="perf-formula">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:10px">DPS Scoring Formula Weights</div>
-          <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+        <div class="card-plain" id="perf-formula">
+          <div class="label-sm mb-4">DPS Scoring Formula Weights</div>
+          <div class="row-gap-24">
             <div class="row gap-3">
-              <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">40%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Lab Accuracy</div><div class="text-sm text-dim">pts earned / pts possible</div></div>
+              <span class="mono-lg">40%</span>
+              <div><div class="text-base font-semibold text-text">Lab Accuracy</div><div class="text-sm text-dim">pts earned / pts possible</div></div>
             </div>
-            <div style="color:var(--border)">+</div>
+            <div class="text-border">+</div>
             <div class="row gap-3">
-              <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">30%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Alert Quality</div><div class="text-sm text-dim">correct closures + IR depth</div></div>
+              <span class="mono-lg">30%</span>
+              <div><div class="text-base font-semibold text-text">Alert Quality</div><div class="text-sm text-dim">correct closures + IR depth</div></div>
             </div>
-            <div style="color:var(--border)">+</div>
+            <div class="text-border">+</div>
             <div class="row gap-3">
-              <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">20%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Efficiency</div><div class="text-sm text-dim">no hints, no retries</div></div>
+              <span class="mono-lg">20%</span>
+              <div><div class="text-base font-semibold text-text">Efficiency</div><div class="text-sm text-dim">no hints, no retries</div></div>
             </div>
-            <div style="color:var(--border)">+</div>
+            <div class="text-border">+</div>
             <div class="row gap-3">
-              <span style="font-size:15px;font-weight:700;font-family:var(--mono);color:var(--blue)">10%</span>
-              <div><div style="font-size:12px;font-weight:600;color:var(--text)">Coverage</div><div class="text-sm text-dim">% of platform engaged</div></div>
+              <span class="mono-lg">10%</span>
+              <div><div class="text-base font-semibold text-text">Coverage</div><div class="text-sm text-dim">% of platform engaged</div></div>
             </div>
-            <div style="margin-left:auto;font-size:11px;color:var(--dim);font-style:italic">Student scores appear in the table below as analysts complete labs and close alerts</div>
+            <div class="ml-auto text-sm text-dim italic">Student scores appear in the table below as analysts complete labs and close alerts</div>
           </div>
         </div>
         <!-- Performance table -->
@@ -520,7 +520,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             <span class="card-title">Student Performance Index</span>
             <button class="btn btn-outline btn-sm" onclick="Pages.loadPerformance()">Refresh</button>
           </div>
-          <div style="overflow-x:auto" id="perf-table-wrap">
+          <div class="scroll-x" id="perf-table-wrap">
             <div class="loading-state"><div class="spinner"></div>Loading...</div>
           </div>
         </div>
@@ -535,7 +535,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <button class="btn btn-outline btn-sm" onclick="Pages.loadLeaderboard()">↺ Refresh</button>
         </div>
         <div class="card">
-          <div style="overflow-x:auto" id="lb-wrap">
+          <div class="scroll-x" id="lb-wrap">
             <div class="loading-state"><div class="spinner"></div>Loading...</div>
           </div>
         </div>
@@ -548,7 +548,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             <h1 class="page-title">Labs &amp; Questions</h1>
             <p class="page-sub">Create and manage training labs and their questions.</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div class="row gap-3">
             <div class="search-wrap">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input class="search-input" type="text" id="labs-search" placeholder="Search labs..." oninput="LabPages.filterLabs()">
@@ -568,10 +568,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
         <div id="questions-panel" style="display:none;margin-top:16px">
           <div class="card">
-            <div class="card-hdr" style="gap:10px">
+            <div class="card-hdr" class="gap-4">
               <span class="card-title" id="qpanel-title">Questions</span>
-              <span id="qpanel-count" style="font-size:11px;color:var(--dim);margin-left:4px"></span>
-              <div style="margin-left:auto;display:flex;gap:8px">
+              <span id="qpanel-count" class="text-sm text-dim"></span>
+              <div class="ml-auto flex gap-3">
                 <button class="btn btn-outline btn-sm" onclick="LabPages.showTemplate()" title="Copy JSON template for bulk import">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                   JSON Template
@@ -593,17 +593,17 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <!-- ANALYST PROFILE PAGE -->
       <div class="page" id="page-analyst-profile">
         <!-- ── Header ──────────────────────────────────────────────────── -->
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div class="row gap-5 mb-8">
           <button class="btn btn-outline btn-sm" onclick="App.navigateBack()">&larr; Back</button>
           <div>
-            <h1 class="page-title" id="ap-username" style="margin-bottom:3px">–</h1>
+            <h1 class="page-title" id="ap-username" class="mb-1">–</h1>
             <p class="page-sub" id="ap-subtitle">–</p>
           </div>
-          <div style="margin-left:auto;display:flex;gap:10px">
+          <div class="ml-auto flex gap-4">
             
             <div id="ap-dps-badge" style="display:none;padding:6px 16px;background:var(--card);border:1px solid var(--border);border-radius:4px;text-align:center">
-              <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--blue)" id="ap-dps">–</div>
-              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Performance</div>
+              <div class="score-medium" id="ap-dps">–</div>
+              <div class="label-sm">Performance</div>
             </div>
           </div>
         </div>
@@ -616,11 +616,11 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-val" id="ap-acc">–</div><div class="stat-sub">correct rate</div></div>
           <div class="stat-card"><div class="stat-label">Alerts</div><div class="stat-val" id="ap-alerts">–</div><div class="stat-sub">triaged</div></div>
           <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val" id="ap-streak">–</div><div class="stat-sub">day streak</div></div>
-          <div class="stat-card"><div class="stat-label">Last Seen</div><div class="stat-val" style="font-size:13px" id="ap-last-seen">–</div><div class="stat-sub">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label">Last Seen</div><div class="stat-val" class="text-md" id="ap-last-seen">–</div><div class="stat-sub">&nbsp;</div></div>
         </div>
 
         <!-- ── Tabs ─────────────────────────────────────────────────────── -->
-        <div class="filter-tabs" style="margin-bottom:20px" id="ap-tabs">
+        <div class="filter-tabs" class="mb-8" id="ap-tabs">
           <button class="filter-tab active" onclick="Pages.switchProfileTab('overview',this)">Overview</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('labs',this)">Labs &amp; Questions</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('alerts',this)">Alert Triage</button>
@@ -635,22 +635,22 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             <div class="card">
               <div class="card-hdr"><span class="card-title">Performance Breakdown</span></div>
               <div class="card-body" id="ap-perf-pillars">
-                <div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>
+                <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
               </div>
             </div>
             <!-- Category accuracy -->
             <div class="card">
               <div class="card-hdr"><span class="card-title">Category Performance</span></div>
               <div class="card-body" id="ap-cat-perf" style="padding:0">
-                <div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>
+                <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
               </div>
             </div>
           </div>
           <!-- Stuck questions -->
           <div class="card">
             <div class="card-hdr"><span class="card-title">Struggling — Questions with Repeated Wrong Attempts</span><span class="card-meta" id="ap-stuck-count"></span></div>
-            <div id="ap-stuck-list" style="overflow-x:auto">
-              <div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>
+            <div id="ap-stuck-list" class="scroll-x">
+              <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
             </div>
           </div>
         </div>
@@ -666,7 +666,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div id="ap-tab-alerts" style="display:none">
           <div class="card">
             <div class="card-hdr"><span class="card-title">Alert Triage History</span><span class="card-meta" id="ap-alert-count"></span></div>
-            <div id="ap-alert-list" style="overflow-x:auto">
+            <div id="ap-alert-list" class="scroll-x">
               <div class="loading-state"><div class="spinner sm"></div></div>
             </div>
           </div>
@@ -785,7 +785,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     </div>
     <div class="modal-body">
       <p class="confirm-text">Are you sure you want to permanently delete <strong id="del-username">–</strong>?</p>
-      <p style="font-size:12px;color:var(--dim);margin-top:8px">This will remove their account, all lab progress, answers, scores, streaks, and sessions. <strong style="color:var(--red)">This action is permanent and cannot be undone.</strong></p>
+      <p style="font-size:12px;color:var(--dim);margin-top:8px">This will remove their account, all lab progress, answers, scores, streaks, and sessions. <strong class="text-red">This action is permanent and cannot be undone.</strong></p>
       <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(227,82,5,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
     </div>
     <div class="modal-footer">
@@ -805,7 +805,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     <div class="modal-body">
       <input type="hidden" id="lf-id">
       <div class="form-group">
-        <label class="form-label">Lab Title <span style="color:var(--red)">*</span></label>
+        <label class="form-label">Lab Title <span class="text-red">*</span></label>
         <input type="text" class="form-input" id="lf-title" placeholder="e.g. Phishing Investigation">
       </div>
       <div class="form-group">
@@ -849,13 +849,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="form-group">
         <label class="form-label">Evidence / Investigation Material</label>
         <div id="lf-evidence-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="LabBuilder.addEvidence()">Add Evidence</button>
+        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabBuilder.addEvidence()">Add Evidence</button>
         <div class="form-hint">Add logs, SIEM snippets, IOC lists, or investigation notes analysts should reference.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Questions, Hints &amp; Answers</label>
         <div id="lf-question-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="LabBuilder.addQuestion()">Add Question</button>
+        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabBuilder.addQuestion()">Add Question</button>
         <div class="form-hint">Create the full lab package in one screen. Questions added here are saved automatically with the lab.</div>
       </div>
     </div>
@@ -876,7 +876,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     <div class="modal-body">
       <input type="hidden" id="qf-id">
       <div class="form-group">
-        <label class="form-label">Question <span style="color:var(--red)">*</span></label>
+        <label class="form-label">Question <span class="text-red">*</span></label>
         <textarea class="form-textarea" id="qf-question" placeholder="Enter the question text..." rows="3"></textarea>
       </div>
       <div class="form-row-2">
@@ -900,16 +900,16 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
       <!-- Options builder (shown for choice type) -->
       <div id="qf-options-section" class="form-group">
-        <label class="form-label">Answer Options <span style="color:var(--dim)">(add 2–6 options)</span></label>
+        <label class="form-label">Answer Options <span class="text-dim">(add 2–6 options)</span></label>
         <div class="options-builder" id="options-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="LabModals.addOption()">
+        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabModals.addOption()">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add Option
         </button>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Correct Answer <span style="color:var(--red)">*</span></label>
+        <label class="form-label">Correct Answer <span class="text-red">*</span></label>
         <input type="text" class="form-input" id="qf-answer" placeholder="For choice: exact option text. For text: key answer phrase.">
         <div class="form-hint" id="qf-answer-hint">Must match one of the options exactly (case-insensitive).</div>
       </div>
@@ -920,16 +920,16 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <input type="number" class="form-input" id="qf-points" value="20" min="5" max="999">
         </div>
         <div class="form-group">
-          <label class="form-label">Hint <span style="color:var(--dim)">(optional)</span></label>
+          <label class="form-label">Hint <span class="text-dim">(optional)</span></label>
           <input type="text" class="form-input" id="qf-hint" placeholder="Shown after 1st wrong attempt">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Explanation <span style="color:var(--dim)">(shown after completion)</span></label>
+        <label class="form-label">Explanation <span class="text-dim">(shown after completion)</span></label>
         <textarea class="form-textarea" id="qf-explanation" placeholder="Why is this the correct answer?" rows="2"></textarea>
       </div>
       <div class="form-group">
-        <label class="form-label">Alert Reference <span style="color:var(--dim)">(optional)</span></label>
+        <label class="form-label">Alert Reference <span class="text-dim">(optional)</span></label>
         <input type="text" class="form-input" id="qf-alert-ref" placeholder="e.g. ALT-085 — the alert this question tests">
         <div class="form-hint">Leave blank if not tied to a specific alert. Used for rubric scoring.</div>
       </div>
@@ -972,7 +972,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <button class="modal-close" onclick="LabModals.close('modal-delete-lab')">✕</button>
     </div>
     <div class="modal-body">
-      <p class="confirm-text">Permanently delete <strong id="del-lab-name">–</strong>?<br>This removes all questions and all analyst progress for this lab. <strong style="color:var(--red)">Cannot be undone.</strong></p>
+      <p class="confirm-text">Permanently delete <strong id="del-lab-name">–</strong>?<br>This removes all questions and all analyst progress for this lab. <strong class="text-red">Cannot be undone.</strong></p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="LabModals.close('modal-delete-lab')">Cancel</button>
@@ -989,7 +989,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <button class="modal-close" onclick="LabModals.close('modal-delete-question')">✕</button>
     </div>
     <div class="modal-body">
-      <p class="confirm-text">Delete this question? All analyst answers for it will also be removed. <strong style="color:var(--red)">Cannot be undone.</strong></p>
+      <p class="confirm-text">Delete this question? All analyst answers for it will also be removed. <strong class="text-red">Cannot be undone.</strong></p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="LabModals.close('modal-delete-question')">Cancel</button>
@@ -1185,8 +1185,8 @@ const Pages = {
         <thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th></tr></thead>
         <tbody>${top5.map(r => `<tr>
           <td class="lb-rank ${r.rank<=3?'r'+r.rank:''}">${rankIcons[r.rank-1]||'#'+r.rank}</td>
-          <td style="color:var(--text);font-weight:500">${r.username}</td>
-          <td style="font-family:var(--mono);color:var(--blue);font-weight:700">${r.score}</td>
+          <td class="text-text font-medium">${r.username}</td>
+          <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
         </tr>`).join('')}</tbody>
       </table>`;
@@ -1198,9 +1198,9 @@ const Pages = {
           const done = progress.users.filter(u => u.labs[lab.slug]?.status === 'completed').length;
           const total = progress.users.length;
           const pct = total > 0 ? Math.round(done/total*100) : 0;
-          return `<div style="margin-bottom:14px">
+          return `<div class="mb-5">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
-              <span style="color:var(--text)">${lab.title}</span>
+              <span class="text-text">${lab.title}</span>
               <span style="color:var(--dim);font-family:var(--mono)">${done}/${total}</span>
             </div>
             <div style="height:4px;background:var(--input-bg);border-radius:2px;overflow:hidden">
@@ -1247,14 +1247,14 @@ const Pages = {
           : 'Never';
         const isOnline = u.is_online === 1;
         return `<tr>
-          <td class="td-main" style="display:flex;align-items:center;gap:8px">
+          <td class="td-main" class="row gap-3">
             <span style="width:8px;height:8px;border-radius:50%;background:${isOnline?'var(--green)':'var(--border)'};flex-shrink:0" title="${isOnline?'Online now':'Offline'}"></span>
             <span style="cursor:pointer;color:var(--blue)" onclick="Pages.showAnalyst(${u.id})">${escapeHtml(u.username)}</span>
             ${u.display_name ? `<span class="text-sm text-dim">(${escapeHtml(u.display_name)})</span>` : ''}
           </td>
           <td><span class="chip ${u.role==='admin'?'chip-orange':'chip-blue'}">${escapeHtml(u.role)}</span></td>
           <td><span class="chip ${u.is_active?'chip-blue':'chip-red'}">${u.is_active?'Active':'Disabled'}</span></td>
-          <td class="td-mono" style="color:var(--blue)">${u.score}</td>
+          <td class="td-mono" class="text-blue">${u.score}</td>
           <td>${u.labs_done}</td>
           <td style="color:var(--dim);font-size:11.5px">${lastSeen}</td>
           <td>
@@ -1393,14 +1393,14 @@ const Pages = {
         <tbody>${rows.map((r, i) => `
           <tr style="border-bottom:1px solid rgba(30,33,40,.5);cursor:pointer" onclick="Pages.showAnalyst(${r.id})">
             <td style="padding:10px 14px;font-family:var(--mono);color:var(--dim)">${i + 1}</td>
-            <td style="padding:10px 14px;font-weight:600;color:var(--text)">${escapeHtml(r.username)}</td>
+            <td class="td text-text font-semibold">${escapeHtml(r.username)}</td>
             <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue)">${r.dps}</td>
-            <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.lab_accuracy.score}%</span>${bar(r.breakdown.lab_accuracy.score,'var(--blue)')}</td>
-            <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.alert_quality.score}%</span>${bar(r.breakdown.alert_quality.score,'var(--cyan)')}</td>
-            <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.efficiency.score}%</span>${bar(r.breakdown.efficiency.score,'var(--green)')}</td>
-            <td style="padding:10px 14px"><span style="font-family:var(--mono);font-weight:600">${r.breakdown.coverage.score}%</span>${bar(r.breakdown.coverage.score,'var(--muted)')}</td>
-            <td style="padding:10px 14px;font-size:11.5px;color:var(--muted)">${r.raw.questions_correct}/${r.raw.questions_attempted}</td>
-            <td style="padding:10px 14px;font-size:11.5px;color:var(--muted)">${r.raw.labs_completed}/${r.raw.total_labs}</td>
+            <td class="td"><span class="mono-bold">${r.breakdown.lab_accuracy.score}%</span>${bar(r.breakdown.lab_accuracy.score,'var(--blue)')}</td>
+            <td class="td"><span class="mono-bold">${r.breakdown.alert_quality.score}%</span>${bar(r.breakdown.alert_quality.score,'var(--cyan)')}</td>
+            <td class="td"><span class="mono-bold">${r.breakdown.efficiency.score}%</span>${bar(r.breakdown.efficiency.score,'var(--green)')}</td>
+            <td class="td"><span class="mono-bold">${r.breakdown.coverage.score}%</span>${bar(r.breakdown.coverage.score,'var(--muted)')}</td>
+            <td class="td-muted">${r.raw.questions_correct}/${r.raw.questions_attempted}</td>
+            <td class="td-muted">${r.raw.labs_completed}/${r.raw.total_labs}</td>
             <td style="padding:10px 14px;white-space:nowrap">
               <button class="btn btn-outline btn-xs" data-uid="${r.id}" data-uname="${r.username}" onclick="ReportCard.view(this.dataset.uid, this.dataset.uname)">View</button>
               <button class="btn btn-outline btn-xs" data-uid="${r.id}" data-uname="${r.username}" style="margin-left:4px" onclick="ReportCard.print(this.dataset.uid, this.dataset.uname)">PDF</button>
@@ -1410,7 +1410,7 @@ const Pages = {
       </table>`;
     } catch(e) {
       console.error(e);
-      wrap.innerHTML = '<div style="color:var(--red);padding:20px">Failed to load performance data.</div>';
+      wrap.innerHTML = '<div class="text-red p-8">Failed to load performance data.</div>';
     }
   },
 
@@ -1427,8 +1427,8 @@ const Pages = {
         </tr></thead>
         <tbody>${board.map(r => `<tr>
           <td class="lb-rank ${r.rank<=3?'r'+r.rank:''}">${rankIcons[r.rank-1]||'#'+r.rank}</td>
-          <td style="color:var(--text);font-weight:500">${r.username}</td>
-          <td style="font-family:var(--mono);color:var(--blue);font-weight:700">${r.score}</td>
+          <td class="text-text font-medium">${r.username}</td>
+          <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
           <td style="font-family:var(--mono)">${r.correct_answers}</td>
           <td>${r.accuracy}%</td>
@@ -1451,15 +1451,15 @@ const Pages = {
   async loadCapstoneSubmissions(userId) {
     const container = document.getElementById('ap-capstone-list');
     if (!container) return;
-    container.innerHTML = '<div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>';
+    container.innerHTML = '<div class="loading-state" class="p-8"><div class="spinner sm"></div></div>';
 
     let data;
     try { data = await API.get('/api/admin/analysts/' + userId + '/capstone-submissions'); }
-    catch { container.innerHTML = '<p style="padding:20px;color:var(--muted)">Failed to load submissions</p>'; return; }
+    catch { container.innerHTML = '<p class="p-8 text-muted">Failed to load submissions</p>'; return; }
 
     const subs = (data && data.submissions) || [];
     if (!subs.length) {
-      container.innerHTML = '<p style="padding:20px;color:var(--muted)">No capstone reports submitted yet.</p>';
+      container.innerHTML = '<p class="p-8 text-muted">No capstone reports submitted yet.</p>';
       return;
     }
 
@@ -1529,7 +1529,7 @@ const Pages = {
     ['ap-username','ap-subtitle','ap-score','ap-rank','ap-labs','ap-acc','ap-alerts','ap-streak','ap-last-seen','ap-dps']
       .forEach(id => { const e = document.getElementById(id); if (e) e.textContent = '–'; });
     ['ap-perf-pillars','ap-cat-perf','ap-stuck-list','ap-labs-list','ap-alert-list','ap-activity-feed']
-      .forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = '<div class="loading-state" style="padding:20px"><div class="spinner sm"></div></div>'; });
+      .forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = '<div class="loading-state" class="p-8"><div class="spinner sm"></div></div>'; });
     Pages.switchProfileTab('overview', document.querySelector('#ap-tabs .filter-tab'));
 
     try {
@@ -1561,9 +1561,9 @@ const Pages = {
       if (d.performance?.breakdown) {
         const el = document.getElementById('ap-perf-pillars');
         if (el) el.innerHTML = Object.values(d.performance.breakdown).map(b => `
-          <div style="margin-bottom:14px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-              <span style="font-size:12.5px;font-weight:500;color:var(--text)">${b.label}</span>
+          <div class="mb-5">
+            <div class="row-between mb-1">
+              <span class="text-md font-medium text-text">${b.label}</span>
               <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:${b.score>=70?'var(--green)':b.score>=50?'var(--blue)':'var(--red)'}">${b.score}% <span style="font-size:10px;color:var(--dim);font-weight:400">× ${b.weight}%</span></span>
             </div>
             <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
@@ -1581,7 +1581,7 @@ const Pages = {
           catEl.innerHTML = d.category_performance.map(c => {
             const col = c.accuracy >= 70 ? 'var(--green)' : c.accuracy >= 50 ? 'var(--blue)' : c.accuracy > 0 ? 'var(--red)' : 'var(--dim)';
             return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(30,33,40,.4)">
-              <div style="flex:1;min-width:0">
+              <div class="flex-1-min">
                 <div style="font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.category)}</div>
                 <div style="font-size:11px;color:var(--dim);margin-top:1px">${c.labs_done}/${c.lab_count} labs · ${c.correct}/${c.attempted} questions</div>
               </div>
@@ -1607,8 +1607,8 @@ const Pages = {
               <th style="padding:8px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Wrong</th>
               <th style="padding:8px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Hints</th>
             </tr></thead>
-            <tbody>${stuck.map(q => `<tr style="border-bottom:1px solid rgba(30,33,40,.4)">
-              <td style="padding:9px 14px;font-weight:500;color:var(--text)">${escapeHtml(q.lab_title)}</td>
+            <tbody>${stuck.map(q => `<tr class="alert-row-sep">
+              <td class="td text-text font-medium">${escapeHtml(q.lab_title)}</td>
               <td style="padding:9px 14px;color:var(--dim);font-size:11.5px">${escapeHtml(q.category || '')}</td>
               <td style="padding:9px 14px;color:var(--muted);max-width:300px">${escapeHtml(q.question)}</td>
               <td style="padding:9px 14px;text-align:center;font-family:var(--mono);color:var(--red);font-weight:700">${q.wrong_count}</td>
@@ -1658,10 +1658,10 @@ const Pages = {
                     <thead><tr style="background:var(--bg)">
                       <th style="padding:7px 14px 7px 28px;text-align:left;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">#</th>
                       <th style="padding:7px 14px;text-align:left;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">Question</th>
-                      <th style="padding:7px 14px;text-align:center;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">Result</th>
-                      <th style="padding:7px 14px;text-align:center;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">Wrong</th>
-                      <th style="padding:7px 14px;text-align:center;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">Hints</th>
-                      <th style="padding:7px 14px;text-align:center;font-size:10px;color:var(--dim);font-weight:600;text-transform:uppercase">Pts</th>
+                      <th class="th-center">Result</th>
+                      <th class="th-center">Wrong</th>
+                      <th class="th-center">Hints</th>
+                      <th class="th-center">Pts</th>
                     </tr></thead>
                     <tbody>${qRows}</tbody>
                   </table>` : '<div style="padding:12px 28px;font-size:12px;color:var(--dim)">No questions attempted yet.</div>'}
@@ -1689,27 +1689,27 @@ const Pages = {
           alertEl.innerHTML = `
             <div style="display:flex;gap:20px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg);font-size:12.5px">
               <span>Total: <strong>${hist.length}</strong></span>
-              <span style="color:var(--green)">Correct: <strong>${correct}</strong></span>
-              <span style="color:var(--red)">Wrong: <strong>${hist.length-correct}</strong></span>
+              <span class="text-green">Correct: <strong>${correct}</strong></span>
+              <span class="text-red">Wrong: <strong>${hist.length-correct}</strong></span>
               <span>Accuracy: <strong>${hist.length > 0 ? Math.round(correct/hist.length*100) : 0}%</strong></span>
             </div>
             <table class="data-tbl"><thead><tr>
                 <th style="padding:8px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Alert</th>
-                <th style="padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Sev</th>
-                <th style="padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Classification</th>
+                <th class="tbl-section-hdr">Sev</th>
+                <th class="tbl-section-hdr">Classification</th>
                 <th style="padding:8px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Result</th>
                 <th style="padding:8px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">IR Score</th>
                 <th style="padding:8px 14px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Pts</th>
-                <th style="padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Date</th>
+                <th class="tbl-section-hdr">Date</th>
               </tr></thead>
-              <tbody>${hist.map(a => `<tr style="border-bottom:1px solid rgba(30,33,40,.4)">
-                <td style="padding:9px 14px">
-                  <div style="font-size:12.5px;font-weight:500;color:var(--text)">${escapeHtml(a.alert_title || a.alert_id)}</div>
+              <tbody>${hist.map(a => `<tr class="alert-row-sep">
+                <td class="td">
+                  <div class="text-md font-medium text-text">${escapeHtml(a.alert_title || a.alert_id)}</div>
                   <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">${escapeHtml(a.alert_id)}</div>
                 </td>
-                <td style="padding:9px 14px"><span class="sev-badge ${escapeHtml(a.severity||'')}">${escapeHtml(a.severity||'–')}</span></td>
+                <td class="td"><span class="sev-badge ${escapeHtml(a.severity||'')}">${escapeHtml(a.severity||'–')}</span></td>
                 <td style="padding:9px 14px;font-size:11.5px;color:var(--muted)">${a.classification==='false_positive'?'False Positive':'Resolved'}</td>
-                <td style="padding:9px 14px;text-align:center"><span style="font-size:11px;font-weight:700;color:${a.is_correct?'var(--green)':'var(--red)'}">${a.is_correct?'Correct':'Wrong'}</span></td>
+                <td class="td-center"><span style="font-size:11px;font-weight:700;color:${a.is_correct?'var(--green)':'var(--red)'}">${a.is_correct?'Correct':'Wrong'}</span></td>
                 <td style="padding:9px 14px;text-align:center;font-family:var(--mono);font-size:12px">${a.investigation_score||0}%</td>
                 <td style="padding:9px 14px;text-align:center;font-family:var(--mono);font-weight:700;color:${a.points>0?'var(--blue)':'var(--dim)'}">${a.points||0}</td>
                 <td style="padding:9px 14px;font-size:11px;color:var(--dim)">${a.closed_at?new Date(a.closed_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'–'}</td>
@@ -1780,7 +1780,7 @@ const Pages = {
   renderLabsTable(labs) {
     const wrap = document.getElementById('labs-table-wrap');
     if (!labs.length) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div style="font-size:12px;margin-top:6px">Click "New Lab" to create the first one.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div class="text-base mt-2">Click "New Lab" to create the first one.</div></div>';
       return;
     }
     const diffColor = { easy:'#22C55E', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
@@ -1793,13 +1793,13 @@ const Pages = {
         const dc = diffColor[l.difficulty] || 'var(--dim)';
         const rowCls = this._activeLab?.id === l.id ? 'class="lab-row-expanded"' : '';
         return `<tr id="lab-row-${l.id}" ${rowCls}>
-          <td class="td-mono" style="color:var(--dim)">${i + 1}</td>
+          <td class="td-mono" class="text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
-          <td style="color:var(--muted);font-size:12px">${esc(l.category||'–')}</td>
+          <td class="text-base text-muted">${esc(l.category||'–')}</td>
           <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
-          <td class="td-mono" style="color:var(--blue)">${l.points}</td>
+          <td class="td-mono" class="text-blue">${l.points}</td>
           <td>
             <label class="vis-toggle" title="${l.is_visible ? 'Visible' : 'Hidden (draft)'}">
               <input type="checkbox" ${l.is_visible ? 'checked' : ''} onchange="LabPages.toggleVisible(${l.id}, this.checked)">
@@ -1807,7 +1807,7 @@ const Pages = {
             </label>
           </td>
           <td>
-            <div style="display:flex;gap:6px">
+            <div class="flex gap-2">
               <button class="btn btn-outline btn-xs" onclick="LabPages.viewQuestions(${l.id})">Questions</button>
               <button class="btn btn-outline btn-xs" onclick="LabPages.editLab(${l.id})">Edit</button>
               <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, '${esc(l.title)}')">Delete</button>
@@ -1846,7 +1846,7 @@ const Pages = {
   _renderQuestions(qs) {
     const wrap = document.getElementById('questions-list');
     if (!qs.length) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No questions yet</div><div style="font-size:12px;margin-top:6px">Click "Add Question" to create the first one.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No questions yet</div><div class="text-base mt-2">Click "Add Question" to create the first one.</div></div>';
       return;
     }
     const diffColor = { easy:'diff-easy', medium:'diff-medium', hard:'diff-hard', expert:'diff-expert' };
@@ -1854,7 +1854,7 @@ const Pages = {
       const typeLabel = q.answer_type === 'choice' ? 'Multiple Choice' : 'Free Text';
       const opts = q.options && q.options.length ? q.options : [];
       const optsHtml = opts.length
-        ? `<span style="display:flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>${opts.length} options</span>`
+        ? `<span class="row-gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>${opts.length} options</span>`
         : '';
       return `<div class="q-row">
         <div class="q-num">${i + 1}</div>
@@ -1864,9 +1864,9 @@ const Pages = {
             <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${typeLabel}</span>
             ${optsHtml}
             <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${q.difficulty||'medium'}</span>
-            <span style="color:var(--blue)">${q.points} pts</span>
-            <span style="color:#22C55E;font-family:var(--mono);font-size:10.5px">✓ ${esc(q.correct_answer)}</span>
-            ${q.hint ? `<span style="color:var(--dim)">Hint: ${esc(q.hint)}</span>` : ''}
+            <span class="text-blue">${q.points} pts</span>
+            <span class="text-green mono-bold text-xs">✓ ${esc(q.correct_answer)}</span>
+            ${q.hint ? `<span class="text-dim">Hint: ${esc(q.hint)}</span>` : ''}
           </div>
         </div>
         <div class="q-actions">
@@ -2508,7 +2508,7 @@ const LabPages = {
   renderLabsTable(labs) {
     const wrap = document.getElementById('labs-table-wrap');
     if (!labs.length) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div style="font-size:12px;margin-top:6px">Click "New Lab" to create the first one.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div class="text-base mt-2">Click "New Lab" to create the first one.</div></div>';
       return;
     }
     const diffColor = { easy:'#22C55E', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
@@ -2521,13 +2521,13 @@ const LabPages = {
         const dc = diffColor[l.difficulty] || 'var(--dim)';
         const rowCls = this._activeLab?.id === l.id ? 'class="lab-row-expanded"' : '';
         return `<tr id="lab-row-${l.id}" ${rowCls}>
-          <td class="td-mono" style="color:var(--dim)">${i + 1}</td>
+          <td class="td-mono" class="text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
-          <td style="color:var(--muted);font-size:12px">${esc(l.category||'–')}</td>
+          <td class="text-base text-muted">${esc(l.category||'–')}</td>
           <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
-          <td class="td-mono" style="color:var(--blue)">${l.points}</td>
+          <td class="td-mono" class="text-blue">${l.points}</td>
           <td>
             <label class="vis-toggle" title="${l.is_visible ? 'Visible' : 'Hidden (draft)'}">
               <input type="checkbox" ${l.is_visible ? 'checked' : ''} onchange="LabPages.toggleVisible(${l.id}, this.checked)">
@@ -2535,7 +2535,7 @@ const LabPages = {
             </label>
           </td>
           <td>
-            <div style="display:flex;gap:6px">
+            <div class="flex gap-2">
               <button class="btn btn-outline btn-xs" onclick="LabPages.viewQuestions(${l.id})">Questions</button>
               <button class="btn btn-outline btn-xs" onclick="LabPages.editLab(${l.id})">Edit</button>
               <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, '${esc(l.title)}')">Delete</button>
@@ -2574,7 +2574,7 @@ const LabPages = {
   _renderQuestions(qs) {
     const wrap = document.getElementById('questions-list');
     if (!qs.length) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No questions yet</div><div style="font-size:12px;margin-top:6px">Click "Add Question" to create the first one.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No questions yet</div><div class="text-base mt-2">Click "Add Question" to create the first one.</div></div>';
       return;
     }
     const diffColor = { easy:'diff-easy', medium:'diff-medium', hard:'diff-hard', expert:'diff-expert' };
@@ -2582,7 +2582,7 @@ const LabPages = {
       const typeLabel = q.answer_type === 'choice' ? 'Multiple Choice' : 'Free Text';
       const opts = q.options && q.options.length ? q.options : [];
       const optsHtml = opts.length
-        ? `<span style="display:flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>${opts.length} options</span>`
+        ? `<span class="row-gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>${opts.length} options</span>`
         : '';
       return `<div class="q-row">
         <div class="q-num">${i + 1}</div>
@@ -2592,9 +2592,9 @@ const LabPages = {
             <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${typeLabel}</span>
             ${optsHtml}
             <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${q.difficulty||'medium'}</span>
-            <span style="color:var(--blue)">${q.points} pts</span>
-            <span style="color:#22C55E;font-family:var(--mono);font-size:10.5px">✓ ${esc(q.correct_answer)}</span>
-            ${q.hint ? `<span style="color:var(--dim)">Hint: ${esc(q.hint)}</span>` : ''}
+            <span class="text-blue">${q.points} pts</span>
+            <span class="text-green mono-bold text-xs">✓ ${esc(q.correct_answer)}</span>
+            ${q.hint ? `<span class="text-dim">Hint: ${esc(q.hint)}</span>` : ''}
           </div>
         </div>
         <div class="q-actions">
@@ -3211,7 +3211,7 @@ a{color:inherit;text-decoration:none}
   <!-- Category + alerts side by side -->
   <div class="sum-grid">
     ${catRows ? `<div>
-      <p class="sec" style="margin-bottom:8px">Performance by Category</p>
+      <p class="sec" class="mb-3">Performance by Category</p>
       <div class="sum-box">
         <table>
           <thead><tr><th>Category</th><th class="tc">Done / Total</th><th class="tc">Points</th><th class="tc">Avg Score</th></tr></thead>
@@ -3220,7 +3220,7 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>` : `<div></div>`}
     <div>
-      <p class="sec" style="margin-bottom:8px">SOC Alert Triage</p>
+      <p class="sec" class="mb-3">SOC Alert Triage</p>
       <div class="sum-box">
         <table>
           <thead><tr><th>Metric</th><th class="tc">Value</th></tr></thead>
@@ -3352,8 +3352,8 @@ const AdminCSV = {
     const valid  = this._rows.filter(r => r._valid).length;
     const invalid = this._rows.filter(r => !r._valid).length;
     document.getElementById('csv-preview-summary').innerHTML =
-      `<span style="color:var(--green)">${valid} valid</span>` +
-      (invalid ? ` · <span style="color:var(--red)">${invalid} invalid (will be skipped)</span>` : '');
+      `<span class="text-green">${valid} valid</span>` +
+      (invalid ? ` · <span class="text-red">${invalid} invalid (will be skipped)</span>` : '');
 
     const tableHTML = '<table class="csv-preview-table"><thead><tr>' +
       ['Row','Username','Role','Display Name','Email','Status'].map(h => `<th>${h}</th>`).join('') +
@@ -3567,7 +3567,7 @@ window.addEventListener('popstate', (e) => {
           Required: <strong>username</strong>, <strong>password</strong> (8+ chars). Optional: role (default: analyst), display_name, email, institution.<br>
           All imported accounts are set to <strong>force password change on first login</strong>.
         </div>
-        <button class="btn btn-outline btn-xs" style="margin-top:8px" onclick="AdminCSV.downloadTemplate()">Download Template</button>
+        <button class="btn btn-outline btn-xs" class="mt-2" onclick="AdminCSV.downloadTemplate()">Download Template</button>
       </div>
       <!-- File drop area -->
       <div class="csv-drop-area" id="csv-drop"
@@ -3605,12 +3605,12 @@ window.addEventListener('popstate', (e) => {
     <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
       ⚠ This cannot be undone. Every analyst account and all their training data will be erased permanently.
     </div>
-    <div style="margin-bottom:14px">
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Batch Note (optional)</div>
+    <div class="mb-5">
+      <div class="section-sep">Batch Note (optional)</div>
       <input type="text" id="batch-note" placeholder="e.g. Batch 2 — June 2026" style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
     </div>
     <div class="mb-6">
-      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);margin-bottom:5px">Type RESET to confirm</div>
+      <div class="section-sep">Type RESET to confirm</div>
       <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(239,68,68,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">

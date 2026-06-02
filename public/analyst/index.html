@@ -798,7 +798,7 @@ input, textarea, select { font-family: var(--font); }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <span style="font-size:15px;font-weight:600;color:#F1F5F9;letter-spacing:0.3px">DIAAS-SEC</span>
+      <span class="capstone-hdr-text">DIAAS-SEC</span>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Navigation</div>
@@ -836,17 +836,17 @@ input, textarea, select { font-family: var(--font); }
     </nav>
     <!-- Streak Widget -->
     <div id="streak-widget" style="display:none;padding:10px 14px;border-top:1px solid var(--border);align-items:center;gap:10px;flex-shrink:0">
-      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--dim)">STREAK</span>
+      <span class="label-sm">STREAK</span>
       <div>
-        <div style="font-size:16px;font-weight:700;color:#F97316;font-family:var(--mono);line-height:1" id="streak-count">0</div>
+        <div class="streak-num" id="streak-count">0</div>
         <div class="text-xs text-dim">day streak</div>
       </div>
     </div>
     <!-- XP Bar -->
     <div id="sidebar-xp-wrap" style="display:none;padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <div class="row-between mb-1">
         <span style="font-size:10px;font-weight:700;color:var(--blue);background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);padding:2px 8px;border-radius:10px" id="xp-level-text">Level 1</span>
-        <span style="font-size:10px;color:var(--dim);font-family:var(--mono)" id="xp-pts-text">0 pts</span>
+        <span class="mono-xs" id="xp-pts-text">0 pts</span>
       </div>
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
         <div style="height:100%;background:linear-gradient(90deg,var(--blue),#6366F1);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
@@ -861,7 +861,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <div class="analyst-score" id="sidebar-score">0</div>
       </div>
-      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="App.logout()">
+      <button class="btn btn-outline btn-sm" class="w-full mt-2 justify-center" onclick="App.logout()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Logout
       </button>
@@ -899,7 +899,7 @@ input, textarea, select { font-family: var(--font); }
           <div class="stat-card blue"><div class="stat-label">In Progress</div><div class="stat-val blue" id="ds-progress">–</div><div class="stat-sub">labs started</div></div>
           <div class="stat-card red"><div class="stat-label">Your Rank</div><div class="stat-val" id="ds-rank">#–</div><div class="stat-sub">among analysts</div></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="grid-2col">
           <div class="card">
             <div class="card-hdr"><span class="card-title">Continue Learning</span></div>
             <div class="card-body" id="dash-inprogress"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
@@ -917,7 +917,7 @@ input, textarea, select { font-family: var(--font); }
           <h1 class="page-title">My Labs</h1>
           <p class="page-sub" id="labs-count-sub">Loading labs…</p>
         </div>
-        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <div class="row-wrap-gap mb-5">
             <div style="position:relative;flex:1;min-width:200px;max-width:320px">
               <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input id="lab-search" type="text" placeholder="Search labs…" autocomplete="off"
@@ -951,7 +951,7 @@ input, textarea, select { font-family: var(--font); }
           <button class="filter-tab" data-cat="Network Security Monitoring">NSM</button>
           <button class="filter-tab" data-cat="Additional Labs">Real-World CVEs</button>
         </div>
-        <div class="labs-grid stagger" id="labs-grid"><div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div>Loading labs...</div></div>
+        <div class="labs-grid stagger" id="labs-grid"><div class="loading-state" class="grid-full"><div class="spinner"></div>Loading labs...</div></div>
       </div>
 
       <!-- ARTEFACTS -->
@@ -962,23 +962,23 @@ input, textarea, select { font-family: var(--font); }
         </div>
 
         <!-- Filter bar -->
-        <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
-          <div style="display:flex;gap:6px;flex-wrap:wrap" id="artefact-type-tabs">
+        <div class="row-wrap-gap mb-6">
+          <div class="flex flex-wrap gap-2" id="artefact-type-tabs">
             <button class="filter-tab active" data-atype="all" onclick="Pages.filterArtefacts('all',this)">All</button>
             <button class="filter-tab" data-atype="phishing" onclick="Pages.filterArtefacts('phishing',this)">📧 Phishing</button>
             <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">🔬 Network</button>
             <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">🏆 Capstone</button>
             <button class="filter-tab" data-atype="malware" onclick="Pages.filterArtefacts('malware',this)">⚠️ Malware</button>
           </div>
-          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-            <span id="artefact-sel-count" style="font-size:12px;color:var(--dim)">0 selected</span>
+          <div class="row gap-3 ml-auto">
+            <span id="artefact-sel-count" class="text-base text-dim">0 selected</span>
             <button class="btn btn-outline btn-sm" id="artefact-sel-all-btn" onclick="Pages.artefactSelectAll()">Select All</button>
             <button class="btn btn-sm" id="artefact-dl-selected" onclick="Pages.artefactDownloadSelected()" style="display:none">↓ Download Selected</button>
           </div>
         </div>
 
         <!-- Grid -->
-        <div id="artefacts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+        <div id="artefacts-grid" class="artefacts-grid"></div>
       </div>
 
       <!-- LEADERBOARD -->
@@ -989,7 +989,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <div class="card">
           <div class="card-hdr"><span class="card-title">Analyst Rankings</span><button class="btn btn-outline btn-sm" onclick="Pages.leaderboard()">↺ Refresh</button></div>
-          <div style="overflow-x:auto" id="lb-wrap"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          <div class="scroll-x" id="lb-wrap"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
         </div>
       </div>
 
@@ -1007,15 +1007,15 @@ input, textarea, select { font-family: var(--font); }
           </button>
           <button class="soc-count-chip" data-sev="critical" onclick="SocDash.filter('critical',this)">
             <span class="scc-num" id="scc-critical">–</span>
-            <span class="scc-label" style="color:#EF4444">CRIT</span>
+            <span class="scc-label" class="text-red">CRIT</span>
           </button>
           <button class="soc-count-chip" data-sev="high" onclick="SocDash.filter('high',this)">
             <span class="scc-num" id="scc-high">–</span>
-            <span class="scc-label" style="color:#F97316">HIGH</span>
+            <span class="scc-label" class="text-orange">HIGH</span>
           </button>
           <button class="soc-count-chip" data-sev="medium" onclick="SocDash.filter('medium',this)">
             <span class="scc-num" id="scc-medium">–</span>
-            <span class="scc-label" style="color:#EAB308">MED</span>
+            <span class="scc-label" class="text-yellow">MED</span>
           </button>
           <button class="soc-count-chip" data-sev="low" onclick="SocDash.filter('low',this)">
             <span class="scc-num" id="scc-low">–</span>
@@ -1044,7 +1044,7 @@ input, textarea, select { font-family: var(--font); }
             <option value="investigating">Investigating</option>
             <option value="resolved">Resolved</option>
           </select>
-          <span style="margin-left:auto;font-size:11.5px;color:var(--muted)" id="soc-count-label">Loading...</span>
+          <span class="ml-auto text-sm text-muted" id="soc-count-label">Loading...</span>
         </div>
         <!-- table -->
         <div class="alerts-table-wrap">
@@ -1062,8 +1062,8 @@ input, textarea, select { font-family: var(--font); }
                 </tr>
               </thead>
               <tbody id="soc-alerts-body">
-                <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">
-                  <div class="spinner" style="margin:0 auto 10px"></div>Loading alerts...
+                <tr><td colspan="8" class="state-empty">
+                  <div class="spinner" class="mx-auto mb-4"></div>Loading alerts...
                 </td></tr>
               </tbody>
             </table>
@@ -1088,39 +1088,39 @@ input, textarea, select { font-family: var(--font); }
                 <div id="profile-display-name" style="font-size:13px;font-weight:600;color:var(--text);margin-top:4px;display:none"></div>
                 <div id="profile-institution" style="font-size:11px;color:var(--dim);margin-top:2px;display:none"></div>
                 <div style="height:16px"></div>
-                <div style="display:flex;flex-direction:column;gap:10px">
-                  <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
-                    <span style="color:var(--dim)">Total Score</span><span style="color:var(--green);font-family:var(--mono);font-weight:700" id="prof-score">0</span>
+                <div class="col-gap-2">
+                  <div class="list-row">
+                    <span class="text-dim">Total Score</span><span class="text-green mono-bold" id="prof-score">0</span>
                   </div>
-                  <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
-                    <span style="color:var(--dim)">Rank</span><span class="text-text font-semibold" id="prof-rank">#–</span>
+                  <div class="list-row">
+                    <span class="text-dim">Rank</span><span class="text-text font-semibold" id="prof-rank">#–</span>
                   </div>
-                  <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px">
-                    <span style="color:var(--dim)">Labs Completed</span><span class="text-text font-semibold" id="prof-done">0</span>
+                  <div class="list-row">
+                    <span class="text-dim">Labs Completed</span><span class="text-text font-semibold" id="prof-done">0</span>
                   </div>
                   <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px">
-                    <span style="color:var(--dim)">Accuracy</span><span class="text-text font-semibold" id="prof-acc">–</span>
+                    <span class="text-dim">Accuracy</span><span class="text-text font-semibold" id="prof-acc">–</span>
                   </div>
                 </div>
                 <!-- Performance Score -->
                 <!-- Certificate button shown after graduation -->
         <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:8px">
-          <div style="font-size:13px;font-weight:600;color:var(--purple);margin-bottom:4px">🎓 Graduation Complete</div>
-          <div style="font-size:12px;color:var(--dim);margin-bottom:10px">You've completed the DIAAS-SEC SOC Analyst programme.</div>
-          <button class="btn btn-primary btn-sm" onclick="Pages.printCertificate()" style="font-size:12px">🖨 Download Certificate</button>
+          <div class="text-md font-semibold text-purple mb-1">🎓 Graduation Complete</div>
+          <div class="text-base text-dim mb-4">You've completed the DIAAS-SEC SOC Analyst programme.</div>
+          <button class="btn btn-primary btn-sm" onclick="Pages.printCertificate()" class="text-base">🖨 Download Certificate</button>
         </div>
         <!-- Report Card button — always visible -->
         <div style="margin-bottom:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:space-between">
           <div>
-            <div style="font-size:13px;font-weight:600;color:var(--text)">Performance Report Card</div>
-            <div style="font-size:11.5px;color:var(--dim);margin-top:2px">Full lab-by-lab breakdown, scores, and assessment</div>
+            <div class="text-md font-semibold text-text">Performance Report Card</div>
+            <div class="text-sm text-dim mt-1">Full lab-by-lab breakdown, scores, and assessment</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="Pages.openMyReport()" style="flex-shrink:0">View Report</button>
+          <button class="btn btn-outline btn-sm" onclick="Pages.openMyReport()" class="flex-shrink-0">View Report</button>
         </div>
         <div style="margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:4px" id="prof-dps-wrap">
-                  <div id="prof-dps-loading" class="loading-state" style="padding:20px"><div class="spinner"></div>Loading score...</div>
+                  <div id="prof-dps-loading" class="loading-state" class="p-8"><div class="spinner"></div>Loading score...</div>
                   <div id="prof-dps-content" style="display:none">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div class="row-between mb-4">
                       <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Performance Score</span>
                       <span class="text-xs text-dim">Weighted 0–100</span>
                     </div>
@@ -1209,12 +1209,12 @@ input, textarea, select { font-family: var(--font); }
     <div id="lab-view">
       <!-- Back bar — fixed at top -->
       <div class="lab-view-topbar">
-        <button class="btn btn-outline btn-sm" style="color:var(--dim);font-size:12px" onclick="Pages.confirmResetLab()" title="Reset all your answers for this lab">↺ Reset</button>
+        <button class="btn btn-outline btn-sm" class="text-base text-dim" onclick="Pages.confirmResetLab()" title="Reset all your answers for this lab">↺ Reset</button>
         <button class="btn btn-outline btn-sm" onclick="App.navigate('labs')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           Back to Labs
         </button>
-        <div class="topbar-breadcrumb" style="font-size:13px">
+        <div class="topbar-breadcrumb" class="text-md">
           <span>My Labs</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
           <span class="bc-cur" id="lab-breadcrumb">Lab</span>
@@ -1314,7 +1314,7 @@ input, textarea, select { font-family: var(--font); }
     </div>
     <div class="ir-modal-footer">
       <span class="ir-step-counter" id="ir-step-counter">Step 1 of 5</span>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div class="row gap-3">
         <span class="ir-point-badge">+5 pts on correct close</span>
         <button class="btn btn-outline btn-sm" id="ir-btn-back" onclick="window.irStepBack()" style="display:none">← Back</button>
         <button class="btn btn-primary btn-sm" id="ir-btn-next" onclick="window.irStepNext()">Next →</button>
@@ -1342,7 +1342,7 @@ input, textarea, select { font-family: var(--font); }
     </div>
     <div class="ir-modal-footer">
       <span class="ir-point-badge">+3 pts on correct FP</span>
-      <div style="display:flex;gap:8px">
+      <div class="flex gap-3">
         <button class="btn btn-outline btn-sm" onclick="window.irCloseFP()">Cancel</button>
         <button class="btn btn-fp btn-sm" id="ir-fp-submit" onclick="window.irSubmitFP()">Submit False Positive</button>
       </div>
@@ -1817,7 +1817,7 @@ const Pages = {
       const statusColor = l.status === 'completed' ? 'var(--blue)' : l.status === 'in_progress' ? 'var(--orange)' : 'var(--dim)';
       const statusText  = l.status === 'completed' ? '✓ Done' : l.status === 'in_progress' ? `${pct}%` : 'Not started';
       return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="App.openLab('${l.slug}')">
-        <div style="flex:1;min-width:0">
+        <div class="flex-1-min">
           <div style="font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(l.title)}</div>
           <div class="text-sm text-dim">${escapeHtml(l.category)} · ${escapeHtml(l.difficulty)}</div>
         </div>
@@ -1918,7 +1918,7 @@ const Pages = {
     const labs = cat === 'all' ? App.labsData : App.labsData.filter(l => l.category === cat);
     const grid = document.getElementById('labs-grid');
     if (labs.length === 0) {
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-title">No labs in this category</div></div>';
+      grid.innerHTML = '<div class="empty-state" class="grid-full"><div class="empty-title">No labs in this category</div></div>';
       return;
     }
     grid.innerHTML = labs.map(l => {
@@ -1927,7 +1927,7 @@ const Pages = {
         const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
         return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
           <div style="position:absolute;top:0;left:0;right:0;background:var(--purple);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
-          <div style="padding:14px">
+          <div class="p-5">
             <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">${escapeHtml(l.title)}</div>
             <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">Unlock by completing all Stack 2 &amp; Stack 3 labs</div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${l.prereq ? (l.prereq.completed_count + '/' + l.prereq.required_count + ' required labs done') : 'Prerequisites required'}</div>
@@ -1982,7 +1982,7 @@ const Pages = {
       const hint  = ef.hint || 'Download · open in Wireshark, text editor, or mail client · analyse · answer questions below';
       return `<a href="${escapeHtml(url)}" download="${escapeHtml(ef.filename)}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--text);transition:border-color .15s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
         <span style="font-size:22px;flex-shrink:0">${icon}</span>
-        <div style="flex:1;min-width:0">
+        <div class="flex-1-min">
           <div style="font-weight:600;font-size:13px;margin-bottom:2px">${escapeHtml(label)}</div>
           <div style="font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(ef.filename)}</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(hint)}</div>
@@ -2078,7 +2078,7 @@ const Pages = {
       return `<div class="artefact-card" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)">
         <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
           <div style="font-size:24px;flex-shrink:0;margin-top:2px">${extIcon(a.filename)}</div>
-          <div style="flex:1;min-width:0">
+          <div class="flex-1-min">
             <div style="font-weight:600;font-size:13px;margin-bottom:3px;line-height:1.3">${escapeHtml(a.label)}</div>
             <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">${escapeHtml(a.filename)}</div>
           </div>
@@ -2176,7 +2176,7 @@ const Pages = {
           <span style="color:#fff;font-weight:700;font-size:14px;letter-spacing:.3px">📋 CAPSTONE REPORT SUBMISSION</span>
           ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#6B7280'};color:#fff">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
-        <div style="padding:16px">
+        <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
             Write your incident investigation report below covering all 5 sections. Attach supporting files (screenshots, reports, notes) as PDF, Word, images, or text. Your instructor will review and mark your submission.
           </p>
@@ -2187,7 +2187,7 @@ const Pages = {
             <div style="font-size:13px;color:var(--text)">${escapeHtml(existing.admin_notes)}</div>
           </div>` : ''}
 
-          <div style="margin-bottom:12px">
+          <div class="mb-5">
             <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Investigation Report</label>
             <textarea id="cs-report-text" style="width:100%;min-height:280px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:13px;color:var(--text);font-family:var(--mono);resize:vertical;box-sizing:border-box" placeholder="Structure your report:
 
@@ -2278,7 +2278,7 @@ const Pages = {
     document.getElementById('lab-meta').innerHTML = `
       <div class="lab-meta-row"><span class="lab-meta-key">Category</span><span class="lab-meta-val">${escapeHtml(lab.category)}</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Difficulty</span><span class="lab-meta-val">${escapeHtml(lab.difficulty)}</span></div>
-      <div class="lab-meta-row"><span class="lab-meta-key">Points</span><span class="lab-meta-val" style="color:var(--blue)">${lab.points} pts</span></div>
+      <div class="lab-meta-row"><span class="lab-meta-key">Points</span><span class="lab-meta-val" class="text-blue">${lab.points} pts</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Questions</span><span class="lab-meta-val">${lab.questions.length}</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Status</span><span class="lab-meta-val">${totalDone}/${lab.questions.length} answered</span></div>`;
 
@@ -2308,10 +2308,10 @@ const Pages = {
       gateEl.innerHTML = `<div class="inv-gate">
         <div class="inv-icon">⚠</div>
         <div class="inv-text">
-          <strong style="color:var(--text)">Investigation required.</strong> Before answering, review the relevant SOC alert${notViewed.length > 1 ? 's' : ''} in the SOC Dashboard.<br>
-          <span style="color:var(--dim);font-size:12px">Required: ${notViewed.map(id => `<span class="ioc-tag" style="cursor:pointer" onclick="App.navigate('soc')">${escapeHtml(id)}</span>`).join(' ')}</span>
+          <strong class="text-text">Investigation required.</strong> Before answering, review the relevant SOC alert${notViewed.length > 1 ? 's' : ''} in the SOC Dashboard.<br>
+          <span class="text-base text-dim">Required: ${notViewed.map(id => `<span class="ioc-tag" class="pointer" onclick="App.navigate('soc')">${escapeHtml(id)}</span>`).join(' ')}</span>
         </div>
-        <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="App.navigate('soc')">Go to SOC Dashboard</button>
+        <button class="btn btn-outline btn-sm" class="flex-shrink-0" onclick="App.navigate('soc')">Go to SOC Dashboard</button>
       </div>
       ${lab.questions.map((q, i) => {
         return Pages._renderQuestion(q, i, lab.slug, true, lab.questions.length);
@@ -2837,7 +2837,7 @@ const Pages = {
         el('prof-dps-breakdown').innerHTML = Object.values(p.breakdown).map(b => `
           <div>
             <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
-              <span style="color:var(--dim)">${b.label}</span>
+              <span class="text-dim">${b.label}</span>
               <span style="font-family:var(--mono);color:var(--text);font-weight:600">${b.score}% <span style="color:var(--dim);font-weight:400">× ${b.weight}%</span></span>
             </div>
             <div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden">
@@ -2847,7 +2847,7 @@ const Pages = {
       }
     }).catch(() => {
       const loadEl = document.getElementById('prof-dps-loading');
-      if (loadEl) loadEl.innerHTML = '<span style="color:var(--muted);font-size:12px">Could not load score — check connection.</span>';
+      if (loadEl) loadEl.innerHTML = '<span class="text-base text-muted">Could not load score — check connection.</span>';
     });
 
     // Load triage history
@@ -2866,8 +2866,8 @@ const Pages = {
               <span style="font-size:11px;font-weight:600;color:${c.is_correct ? 'var(--green)' : 'var(--red)'}">${c.is_correct ? '+' + c.points + ' pts' : '0 pts — wrong'}</span>
             </div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:${c.triage_reason ? '6px' : '0'}">${c.classification === 'false_positive' ? 'False Positive' : 'Resolved'} &mdash; ${c.closed_at ? new Date(c.closed_at).toLocaleDateString() : 'Unknown'}</div>
-            ${c.triage_reason ? `<div style="font-size:11.5px;color:var(--dim);border-top:1px solid var(--border);padding-top:6px;margin-top:4px">Triage: ${escapeHtml(c.triage_reason.substring(0,140))}${c.triage_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
-            ${c.fp_reason ? `<div style="font-size:11.5px;color:var(--dim);border-top:1px solid var(--border);padding-top:6px;margin-top:4px">FP reason: ${escapeHtml(c.fp_reason.substring(0,140))}${c.fp_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
+            ${c.triage_reason ? `<div class="field-note">Triage: ${escapeHtml(c.triage_reason.substring(0,140))}${c.triage_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
+            ${c.fp_reason ? `<div class="field-note">FP reason: ${escapeHtml(c.fp_reason.substring(0,140))}${c.fp_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
           </div>
         `).join('');
       })
@@ -2944,7 +2944,7 @@ const Pages = {
         html += '</div>';
       }
       document.getElementById('ach-content').innerHTML = html || '<div class="state-empty">No achievements yet. Start completing labs!</div>';
-    } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div style="color:var(--red);padding:20px">Failed to load achievements.</div>'; }
+    } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
   },
 
   async loadPaths() {
@@ -2985,7 +2985,7 @@ const Pages = {
         </div>`;
       }).join('')}</div>`;
       document.getElementById('paths-content').innerHTML = html;
-    } catch(e) { console.error(e); document.getElementById('paths-content').innerHTML = '<div style="color:var(--red);padding:20px">Failed to load paths.</div>'; }
+    } catch(e) { console.error(e); document.getElementById('paths-content').innerHTML = '<div class="text-red p-8">Failed to load paths.</div>'; }
   },
 
   openPath(pathId) {
@@ -3103,7 +3103,7 @@ const SocDash = {
 
   async load() {
     const tbody = document.getElementById('soc-alerts-body');
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)"><div class="spinner" style="margin:0 auto 10px"></div>Loading alerts...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="state-empty"><div class="spinner" class="mx-auto mb-4"></div>Loading alerts...</td></tr>';
     try {
       const data = await API.get('/api/alerts?limit=200');
       SocDash._all = data.alerts || [];
@@ -3178,7 +3178,7 @@ const SocDash = {
       const ts = a.timestamp ? a.timestamp.replace('T', ' ').replace(/\.\d+Z?$/, '') : '–';
       const statusColor = a.status === 'resolved' ? 'var(--green)' : a.status === 'investigating' ? 'var(--yellow)' : 'var(--muted)';
       return `<tr onclick='SocDash.openDetail(${JSON.stringify(String(a.id || ''))})'>
-        <td class="td-mono" style="color:var(--blue)">${escapeHtml(a.id)}</td>
+        <td class="td-mono" class="text-blue">${escapeHtml(a.id)}</td>
         <td><span class="sev-badge sev-${a.severity}">${escapeHtml(a.severity.toUpperCase())}</span></td>
         <td class="td-title">${escapeHtml(a.title)}</td>
         <td style="color:var(--muted);font-size:11.5px">${escapeHtml(a.category||'–')}</td>
@@ -3263,7 +3263,7 @@ const SocDash = {
         </div>
         <div class="alert-actions-bar">
           <span style="font-size:11.5px;color:var(--dim)">Alert ID: ${escapeHtml(a.id)}</span>
-          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <div class="row gap-3 ml-auto">
             <button class="btn btn-outline btn-sm" onclick="document.getElementById('alert-detail-overlay').remove()">Close</button>
             <button class="btn btn-warn btn-sm" onclick="SocDash.openEscalate('${a.id}')" >
               <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><polyline points='18 15 12 9 6 15'/></svg>
@@ -3941,7 +3941,7 @@ a{color:inherit;text-decoration:none}
   <!-- Category + alerts side by side -->
   <div class="sum-grid">
     ${catRows ? `<div>
-      <p class="sec" style="margin-bottom:8px">Performance by Category</p>
+      <p class="sec" class="mb-3">Performance by Category</p>
       <div class="sum-box">
         <table>
           <thead><tr><th>Category</th><th class="tc">Done / Total</th><th class="tc">Points</th><th class="tc">Avg Score</th></tr></thead>
@@ -3950,7 +3950,7 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>` : `<div></div>`}
     <div>
-      <p class="sec" style="margin-bottom:8px">SOC Alert Triage</p>
+      <p class="sec" class="mb-3">SOC Alert Triage</p>
       <div class="sum-box">
         <table>
           <thead><tr><th>Metric</th><th class="tc">Value</th></tr></thead>
@@ -4250,17 +4250,17 @@ window.irUpdateStatusBadge = function(newStatus) {
 
     <div style="display:flex;flex-direction:column;gap:0">
       <!-- Step label -->
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#E35205;margin-bottom:14px">Your Details (required)</div>
+      <div class="text-brand">Your Details (required)</div>
 
       <!-- First + Last name row -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
         <div>
-          <label class="label mb-1">First Name <span style="color:var(--red)">*</span></label>
+          <label class="label mb-1">First Name <span class="text-red">*</span></label>
           <input type="text" id="fpw-first-name" placeholder="First name" autocomplete="given-name"
             style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
         </div>
         <div>
-          <label class="label mb-1">Last Name <span style="color:var(--red)">*</span></label>
+          <label class="label mb-1">Last Name <span class="text-red">*</span></label>
           <input type="text" id="fpw-last-name" placeholder="Last name" autocomplete="family-name"
             style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
         </div>
@@ -4268,23 +4268,23 @@ window.irUpdateStatusBadge = function(newStatus) {
 
       <!-- Institution -->
       <div class="mb-6">
-        <label class="label mb-1">Institution / Organisation <span style="color:var(--red)">*</span></label>
+        <label class="label mb-1">Institution / Organisation <span class="text-red">*</span></label>
         <input type="text" id="fpw-institution" placeholder="e.g. Acme Corp, University of..." autocomplete="organization"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 10px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       </div>
 
       <div style="height:1px;background:var(--border);margin-bottom:16px"></div>
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#E35205;margin-bottom:14px">Set Your Password (required)</div>
+      <div class="text-brand">Set Your Password (required)</div>
 
       <!-- Password -->
-      <div style="margin-bottom:12px">
-        <label class="label mb-1">New Password <span style="color:var(--red)">*</span></label>
+      <div class="mb-5">
+        <label class="label mb-1">New Password <span class="text-red">*</span></label>
         <input type="password" id="fpw-new" placeholder="New password" autocomplete="new-password"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
         <div class="text-sm text-dim mt-1">8+ chars · A-Z · a-z · digit or special char</div>
       </div>
       <div class="mb-6">
-        <label class="label mb-1">Confirm Password <span style="color:var(--red)">*</span></label>
+        <label class="label mb-1">Confirm Password <span class="text-red">*</span></label>
         <input type="password" id="fpw-confirm" placeholder="Repeat password" autocomplete="new-password"
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       </div>
