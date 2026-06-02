@@ -95,7 +95,7 @@ input, select, textarea { font-family: var(--font); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .admin-badge-label { font-size: 11px; color: var(--dim); }
 #content { flex: 1; overflow-y: auto; overflow-x: hidden; }
-.page { display: none; padding: 24px; animation: fadeIn 0.15s ease; }
+.page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -105,7 +105,7 @@ input, select, textarea { font-family: var(--font); }
 .page-hdr-left .page-sub { font-size: 13px; color: var(--muted); }
 
 /* ── STATS ── */
-.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 24px; width: 100%; }
 .stat-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 18px 16px;
@@ -297,7 +297,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .form-textarea:focus { border-color:var(--blue); }
 .form-row-2 { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
 
-@media (max-width: 1100px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 560px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
 /* ── Report Card (print-optimised) ────────────────────────────────────── */
 .rc-overlay { position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px; }
 .rc-modal   { background:var(--card);border:1px solid var(--border);border-radius:8px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto; }

@@ -755,7 +755,7 @@
 .row-gap-24  { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
 
 /* Grid helpers */
-.grid-2col  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-2col  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
 .grid-full  { grid-column: 1 / -1; }
 
 /* Cursor */
@@ -1033,3 +1033,12 @@
   box-sizing: border-box;
 }
 .ach-lock svg { width: 100%; height: 100%; }
+
+/* ── Full-width page wrappers ────────────────────────────────────────────────
+   Every direct child of .page should fill the available width
+   ─────────────────────────────────────────────────────────────────────────── */
+.page > * { max-width: 100%; }
+
+/* Fluid wrappers — use these on any section that should fill the page */
+.full-w { width: 100%; }
+.table-wrap { width: 100%; overflow-x: auto; }
