@@ -127,20 +127,7 @@ db.close();
 
 # 5. Ensure leaderboard rows exist for any NEW analysts (INSERT OR IGNORE — existing scores untouched)
 echo "→ Ensuring leaderboard entries for new analysts..."
-$NODE -e "
-'use strict';
-const path = require('path');
-const DB   = require('better-sqlite3');
-const db   = new DB(path.join(__dirname, 'database/diaas.db'));
-db.pragma('journal_mode = WAL');
-db.prepare('INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy) SELECT id, 0, 0, 0, 0.0 FROM users WHERE role = \"analyst\" AND is_active = 1').run();
-// Ensure graduation capstone is always last
-db.prepare('UPDATE labs SET order_index=999 WHERE slug="graduation-capstone"').run();
-db.prepare('UPDATE labs SET title="Final Operation — Operation Nightfall · FinCorp Breach Investigation" WHERE slug="graduation-capstone"').run();
-console.log('  ✓ Leaderboard entries verified (existing scores preserved)');
-console.log('  ✓ Graduation capstone pinned to end of lab list');
-db.close();
-"
+$NODE update-db.js
 
 echo ""
 echo "  ✓ Update complete — all analyst data preserved"
