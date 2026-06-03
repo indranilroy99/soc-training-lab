@@ -8,8 +8,6 @@
 NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
   ls /usr/local/bin/node \
      /usr/bin/node \
-     /home/tyrell/.local/bin/node \
-     /root/.local/bin/node \
      /home/*/.local/bin/node \
      /home/*/.nvm/versions/node/*/bin/node \
      /root/.nvm/versions/node/*/bin/node \
@@ -19,6 +17,21 @@ if [ -z "$NODE" ]; then
   echo "  ✗ ERROR: node not found. Add Node.js to PATH and retry."; exit 1
 fi
 echo "  Using node: $NODE ($($NODE --version))"
+
+# ── Permission safety: run DB scripts as the app user, never as root ────────
+# When this script is run with sudo, all node processes would normally run as
+# root — which causes the SQLite WAL files to be owned by root, blocking the
+# server (which runs as the app user) from reading the database.
+# Solution: detect the app user from server.js ownership, then run every
+# node DB script via `sudo -u $APP_USER` so the files stay app-user-owned.
+APP_USER=$(stat -c '%U' /var/www/diaas-sec/server.js 2>/dev/null || echo "")
+if [ "$(id -u)" = "0" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
+  # Running as root — delegate all node calls to the app user
+  RUN_NODE="sudo -u $APP_USER $NODE"
+  echo "  Running DB scripts as: $APP_USER (not root — prevents WAL permission issues)"
+else
+  RUN_NODE="$NODE"
+fi
 #
 # What this does:
 #   ✓ Pulls latest code from GitHub
@@ -52,7 +65,7 @@ echo "  ✓ Dependencies ready"
 
 # 3. Run schema migrations only (safe — ADD COLUMN IF NOT EXISTS never breaks data)
 echo "→ Running schema migrations..."
-$NODE -e "
+$RUN_NODE -e "
 'use strict';
 const path = require('path');
 const fs   = require('fs');
@@ -94,7 +107,7 @@ db.close();
 
 # 4. Sync achievement definitions (INSERT OR IGNORE — earned badges NEVER touched)
 echo "→ Syncing achievement definitions..."
-$NODE -e "
+$RUN_NODE -e "
 'use strict';
 const path = require('path');
 const DB   = require('better-sqlite3');
@@ -127,13 +140,13 @@ db.close();
 
 # 5. Ensure leaderboard rows exist for any NEW analysts (INSERT OR IGNORE — existing scores untouched)
 echo "→ Ensuring leaderboard entries for new analysts..."
-$NODE update-db.js
+$RUN_NODE update-db.js
 
 
 # 6. Sync lab_id and session_tag from the curriculum mapping into the database
 #    UPDATE only — never creates or deletes labs, never touches user progress
 echo "→ Syncing lab curriculum tags (lab_id + session_tag)..."
-$NODE << 'NODEEOF'
+$RUN_NODE << 'NODEEOF'
 'use strict';
 const path = require('path');
 const DB   = require('better-sqlite3');
@@ -299,10 +312,10 @@ if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
 
-# Fix database file permissions in case update ran as root
-DB_OWNER=$(stat -c '%U' /var/www/diaas-sec/server.js 2>/dev/null || echo "")
-if [ -n "$DB_OWNER" ]; then
-  chown "$DB_OWNER":"$DB_OWNER" /var/www/diaas-sec/database/diaas.db* 2>/dev/null || true
+# Safety net: ensure DB files are still owned by the app user
+# (RUN_NODE above should already prevent root ownership, this is a fallback)
+if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
+  chown "$APP_USER":"$APP_USER" /var/www/diaas-sec/database/diaas.db* 2>/dev/null || true
 fi
 
 echo ""
