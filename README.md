@@ -13,7 +13,7 @@ A self-hosted SOC analyst training platform for classroom deployment. Built on N
 
 | | |
 |---|---|
-| Labs | 109 |
+| Labs | 135 |
 | Questions | 549 (auto-scored) |
 | SOC Alerts | 219 (with full IR rubric engine) |
 | Evidence Files | 37 (real PCAPs, phishing .eml, malware samples) |
@@ -56,11 +56,13 @@ bash /var/www/diaas-sec/check-deps.sh
 
 Checks every dependency, shows what is missing, and offers to auto-fix.
 
-### Manual install
+### Manual install (fresh server only)
+
+> ⚠️ **These steps are for a FRESH install only.** `node database/seed.js` creates the database from scratch and **wipes all existing data**. Never run it on a live server with analyst progress. For updating an existing install, see the [Update](#update) section below.
 
 ```bash
-git clone https://github.com/indranilroy99/soc-training-lab ~/diaas-sec
-cd ~/diaas-sec
+git clone https://github.com/indranilroy99/soc-training-lab /var/www/diaas-sec
+cd /var/www/diaas-sec
 npm install
 mkdir -p logs uploads/capstone
 node database/seed.js
@@ -86,18 +88,23 @@ Open `http://<server-ip>:3000` in a browser.
 
 ## Update
 
+> ⚠️ **Never run `node database/seed.js` to update.** It wipes the entire database including all analyst progress, scores, and completed labs.
+
 ```bash
 cd /var/www/diaas-sec
-git pull origin main
-npm install
-mkdir -p logs uploads/capstone
-node database/seed.js
-sudo systemctl restart diaas-sec
+sudo -u tyrell git pull origin main
+sudo bash update.sh
 ```
 
-Without systemd:
+`update.sh` safely syncs everything — new labs, questions, curriculum tags, achievements — without touching any analyst data.
+
+Then restart the server:
 
 ```bash
+# With systemd:
+sudo systemctl restart diaas-sec
+
+# Without systemd:
 pkill -f "node server.js"; sleep 1
 nohup node server.js >> logs/server.log 2>&1 &
 ```
@@ -112,6 +119,19 @@ nohup node server.js >> logs/server.log 2>&1 &
 | Stack 3 | Core SOC Skills — Wazuh, Suricata, Zeek, Phishing, TI, Malware, SIEM | 5 |
 | Advanced Track | AD Attacks, Cloud IR, CVE Exploitation, Supply Chain, Forensics | — |
 | Graduation | Final Assessment + Operation Nightfall Investigation | — |
+
+### Lab IDs
+
+Every curriculum lab carries a session tag in `S2-D1-L1` format:
+
+| Format | Meaning |
+|---|---|
+| `S2-D1-L1` | Stack 2 · Day 1 · Lab 1 (Networking Fundamentals) |
+| `S2-D3-L5` | Stack 2 · Day 3 · Lab 5 (Linux OS) |
+| `S3-D2-L7` | Stack 3 · Day 7 · Lab 7 (Network Security Monitoring) |
+| `S3-D4-L14` | Stack 3 · Day 9 · Lab 14 (Phishing + Threat Intelligence) |
+
+100 of the 135 labs are mapped to the core curriculum. The remaining 35 (Advanced Track, extension scenarios) have no tag.
 
 **Evidence-based labs** — students download real files and analyse them:
 
@@ -162,8 +182,6 @@ A shared stylesheet imported by both the analyst and admin dashboards:
 | States | `.state-empty`, `.state-error`, `.skeleton` | Loading/empty/error |
 | Animation | `.anim-fade-up`, `.anim-scale-in`, `.stagger` | Entrance animations |
 | Performance | `contain: layout style`, `will-change`, `content-visibility: hidden` | Rendering hints |
-
-Inline styles reduced by **44%** since the CSS system was introduced (311 → 210 analyst, 328 → 177 admin). Remaining inline styles are either JS-toggled `display:none`, dynamic runtime values (`${pct}%`), or truly unique one-off dimensions.
 
 ---
 
