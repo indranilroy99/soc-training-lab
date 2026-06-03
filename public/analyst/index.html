@@ -2029,6 +2029,9 @@ const App = {
     document.querySelector('.nav-item[data-page="labs"]').classList.add('active');
     document.getElementById('bc-cur').textContent = 'Lab';
     document.getElementById('questions-panel').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading questions...</div>';
+    // Always remove stale capstone panel from previous lab navigation
+    const stalePanel = document.getElementById('capstone-submit-panel');
+    if (stalePanel) stalePanel.remove();
     try {
       const lab = await API.get('/api/labs/' + slug);
       // Load draft answers for this lab
@@ -2038,9 +2041,8 @@ const App = {
       Pages.renderLabView(lab);
       // Init notes auto-save
       setTimeout(() => Notes.init(slug), 50);
-      // Load capstone submission if this is a capstone lab
-      const CAPSTONE_SLUGS = new Set(['lab-s2-20','lab-s3c-14','lab-s3c-15','lab-sp-22','graduation-capstone']);
-      if (CAPSTONE_SLUGS.has(slug)) {
+      // Only show capstone report on the graduation-capstone lab
+      if (slug === 'graduation-capstone') {
         Pages.renderCapstoneSubmission(slug);
       }
     } catch(e) { toast('Failed to load lab', 'error'); }
