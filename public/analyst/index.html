@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: scroll; overflow-x: hidden; }
+#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px 48px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
