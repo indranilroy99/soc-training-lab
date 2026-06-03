@@ -320,10 +320,10 @@ const db = new DB(require('path').join(__dirname,'database/diaas.db'));
 const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
 let count = 0;
 for (const slug of hidden) {
-  const r = db.prepare('UPDATE labs SET is_visible=0, lab_id=NULL, session_tag=NULL WHERE slug=?').run(slug);
+  const r = db.prepare("UPDATE labs SET is_visible=1, category='Advanced Track' WHERE slug=?").run(slug);
   if (r.changes) count++;
 }
-if (count) console.log('  \u2713 ' + count + ' redundant labs hidden (Operation Blackout)');
+if (count) console.log('  \u2713 ' + count + ' Advanced SOC labs: visible, category=Advanced Track');
 db.close();
 "
 
@@ -345,10 +345,10 @@ const db = new DB(require('path').join(__dirname,'database/diaas.db'));
 const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
 let count = 0;
 for (const slug of hidden) {
-  const r = db.prepare('UPDATE labs SET is_visible=0, lab_id=NULL, session_tag=NULL WHERE slug=?').run(slug);
+  const r = db.prepare("UPDATE labs SET is_visible=1, category='Advanced Track' WHERE slug=?").run(slug);
   if (r.changes) count++;
 }
-if (count) console.log('  \u2713 ' + count + ' redundant labs hidden (Operation Blackout)');
+if (count) console.log('  \u2713 ' + count + ' Advanced SOC labs: visible, category=Advanced Track');
 db.close();
 "
 
