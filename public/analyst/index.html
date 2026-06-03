@@ -694,15 +694,95 @@ input, textarea, select { font-family: var(--font); }
 .path-meta-item { font-size:11px; color:var(--dim); display:flex; align-items:center; gap:4px; }
 .path-complete-badge { font-size:10px; font-weight:600; color:var(--green); background:rgba(16,185,129,.12); border:1px solid var(--green); border-radius:3px; padding:2px 7px; }
 
-/* ── Achievement popup ────────────────────────────────────────────────── */
-#ach-popup-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column-reverse; gap:10px; pointer-events:none; }
-.ach-popup { animation: scaleIn .25s cubic-bezier(.34,1.56,.64,1);  background:#111827; border:1px solid var(--green); border-radius:10px; padding:14px 16px; width:280px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 32px rgba(0,0,0,.5); transform:translateX(320px); transition:transform .4s cubic-bezier(.34,1.56,.64,1); pointer-events:auto; }
-.ach-popup.show { transform:translateX(0); }
-.ach-popup-icon { font-size:32px; flex-shrink:0; }
-.ach-popup-title { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.8px; color:var(--green); margin-bottom:3px; }
-.ach-popup-name { font-size:14px; font-weight:700; color:var(--text); margin-bottom:2px; }
-.ach-popup-desc { font-size:11.5px; color:var(--dim); line-height:1.4; }
-.ach-popup-pts { font-size:10px; font-family:var(--mono); color:var(--green); font-weight:600; margin-top:4px; }
+/* ── Achievement unlock modal — full screen center ─────────────────────── */
+#ach-unlock-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0); pointer-events: none;
+  transition: background .3s ease;
+}
+#ach-unlock-overlay.visible {
+  background: rgba(0,0,0,.75); pointer-events: all;
+}
+#ach-unlock-modal {
+  position: relative;
+  background: linear-gradient(145deg, #0F1923 0%, #111827 60%, #0A0B0D 100%);
+  border: 1px solid rgba(34,197,94,.3);
+  border-radius: 16px;
+  padding: 40px 36px 32px;
+  width: 420px;
+  text-align: center;
+  box-shadow: 0 0 0 1px rgba(34,197,94,.1), 0 32px 80px rgba(0,0,0,.8), 0 0 120px rgba(34,197,94,.06);
+  transform: scale(.7) translateY(30px);
+  opacity: 0;
+  transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
+  overflow: hidden;
+}
+#ach-unlock-overlay.visible #ach-unlock-modal {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+#ach-unlock-modal::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34,197,94,.6), transparent);
+}
+.ach-unlock-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--green); margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.ach-unlock-label::before, .ach-unlock-label::after {
+  content: ''; flex: 1; max-width: 50px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34,197,94,.4));
+}
+.ach-unlock-label::after { transform: scaleX(-1); }
+#ach-unlock-badge-wrap {
+  width: 110px; height: 110px; margin: 0 auto 20px;
+  animation: badgePop .6s cubic-bezier(.34,1.56,.64,1) .2s both;
+  filter: drop-shadow(0 0 20px rgba(34,197,94,.4));
+}
+@keyframes badgePop {
+  from { transform: scale(0) rotate(-20deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+}
+@keyframes badgeGlow {
+  0%,100% { filter: drop-shadow(0 0 12px rgba(34,197,94,.3)); }
+  50%      { filter: drop-shadow(0 0 28px rgba(34,197,94,.7)); }
+}
+#ach-unlock-badge-wrap.glowing { animation: badgeGlow 2s ease-in-out infinite; }
+#ach-unlock-name {
+  font-size: 22px; font-weight: 800; color: var(--text);
+  margin-bottom: 6px; line-height: 1.2;
+}
+#ach-unlock-desc {
+  font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 16px;
+  max-width: 320px; margin-left: auto; margin-right: auto;
+}
+#ach-unlock-pts {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; font-family: var(--mono);
+  color: var(--green); background: rgba(34,197,94,.1);
+  border: 1px solid rgba(34,197,94,.25); padding: 5px 14px;
+  border-radius: 20px; margin-bottom: 20px;
+}
+#ach-unlock-quote {
+  font-size: 12px; color: var(--dim); font-style: italic;
+  line-height: 1.6; margin-bottom: 24px; padding: 0 8px;
+  border-left: 2px solid rgba(34,197,94,.3); text-align: left;
+  margin-left: 20px; margin-right: 20px;
+}
+#ach-unlock-close {
+  width: 100%; padding: 10px; border-radius: 8px;
+  background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25);
+  color: var(--green); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+  font-family: var(--font);
+}
+#ach-unlock-close:hover { background: rgba(34,197,94,.2); }
+/* Particle canvas */
+#ach-particles { position:absolute; inset:0; pointer-events:none; border-radius:16px; }
 
 /* ── Level / XP ────────────────────────────────────────────────────────── */
 .level-badge-lg { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:20px; background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.3); }
@@ -1315,8 +1395,19 @@ input, textarea, select { font-family: var(--font); }
 
     </div><!-- end #content -->
 
-    <!-- Achievement popup container -->
-    <div id="ach-popup-container"></div>
+    <!-- Achievement unlock modal — centered, world-class -->
+    <div id="ach-unlock-overlay" onclick="AchPopup._dismiss()">
+      <div id="ach-unlock-modal" onclick="event.stopPropagation()">
+        <canvas id="ach-particles" width="420" height="500"></canvas>
+        <div class="ach-unlock-label">Achievement Unlocked</div>
+        <div id="ach-unlock-badge-wrap"></div>
+        <div id="ach-unlock-name">Badge Name</div>
+        <div id="ach-unlock-desc">Description</div>
+        <div id="ach-unlock-pts" style="display:none">+0 Bonus XP</div>
+        <div id="ach-unlock-quote"></div>
+        <button id="ach-unlock-close" onclick="AchPopup._dismiss()">Awesome, keep going! →</button>
+      </div>
+    </div>
 
     <!-- LAB VIEW (outside pages) -->
     <div id="lab-view">
@@ -3585,6 +3676,32 @@ const AchPopup = {
   _queue: [],
   _showing: false,
 
+  // Motivational quotes keyed by category
+  _quotes: {
+    general:    ["Every expert was once a beginner. You've taken the first step.", "The journey of a thousand miles begins with a single login."],
+    labs:       ["Knowledge is the best defence. Keep training.", "Real analysts are built in the lab, not the classroom."],
+    score:      ["Points don't lie. You're putting in the work.", "Your score is proof — consistency beats talent every time."],
+    skill:      ["Precision is a skill. You're sharpening yours.", "No hints needed when you truly understand the threat."],
+    soc:        ["Alerts closed. Threats neutralised. Mission accomplished.", "A good SOC analyst doesn't just react — they anticipate."],
+    specialist: ["Depth of knowledge in one domain is power in all.", "Specialists stop attacks that generalists miss."],
+    streak:     ["Show up every day. That's what separates analysts from legends.", "Discipline is doing it even when you don't feel like it."],
+    default:    ["Every badge is a scar from a battle you won.", "Hard work in the dark becomes brilliance in the light."],
+  },
+
+  // Map achievement id → BADGE_SVG key (reuse from achievements page)
+  _svgMap: {
+    first_login:'first_login', first_blood:'first_blood', first_lab:'first_lab',
+    first_alert:'first_alert', labs_5:'labs_5', labs_10:'labs_10', labs_25:'labs_25',
+    labs_all_stack2:'labs_all_stack2', labs_all_stack3:'labs_all_stack3',
+    score_100:'score_100', score_500:'score_500', score_1000:'score_1000', score_2500:'score_2500',
+    no_hints_lab:'no_hints_lab', perfect_lab:'perfect_lab',
+    questions_50:'questions_50', questions_100:'questions_100',
+    alerts_5:'alerts_5', alerts_10:'alerts_10', fp_finder:'fp_finder',
+    windows_specialist:'windows_specialist', linux_specialist:'linux_specialist',
+    cloud_specialist:'cloud_specialist', network_specialist:'network_sentinel',
+    streak_3:'streak_3', streak_7:'streak_7',
+  },
+
   queue(achievements) {
     this._queue.push(...(achievements || []));
     if (!this._showing) this._next();
@@ -3593,32 +3710,111 @@ const AchPopup = {
   _next() {
     if (this._queue.length === 0) { this._showing = false; return; }
     this._showing = true;
-    const a = this._queue.shift();
-    this._show(a);
+    this._show(this._queue.shift());
+  },
+
+  _dismiss() {
+    const overlay = document.getElementById('ach-unlock-overlay');
+    if (overlay) overlay.classList.remove('visible');
+    setTimeout(() => { this._showing = false; this._next(); }, 350);
+  },
+
+  _getBadgeSvg(id) {
+    // Get SVG from the BADGE_SVG map defined in loadAchievements scope
+    // We rebuild a smaller version here for the popup (larger viewBox)
+    const svgs = {
+      first_login:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p1)" stroke="#93C5FD" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="22" y="22" width="16" height="13" rx="2" fill="none" stroke="white" stroke-width="2"/><path d="M26 22v-3.5a4 4 0 0 1 8 0V22" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28.5" r="2" fill="white"/><line x1="30" y1="30.5" x2="30" y2="33" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      first_blood:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p2)" stroke="#FCA5A5" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 15c0 0-11 12-11 20a11 11 0 0 0 22 0C41 27 30 15 30 15Z" fill="white" opacity="0.9"/><path d="M30 28c0 0-5 5-5 9a5 5 0 0 0 10 0C35 33 30 28 30 28Z" fill="url(#p2)"/></svg>`,
+      first_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p3)" stroke="#6EE7B7" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M27 16v11l-7 13h20l-7-13V16z" stroke="white" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="20" x2="33" y2="20" stroke="white" stroke-width="1.5"/><circle cx="27" cy="36" r="2" fill="#6EE7B7"/><circle cx="33" cy="39" r="1.5" fill="#6EE7B7" opacity="0.7"/></svg>`,
+      perfect_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pp)" stroke="#F1F5F9" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#FCD34D" stroke-width="2"/><circle cx="30" cy="30" r="7" stroke="#FCD34D" stroke-width="1" opacity="0.4"/><path d="M22.5 30l5 5 10-10" stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      labs_all_stack3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ps" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#ps)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2.5 7.5H40l-6.5 4.7 2.5 7.5L30 30l-6 4.7 2.5-7.5L20 22.5h7.5z" fill="white" opacity="0.95"/><circle cx="30" cy="30" r="3.5" fill="#F59E0B"/></svg>`,
+      score_2500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0C4A6E"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pd)" stroke="#7DD3FC" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><polygon points="30,16 33.5,25 43,26 36,32 38.5,42 30,37 21.5,42 24,32 17,26 26.5,25" fill="white" opacity="0.95"/><polygon points="30,20.5 33,27.5 40,28.5 35,33 37,40 30,36 23,40 25,33 20,28.5 27,27.5" fill="url(#pd)"/><circle cx="30" cy="30" r="3" fill="white"/></svg>`,
+      streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pf)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="white" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#pf)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="white" opacity="0.7"/></svg>`,
+    };
+    // Fallback generic badge for any id not explicitly listed
+    const generic = `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#14532D"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pg)" stroke="#86EFAC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M22 30l6 6 12-12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return svgs[id] || generic;
+  },
+
+  _spawnParticles() {
+    const canvas = document.getElementById('ach-particles');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const particles = Array.from({length: 60}, () => ({
+      x: W/2, y: H/2,
+      vx: (Math.random()-0.5)*8,
+      vy: (Math.random()-1.2)*10,
+      r: Math.random()*4+2,
+      color: ['#22C55E','#34D399','#6EE7B7','#A78BFA','#60A5FA','#FCD34D'][Math.floor(Math.random()*6)],
+      life: 1, decay: Math.random()*0.02+0.015,
+      gravity: 0.25,
+    }));
+    let frame;
+    const animate = () => {
+      ctx.clearRect(0,0,W,H);
+      let alive = false;
+      particles.forEach(p => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (alive) frame = requestAnimationFrame(animate);
+    };
+    animate();
+    setTimeout(() => cancelAnimationFrame(frame), 3000);
   },
 
   _show(a) {
-    const container = document.getElementById('ach-popup-container');
-    if (!container) { this._next(); return; }
-    const popup = document.createElement('div');
-    popup.className = 'ach-popup';
-    popup.innerHTML = `
-      <div style="width:48px;height:48px;border-radius:50%;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${a.icon || '🏅'}</div>
-      <div>
-        <div class="ach-popup-title">🎉 Achievement Unlocked!</div>
-        <div class="ach-popup-name">${escapeHtml(a.title || a.id)}</div>
-        <div class="ach-popup-desc">${escapeHtml(a.description || a.desc || '')}</div>
-        ${(a.points || a.pts) > 0 ? `<div class="ach-popup-pts">+${a.points || a.pts} bonus XP</div>` : ''}
-      </div>
-    `;
-    container.appendChild(popup);
-    // Trigger CSS transition
-    requestAnimationFrame(() => { requestAnimationFrame(() => { popup.classList.add('show'); }); });
-    // Auto-dismiss after 4 seconds
+    const overlay = document.getElementById('ach-unlock-overlay');
+    const badgeWrap = document.getElementById('ach-unlock-badge-wrap');
+    const nameEl = document.getElementById('ach-unlock-name');
+    const descEl = document.getElementById('ach-unlock-desc');
+    const ptsEl  = document.getElementById('ach-unlock-pts');
+    const quoteEl = document.getElementById('ach-unlock-quote');
+    if (!overlay) { this._next(); return; }
+
+    // Inject badge SVG
+    badgeWrap.innerHTML = this._getBadgeSvg(a.id);
+    badgeWrap.classList.remove('glowing');
+
+    // Fill content
+    nameEl.textContent = a.title || a.id;
+    descEl.textContent = a.description || a.desc || '';
+    const pts = a.points || a.pts || 0;
+    if (pts > 0) { ptsEl.style.display = 'inline-flex'; ptsEl.textContent = `+${pts} Bonus XP`; }
+    else { ptsEl.style.display = 'none'; }
+
+    // Motivational quote
+    const cat = a.category || a.cat || 'default';
+    const quotes = this._quotes[cat] || this._quotes.default;
+    quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+
+    // Show
+    overlay.classList.add('visible');
+
+    // Trigger glow + particles after badge pops in
     setTimeout(() => {
-      popup.classList.remove('show');
-      setTimeout(() => { popup.remove(); this._next(); }, 400);
-    }, 4000);
+      badgeWrap.classList.add('glowing');
+      this._spawnParticles();
+    }, 700);
+
+    // Auto-dismiss after 7s
+    this._timer = setTimeout(() => this._dismiss(), 7000);
+  },
+
+  _dismiss() {
+    clearTimeout(this._timer);
+    const overlay = document.getElementById('ach-unlock-overlay');
+    if (overlay) overlay.classList.remove('visible');
+    setTimeout(() => { this._showing = false; this._next(); }, 350);
   }
 };
 
