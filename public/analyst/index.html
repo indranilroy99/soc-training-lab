@@ -2266,10 +2266,8 @@ const Pages = {
           <div class="lab-card-badges">
             <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
             <span class="cat">${escapeHtml(l.category)}</span>
-            ${l.lab_id ? `<span style="margin-left:auto;font-size:9px;font-weight:700;color:var(--dim);font-family:var(--mono);background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;letter-spacing:.3px">${l.lab_id}</span>` : ''}
-            ${l.status === 'completed' ? '<span style="font-size:10px;color:var(--blue);font-weight:700">✓</span>' : ''}
+            ${l.status === 'completed' ? '<span style="margin-left:auto;font-size:10px;color:var(--blue);font-weight:700">✓ COMPLETED</span>' : ''}
           </div>
-          ${l.session_tag ? `<div style="font-size:10px;color:var(--dim);margin-bottom:6px;font-weight:500">${escapeHtml(l.session_tag)}</div>` : ''}
           <div class="lab-card-title">${escapeHtml(l.title)}</div>
           <div class="lab-card-desc">${escapeHtml(l.description)}</div>
         </div>
