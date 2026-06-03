@@ -8,7 +8,41 @@ db.pragma('journal_mode = WAL');
 try { db.prepare(`ALTER TABLE labs ADD COLUMN reference TEXT`).run(); console.log('  ✓ Added labs.reference column'); } catch {}
 try { db.prepare(`ALTER TABLE soc_alerts ADD COLUMN is_true_positive INTEGER DEFAULT 1`).run(); } catch {}
 
-// Rewrite soc-metrics questions as real SOC shift scenarios
+// Rewrite ir-frameworks questions as real incident scenarios
+const irQ = [
+  {order_index:1, question:'3am. You receive a P1 page. FINANCE-SRV-01 is actively being encrypted — 11,000 files renamed to .locked in 6 minutes. You confirm ransomware. According to NIST SP 800-61, what phase are you entering RIGHT NOW and what is your immediate priority?',
+   options:'["A) Preparation — update the IR plan","B) Containment, Eradication, and Recovery — immediate priority is containing the spread","C) Post-Incident Activity — write the lessons learned","D) Detection and Analysis — keep analysing before acting"]',
+   correct_answer:'B', hint:'You have already detected and confirmed ransomware. NIST phases flow in order. What comes after Detection and Analysis?',
+   explanation:'Phase 3: Containment, Eradication, and Recovery. Detection and Analysis is complete. Immediate priority: isolate FINANCE-SRV-01 (pull network cable or VLAN block). Do not skip to eradication without containment — the ransomware may still be spreading to other servers. NIST groups these three together because they flow rapidly in major incidents.'},
+  {order_index:2, question:'Post-incident review. The attack chain: phishing email → PowerShell → Cobalt Strike → DNS C2 → lateral movement → 14,000 files encrypted. Map this to the Kill Chain. At which stage could your SOC have intervened EARLIEST to stop everything that followed?',
+   options:'["A) Actions on Objectives — when files were encrypting","B) Delivery — blocking the phishing email at the gateway stops the entire chain before any code runs","C) Installation — when Cobalt Strike deployed","D) C2 — blocking DNS tunneling"]',
+   correct_answer:'B', hint:'Kill Chain: Recon→Weaponization→Delivery→Exploitation→Installation→C2→Actions. Earlier intervention = less damage.',
+   explanation:'Delivery is the earliest viable intervention. A better email gateway (DMARC, attachment sandboxing) stops the chain at the very first stage before anything reaches the network. Each later stage costs more to defend: EDR for PowerShell, network monitoring for C2, microsegmentation for lateral movement. The Kill Chain teaches defenders to find the cheapest, earliest intervention point.'},
+  {order_index:3, question:'CTI briefing: APT group UNC3886 uses spearphishing, deploys custom implants via DLL sideloading, uses compromised ISP infrastructure for C2, targets finance directors. Map all four Diamond Model nodes and explain what specific defensive action each node suggests.',
+   options:'["A) Diamond Model only applies after an incident","B) Adversary=UNC3886, Capability=DLL sideloading+implants, Infrastructure=ISP C2, Victim=finance directors — each node drives a specific targeted defence","C) Diamond Model only covers adversary and victim","D) Diamond Model and Kill Chain are the same"]',
+   correct_answer:'B', hint:'4 Diamond nodes: who is attacking, what tools/techniques, what infrastructure, who they target. Each node = a defensive action.',
+   explanation:'Adversary=UNC3886 → subscribe to threat intel feed. Capability=DLL sideloading → hunt T1574.002 in Sysmon. Infrastructure=ISP C2 → monitor for unusual ISP-range connections. Victim=finance directors → add to high-risk group, enforce MFA, extra monitoring. The Diamond Model makes threat intel actionable — each node becomes a specific SIEM rule, hunt hypothesis, or control improvement.'},
+  {order_index:4, question:'Six weeks after the ransomware. CEO asks why you scheduled a 2-hour lessons-learned meeting when everything is working again. What do you tell them, and which NIST phase is this?',
+   options:'["A) Optional — skip if operations restored","B) Post-Incident Activity (NIST Phase 4) — identifies what failed, what worked, and produces specific improvements to prevent recurrence","C) Legal and compliance only","D) Only required for data breaches"]',
+   correct_answer:'B', hint:'NIST Phase 4 happens after recovery. What tangible outputs should it produce?',
+   explanation:'Post-Incident Activity is not optional. Outputs must include: updated SIEM rules (why was C2 detection slow?), updated playbooks (was containment process slow?), control improvements (what would have stopped the phish?), and metrics vs baseline. Without this phase the same incident recurs. The 2-hour meeting is the cheapest part of incident response — the alternative is paying for the same ransomware cleanup twice.'},
+  {order_index:5, question:'Junior analyst: "We have NIST SP 800-61. Why do we also use the Kill Chain and Diamond Model — aren\'t they all the same?" What is the precise answer?',
+   options:'["A) They are the same — pick whichever","B) Different purposes: NIST = what you DO during response (lifecycle). Kill Chain = how attackers operate stage-by-stage (attacker perspective). Diamond Model = who/what/where/why of intrusions (threat intel). Together they give a complete picture.","C) Kill Chain and Diamond Model are outdated","D) Diamond Model replaces NIST in modern SOCs"]',
+   correct_answer:'B', hint:'Three frameworks — three different lenses. One is a response process, one is an attack model, one is a relationship map.',
+   explanation:'NIST SP 800-61 = your response playbook (what do I do next?). Kill Chain = attacker playbook (what stage are they at, where can I intercept?). Diamond Model = intelligence framework (who is this adversary and what do they always use?). Real example during an active incident: NIST says contain; Kill Chain says they are at C2 so other hosts may be beaconing; Diamond Model says this APT always uses DNS C2 so check DNS logs. Three questions, three answers, three frameworks.'},
+];
+try {
+  const irLab = db.prepare(`SELECT id FROM labs WHERE slug='ir-frameworks'`).get();
+  if (irLab) {
+    for (const q of irQ) {
+      db.prepare(`UPDATE questions SET question=?, options=?, correct_answer=?, hint=?, explanation=?, points=25 WHERE lab_id=? AND order_index=?`)
+        .run(q.question, q.options, q.correct_answer, q.hint, q.explanation, irLab.id, q.order_index);
+    }
+    console.log('  ✓ ir-frameworks questions updated to real incident scenarios');
+  }
+} catch(e) { console.warn('  ir-frameworks update skipped:', e.message); }
+
+
 const socMetricsQ = [
   {order_index:1, points:20, difficulty:'beginner', answer_type:'choice',
    question:'You are the L1 analyst on morning shift. Your SIEM shows a brute-force alert fired at 08:47 for a server first compromised at 08:30. You acknowledge at 08:52 and the server is fully cleaned by 10:30. What is the MTTD?',
