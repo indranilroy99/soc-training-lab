@@ -277,6 +277,24 @@ db.transaction(() => {
 })();
 
 console.log('  \u2713 ' + updated + ' labs tagged with curriculum IDs (S2-D1-L1 format)');
+
+// Rename capstone labs to match curriculum
+const renames = [
+  ['lab-s2-20',          'Tech Assessment \u2014 Reading the Evidence'],
+  ['lab-s3c-14',         'Operation Nightfall \u2014 Part 1 \u00b7 Kill Chain Analysis'],
+  ['lab-s3c-15',         'Operation Nightfall \u2014 Part 2 \u00b7 Threat Attribution & IR Report'],
+  ['lab-sp-22',          'Operation Nightfall \u2014 Part 3 \u00b7 Incident Response Execution'],
+  ['graduation-capstone', 'Graduation Capstone \u2014 Operation Nightfall'],
+];
+const renameStmt = db.prepare('UPDATE labs SET title=? WHERE slug=?');
+let renamed = 0;
+db.transaction(() => {
+  for (const [slug, title] of renames) {
+    const r = renameStmt.run(title, slug);
+    if (r.changes > 0) renamed++;
+  }
+})();
+if (renamed > 0) console.log('  \u2713 ' + renamed + ' capstone labs renamed to match curriculum');
 if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF

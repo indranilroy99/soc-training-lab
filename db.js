@@ -307,7 +307,7 @@ if (!cluster.isWorker) {
     // Always pin graduation-capstone to the end of the lab list
     db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
     // Ensure correct title
-    db.prepare(`UPDATE labs SET title='Final Operation — Operation Nightfall · FinCorp Breach Investigation' WHERE slug='graduation-capstone'`).run();
+    db.prepare(`UPDATE labs SET title='Graduation Capstone — Operation Nightfall' WHERE slug='graduation-capstone'`).run();
   } catch {}
 } else {
   ensureIndexes();

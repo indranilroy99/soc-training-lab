@@ -5,7 +5,7 @@ const db   = new DB(path.join(__dirname, 'database/diaas.db'));
 db.pragma('journal_mode = WAL');
 
 db.prepare(`UPDATE labs SET order_index = 999 WHERE slug = 'graduation-capstone'`).run();
-db.prepare(`UPDATE labs SET title = 'Final Operation — Operation Nightfall · FinCorp Breach Investigation' WHERE slug = 'graduation-capstone'`).run();
+db.prepare(`UPDATE labs SET title = 'Graduation Capstone — Operation Nightfall' WHERE slug = 'graduation-capstone'`).run();
 
 const lab = db.prepare(`SELECT slug, title, order_index FROM labs WHERE slug = 'graduation-capstone'`).get();
 if (lab) {

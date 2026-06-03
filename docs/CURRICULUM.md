@@ -23,7 +23,7 @@
 | Day 4 | Cloud Fundamentals + Virtualisation | S2-D4-L1 → L7 |
 | Day 5 | Scripting + Log Formats + Technology Assessment | S2-D5-L1 → L4 |
 
-**Day 5 capstone (S2-D5-L4):** The Friday Night Incident — 150-minute solo investigation across 5 evidence sources (PCAP, Windows event log, Linux auth.log, CloudTrail JSON). Pure technology reading — no SOC knowledge required.
+**Day 5 assessment (S2-D5-L4):** Tech Assessment — Reading the Evidence. 150-minute solo assessment across 5 evidence sources (PCAP, Windows event log, Linux auth.log, CloudTrail JSON). Pure technology reading — no SOC knowledge required.
 
 ---
 

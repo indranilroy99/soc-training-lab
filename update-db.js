@@ -126,7 +126,7 @@ db.prepare(`INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_
 db.prepare(`UPDATE labs SET order_index = 999 WHERE slug = 'graduation-capstone'`).run();
 
 // Correct title for graduation capstone
-db.prepare(`UPDATE labs SET title = 'Final Operation — Operation Nightfall · FinCorp Breach Investigation' WHERE slug = 'graduation-capstone'`).run();
+db.prepare(`UPDATE labs SET title = 'Graduation Capstone — Operation Nightfall' WHERE slug = 'graduation-capstone'`).run();
 
 // Rename regular malware lab to avoid confusion
 db.prepare(`UPDATE labs SET title = 'FinCorp Breach — Multi-Stage Incident Investigation' WHERE slug = 'malware-analysis'`).run();
