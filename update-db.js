@@ -8,8 +8,51 @@ db.pragma('journal_mode = WAL');
 try { db.prepare(`ALTER TABLE labs ADD COLUMN reference TEXT`).run(); console.log('  ✓ Added labs.reference column'); } catch {}
 try { db.prepare(`ALTER TABLE soc_alerts ADD COLUMN is_true_positive INTEGER DEFAULT 1`).run(); } catch {}
 
-// Sync new SOC labs and their questions
-const newAlerts = require('./database/new-alerts.js');
+// Rewrite soc-metrics questions as real SOC shift scenarios
+const socMetricsQ = [
+  {order_index:1, points:20, difficulty:'beginner', answer_type:'choice',
+   question:'You are the L1 analyst on morning shift. Your SIEM shows a brute-force alert fired at 08:47 for a server first compromised at 08:30. You acknowledge at 08:52 and the server is fully cleaned by 10:30. What is the MTTD?',
+   options:'["A) 17 minutes — compromise (08:30) to first detection (08:47)","B) 5 minutes — alert fire to acknowledgement","C) 105 minutes — compromise to containment","D) 22 minutes — compromise to acknowledgement"]',
+   correct_answer:'A',
+   hint:'MTTD starts when the attacker first got in, ends when the SOC first detected the threat.',
+   explanation:'MTTD = compromise (08:30) to detection (08:47) = 17 minutes. MTTA = 5 min (08:47 alert to 08:52 ack). MTTR = 120 min (08:30 to 10:30). Each metric measures a different phase. 17-minute MTTD is excellent for brute force.'},
+  {order_index:2, points:20, difficulty:'beginner', answer_type:'choice',
+   question:'Same incident. Alert fired at 08:47. You acknowledged at 08:52. Server cleaned by 10:30. What is the MTTA?',
+   options:'["A) 17 minutes","B) 5 minutes — alert fire (08:47) to acknowledgement (08:52)","C) 103 minutes","D) 22 minutes"]',
+   correct_answer:'B',
+   hint:'MTTA starts when the alert fires in your SIEM — not when the attacker first got in.',
+   explanation:'MTTA = alert fires (08:47) to analyst acknowledges (08:52) = 5 minutes. SLA targets for P1 alerts are typically 15 minutes. High MTTA usually means alert fatigue, understaffing, or poor shift handover.'},
+  {order_index:3, points:20, difficulty:'beginner', answer_type:'choice',
+   question:'Weekly report: 620 alerts fired. 93 confirmed real attacks. A junior analyst asks "Why bother tuning if we catch every real attack?" What is the correct answer?',
+   options:'["A) We don\'t need to tune — 100% detection is all that matters","B) 85% false positive rate means analysts spend 85% of their time on noise — fatigue causes them to miss or rush the 15% that are real","C) False positives keep analysts sharp","D) Management only cares about detection rate"]',
+   correct_answer:'B',
+   hint:'620 - 93 = 527 false positives. 527/620 = 85% FP rate. What happens to an analyst who investigates 6 fake alerts for every real one?',
+   explanation:'85% FP rate means analysts spend most of their shift on noise. Alert fatigue is real — analysts start auto-closing without proper investigation. This is how real attacks get missed. Tuning rules to reduce FP is one of the highest-value SOC activities because analyst attention is finite.'},
+  {order_index:4, points:20, difficulty:'beginner', answer_type:'choice',
+   question:'Reviewing last month\'s ransomware incident: attacker phishing initial access at 14:00 Tuesday. First Wazuh alert at 18:30. Contained at 22:00. Fully eradicated at 02:00 Wednesday. What was the dwell time?',
+   options:'["A) 4.5 hours — first alert to containment","B) 12 hours — initial access (14:00 Tue) to full eradication (02:00 Wed)","C) 3.5 hours — containment to eradication","D) 8 hours — first alert to eradication"]',
+   correct_answer:'B',
+   hint:'Dwell time = total time attacker was inside your environment. Start from first access, end when completely gone.',
+   explanation:'Dwell time = initial access (14:00 Tue) to full eradication (02:00 Wed) = 12 hours. MTTD = 4.5h. MTTR = 7.5h. Dwell time = MTTD + MTTR. Industry average dwell time is measured in days — 12 hours is actually good.'},
+  {order_index:5, points:20, difficulty:'beginner', answer_type:'choice',
+   question:'SLA: P1 alerts must be acknowledged within 15 minutes and resolved within 4 hours. Last month: average MTTA for P1s = 23 minutes, average MTTR = 3.5 hours. What do you report to management?',
+   options:'["A) SLA fully met — MTTR is under 4 hours","B) SLA partially breached — MTTA exceeds the 15-minute target (23 min avg) even though MTTR meets the 4-hour target","C) Both SLAs missed","D) SLA irrelevant — only detection matters"]',
+   correct_answer:'B',
+   hint:'Check each metric against its specific SLA target independently.',
+   explanation:'MTTA (23 min) breaches the 15-minute SLA. MTTR (3.5 hrs) meets the 4-hour target. Long MTTA usually indicates: analyst-to-alert ratio too high, shift coverage gaps, or alert fatigue on overnight P1s. Fix: auto-paging for P1s, better on-call escalation, or additional analyst coverage.'},
+];
+try {
+  const smLab = db.prepare(`SELECT id FROM labs WHERE slug='soc-metrics'`).get();
+  if (smLab) {
+    for (const q of socMetricsQ) {
+      db.prepare(`UPDATE questions SET question=?, options=?, correct_answer=?, hint=?, explanation=? WHERE lab_id=? AND order_index=?`)
+        .run(q.question, q.options, q.correct_answer, q.hint, q.explanation, smLab.id, q.order_index);
+    }
+    console.log('  ✓ soc-metrics questions updated to real SOC shift scenarios');
+  }
+} catch(e) { console.warn('  soc-metrics update skipped:', e.message); }
+
+
 
 const insertAlert = db.prepare(`INSERT OR REPLACE INTO soc_alerts
   (id,severity,category,title,source,host,src_ip,dst_ip,username,process,
