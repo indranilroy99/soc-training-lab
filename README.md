@@ -51,11 +51,25 @@ Open `http://<server-ip>:3000` in a browser.
 
 > ⚠️ Never run `node database/seed.js` to update. It wipes all analyst progress, scores, and completed labs.
 
+**If the repo is public** (default), `git pull` works with no authentication:
+
 ```bash
 cd /var/www/diaas-sec
 git pull origin main
 sudo bash update.sh
 ```
+
+**If the repo is private**, set up a Personal Access Token (PAT) once on the server:
+
+```bash
+# On GitHub: Settings → Developer settings → Personal access tokens → Generate new token
+# Give it: repo → Contents (read)
+# Then store it on the server (enter once, git remembers it):
+git config credential.helper store
+git pull origin main   # enter username + PAT when prompted — stored after this
+```
+
+After that, `git pull` works without prompting every time.
 
 Then restart:
 
