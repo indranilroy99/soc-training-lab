@@ -5,10 +5,28 @@
 # USE THIS instead of `node database/seed.js` when deploying code changes.
 
 # Resolve node path — works with nvm, system node, or sudo (which strips PATH)
+# sudo strips PATH, so search everywhere node might live
 NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
-  ls /usr/local/bin/node /usr/bin/node ~/.nvm/versions/node/*/bin/node 2>/dev/null | head -1)
-if [ -z "$NODE" ]; then
-  echo "  ✗ ERROR: node not found. Add Node.js to PATH and retry."; exit 1
+  /usr/local/bin/node 2>/dev/null && echo /usr/local/bin/node || \
+  ls /usr/local/bin/node /usr/bin/node /usr/local/nvm/versions/node/*/bin/node \
+     /root/.nvm/versions/node/*/bin/node \
+     /home/*/.nvm/versions/node/*/bin/node \
+     /opt/node*/bin/node 2>/dev/null | head -1)
+
+# If still not found, try sourcing nvm
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  for NVM_INIT in /root/.nvm/nvm.sh /home/*/.nvm/nvm.sh /usr/local/nvm/nvm.sh; do
+    if [ -f "$NVM_INIT" ]; then
+      # shellcheck disable=SC1090
+      . "$NVM_INIT" 2>/dev/null
+      NODE=$(command -v node 2>/dev/null)
+      break
+    fi
+  done
+fi
+
+if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
+  echo "  ✗ ERROR: node not found. Try: sudo env PATH=\$PATH bash update.sh"; exit 1
 fi
 echo "  Using node: $NODE ($($NODE --version))"
 #
