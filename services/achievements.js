@@ -45,9 +45,35 @@ const ACHIEVEMENTS = [
   { id: 'cloud_specialist',  title: 'Cloud Protector',      desc: 'Completed all Cloud Security labs.',                  icon: '☁️', pts: 150, cat: 'specialist' },
   { id: 'network_specialist',title: 'Network Sentinel',     desc: 'Completed all Network Security labs.',                icon: '🌐', pts: 150, cat: 'specialist' },
 
+  // ── Lab completion milestones (extended)
+  { id: 'labs_50',           title: 'Halfway There',        desc: 'Completed 50 labs. Halfway to mastery.',              icon: '🏅', pts: 400, cat: 'labs' },
+  { id: 'labs_100',          title: 'Century Run',          desc: 'Completed 100 labs. Elite-level commitment.',         icon: '🎖️', pts: 750, cat: 'labs' },
+
+  // ── Score milestones (extended)
+  { id: 'score_5000',        title: 'Score Legend',         desc: 'Earned 5,000 total points. You are in rare company.', icon: '🌟', pts: 400, cat: 'score' },
+  { id: 'score_10000',       title: 'Grandmaster',          desc: 'Earned 10,000 total points. Maximum achievement.',    icon: '👑', pts: 750, cat: 'score' },
+
+  // ── Quality / technique (extended)
+  { id: 'questions_25',      title: 'Sharp Eye',            desc: 'Answered 25 questions correctly.',                    icon: '👁️', pts: 50,  cat: 'skill' },
+  { id: 'questions_200',     title: 'Answer Machine',       desc: 'Answered 200 questions correctly. Unstoppable.',      icon: '⚙️', pts: 400, cat: 'skill' },
+  { id: 'perfect_5',         title: 'Perfectionist',        desc: 'Achieved perfect scores on 5 different labs.',        icon: '✨', pts: 300, cat: 'skill' },
+  { id: 'comeback',          title: 'Comeback Kid',         desc: 'Got a correct answer after 3 wrong attempts on the same question.', icon: '💪', pts: 40, cat: 'skill' },
+  { id: 'speed_demon',       title: 'Speed Demon',          desc: 'Completed a lab in under 30 minutes.',                icon: '⚡', pts: 100, cat: 'skill' },
+
+  // ── SOC workflow (extended)
+  { id: 'alerts_25',         title: 'SOC Veteran',          desc: 'Correctly triaged 25 SOC alerts.',                    icon: '🔬', pts: 350, cat: 'soc' },
+  { id: 'alerts_50',         title: 'Threat Neutraliser',   desc: 'Correctly triaged 50 SOC alerts. Elite SOC analyst.', icon: '🏹', pts: 600, cat: 'soc' },
+
   // ── Streaks
-  { id: 'streak_3',          title: 'Consistent',           desc: '3-day learning streak.',                              icon: '📅', pts: 30,  cat: 'streak' },
-  { id: 'streak_7',          title: 'Dedicated',            desc: '7-day learning streak.',                              icon: '🗓️', pts: 75,  cat: 'streak' },
+  { id: 'streak_3',          title: 'Consistent',           desc: '3-day learning streak. Building the habit.',          icon: '📅', pts: 30,  cat: 'streak' },
+  { id: 'streak_5',          title: 'Iron Analyst',         desc: '5-day streak. Showing real dedication.',              icon: '🔩', pts: 60,  cat: 'streak' },
+  { id: 'streak_7',          title: 'Dedicated',            desc: '7-day streak. One full week of training.',            icon: '🗓️', pts: 100, cat: 'streak' },
+  { id: 'streak_14',         title: 'Two Weeks Strong',     desc: '14-day streak. You are making this a habit.',         icon: '🌙', pts: 200, cat: 'streak' },
+  { id: 'streak_30',         title: 'Unstoppable',          desc: '30-day streak. You are truly unstoppable.',           icon: '🚀', pts: 500, cat: 'streak' },
+
+  // ── Personality / time-based
+  { id: 'night_owl',         title: 'Night Owl',            desc: 'Completed a lab after 22:00. The best analysts never sleep.', icon: '🦉', pts: 25, cat: 'general' },
+  { id: 'early_bird',        title: 'Early Bird',           desc: 'Completed a lab before 07:00. Up before the threats.', icon: '🌅', pts: 25, cat: 'general' },
 ];
 
 // ── Seed achievements into DB ─────────────────────────────────────────────
@@ -130,23 +156,39 @@ function checkAchievements(userId) {
   if (alertsCorrect >= 1)    ea('first_alert');
 
   // ── Lab milestones ───────────────────────────────────────────────────
-  if (labsDone >= 5)  ea('labs_5');
-  if (labsDone >= 10) ea('labs_10');
-  if (labsDone >= 25) ea('labs_25');
+  if (labsDone >= 5)   ea('labs_5');
+  if (labsDone >= 10)  ea('labs_10');
+  if (labsDone >= 25)  ea('labs_25');
+  if (labsDone >= 50)  ea('labs_50');
+  if (labsDone >= 100) ea('labs_100');
 
   // ── Score milestones ─────────────────────────────────────────────────
-  if (totalScore >= 100)  ea('score_100');
-  if (totalScore >= 500)  ea('score_500');
-  if (totalScore >= 1000) ea('score_1000');
-  if (totalScore >= 2500) ea('score_2500');
+  if (totalScore >= 100)   ea('score_100');
+  if (totalScore >= 500)   ea('score_500');
+  if (totalScore >= 1000)  ea('score_1000');
+  if (totalScore >= 2500)  ea('score_2500');
+  if (totalScore >= 5000)  ea('score_5000');
+  if (totalScore >= 10000) ea('score_10000');
 
   // ── Question milestones ──────────────────────────────────────────────
+  if (questionsCorrect >= 25)  ea('questions_25');
   if (questionsCorrect >= 50)  ea('questions_50');
   if (questionsCorrect >= 100) ea('questions_100');
+  if (questionsCorrect >= 200) ea('questions_200');
+
+  // ── Comeback Kid: got correct after 3+ wrong on same question ────────
+  try {
+    const comeback = db.prepare(
+      `SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND is_correct=1 AND wrong_count>=3`
+    ).get(userId).c;
+    if (comeback >= 1) ea('comeback');
+  } catch {}
 
   // ── Alert milestones ─────────────────────────────────────────────────
   if (alertsCorrect >= 5)  ea('alerts_5');
   if (alertsCorrect >= 10) ea('alerts_10');
+  if (alertsCorrect >= 25) ea('alerts_25');
+  if (alertsCorrect >= 50) ea('alerts_50');
   if (fpCorrect >= 3)      ea('fp_finder');
 
   // ── Stack completion ─────────────────────────────────────────────────
@@ -216,7 +258,7 @@ function checkLabAchievements(userId, labId) {
       if (a) earned.push(a);
     }
 
-    // Perfect lab: completed with 0 hints AND 0 wrong attempts
+    // Perfect lab: 0 hints AND 0 wrong attempts
     if (completed && withHints === 0) {
       const withWrong = db.prepare(
         `SELECT COUNT(*) as c FROM user_answers
@@ -227,7 +269,54 @@ function checkLabAchievements(userId, labId) {
         if (a) earned.push(a);
       }
     }
+
+    // Perfectionist: 5 perfect labs
+    try {
+      // Count labs where user got all questions right with 0 hints and 0 wrong
+      const allLabs = db.prepare(`SELECT DISTINCT lab_id FROM questions`).all().map(r => r.lab_id);
+      let perfectCount = 0;
+      for (const lid of allLabs) {
+        const qs = db.prepare(`SELECT id FROM questions WHERE lab_id=?`).all(lid);
+        if (!qs.length) continue;
+        const qids2 = qs.map(q => q.id);
+        const ph = db.prepare(`SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND question_id IN (${qids2.map(()=>'?').join(',')}) AND hints_used>0`).get(userId,...qids2).c;
+        const pw = db.prepare(`SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND question_id IN (${qids2.map(()=>'?').join(',')}) AND wrong_count>0`).get(userId,...qids2).c;
+        const pc = db.prepare(`SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND question_id IN (${qids2.map(()=>'?').join(',')}) AND is_correct=1`).get(userId,...qids2).c;
+        if (ph===0 && pw===0 && pc>=qs.length) perfectCount++;
+      }
+      if (perfectCount >= 5) { const a = award(userId, 'perfect_5'); if (a) earned.push(a); }
+    } catch {}
+
+    // Speed Demon: lab completed in under 30 minutes
+    try {
+      const prog = db.prepare(`SELECT started_at, completed_at FROM user_progress WHERE user_id=? AND lab_id=? AND status='completed'`).get(userId, labId);
+      if (prog?.started_at && prog?.completed_at) {
+        const mins = (new Date(prog.completed_at) - new Date(prog.started_at)) / 60000;
+        if (mins <= 30 && mins > 0) { const a = award(userId, 'speed_demon'); if (a) earned.push(a); }
+      }
+    } catch {}
+
+    // Night Owl / Early Bird: based on current UTC hour
+    try {
+      const hour = new Date().getUTCHours();
+      if (hour >= 22 || hour < 1) { const a = award(userId, 'night_owl');  if (a) earned.push(a); }
+      if (hour >= 4  && hour < 7) { const a = award(userId, 'early_bird'); if (a) earned.push(a); }
+    } catch {}
   }
+
+  // ── Streak badges ─────────────────────────────────────────────────────
+  try {
+    const { getStreak } = require('./streaks');
+    const streak = getStreak(userId);
+    const cur = streak?.current || 0;
+    const awardStreak = id => { const a = award(userId, id); if (a) earned.push(a); };
+    if (cur >= 3)  awardStreak('streak_3');
+    if (cur >= 5)  awardStreak('streak_5');
+    if (cur >= 7)  awardStreak('streak_7');
+    if (cur >= 14) awardStreak('streak_14');
+    if (cur >= 30) awardStreak('streak_30');
+  } catch {}
+
   return earned;
 }
 

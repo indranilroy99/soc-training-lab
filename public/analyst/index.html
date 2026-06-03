@@ -1706,6 +1706,25 @@ const App = {
     const contentEl = document.getElementById('content');
     const activePage = document.querySelector('.page.active');
     if (contentEl && activePage && activePage.id === 'page-dashboard') contentEl.style.overflow = 'hidden';
+
+    // Real-time pts + rank poll every 30 seconds
+    setInterval(async () => {
+      try {
+        const d = await API.get('/api/me');
+        if (!d) return;
+        // Topbar
+        const tpts = document.getElementById('xp-pts-text');
+        const trank = document.getElementById('topbar-rank');
+        if (tpts)  tpts.textContent  = (d.score ?? 0) + ' pts';
+        if (trank) trank.textContent = d.rank > 0 ? '#' + d.rank : '–';
+        // Dashboard stat cards (only if visible)
+        const ds = document.getElementById('ds-score');
+        if (ds) {
+          document.getElementById('ds-score').textContent = d.score ?? 0;
+          document.getElementById('ds-rank').textContent  = d.rank > 0 ? '#' + d.rank : '–';
+        }
+      } catch {}
+    }, 30000);
   },
 
   getLevelInfo(pts) {
