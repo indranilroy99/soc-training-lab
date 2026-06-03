@@ -313,20 +313,8 @@ if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
 
-# Hide removed Operation Blackout labs (replaced by graduation-capstone)
-$RUN_NODE -e "
-'use strict';
-const DB = require('better-sqlite3');
-const db = new DB(require('path').join(__dirname,'database/diaas.db'));
-const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
-let count = 0;
-for (const slug of hidden) {
-  const r = db.prepare("UPDATE labs SET is_visible=1, category='Advanced Track' WHERE slug=?").run(slug);
-  if (r.changes) count++;
-}
-if (count) console.log('  \u2713 ' + count + ' Advanced SOC labs: visible, category=Advanced Track');
-db.close();
-"
+# Make Advanced SOC labs visible with correct category
+$RUN_NODE update-advanced-labs.js
 
 # Safety net: ensure DB files are still owned by the app user
 # (RUN_NODE above should already prevent root ownership, this is a fallback)
@@ -338,20 +326,8 @@ fi
 echo "→ Updating Tech Assessment lab (lab-s2-20)..."
 $RUN_NODE update-assessment.js
 
-# Hide removed Operation Blackout labs (replaced by graduation-capstone)
-$RUN_NODE -e "
-'use strict';
-const DB = require('better-sqlite3');
-const db = new DB(require('path').join(__dirname,'database/diaas.db'));
-const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
-let count = 0;
-for (const slug of hidden) {
-  const r = db.prepare("UPDATE labs SET is_visible=1, category='Advanced Track' WHERE slug=?").run(slug);
-  if (r.changes) count++;
-}
-if (count) console.log('  \u2713 ' + count + ' Advanced SOC labs: visible, category=Advanced Track');
-db.close();
-"
+# Make Advanced SOC labs visible with correct category
+$RUN_NODE update-advanced-labs.js
 
 # Safety net: ensure DB files are still owned by the app user
 if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
