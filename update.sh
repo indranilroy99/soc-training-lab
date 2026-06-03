@@ -294,9 +294,9 @@ console.log('  \u2713 ' + updated + ' labs tagged with curriculum IDs (S2-D1-L1 
 // Rename capstone labs to match curriculum
 const renames = [
   ['lab-s2-20',          'Capstone 1 \u2014 Tech Assessment'],
-  ['lab-s3c-14',         'Operation Nightfall \u2014 Part 1 \u00b7 Kill Chain Analysis'],
-  ['lab-s3c-15',         'Operation Nightfall \u2014 Part 2 \u00b7 Threat Attribution & IR Report'],
-  ['lab-sp-22',          'Operation Nightfall \u2014 Part 3 \u00b7 Incident Response Execution'],
+  ['lab-s3c-14',         'Advanced SOC \u2014 Kill Chain Reconstruction'],
+  ['lab-s3c-15',         'Advanced SOC \u2014 Threat Attribution & Multi-Source Correlation'],
+  ['lab-sp-22',          'Advanced SOC \u2014 Incident Response Playbook'],
   ['graduation-capstone', 'Graduation Capstone \u2014 Operation Nightfall'],
 ];
 const renameStmt = db.prepare('UPDATE labs SET title=? WHERE slug=?');
