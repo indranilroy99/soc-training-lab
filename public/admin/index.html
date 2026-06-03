@@ -365,6 +365,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span class="nav-label">Labs & Questions</span>
       </div>
+      <div class="nav-item" data-page="analyst-scores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label">Analyst Scores</span>
+      </div>
       <div class="nav-item" data-page="exam-results">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span class="nav-label">Graduation Exam</span>
@@ -692,6 +696,27 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       </div>
       
 
+      <!-- ── Analyst Scores ─────────────────────────────────────────── -->
+      <div class="page" id="page-analyst-scores" style="display:none">
+        <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 class="page-title">Analyst Scores</h2>
+            <p class="page-subtitle">Graduation Capstone — theory + practical scores for all analysts</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label style="font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="scores-select-all" onchange="AnalystScores.toggleAll(this.checked)"> Select all
+            </label>
+            <button class="btn btn-outline btn-sm" onclick="AnalystScores.exportCSV()" id="scores-export-btn">↓ Export CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="AnalystScores.load()">↺ Refresh</button>
+          </div>
+        </div>
+        <div id="scores-loading" style="text-align:center;padding:40px;color:var(--muted)">Loading...</div>
+        <div id="scores-table-wrap" style="display:none"></div>
+        <div id="scores-selected-info" style="font-size:12px;color:var(--muted);margin-top:8px;display:none">
+          <span id="scores-selected-count">0</span> analyst(s) selected
+        </div>
+      </div>
       <!-- ── Graduation Exam Results ─────────────────────────────────── -->
       <div class="page" id="page-exam-results" style="display:none">
         <div class="page-header">
@@ -1129,7 +1154,7 @@ const App = {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
     // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile','exam-results'];
+    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
     let startPage = 'overview';
     if (initialPage) {
       // Handle #analyst/123 — open analyst profile directly on refresh
@@ -1164,7 +1189,8 @@ const App = {
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
     if (page === 'leaderboard')  Pages.loadLeaderboard();
-    if (page === 'exam-results') AdminExam.load();
+    if (page === 'exam-results')     AdminExam.load();
+    if (page === 'analyst-scores')   AnalystScores.load();
     if (page === 'labs')        LabPages.load();
   },
 
@@ -3564,6 +3590,174 @@ window.addEventListener('popstate', (e) => {
   else App.navigate('overview');
 });
 
+
+
+// ── AnalystScores ─────────────────────────────────────────────────────────
+const AnalystScores = {
+  _data: [],
+  _selected: new Set(),
+
+  async load() {
+    document.getElementById('scores-loading').style.display     = 'block';
+    document.getElementById('scores-table-wrap').style.display  = 'none';
+    document.getElementById('scores-selected-info').style.display = 'none';
+    AnalystScores._selected.clear();
+    try {
+      const data = await fetch('/api/admin/analyst-scores', { credentials:'include' });
+      AnalystScores._data = await data.json();
+      AnalystScores._render();
+    } catch(e) {
+      document.getElementById('scores-loading').textContent = 'Failed to load scores.';
+    }
+  },
+
+  _render() {
+    const rows = AnalystScores._data;
+    if (!rows.length) {
+      document.getElementById('scores-loading').textContent = 'No analysts found.';
+      return;
+    }
+    document.getElementById('scores-loading').style.display = 'none';
+
+    const tbody = rows.map(r => {
+      const theoryPct    = r.theory_max    > 0 ? Math.round((r.theory_score    / r.theory_max)    * 100) : 0;
+      const practPct     = r.practical_max > 0 ? Math.round((r.practical_score / r.practical_max) * 100) : 0;
+      const totalPct     = r.total_max     > 0 ? Math.round((r.total_score     / r.total_max)     * 100) : 0;
+
+      const part2Badge = r.part2_complete
+        ? '<span style="color:#10b981;font-weight:600;font-size:11px">✓ Complete</span>'
+        : r.part2_started
+        ? '<span style="color:#F59E0B;font-weight:600;font-size:11px">In Progress</span>'
+        : '<span style="color:#aaa;font-size:11px">– Not started</span>';
+
+      const bar = (pct, color) =>
+        `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:60px;display:inline-block;vertical-align:middle;margin-left:6px">` +
+        `<div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
+
+      const gradeColor = totalPct >= 80 ? '#10b981' : totalPct >= 60 ? '#F59E0B' : totalPct >= 40 ? '#3B82F6' : '#EF4444';
+      const sel = AnalystScores._selected.has(r.user_id);
+
+      return `<tr style="border-bottom:1px solid var(--border);cursor:pointer" onclick="AnalystScores.toggleRow(${r.user_id},this)">
+        <td style="padding:10px 12px;width:36px">
+          <input type="checkbox" class="score-cb" data-uid="${r.user_id}" ${sel?'checked':''} onclick="event.stopPropagation();AnalystScores.toggleRow(${r.user_id},this.closest('tr'))">
+        </td>
+        <td style="padding:10px 12px;font-weight:600;color:var(--text);font-size:13px">${r.username}</td>
+        <td style="padding:10px 12px;font-size:12px">
+          <span style="font-weight:600;color:var(--text)">${r.theory_score}</span>
+          <span style="color:var(--muted)">/${r.theory_max}</span>
+          ${bar(theoryPct,'var(--blue)')}
+        </td>
+        <td style="padding:10px 12px;font-size:12px;color:var(--text)">
+          ${r.theory_correct}/${r.theory_total}
+          <span style="color:var(--muted);font-size:11px"> correct</span>
+        </td>
+        <td style="padding:10px 12px">${part2Badge}</td>
+        <td style="padding:10px 12px;font-size:12px">
+          <span style="font-weight:600;color:var(--text)">${r.practical_score}</span>
+          <span style="color:var(--muted)">/${r.practical_max}</span>
+          ${bar(practPct,'#10b981')}
+        </td>
+        <td style="padding:10px 12px;font-size:15px;font-weight:700;color:${gradeColor}">${r.total_score}</td>
+        <td style="padding:10px 12px;font-size:12px;color:${gradeColor};font-weight:600">${totalPct}%</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('scores-table-wrap').innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border)">
+            <th style="padding:8px 12px;width:36px"></th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Analyst</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Theory Score</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Correct Answers</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Part 2</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Practical Score</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Total Score</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">%</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      </table>`;
+
+    document.getElementById('scores-table-wrap').style.display = 'block';
+    AnalystScores._updateSelInfo();
+  },
+
+  toggleRow(uid, trEl) {
+    const cb = trEl.querySelector('.score-cb');
+    if (AnalystScores._selected.has(uid)) {
+      AnalystScores._selected.delete(uid);
+      trEl.style.background = '';
+      if (cb) cb.checked = false;
+    } else {
+      AnalystScores._selected.add(uid);
+      trEl.style.background = 'rgba(59,130,246,.06)';
+      if (cb) cb.checked = true;
+    }
+    AnalystScores._updateSelInfo();
+    const allCb = document.getElementById('scores-select-all');
+    if (allCb) allCb.checked = AnalystScores._selected.size === AnalystScores._data.length;
+  },
+
+  toggleAll(checked) {
+    AnalystScores._selected.clear();
+    document.querySelectorAll('.score-cb').forEach(cb => {
+      cb.checked = checked;
+      const uid = Number(cb.dataset.uid);
+      const tr  = cb.closest('tr');
+      if (checked) { AnalystScores._selected.add(uid); tr.style.background = 'rgba(59,130,246,.06)'; }
+      else          { tr.style.background = ''; }
+    });
+    AnalystScores._updateSelInfo();
+  },
+
+  _updateSelInfo() {
+    const cnt = AnalystScores._selected.size;
+    const el  = document.getElementById('scores-selected-info');
+    document.getElementById('scores-selected-count').textContent = cnt;
+    el.style.display = cnt > 0 ? 'block' : 'none';
+  },
+
+  exportCSV() {
+    const toExport = AnalystScores._selected.size > 0
+      ? AnalystScores._data.filter(r => AnalystScores._selected.has(r.user_id))
+      : AnalystScores._data;
+
+    if (!toExport.length) { alert('No data to export.'); return; }
+
+    const headers = [
+      'Analyst','Theory Score','Theory Max','Theory Correct','Theory Questions',
+      'Theory %','Part 2 Started','Part 2 Complete','Practical Score',
+      'Practical Max','Practical Correct','Practical Questions',
+      'Total Score','Total Max','Overall %'
+    ];
+
+    const escCSV = v => {
+      const s = String(v ?? '');
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? '"' + s.replace(/"/g,'""') + '"' : s;
+    };
+
+    const rows = toExport.map(r => [
+      r.username,
+      r.theory_score, r.theory_max, r.theory_correct, r.theory_total,
+      r.theory_max > 0 ? Math.round((r.theory_score / r.theory_max) * 100) : 0,
+      r.part2_started ? 'Yes' : 'No',
+      r.part2_complete ? 'Yes' : 'No',
+      r.practical_score, r.practical_max, r.practical_correct, r.practical_total,
+      r.total_score, r.total_max,
+      r.total_max > 0 ? Math.round((r.total_score / r.total_max) * 100) : 0,
+    ].map(escCSV).join(','));
+
+    const csv  = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a    = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = `analyst-scores-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  },
+};
 
 // ── AdminExam — Graduation theory exam results viewer ─────────────────────
 const AdminExam = {

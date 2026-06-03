@@ -600,10 +600,94 @@ function getGraduationExamResults(req, res) {
   return ok(res, results);
 }
 
+
+// ── GET /api/admin/analyst-scores ────────────────────────────────────────────
+// Consolidated graduation-capstone scorecard for all analysts
+function getAnalystScores(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+
+  const lab = db.prepare("SELECT id FROM labs WHERE slug='graduation-capstone'").get();
+  if (!lab) return ok(res, []);
+
+  const analysts = db.prepare(
+    "SELECT id, username, created_at FROM users WHERE role='analyst' AND is_active=1 ORDER BY username"
+  ).all();
+
+  // Theory questions (Q1-40) and practical questions (Q41-54)
+  const theoryQIds = db.prepare(
+    'SELECT id FROM questions WHERE lab_id=? AND order_index<=40'
+  ).all(lab.id).map(r => r.id);
+
+  const practicalQIds = db.prepare(
+    'SELECT id FROM questions WHERE lab_id=? AND order_index>=41'
+  ).all(lab.id).map(r => r.id);
+
+  const theoryMax    = db.prepare(
+    'SELECT COALESCE(SUM(points),0) AS s FROM questions WHERE lab_id=? AND order_index<=40'
+  ).get(lab.id).s;
+
+  const practicalMax = db.prepare(
+    'SELECT COALESCE(SUM(points),0) AS s FROM questions WHERE lab_id=? AND order_index>=41'
+  ).get(lab.id).s;
+
+  const results = analysts.map(u => {
+    const answers = db.prepare(
+      `SELECT question_id, is_correct, pts_awarded
+       FROM user_answers WHERE user_id=? AND question_id IN
+       (SELECT id FROM questions WHERE lab_id=?)`
+    ).all(u.id, lab.id);
+
+    const answerMap = {};
+    answers.forEach(a => { answerMap[a.question_id] = a; });
+
+    // Theory stats
+    const theoryCorrect = theoryQIds.filter(id => answerMap[id]?.is_correct).length;
+    const theoryScore   = theoryQIds.reduce((s, id) => s + (answerMap[id]?.pts_awarded || 0), 0);
+    const theoryAnswered = theoryQIds.filter(id => answerMap[id]).length;
+
+    // Practical stats
+    const practicalAnswered = practicalQIds.filter(id => answerMap[id]).length;
+    const practicalCorrect  = practicalQIds.filter(id => answerMap[id]?.is_correct).length;
+    const practicalScore    = practicalQIds.reduce((s, id) => s + (answerMap[id]?.pts_awarded || 0), 0);
+    const part2Started      = practicalAnswered > 0;
+    const part2Complete     = practicalAnswered === practicalQIds.length;
+
+    const totalScore = theoryScore + practicalScore;
+    const totalMax   = theoryMax + practicalMax;
+    const pct        = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
+
+    return {
+      user_id:           u.id,
+      username:          u.username,
+      joined:            u.created_at,
+      // Theory
+      theory_answered:   theoryAnswered,
+      theory_total:      theoryQIds.length,
+      theory_correct:    theoryCorrect,
+      theory_score:      theoryScore,
+      theory_max:        theoryMax,
+      // Practical
+      part2_started:     part2Started,
+      part2_complete:    part2Complete,
+      practical_answered: practicalAnswered,
+      practical_total:   practicalQIds.length,
+      practical_correct: practicalCorrect,
+      practical_score:   practicalScore,
+      practical_max:     practicalMax,
+      // Totals
+      total_score:  totalScore,
+      total_max:    totalMax,
+      pct,
+    };
+  });
+
+  return ok(res, results);
+}
+
 module.exports = {
   getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, batchHistory, getReportCard,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
-  getAnalystActivity, getGraduationExamResults,
+  getAnalystActivity, getGraduationExamResults, getAnalystScores,
 };
