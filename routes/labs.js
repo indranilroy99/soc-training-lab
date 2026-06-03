@@ -119,9 +119,28 @@ async function submitAnswer(req, res, slug) {
       correct: false, exam_locked: true,
       pts: 0,
       submitted_answer: prior.submitted_answer,
-      correct_answer: question.correct_answer,
+      // correct_answer intentionally omitted — admin-only via performance tab
       message: 'Exam mode — this question can only be answered once.',
     });
+  }
+
+  // ── Sequential lock: practical questions (Q41+) need theory (Q1-40) done ─
+  if (lab.slug === 'graduation-capstone' && question.order_index >= 41) {
+    const theoryTotal = db.prepare(
+      `SELECT COUNT(*) AS c FROM questions WHERE lab_id=? AND order_index<=40`
+    ).get(lab.id).c;
+    const theoryDone = db.prepare(
+      `SELECT COUNT(*) AS c FROM user_answers
+       WHERE user_id=? AND is_correct=1
+       AND question_id IN (SELECT id FROM questions WHERE lab_id=? AND order_index<=40)`
+    ).get(user.id, lab.id).c;
+    if (theoryDone < theoryTotal) {
+      return ok(res, {
+        correct: false, theory_locked: true, pts: 0,
+        theory_done: theoryDone, theory_total: theoryTotal,
+        message: `Complete all ${theoryTotal} theory questions first. Progress: ${theoryDone}/${theoryTotal}`,
+      });
+    }
   }
 
   const submitted    = String(answer || '').trim().slice(0, 2000);  // max 2000 chars — prevents DB bloat
