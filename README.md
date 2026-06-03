@@ -71,6 +71,40 @@ nohup node server.js >> logs/server.log 2>&1 &
 
 Open `http://<server-ip>:3000` in a browser.
 
+
+### Existing install — update safely
+
+> ⚠️ **Never run `node database/seed.js` to update an existing server.** It wipes the entire database including all analyst progress, scores, and completed labs.
+
+```bash
+cd /var/www/diaas-sec
+sudo -u tyrell git pull origin main
+sudo bash update.sh
+```
+
+`update.sh` safely syncs everything — new labs, questions, curriculum tags, and achievements — without touching any analyst data. You should see output like:
+
+```
+→ Pulling latest code...
+→ Installing dependencies...
+→ Running schema migrations...
+→ Syncing achievement definitions...
+→ Syncing lab curriculum tags (lab_id + session_tag)...
+  ✓ 100 labs tagged with curriculum IDs (S2-D1-L1 format)
+  ✓ Update complete — all analyst data preserved
+```
+
+Then restart the server:
+
+```bash
+# With systemd:
+sudo systemctl restart diaas-sec
+
+# Without systemd (nohup):
+pkill -f "node server.js"; sleep 1
+nohup node server.js >> logs/server.log 2>&1 &
+```
+
 ---
 
 ## Requirements
@@ -83,31 +117,6 @@ Open `http://<server-ip>:3000` in a browser.
 | Disk | 500 MB |
 
 > **Ubuntu note:** Ubuntu 25.04 has been tested and confirmed working. The next LTS is Ubuntu 26.04 LTS ("Resolute Raccoon"). For production deployments, Ubuntu 24.04 LTS is recommended for its longer support window (5 years). Ubuntu 25.04 is an interim release supported for 9 months.
-
----
-
-## Update
-
-> ⚠️ **Never run `node database/seed.js` to update.** It wipes the entire database including all analyst progress, scores, and completed labs.
-
-```bash
-cd /var/www/diaas-sec
-sudo -u tyrell git pull origin main
-sudo bash update.sh
-```
-
-`update.sh` safely syncs everything — new labs, questions, curriculum tags, achievements — without touching any analyst data.
-
-Then restart the server:
-
-```bash
-# With systemd:
-sudo systemctl restart diaas-sec
-
-# Without systemd:
-pkill -f "node server.js"; sleep 1
-nohup node server.js >> logs/server.log 2>&1 &
-```
 
 ---
 
