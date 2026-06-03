@@ -2130,10 +2130,12 @@ const Pages = {
     };
 
     if (type === 'all') {
-      // Flat grid — all cards together, no grouping
-      grid.innerHTML = `<div class="artefacts-grid">${cat.map(renderCard).join('')}</div>`;
+      // Flat grid — render cards directly into #artefacts-grid, no wrapper
+      grid.className = 'artefacts-grid';
+      grid.innerHTML = cat.map(renderCard).join('');
     } else {
-      // Grouped by type — one horizontal shelf per group (only one group visible when filtered)
+      // Filtered tab — section header + grid
+      grid.className = ''; // reset grid class, groups handle their own grids
       grid.innerHTML = groupOrder.map(t => {
         const items = cat.filter(a => a.type === t);
         if (!items.length) return '';
