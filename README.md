@@ -56,8 +56,16 @@ Open `http://<server-ip>:3000` in a browser.
 ```bash
 cd /var/www/diaas-sec
 git pull origin main
-sudo bash update.sh
+bash update.sh
 ```
+
+> ⚠️ **Do not run `sudo bash update.sh`.** Running update.sh with sudo causes root to own the database and `.git` files, which breaks all future `git pull` commands and causes a `SQLITE_READONLY` error when the server restarts.
+>
+> If you accidentally ran it with sudo, fix it with:
+> ```bash
+> sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
+> ```
+> Then pull and restart normally.
 
 **If the repo is private**, set up a Personal Access Token (PAT) once on the server:
 
