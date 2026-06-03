@@ -974,15 +974,15 @@ input, textarea, select { font-family: var(--font); }
       <div class="page active" id="page-dashboard">
 
         <!-- Greeting + CTA -->
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:4px 0 2px">
           <div>
-            <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
-              <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></div>
-              <span style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.2px">SOC Analyst — Online</span>
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)"></div>
+              <span style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.5px">SOC Analyst — Online</span>
             </div>
-            <h1 style="font-size:22px;font-weight:700;color:var(--text);line-height:1.2" id="welcome-title">Welcome back</h1>
+            <h1 style="font-size:24px;font-weight:700;color:var(--text);line-height:1.3;letter-spacing:-0.3px" id="welcome-title">Welcome back</h1>
           </div>
-          <button class="btn btn-primary btn-sm" id="dash-cta-btn" onclick="App.navigate('labs')">
+          <button class="btn btn-primary btn-sm" id="dash-cta-btn" onclick="App.navigate('labs')" style="padding:7px 14px;font-size:11px">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Start Training
           </button>
@@ -990,25 +990,25 @@ input, textarea, select { font-family: var(--font); }
 
         <!-- Stats -->
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0">
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
-            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Total Score</div>
-            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
-            <div style="font-size:10px;color:var(--dim);margin-top:2px">pts earned</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Total Score</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:3px">pts earned</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
-            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Labs Done</div>
-            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
-            <div style="font-size:10px;color:var(--dim);margin-top:2px" id="ds-done-sub">of – labs</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Labs Done</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:3px" id="ds-done-sub">of – labs</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
-            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">In Progress</div>
-            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
-            <div style="font-size:10px;color:var(--dim);margin-top:2px">labs started</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">In Progress</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:3px">active now</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
-            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Your Rank</div>
-            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
-            <div style="font-size:10px;color:var(--dim);margin-top:2px">among analysts</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Your Rank</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:3px">among analysts</div>
           </div>
         </div>
 
