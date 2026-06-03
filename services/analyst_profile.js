@@ -53,9 +53,12 @@ function getAnalystProfile(userId) {
   `).all(), []);
   const rank = allScores.findIndex(r => r.id === userId) + 1;
 
-  // Last session (avoid created_at which may not exist in old installs)
+  // Last session — use last_seen_at (actual activity time), not expires_at (7 days in future)
   const lastSession = safeGet(() =>
-    db.prepare(`SELECT expires_at FROM sessions WHERE user_id=? ORDER BY expires_at DESC LIMIT 1`).get(userId), null);
+    db.prepare(`SELECT last_seen_at, created_at FROM sessions WHERE user_id=? ORDER BY last_seen_at DESC LIMIT 1`).get(userId), null);
+  // Also check users.last_active_at as a fallback
+  const lastActiveAt = safeGet(() =>
+    db.prepare(`SELECT last_active_at FROM users WHERE id=?`).get(userId)?.last_active_at, null);
 
   // ── Performance score (wrapped so one bug doesn't kill the whole profile) ─
   let performance = null;
@@ -73,7 +76,7 @@ function getAnalystProfile(userId) {
 
   // ── Login history ─────────────────────────────────────────────────────
   const sessions = safeGet(() =>
-    db.prepare(`SELECT expires_at FROM sessions WHERE user_id=? ORDER BY expires_at DESC LIMIT 20`).all(userId), []);
+    db.prepare(`SELECT last_seen_at, created_at FROM sessions WHERE user_id=? ORDER BY last_seen_at DESC LIMIT 20`).all(userId), []);
 
   // ── Per-lab activity ──────────────────────────────────────────────────
   const allLabs = safeGet(() =>
@@ -233,7 +236,7 @@ function getAnalystProfile(userId) {
       labs_done: labsDone || 0, labs_progress: labsInProgress || 0,
       correct_answers: correctQ, total_answers: totalQ,
       alerts_closed: alertHistory.length,
-      last_seen: lastSession?.expires_at || null,
+      last_seen: lastSession?.last_seen_at || lastActiveAt || lastSession?.created_at || null,
     },
     performance, streak, sessions,
     lab_activity: labActivity, stuck_questions: stuckQuestions,
