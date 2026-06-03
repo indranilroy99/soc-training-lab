@@ -3687,7 +3687,7 @@ const AnalystScores = {
             <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Practical Score</th>
             <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Total Score</th>
             <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">%</th>
-            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Final Grade</th>
+            <th style="padding:8px 12px;text-align:left;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.8px">Primary Score / Grade</th>
           </tr>
         </thead>
         <tbody>${tbody}</tbody>
@@ -3711,8 +3711,9 @@ const AnalystScores = {
         if (!el) return;
         const pending = f.ir_pending;
         el.innerHTML = `
-          <span style="font-size:13px;font-weight:700;color:${f.grade_color}">${f.final_score}</span>
+          <span style="font-size:13px;font-weight:700;color:${f.grade_color}">${f.primary_score}</span>
           <span style="font-size:11px;font-weight:600;color:${f.grade_color};margin-left:4px">${f.grade}</span>
+          ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#10b981;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
           ${pending ? '<br><span style="font-size:10px;color:#F59E0B">IR pending</span>' : ''}`;
       });
     } catch(e) { /* silent — final scores are supplementary */ }
@@ -3765,7 +3766,7 @@ const AnalystScores = {
       'Theory %','Part 2 Started','Part 2 Complete','Practical Score',
       'Practical Max','Practical Correct','Practical Questions',
       'Total Score','Total Max','Overall %',
-      'Final Score (weighted)','Grade','IR Report Scored'
+      'Primary Score','Grade','Bonus Points','Extra Labs Completed','Extra Alerts Correct','IR Report Scored'
     ];
 
     const escCSV = v => {
@@ -3783,8 +3784,11 @@ const AnalystScores = {
       r.practical_score, r.practical_max, r.practical_correct, r.practical_total,
       r.total_score, r.total_max,
       r.total_max > 0 ? Math.round((r.total_score / r.total_max) * 100) : 0,
-      r._final?.final_score ?? 'Pending',
+      r._final?.primary_score ?? 'Pending',
       r._final?.grade ?? 'Pending',
+      r._final?.bonus_points ?? 0,
+      r._final?.bonus?.extra_labs_completed ?? 0,
+      r._final?.bonus?.extra_alerts_correct ?? 0,
       r._final?.ir_pending === false ? 'Yes' : 'No',
     ].map(escCSV).join(','));
 
