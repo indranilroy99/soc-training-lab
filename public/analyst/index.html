@@ -2328,10 +2328,10 @@ const Pages = {
     {type:'malware',  filename:'pdf-vba-eicar-dropper.pdf',    label:'PDF VBA Dropper — EICAR Test (Safe)',      lab:'ev-malware-pdf-dropper', desc:'OpenAction JS drops eicar-dropper.doc. Safe Didier Stevens sample.'},
     {type:'malware',  filename:'macro-excel-maldoc.xlsm',      label:'Macro-Enabled Excel — VBA Maldoc',         lab:'ev-malware-xlsm',        desc:'Contains xl/vbaProject.bin. xlsm format. Analyse with olevba.'},
     // Capstone
-    {type:'capstone', filename:'nightfall-phishing.eml',       label:'Nightfall — Initial Phishing Email',   lab:'graduation-capstone', desc:'Microsoft spoof targeting emily.watson@fincorp.local.'},
-    {type:'capstone', filename:'nightfall-windows-events.json',label:'Nightfall — Windows Event Log',        lab:'graduation-capstone', desc:'PowerShell dropper, sched task, LSASS, new admin account.'},
-    {type:'capstone', filename:'nightfall-auth-log.txt',       label:'Nightfall — Linux Auth Log',           lab:'graduation-capstone', desc:'SSH brute force + lateral movement from 85.239.53.219.'},
-    {type:'capstone', filename:'nightfall-cloudtrail.json',    label:'Nightfall — AWS CloudTrail',           lab:'graduation-capstone', desc:'487MB S3 exfil, backdoor IAM user, DeleteTrail.'},
+    {type:'capstone', filename:'nightfall-phishing.eml',       label:'Capstone — Initial Phishing Email',   lab:'graduation-capstone', desc:'Microsoft spoof targeting emily.watson@fincorp.local.'},
+    {type:'capstone', filename:'nightfall-windows-events.json',label:'Capstone — Windows Event Log',        lab:'graduation-capstone', desc:'PowerShell dropper, sched task, LSASS, new admin account.'},
+    {type:'capstone', filename:'nightfall-auth-log.txt',       label:'Capstone — Linux Auth Log',           lab:'graduation-capstone', desc:'SSH brute force + lateral movement from 85.239.53.219.'},
+    {type:'capstone', filename:'nightfall-cloudtrail.json',    label:'Capstone — AWS CloudTrail',           lab:'graduation-capstone', desc:'487MB S3 exfil, backdoor IAM user, DeleteTrail.'},
   ],
 
   filterArtefacts(type, btn) {
@@ -2355,7 +2355,7 @@ const Pages = {
       phishing: { label:'Phishing Emails',      color:'#3B82F6', bg:'rgba(59,130,246,.1)' },
       network:  { label:'Network Captures',     color:'#10B981', bg:'rgba(16,185,129,.1)' },
       malware:  { label:'Malware Samples',      color:'#EF4444', bg:'rgba(239,68,68,.1)'  },
-      capstone: { label:'Capstone — Nightfall', color:'#F59E0B', bg:'rgba(245,158,11,.1)' },
+      capstone: { label:'Capstone Project', color:'#F59E0B', bg:'rgba(245,158,11,.1)' },
     };
     const groupOrder = ['phishing','network','malware','capstone'];
 

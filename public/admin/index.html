@@ -625,7 +625,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <button class="filter-tab" onclick="Pages.switchProfileTab('labs',this)">Labs &amp; Questions</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('alerts',this)">Alert Triage</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('activity',this)">Activity Feed</button>
-          <button class="filter-tab" onclick="Pages.switchProfileTab('capstone',this)">📋 Capstone Reports</button>
+          <button class="filter-tab" onclick="Pages.switchProfileTab('capstone',this)">Capstone Reports</button>
         </div>
 
         <!-- ── TAB: Overview ─────────────────────────────────────────────── -->
@@ -681,10 +681,16 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
             </div>
           </div>
         </div>
+        <!-- ── TAB: Capstone ──────────────────────────────────────────────── -->
+        <div id="ap-tab-capstone" style="display:none">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Capstone Project Submissions</span></div>
+            <div id="ap-capstone-list" style="padding:16px">
+              <div class="loading-state"><div class="spinner sm"></div></div>
+            </div>
+          </div>
+        </div>
       </div>
-
-
-      <!-- ═══ Settings Page ═══ -->
       <div class="page" id="page-settings">
         <div class="page-hdr">
           <div class="page-hdr-left">
@@ -1263,6 +1269,7 @@ const Pages = {
               ${u.role !== 'admin' ? `
               <button class="btn btn-outline btn-xs" onclick="Pages.toggleUser(${u.id}, ${u.is_active})">${u.is_active?'Disable':'Enable'}</button>
               <button class="btn btn-outline btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.resetPw(this.dataset.uid, this.dataset.uname)">Reset PW</button>
+              <button class="btn btn-warn btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.confirmResetProgress(this.dataset.uid, this.dataset.uname)">Reset Progress</button>
               <button class="btn btn-red btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.deleteUser(this.dataset.uid, this.dataset.uname)">Delete</button>
               ` : `<span style="font-size:11px;color:var(--dim);padding:0 4px">Admin — protected</span>`}
             </div>
@@ -1294,6 +1301,16 @@ const Pages = {
     const res = await API.put(`/api/admin/users/${userId}`, { active: !currentActive });
     if (res.ok) { toast(currentActive ? 'User disabled' : 'User enabled', 'success'); Pages.loadUsers(); }
     else toast('Failed to update user', 'error');
+  },
+
+  confirmResetProgress(userId, username) {
+    if (!confirm('Reset ALL progress for "' + username + '"?\n\nThis will permanently erase:\n• All lab answers and scores\n• All badges and achievements\n• Alert triage history\n• Score and rank\n\nThis cannot be undone.')) return;
+    API.post('/api/admin/analysts/' + userId + '/reset', {})
+      .then(res => {
+        if (res.ok) { toast('Progress reset for ' + username, 'success'); Pages.loadUsers(); }
+        else toast((res.data && res.data.error) || 'Reset failed', 'error');
+      })
+      .catch(() => toast('Network error during reset', 'error'));
   },
 
   resetPw(userId, username) {
@@ -1446,7 +1463,8 @@ const Pages = {
 
   switchProfileTab(tab, btn) {
     ['overview','labs','alerts','activity','capstone'].forEach(t => {
-      document.getElementById('ap-tab-' + t).style.display = t === tab ? '' : 'none';
+      const el = document.getElementById('ap-tab-' + t);
+      if (el) el.style.display = t === tab ? '' : 'none';
     });
     document.querySelectorAll('#ap-tabs .filter-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');

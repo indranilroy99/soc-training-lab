@@ -118,6 +118,10 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/admin/users/export')  return adminRoutes.exportUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users/import')  return adminRoutes.importUsers(req, res);
 
+  // Per-analyst reset
+  const analystResetMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/reset$/);
+  if (method === 'POST' && analystResetMatch) return adminRoutes.resetAnalyst(req, res, analystResetMatch[1]);
+
   // Full report card (per analyst)
   const reportCardMatch = url.match(/^\/api\/admin\/report\/(\d+)$/);
   if (method === 'GET' && reportCardMatch) return adminRoutes.getReportCard(req, res, reportCardMatch[1]);

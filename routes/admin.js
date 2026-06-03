@@ -521,9 +521,37 @@ async function getReportCard(req, res, userId) {
   });
 }
 
+// ── POST /api/admin/analysts/:id/reset — wipe ONE analyst's progress ────────
+function resetAnalyst(req, res, userId) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const uid = parseInt(userId, 10);
+  const user = db.prepare(`SELECT id, username, role FROM users WHERE id=?`).get(uid);
+  if (!user) return notFound(res, 'User not found');
+  if (user.role === 'admin') return badRequest(res, 'Cannot reset an admin account');
+
+  const tables = [
+    'user_progress','user_answers','draft_answers','alert_closures',
+    'user_alert_state','incidents','escalations','user_achievements',
+    'streaks','lab_notes','bonus_lab_completions',
+  ];
+  db.transaction(() => {
+    for (const tbl of tables) {
+      try { db.prepare(`DELETE FROM ${tbl} WHERE user_id=?`).run(uid); } catch {}
+    }
+    try {
+      db.prepare(`UPDATE users SET points=0, extra_labs_bonus=0, last_lab_slug=NULL, last_active_at=NULL WHERE id=?`).run(uid);
+    } catch {
+      db.prepare(`UPDATE users SET points=0, last_lab_slug=NULL, last_active_at=NULL WHERE id=?`).run(uid);
+    }
+    try { db.prepare(`UPDATE leaderboard SET total_score=0, rank=0, labs_completed=0, accuracy=0 WHERE user_id=?`).run(uid); } catch {}
+  })();
+  invalidateLeaderboardCache();
+  return ok(res, { reset: true, user_id: uid, username: user.username });
+}
+
 module.exports = {
   getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
-  batchReset, exportUsers, importUsers, batchHistory, getReportCard,
+  batchReset, resetAnalyst, exportUsers, importUsers, batchHistory, getReportCard,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
   getAnalystActivity,
