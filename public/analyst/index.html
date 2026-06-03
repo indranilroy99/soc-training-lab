@@ -2073,54 +2073,70 @@ const Pages = {
     const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
 
     const typeMeta = {
-      phishing: { label:'Phishing Emails',    color:'#3B82F6', bg:'rgba(59,130,246,.1)',  desc:'Email-based threat samples for phishing analysis labs.' },
-      network:  { label:'Network Captures',   color:'#10B981', bg:'rgba(16,185,129,.1)',  desc:'PCAP files containing real-world C2 and intrusion traffic.' },
-      malware:  { label:'Malware Samples',    color:'#EF4444', bg:'rgba(239,68,68,.1)',   desc:'Static malware artefacts for analysis. Safe to download.' },
-      capstone: { label:'Capstone — Nightfall',color:'#F59E0B', bg:'rgba(245,158,11,.1)', desc:'Evidence package for the final Nightfall incident investigation.' },
+      phishing: { label:'Phishing Emails',      color:'#3B82F6', bg:'rgba(59,130,246,.1)' },
+      network:  { label:'Network Captures',     color:'#10B981', bg:'rgba(16,185,129,.1)' },
+      malware:  { label:'Malware Samples',      color:'#EF4444', bg:'rgba(239,68,68,.1)'  },
+      capstone: { label:'Capstone — Nightfall', color:'#F59E0B', bg:'rgba(245,158,11,.1)' },
     };
     const groupOrder = ['phishing','network','malware','capstone'];
 
     const extSvg = f => {
       const e = f.split('.').pop().toLowerCase();
       const svgs = {
-        eml:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>`,
-        pcap: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-        pcapng:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-        json: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
-        txt:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`,
-        exe:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M10 13l2 2 4-4"/></svg>`,
-        pdf:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
-        docx: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
-        xlsm: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="12" width="8" height="6"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="8" y1="15" x2="16" y2="15"/></svg>`,
+        eml:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>`,
+        pcap:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        pcapng:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        json:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+        txt:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`,
+        exe:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M10 13l2 2 4-4"/></svg>`,
+        pdf:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+        docx:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+        xlsm:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="12" width="8" height="6"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="8" y1="15" x2="16" y2="15"/></svg>`,
       };
       return svgs[e] || svgs.txt;
     };
 
-    // Group items by type in defined order
-    const groups = {};
-    groupOrder.forEach(t => { groups[t] = cat.filter(a => a.type === t); });
+    const typeIcon = t => ({
+      phishing: `<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/>`,
+      network:  `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>`,
+      malware:  `<path d="M12 2l9 4.5v5c0 4.5-3.5 8.7-9 10-5.5-1.3-9-5.5-9-10v-5z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r="1"/>`,
+      capstone: `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`,
+    }[t] || '');
 
-    grid.innerHTML = groupOrder.map(t => {
-      const items = groups[t];
-      if (!items || items.length === 0) return '';
+    // Build one flat list: section header + cards per group
+    let html = '<div class="artefacts-grid">';
+
+    groupOrder.forEach(t => {
+      const items = cat.filter(a => a.type === t);
+      if (!items.length) return;
       const tm = typeMeta[t];
 
-      const cards = items.map(a => {
+      // Section header — spans full grid width via grid-column: 1 / -1
+      html += `<div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:1px solid var(--border);margin-top:8px">
+        <div style="width:28px;height:28px;border-radius:6px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${tm.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${typeIcon(t)}</svg>
+        </div>
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text)">${tm.label}</span>
+        <span style="font-size:10px;font-weight:600;color:${tm.color};background:${tm.bg};padding:2px 8px;border-radius:12px;margin-left:4px">${items.length} file${items.length!==1?'s':''}</span>
+      </div>`;
+
+      // Cards
+      items.forEach(a => {
         const url = `/evidence/${a.type}/${a.filename}`;
         const sel = Pages._artefactSelected.has(a.filename);
         const ext = a.filename.split('.').pop().toUpperCase();
-        return `<div class="artefact-card${sel?' selected':''}" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)" data-filename="${escapeHtml(a.filename)}">
+        html += `<div class="artefact-card${sel?' selected':''}" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)" data-filename="${escapeHtml(a.filename)}">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
-            <div style="width:40px;height:40px;border-radius:8px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:${tm.color}">
+            <div style="width:38px;height:38px;border-radius:7px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:${tm.color}">
               ${extSvg(a.filename)}
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:5px">
               <span style="font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:3px;color:#fff;background:${tm.color};text-transform:uppercase;letter-spacing:.5px">${escapeHtml(ext)}</span>
               <input type="checkbox" class="artefact-cb" ${sel?'checked':''} onclick="event.stopPropagation();Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this.closest('.artefact-card'))">
             </div>
           </div>
-          <div style="font-weight:600;font-size:12px;color:var(--text);margin-bottom:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(a.label)}</div>
-          <div style="font-size:10px;color:var(--dim);font-family:var(--mono);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(a.filename)}</div>
+          <div style="font-weight:600;font-size:12px;color:var(--text);margin-bottom:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(a.label)}</div>
+          <div style="font-size:10px;color:var(--dim);font-family:var(--mono);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(a.filename)}</div>
           <div style="font-size:10px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px">${escapeHtml(a.desc)}</div>
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
             ${a.lab ? `<button class="btn btn-outline btn-sm" style="font-size:9.5px;padding:2px 7px" onclick="event.stopPropagation();App.openLab('${escapeHtml(a.lab)}')">Open Lab →</button>` : ''}
@@ -2130,27 +2146,11 @@ const Pages = {
             </a>
           </div>
         </div>`;
-      }).join('');
+      });
+    });
 
-      return `<div class="artefact-group" style="margin-bottom:28px">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-          <div style="width:32px;height:32px;border-radius:6px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${tm.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              ${t==='phishing' ? '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/>' :
-                t==='network'  ? '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' :
-                t==='malware'  ? '<path d="M12 2l9 4.5v5c0 4.5-3.5 8.7-9 10-5.5-1.3-9-5.5-9-10v-5z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r="1"/>' :
-                                 '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'}
-            </svg>
-          </div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:var(--text)">${tm.label}</div>
-            <div style="font-size:11px;color:var(--dim);margin-top:1px">${tm.desc}</div>
-          </div>
-          <span style="margin-left:auto;font-size:11px;font-weight:600;color:${tm.color};background:${tm.bg};padding:3px 10px;border-radius:20px;flex-shrink:0">${items.length} file${items.length!==1?'s':''}</span>
-        </div>
-        <div class="artefacts-grid">${cards}</div>
-      </div>`;
-    }).join('');
+    html += '</div>';
+    grid.innerHTML = html;
   },
 
   _artefactToggleSelect(filename, cardEl) {
