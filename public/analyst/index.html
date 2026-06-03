@@ -95,6 +95,7 @@ input, textarea, select { font-family: var(--font); }
 #content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px 48px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
+#page-dashboard.active { display: flex; padding: 0; position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── PAGE HEADER ── */
@@ -969,7 +970,7 @@ input, textarea, select { font-family: var(--font); }
 
     <div id="content">
       <!-- DASHBOARD -->
-      <div class="page active" id="page-dashboard" style="height:100%;display:flex;flex-direction:column;gap:10px;padding:14px 18px;box-sizing:border-box;overflow:hidden">
+      <div class="page active" id="page-dashboard" style="gap:10px;padding:14px 18px;box-sizing:border-box;overflow:hidden">
 
         <!-- Greeting + CTA -->
         <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
@@ -978,7 +979,7 @@ input, textarea, select { font-family: var(--font); }
               <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></div>
               <span style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.2px">SOC Analyst — Online</span>
             </div>
-            <h1 style="font-size:18px;font-weight:700;color:var(--text);line-height:1.2" id="welcome-title">Welcome back</h1>
+            <h1 style="font-size:22px;font-weight:700;color:var(--text);line-height:1.2" id="welcome-title">Welcome back</h1>
           </div>
           <button class="btn btn-primary btn-sm" id="dash-cta-btn" onclick="App.navigate('labs')">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -990,28 +991,28 @@ input, textarea, select { font-family: var(--font); }
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0">
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Total Score</div>
-            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:2px">pts earned</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Labs Done</div>
-            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:2px" id="ds-done-sub">of – labs</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">In Progress</div>
-            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:2px">labs started</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Your Rank</div>
-            <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:2px">among analysts</div>
           </div>
         </div>
 
         <!-- Main grid: 2-col left heavy + level roadmap -->
-        <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:10px;flex:1;min-height:0;align-items:stretch">
+        <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:10px;flex:1;min-height:0">
 
           <!-- Col 1: In-progress labs — adaptive, no fixed height -->
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column">
@@ -1960,6 +1961,8 @@ const App = {
     const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
+    // Scroll content to top when navigating (dashboard is position:absolute, skip)
+    if (page !== 'dashboard') { const c = document.getElementById('content'); if (c) c.scrollTop = 0; }
 
     const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', artefacts:'Artefacts', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
     document.getElementById('bc-cur').textContent = labels[page] || page;

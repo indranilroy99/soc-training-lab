@@ -1244,7 +1244,7 @@ const Pages = {
       <tbody>${users.map(u => {
         // Use last_seen (actual last activity) not expires_at (7 days in future)
         const lastSeen = (u.last_seen && !u.last_seen.startsWith('Never'))
-          ? new Date(u.last_seen).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'UTC' })
+          ? new Date(u.last_seen).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
           : 'Never';
         const isOnline = u.is_online === 1;
         return `<tr>
@@ -1566,7 +1566,7 @@ const Pages = {
       setEl('ap-alerts',   d.stats.alerts_closed);
       setEl('ap-streak',   d.streak?.current || 0);
       setEl('ap-last-seen', d.stats.last_seen
-        ? new Date(d.stats.last_seen).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})
+        ? new Date(d.stats.last_seen).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
         : 'Never');
 
       // ── DPS badge ─────────────────────────────────────────────────────────
