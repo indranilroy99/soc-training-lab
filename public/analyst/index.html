@@ -966,10 +966,10 @@ input, textarea, select { font-family: var(--font); }
         <div class="row-wrap-gap mb-6">
           <div class="flex flex-wrap gap-2" id="artefact-type-tabs">
             <button class="filter-tab active" data-atype="all" onclick="Pages.filterArtefacts('all',this)">All</button>
-            <button class="filter-tab" data-atype="phishing" onclick="Pages.filterArtefacts('phishing',this)">📧 Phishing</button>
-            <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">🔬 Network</button>
-            <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">🏆 Capstone</button>
-            <button class="filter-tab" data-atype="malware" onclick="Pages.filterArtefacts('malware',this)">⚠️ Malware</button>
+            <button class="filter-tab" data-atype="phishing" onclick="Pages.filterArtefacts('phishing',this)">Phishing</button>
+            <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">Network</button>
+            <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">Capstone</button>
+            <button class="filter-tab" data-atype="malware" onclick="Pages.filterArtefacts('malware',this)">Malware</button>
           </div>
           <div class="row gap-3 ml-auto">
             <span id="artefact-sel-count" class="text-base text-dim">0 selected</span>
@@ -2071,26 +2071,53 @@ const Pages = {
     const grid = document.getElementById('artefacts-grid');
     if (!grid) return;
     const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
-    const extIcon = f => { const e=f.split('.').pop().toLowerCase(); return {eml:'📧',pcap:'🔬',json:'📋',txt:'📄',log:'📄'}[e]||'📁'; };
-    const extLabel= f => { const e=f.split('.').pop().toLowerCase(); return {eml:'Email File (.eml)',pcap:'Network Capture (.pcap)',json:'JSON Log (.json)',txt:'Text Log (.txt)'}[e]||f; };
+    const typeMeta = {
+      phishing: { label:'Phishing',  color:'#3B82F6', bg:'rgba(59,130,246,.1)',  svg:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>` },
+      network:  { label:'Network',   color:'#10B981', bg:'rgba(16,185,129,.1)',  svg:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M8.5 17.5L12 11M15.5 17.5L12 11"/></svg>` },
+      capstone: { label:'Capstone',  color:'#F59E0B', bg:'rgba(245,158,11,.1)', svg:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>` },
+      malware:  { label:'Malware',   color:'#EF4444', bg:'rgba(239,68,68,.1)',   svg:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4.5v5c0 4.5-3.5 8.7-9 10-5.5-1.3-9-5.5-9-10v-5z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r="1"/></svg>` },
+    };
+    const extSvg = f => {
+      const e = f.split('.').pop().toLowerCase();
+      const svgs = {
+        eml:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>`,
+        pcap: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        pcapng:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        json: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+        txt:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>`,
+        exe:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M10 13l2 2 4-4"/></svg>`,
+        pdf:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h1a1 1 0 0 1 0 2H9v-2zm4 0h2v1h-2v1h2v-2h-2zm-5 4h6v-1H8v1z"/></svg>`,
+        docx: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="8" y1="9" x2="10" y2="9"/></svg>`,
+        xlsm: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><rect x="8" y="12" width="8" height="6"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="8" y1="15" x2="16" y2="15"/></svg>`,
+      };
+      return svgs[e] || svgs.txt;
+    };
     const typeBadgeColor = {phishing:'#3B82F6',network:'#10B981',capstone:'#F59E0B',malware:'#EF4444'};
     grid.innerHTML = cat.map((a,i) => {
       const url = `/evidence/${a.type}/${a.filename}`;
       const sel = Pages._artefactSelected.has(a.filename);
-      return `<div class="artefact-card" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)">
-        <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px">
-          <div style="font-size:24px;flex-shrink:0;margin-top:2px">${extIcon(a.filename)}</div>
-          <div class="flex-1-min">
-            <div style="font-weight:600;font-size:13px;margin-bottom:3px;line-height:1.3">${escapeHtml(a.label)}</div>
-            <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">${escapeHtml(a.filename)}</div>
+      const tm = typeMeta[a.type] || typeMeta.phishing;
+      const ext = a.filename.split('.').pop().toUpperCase();
+      return `<div class="artefact-card${sel?' selected':''}" onclick="Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this)" data-filename="${escapeHtml(a.filename)}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+          <div style="width:44px;height:44px;border-radius:8px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:${tm.color}">
+            ${extSvg(a.filename)}
           </div>
-          <input type="checkbox" class="artefact-cb" ${sel?'checked':''} style="width:16px;height:16px;flex-shrink:0;accent-color:var(--blue);cursor:pointer" onclick="event.stopPropagation();Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this.closest('.artefact-card'))">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;color:#fff;background:${typeBadgeColor[a.type]||'#6B7280'};text-transform:uppercase;letter-spacing:.5px">${escapeHtml(ext)}</span>
+            <input type="checkbox" class="artefact-cb" ${sel?'checked':''} onclick="event.stopPropagation();Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this.closest('.artefact-card'))">
+          </div>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">${escapeHtml(a.desc)}</div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;color:#fff;background:${typeBadgeColor[a.type]||'#6B7280'};text-transform:uppercase;letter-spacing:.4px">${a.type}</span>
-          ${a.lab ? `<button class="btn btn-outline btn-sm" style="font-size:11px;padding:2px 8px" onclick="event.stopPropagation();App.openLab('${escapeHtml(a.lab)}')">Open Lab →</button>` : ''}
-          <a href="${escapeHtml(url)}" download="${escapeHtml(a.filename)}" onclick="event.stopPropagation()" style="margin-left:auto;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:3px 10px;border-radius:4px;text-decoration:none">↓ Download</a>
+        <div style="font-weight:600;font-size:12.5px;color:var(--text);margin-bottom:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(a.label)}</div>
+        <div style="font-size:10.5px;color:var(--dim);font-family:var(--mono);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(a.filename)}</div>
+        <div style="font-size:10.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px">${escapeHtml(a.desc)}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto">
+          <span style="font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:3px;border:1px solid ${tm.color}33;color:${tm.color};text-transform:uppercase;letter-spacing:.4px">${tm.label}</span>
+          ${a.lab ? `<button class="btn btn-outline btn-sm" style="font-size:10px;padding:2px 7px" onclick="event.stopPropagation();App.openLab('${escapeHtml(a.lab)}')">Open Lab →</button>` : ''}
+          <a href="${escapeHtml(url)}" download="${escapeHtml(a.filename)}" onclick="event.stopPropagation()" style="margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:3px 9px;border-radius:4px;text-decoration:none">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </a>
         </div>
       </div>`;
     }).join('');
@@ -2100,7 +2127,7 @@ const Pages = {
     const sel = Pages._artefactSelected;
     if (sel.has(filename)) sel.delete(filename); else sel.add(filename);
     if (cardEl) {
-      cardEl.style.borderColor = sel.has(filename) ? 'var(--blue)' : 'var(--border)';
+      cardEl.classList.toggle('selected', sel.has(filename));
       const cb = cardEl.querySelector('.artefact-cb');
       if (cb) cb.checked = sel.has(filename);
     }
@@ -2113,11 +2140,9 @@ const Pages = {
     const cards = grid.querySelectorAll('.artefact-card');
     const allSelected = cards.length > 0 && [...cards].every(c => Pages._artefactSelected.has(c.dataset.filename));
     if (allSelected) {
-      // Deselect all
-      cards.forEach(c => { Pages._artefactSelected.delete(c.dataset.filename); c.style.borderColor='var(--border)'; c.querySelector('.artefact-cb').checked=false; });
+      cards.forEach(c => { Pages._artefactSelected.delete(c.dataset.filename); c.classList.remove('selected'); c.style.borderColor=''; const cb=c.querySelector('.artefact-cb'); if(cb) cb.checked=false; });
     } else {
-      // Select all visible
-      cards.forEach(c => { Pages._artefactSelected.add(c.dataset.filename); c.style.borderColor='var(--blue)'; c.querySelector('.artefact-cb').checked=true; });
+      cards.forEach(c => { Pages._artefactSelected.add(c.dataset.filename); c.classList.add('selected'); const cb=c.querySelector('.artefact-cb'); if(cb) cb.checked=true; });
     }
     Pages._updateArtefactSelUI();
   },

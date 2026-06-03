@@ -23,10 +23,10 @@ const ACHIEVEMENTS = [
   { id: 'labs_all_stack3',   title: 'SOC Analyst Certified',desc: 'Completed all Stack 3 Core SOC Skills labs.',         icon: '🎓', pts: 500, cat: 'labs' },
 
   // ── Score milestones
-  { id: 'score_100',         title: 'Century',              desc: 'Earned 100 total points.',                            icon: '💯', pts: 0,   cat: 'score' },
-  { id: 'score_500',         title: 'High Scorer',          desc: 'Earned 500 total points.',                            icon: '💰', pts: 0,   cat: 'score' },
-  { id: 'score_1000',        title: 'Point Machine',        desc: 'Earned 1,000 total points.',                          icon: '🏆', pts: 0,   cat: 'score' },
-  { id: 'score_2500',        title: 'Elite Analyst',        desc: 'Earned 2,500 total points.',                          icon: '💎', pts: 0,   cat: 'score' },
+  { id: 'score_100',         title: 'Century',              desc: 'Earned 100 total points.',                            icon: '💯', pts: 25,  cat: 'score' },
+  { id: 'score_500',         title: 'High Scorer',          desc: 'Earned 500 total points.',                            icon: '💰', pts: 50,  cat: 'score' },
+  { id: 'score_1000',        title: 'Point Machine',        desc: 'Earned 1,000 total points.',                          icon: '🏆', pts: 100, cat: 'score' },
+  { id: 'score_2500',        title: 'Elite Analyst',        desc: 'Earned 2,500 total points.',                          icon: '💎', pts: 200, cat: 'score' },
 
   // ── Quality / technique
   { id: 'no_hints_lab',      title: 'No Lifelines',         desc: 'Completed a full lab without using any hints.',       icon: '🧠', pts: 75,  cat: 'skill' },
@@ -56,9 +56,13 @@ function seedAchievements() {
     `INSERT OR IGNORE INTO achievements (id, title, description, icon, points, category)
      VALUES (?,?,?,?,?,?)`
   );
+  const update = db.prepare(
+    `UPDATE achievements SET points=? WHERE id=? AND points != ?`
+  );
   const tx = db.transaction(() => {
     for (const a of ACHIEVEMENTS) {
       insert.run(a.id, a.title, a.desc, a.icon, a.pts, a.cat);
+      update.run(a.pts, a.id, a.pts); // sync pts if changed
     }
   });
   tx();

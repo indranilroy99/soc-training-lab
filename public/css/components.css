@@ -305,6 +305,16 @@
 .artefact-pill:hover { background: rgba(59,130,246,.16); }
 .artefact-pill .ext  { font-weight: 400; opacity: 0.6; }
 
+/* ── Artefact Grid ──────────────────────────────────────────────────────────
+   Card grid layout matching achievement badge wall style
+   ─────────────────────────────────────────────────────────────────────────── */
+.artefacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
 /* ── Artefact Card ──────────────────────────────────────────────────────────
    Used on the Artefacts page grid
    ─────────────────────────────────────────────────────────────────────────── */
