@@ -18,48 +18,26 @@ const MIN_LABS_REQUIRED   = 10;  // minimum count even if session_tag filtering 
 const REQUIRED_STACKS     = ['Stack 2', 'Stack 3']; // session_tag values
 
 function getPrerequisiteStatus(userId) {
-  // Get all required labs (Stack 2 + Stack 3)
+  // Prerequisites disabled — all trainees can access the graduation lab freely.
+  // To re-enable: restore the full prerequisite check from git history.
   const requiredLabs = db.prepare(`
-    SELECT id, slug, title, session_tag, is_visible
-    FROM labs
+    SELECT id, slug FROM labs
     WHERE (session_tag LIKE 'Stack 2%' OR session_tag LIKE 'Stack 3%')
-      AND (is_visible = 1 OR is_visible IS NULL)
-      AND slug != ?
-    ORDER BY order_index
+      AND (is_visible = 1 OR is_visible IS NULL) AND slug != ?
   `).all(GRADUATION_LAB_SLUG);
-
-  if (!requiredLabs.length) {
-    // Fallback: require at least MIN_LABS_REQUIRED completed labs total
-    const completed = db.prepare(
-      `SELECT COUNT(*) AS c FROM user_progress WHERE user_id=? AND status='completed'`
-    ).get(userId)?.c || 0;
-    return {
-      unlocked: completed >= MIN_LABS_REQUIRED,
-      required_count: MIN_LABS_REQUIRED,
-      completed_count: completed,
-      missing: [],
-      criteria: 'minimum_labs',
-    };
-  }
-
-  // Check completion status for each required lab
   const completedLabIds = new Set(
-    db.prepare(
-      `SELECT lab_id FROM user_progress WHERE user_id=? AND status='completed'`
+    db.prepare(`SELECT lab_id FROM user_progress WHERE user_id=? AND status='completed'`
     ).all(userId).map(r => r.lab_id)
   );
-
-  const missing = requiredLabs.filter(l => !completedLabIds.has(l.id));
-
   return {
-    unlocked:        missing.length === 0,
+    unlocked:        true,
     required_count:  requiredLabs.length,
-    completed_count: requiredLabs.length - missing.length,
-    missing:         missing.slice(0, 10).map(l => ({ slug: l.slug, title: l.title, session_tag: l.session_tag })),
-    criteria:        'stack_completion',
-    stacks:          REQUIRED_STACKS,
+    completed_count: requiredLabs.filter(l => completedLabIds.has(l.id)).length,
+    missing:         [],
+    criteria:        'disabled',
   };
 }
+
 
 // ── Graduation scorecard ──────────────────────────────────────────────────
 // Called when the graduation lab is completed.
