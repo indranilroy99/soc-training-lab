@@ -1738,7 +1738,7 @@ const App = {
       { level:7,  name:'Incident Responder', min:5500, max:8000  },
       { level:8,  name:'Detection Engineer', min:8000, max:11000 },
       { level:9,  name:'SOC Team Lead',      min:11000,max:15000 },
-      { level:10, name:'CISO Track',         min:15000,max:99999 },
+      { level:10, name:'Elite Defender',         min:15000,max:99999 },
     ];
     const cur = levels.slice().reverse().find(l => pts >= l.min) || levels[0];
     const next = levels.find(l => l.level === cur.level + 1);
@@ -1822,7 +1822,7 @@ const App = {
           { level:7,  name:'Incident Responder', min:5500, max:8000  },
           { level:8,  name:'Detection Engineer', min:8000, max:11000 },
           { level:9,  name:'SOC Team Lead',      min:11000,max:15000 },
-          { level:10, name:'CISO Track',         min:15000,max:99999 },
+          { level:10, name:'Elite Defender',         min:15000,max:99999 },
         ];
         const score = me.score || 0;
         ladder.innerHTML = levels.map(l => {
