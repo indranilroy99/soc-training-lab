@@ -309,6 +309,53 @@ db.transaction(() => {
 })();
 if (renamed > 0) console.log('  \u2713 ' + renamed + ' capstone labs renamed to match curriculum');
 if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
+
+// ── Tech Assessment (lab-s2-20): update description + evidence + points ─────
+const assessmentDesc = \'A 150-minute structured assessment covering all four Stack 2 technology areas. Read four evidence files and answer questions based strictly on what you can read. No SOC knowledge required. All answers come directly from the evidence.\';
+const assessmentUpdate = db.prepare(
+  "UPDATE labs SET description=?, points=100, difficulty='intermediate' WHERE slug='lab-s2-20'"
+);
+const r = assessmentUpdate.run(assessmentDesc);
+if (r.changes > 0) console.log('  \u2713 Tech Assessment lab metadata updated');
+
+// Replace old 5 questions with 20 new curriculum-aligned questions
+const labRow = db.prepare("SELECT id FROM labs WHERE slug='lab-s2-20'").get();
+if (labRow) {
+  const delQ = db.prepare('DELETE FROM questions WHERE lab_id=?');
+  const insQ = db.prepare(
+    'INSERT INTO questions (lab_id,order_index,points,difficulty,answer_type,question,correct_answer,options,hint,hint_levels) VALUES (?,?,?,?,?,?,?,?,null,null)'
+  );
+  const questions = [
+    [1,5,'beginner','text','SECTION 1 \u2014 PACKET CAPTURE\n\nLook at the Source column. What IP address appears as the source in packet numbers 1, 3, 5, 7, 9, 11, and 13?','185.220.101.47',null],
+    [2,5,'beginner','text','Look at the Destination column. What IP address is the destination for those same packets?','10.10.5.23',null],
+    [3,5,'beginner','text','Look at the Info column. Count the rows where 10.10.5.23 sent back [SYN, ACK]. How many open ports does the evidence show?','2',null],
+    [4,5,'beginner','choice','One of the open ports is 445. From your Day 1 study of the 20 ports every analyst must know \u2014 what service runs on port 445?','SMB','["SSH","RDP","SMB","DNS"]'],
+    [5,5,'beginner','text','Read the Time column. What time (UTC) is recorded for packet number 1? Give your answer in HH:MM:SS format.','02:11:00',null],
+    [6,5,'beginner','text','SECTION 2 \u2014 WINDOWS SECURITY EVENT LOG\n\nLook at Event 1 (EventID 4624). What is the exact value of the IpAddress field?','185.220.101.47',null],
+    [7,5,'beginner','text','Look at Event 2 (EventID 4720). What is the exact value of the TargetUserName field?','helpdesk_temp',null],
+    [8,5,'beginner','text','Look at all four events. One username appears in the SubjectUserName field of every event. What is it?','svc_backup',null],
+    [9,5,'beginner','choice','Look at Event 3 (EventID 4732). What is the value of the GroupName field?','Administrators','["Remote Desktop Users","Domain Users","Administrators","Backup Operators"]'],
+    [10,5,'intermediate','text','Read the timestamps. Event 2 (EventID 4720) at 02:44:19. Event 4 (EventID 1102) at 02:58:44. How many full minutes elapsed between them?','14',null],
+    [11,5,'beginner','text','SECTION 3 \u2014 LINUX AUTH.LOG\n\nEvery log line shows an IP address after the keyword: from. What is that IP address?','185.220.101.47',null],
+    [12,5,'beginner','text','Look at the second field on every line (between the timestamp and the process name). What is the hostname of the server?','web-server-01',null],
+    [13,5,'beginner','text','Count every line that contains the word Failed. How many failed password attempts appear in this log?','7',null],
+    [14,5,'beginner','text','Find the line containing Accepted password. What username successfully authenticated?','deploy',null],
+    [15,5,'beginner','choice','Look at the process name in square brackets on the Failed and Accepted password lines. Which process generated those lines?','sshd','["sudo","pam_unix","sshd","bash"]'],
+    [16,5,'beginner','text','SECTION 4 \u2014 AWS CLOUDTRAIL\n\nBoth records contain a field called sourceIPAddress. What is its value?','185.220.101.47',null],
+    [17,5,'beginner','text','Look at Record 1 only. What is the exact value of the eventName field?','CreateUser',null],
+    [18,5,'beginner','text','Both records show a userIdentity block with a userName field. What is the value of userName in both records?','dev-automation',null],
+    [19,5,'beginner','text','Both records contain an awsRegion field. What is its value?','us-east-1',null],
+    [20,5,'intermediate','choice','Look at Record 2 requestParameters. What is the exact value of the policyArn field?','arn:aws:iam::aws:policy/AdministratorAccess','["arn:aws:iam::aws:policy/ReadOnlyAccess","arn:aws:iam::aws:policy/PowerUserAccess","arn:aws:iam::aws:policy/AdministratorAccess","arn:aws:iam::aws:policy/SecurityAudit"]'],
+  ];
+  db.transaction(() => {
+    delQ.run(labRow.id);
+    for (const [order,pts,diff,atype,q,ans,opts] of questions) {
+      insQ.run(labRow.id, order, pts, diff, atype, q, ans, opts);
+    }
+  })();
+  console.log('  \u2713 Tech Assessment: 20 new questions inserted (5 per section \xd7 4 sections)');
+}
+
 db.close();
 NODEEOF
 
