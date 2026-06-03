@@ -113,6 +113,17 @@ async function submitAnswer(req, res, slug) {
     });
   }
 
+  // ── Exam mode: block re-attempts on wrong answers ────────────────────────
+  if (lab.is_exam && prior) {
+    return ok(res, {
+      correct: false, exam_locked: true,
+      pts: 0,
+      submitted_answer: prior.submitted_answer,
+      correct_answer: question.correct_answer,
+      message: 'Exam mode — this question can only be answered once.',
+    });
+  }
+
   const submitted    = String(answer || '').trim().slice(0, 2000);  // max 2000 chars — prevents DB bloat
   const subLower     = submitted.toLowerCase();
   const correctLower = String(question.correct_answer || '').trim().toLowerCase();

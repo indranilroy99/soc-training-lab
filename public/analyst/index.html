@@ -3110,6 +3110,18 @@ const Pages = {
         if (fbEl) {
           fbEl.className = 'q-feedback wrong visible';
           let msg = escapeHtml(d.message);
+          if (d.exam_locked) {
+            // Exam mode — show the correct answer and lock the question permanently
+            fbEl.className = 'q-feedback wrong visible';
+            fbEl.innerHTML = `<div class="fb-title">⛔ Exam locked</div>${msg}<div style="margin-top:8px;font-size:12px;color:var(--muted)">Correct answer: <strong>${escapeHtml(d.correct_answer || '')}</strong></div>`;
+            if (btn) { btn.disabled = true; btn.textContent = '⛔ Locked'; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
+            if (card) card.classList.add('exam-locked');
+            const inp = document.getElementById('q-input-' + questionId);
+            if (inp) inp.disabled = true;
+            document.querySelectorAll(`#q-choices-${questionId} .q-choice`).forEach(el => { el.style.pointerEvents = 'none'; el.style.opacity = '0.6'; });
+            toast('Exam mode — question locked after first attempt.', 'error');
+            return;
+          }
           if (!isLocked && attemptsUsed > 0) {
             msg += `<div style="margin-top:8px;font-size:12px;color:var(--muted)">Attempt ${attemptsUsed}/3 • Penalty: -${penalty} pts</div>`;
           }

@@ -87,6 +87,7 @@ function runMigrations() {
     [`ALTER TABLE labs ADD COLUMN session_tag TEXT`,                         'labs.session_tag'],
     [`ALTER TABLE labs ADD COLUMN evidence_files TEXT`,                       'labs.evidence_files'],
     [`ALTER TABLE labs ADD COLUMN tools TEXT`,                                'labs.tools'],
+    [`ALTER TABLE labs ADD COLUMN is_exam INTEGER DEFAULT 0`,                'labs.is_exam'],
     [`CREATE TABLE IF NOT EXISTS capstone_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, lab_slug TEXT NOT NULL, report_text TEXT, status TEXT NOT NULL DEFAULT 'submitted', admin_notes TEXT, reviewed_by INTEGER, reviewed_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(user_id, lab_slug))`, 'capstone_submissions'],
     [`CREATE TABLE IF NOT EXISTS capstone_files (id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER NOT NULL, original_name TEXT NOT NULL, stored_name TEXT NOT NULL UNIQUE, mime_type TEXT NOT NULL, file_size INTEGER NOT NULL, uploaded_at TEXT NOT NULL DEFAULT (datetime('now')))`, 'capstone_files'],
     [`ALTER TABLE questions ADD COLUMN alert_ref TEXT`,                      'questions.alert_ref'],
