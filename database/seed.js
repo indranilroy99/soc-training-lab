@@ -9,6 +9,25 @@ const SCHEMA_PATH = path.join(__dirname, 'schema.sql');
 
 const db = new DB(DB_PATH);
 db.pragma('journal_mode = WAL');
+
+// ── PRODUCTION SAFETY GUARD ───────────────────────────────────────────────
+// Block seed.js if any analyst has actual progress — prevents accidental wipe.
+// Use `bash update.sh` for production deploys instead.
+try {
+  const hasProgress = db.prepare(`SELECT COUNT(*) as c FROM user_answers WHERE is_correct=1`).get()?.c > 0;
+  const hasUsers    = db.prepare(`SELECT COUNT(*) as c FROM users WHERE role='analyst'`).get()?.c > 0;
+  if (hasProgress || hasUsers) {
+    console.error('\n  ✗ BLOCKED: seed.js detected existing user data.');
+    console.error('  ✗ Running seed.js on a live database will corrupt analyst progress.');
+    console.error('  ✓ Use `bash update.sh` instead — it is safe for production.\n');
+    db.close();
+    process.exit(1);
+  }
+} catch {}
+// ─────────────────────────────────────────────────────────────────────────
+
+const db = new DB(DB_PATH);
+db.pragma('journal_mode = WAL');
 db.exec(fs.readFileSync(SCHEMA_PATH, 'utf8'));
 
 // ── Run all column migrations before seeding (idempotent) ─────────────────
