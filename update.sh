@@ -26,7 +26,7 @@ if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
 fi
 
 if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
-  echo "  ✗ ERROR: node not found. Try: sudo env PATH=\$PATH bash update.sh"; exit 1
+  echo "  ✗ ERROR: node not found. Run: sudo env PATH=\$PATH bash update.sh"; exit 1
 fi
 echo "  Using node: $NODE ($($NODE --version))"
 #
@@ -52,7 +52,13 @@ echo ""
 
 # 1. Pull latest code
 echo "→ Pulling latest code from GitHub..."
-git pull origin main
+# Detect the repo owner so git pull runs as the right user (not root)
+REPO_OWNER=$(stat -c '%U' .git 2>/dev/null || ls -ld .git | awk '{print $3}')
+if [ "$REPO_OWNER" != "root" ] && [ -n "$REPO_OWNER" ]; then
+  sudo -u "$REPO_OWNER" git pull origin main
+else
+  git pull origin main
+fi
 echo "  ✓ Code updated"
 
 # 2. Install dependencies (only installs new ones, safe)
