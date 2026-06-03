@@ -129,6 +129,158 @@ db.close();
 echo "→ Ensuring leaderboard entries for new analysts..."
 $NODE update-db.js
 
+
+# 6. Sync lab_id and session_tag from the curriculum mapping into the database
+#    UPDATE only — never creates or deletes labs, never touches user progress
+echo "→ Syncing lab curriculum tags (lab_id + session_tag)..."
+$NODE << 'NODEEOF'
+'use strict';
+const path = require('path');
+const DB   = require('better-sqlite3');
+const db   = new DB(path.join(__dirname, 'database/diaas.db'));
+db.pragma('journal_mode = WAL');
+
+const mapping = [
+  // Stack 2 Day 1 — Networking Fundamentals
+  ['s2-d1-l1-network-concepts',           'S2-D1-L1',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['s2-d1-l3-ip-addressing',              'S2-D1-L2',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['s2-d1-l4-port-protocol-speed-round',  'S2-D1-L3',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['lab-s2-02',                           'S2-D1-L4',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['s2-d1-l6-http-request-analysis',      'S2-D1-L5',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['s2-d1-l7-firewall-rule-analysis',     'S2-D1-L6',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['network-traffic-analysis',            'S2-D1-L7',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  ['lab-s2-19',                           'S2-D1-L8',  'Stack 2 · Day 1 · Networking Fundamentals'],
+  // Stack 2 Day 2 — Windows OS
+  ['s2-d2-l1-windows-architecture',       'S2-D2-L1',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['lab-s2-04',                           'S2-D2-L2',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['lab-s2-05',                           'S2-D2-L3',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['lab-s2-06',                           'S2-D2-L4',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['lab-s2-12',                           'S2-D2-L5',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['lab-s2-17',                           'S2-D2-L6',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['windows-event-logs',                  'S2-D2-L7',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['s2-d2-l6-autoruns-persistence',       'S2-D2-L8',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['s2-d2-l7-netstat-analysis',           'S2-D2-L9',  'Stack 2 · Day 2 · Windows Operating System'],
+  ['s2-d2-l8-powershell-analyst-challenge','S2-D2-L10', 'Stack 2 · Day 2 · Windows Operating System'],
+  // Stack 2 Day 3 — Linux OS
+  ['s2-d3-l1-linux-filesystem-forensics', 'S2-D3-L1',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['lab-s2-08',                           'S2-D3-L2',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['s2-d3-l3-linux-process-tree',         'S2-D3-L3',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['s2-d3-l4-b-linux-log-anatomy',        'S2-D3-L4',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['lab-s2-07',                           'S2-D3-L5',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['lab-s2-09',                           'S2-D3-L6',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['s2-d3-l5-linux-command-challenge',    'S2-D3-L7',  'Stack 2 · Day 3 · Linux Operating System'],
+  ['lab-s2-18',                           'S2-D3-L8',  'Stack 2 · Day 3 · Linux Operating System'],
+  // Stack 2 Day 4 — Cloud Fundamentals
+  ['s2-d4-l1-aws-service-identification', 'S2-D4-L1',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['s2-d4-l2-iam-policy-review',          'S2-D4-L2',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['s2-d4-l3-cloudtrail-json-anatomy',    'S2-D4-L3',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['lab-s2-10',                           'S2-D4-L4',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['lab-s2-11',                           'S2-D4-L5',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['lab-s2-16',                           'S2-D4-L6',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  ['lab-s3c-07',                          'S2-D4-L7',  'Stack 2 · Day 4 · Cloud Fundamentals'],
+  // Stack 2 Day 5 — Scripting + Assessment
+  ['s2-d5-l1-python-script-reading',      'S2-D5-L1',  'Stack 2 · Day 5 · Scripting + Log Formats'],
+  ['s2-d5-l2-bash-pipeline-builder',      'S2-D5-L2',  'Stack 2 · Day 5 · Scripting + Log Formats'],
+  ['s2-d5-l3-log-format-recognition',     'S2-D5-L3',  'Stack 2 · Day 5 · Scripting + Log Formats'],
+  ['lab-s2-20',                           'S2-D5-L4',  'Stack 2 · Day 5 · Technology Assessment'],
+  // Stack 3 Day 1 — SOC Foundations
+  ['soc-fundamentals',                    'S3-D1-L1',  'Stack 3 · Day 6 · SOC Foundations'],
+  ['soc-metrics',                         'S3-D1-L2',  'Stack 3 · Day 6 · SOC Foundations'],
+  ['ir-frameworks',                       'S3-D1-L3',  'Stack 3 · Day 6 · SOC Foundations'],
+  ['alert-triage-basics',                 'S3-D1-L4',  'Stack 3 · Day 6 · SOC Foundations'],
+  ['lab-s2-15',                           'S3-D1-L5',  'Stack 3 · Day 6 · SOC Foundations'],
+  ['soc-fp-nessus-scan',                  'S3-D1-L6',  'Stack 3 · Day 6 · SOC Foundations'],
+  // Stack 3 Day 2 — NSM
+  ['lab-s2-01',                           'S3-D2-L1',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['lab-s2-03',                           'S3-D2-L2',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['lab-s2-13',                           'S3-D2-L3',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['exfiltration-detection',              'S3-D2-L4',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['lab-s3c-04',                          'S3-D2-L5',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['web-application-attacks',             'S3-D2-L6',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['ev-network-c2-beacon',                'S3-D2-L7',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['ev-network-api-c2',                   'S3-D2-L8',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  ['network-forensics',                   'S3-D2-L9',  'Stack 3 · Day 7 · Network Security Monitoring'],
+  // Stack 3 Day 3 — Endpoint + EDR
+  ['credential-attacks',                  'S3-D3-L1',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['malware-execution-techniques',        'S3-D3-L2',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lab-s3c-03',                          'S3-D3-L3',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lab-s3c-01',                          'S3-D3-L4',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['soc-lolbin-certutil',                 'S3-D3-L5',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['soc-kerberoasting',                   'S3-D3-L6',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lab-s3c-05',                          'S3-D3-L7',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lateral-movement',                    'S3-D3-L8',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lab-s3c-06',                          'S3-D3-L9',  'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['soc-printspoofer',                    'S3-D3-L10', 'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['lab-s3c-02',                          'S3-D3-L11', 'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  ['soc-active-ransomware',               'S3-D3-L12', 'Stack 3 · Day 8 · Endpoint Security + EDR'],
+  // Stack 3 Day 4 — Phishing + TI
+  ['lab-s2-14',                           'S3-D4-L1',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-malware-invoice',         'S3-D4-L2',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-malware-maldoc-word',              'S3-D4-L3',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-malware-pdf-uri',                  'S3-D4-L4',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-malware-xlsm',                     'S3-D4-L5',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['lab-s3c-12',                          'S3-D4-L6',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-chase-spoof',             'S3-D4-L7',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-cibc-spoof',              'S3-D4-L8',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-namecheap-legit',         'S3-D4-L9',  'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-cred-capture',            'S3-D4-L10', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-coinbase-spf-pass',       'S3-D4-L11', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-google-abuse',            'S3-D4-L12', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-false-positive',          'S3-D4-L13', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-mashreq-spoof',           'S3-D4-L14', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-challenge-all-pass',      'S3-D4-L15', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['ev-phishing-challenge-unicode',       'S3-D4-L16', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['lab-sp-10',                           'S3-D4-L17', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['incident-response-playbooks',         'S3-D4-L18', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['soc-insider-exfil',                   'S3-D4-L19', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['soc-fp-cicd-bruteforce',              'S3-D4-L20', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  ['soc-fp-devops-ssh',                   'S3-D4-L21', 'Stack 3 · Day 9 · Phishing + Threat Intelligence'],
+  // Stack 3 Day 5 — SIEM + Forensics + Capstone
+  ['lab-s3c-08',                          'S3-D5-L1',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['lab-s3c-13',                          'S3-D5-L2',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['lab-s3c-10',                          'S3-D5-L3',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['ev-malware-pe-static',                'S3-D5-L4',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['malware-analysis',                    'S3-D5-L5',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['lab-s3c-09',                          'S3-D5-L6',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['lab-sp-14',                           'S3-D5-L7',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['ev-malware-pdf-dropper',              'S3-D5-L8',  'Stack 3 · Day 10 · SIEM Mastery + Forensics'],
+  ['lab-s3c-11',                          'S3-D5-L9',  'Stack 3 · Day 10 · SIEM Mastery + Detection'],
+  ['threat-hunting',                      'S3-D5-L10', 'Stack 3 · Day 10 · SIEM Mastery + Detection'],
+  ['yara-rules',                          'S3-D5-L11', 'Stack 3 · Day 10 · SIEM Mastery + Detection'],
+  ['lab-s3c-14',                          'S3-D5-L12', 'Stack 3 · Day 10 · Capstone'],
+  ['lab-s3c-15',                          'S3-D5-L13', 'Stack 3 · Day 10 · Capstone'],
+  ['lab-sp-22',                           'S3-D5-L14', 'Stack 3 · Day 10 · Capstone'],
+  ['graduation-capstone',                 'S3-D5-L15', 'Stack 3 · Day 10 · Capstone'],
+];
+
+// Labs NOT in curriculum — clear any stale tags
+const clearStmt  = db.prepare('UPDATE labs SET lab_id=NULL, session_tag=NULL WHERE slug=? AND (lab_id IS NOT NULL OR session_tag IS NOT NULL)');
+const updateStmt = db.prepare('UPDATE labs SET lab_id=?, session_tag=? WHERE slug=?');
+
+const slugsInMapping = new Set(mapping.map(r => r[0]));
+const allLabs = db.prepare('SELECT slug FROM labs').all();
+
+let updated = 0, cleared = 0;
+db.transaction(() => {
+  // Apply curriculum tags
+  for (const [slug, labId, sessionTag] of mapping) {
+    const r = updateStmt.run(labId, sessionTag, slug);
+    if (r.changes > 0) updated++;
+  }
+  // Clear stale tags from non-curriculum labs
+  for (const { slug } of allLabs) {
+    if (!slugsInMapping.has(slug)) {
+      const r = clearStmt.run(slug);
+      if (r.changes > 0) cleared++;
+    }
+  }
+})();
+
+console.log('  \u2713 ' + updated + ' labs tagged with curriculum IDs (S2-D1-L1 format)');
+if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
+db.close();
+NODEEOF
+
 echo ""
 echo "  ✓ Update complete — all analyst data preserved"
 echo ""
