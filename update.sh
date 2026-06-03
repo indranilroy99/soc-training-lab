@@ -3,6 +3,14 @@
 # DIAAS-SEC  —  SAFE PRODUCTION UPDATE SCRIPT
 #
 # USE THIS instead of `node database/seed.js` when deploying code changes.
+
+# Resolve node path — works with nvm, system node, or sudo (which strips PATH)
+NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
+  ls /usr/local/bin/node /usr/bin/node ~/.nvm/versions/node/*/bin/node 2>/dev/null | head -1)
+if [ -z "$NODE" ]; then
+  echo "  ✗ ERROR: node not found. Add Node.js to PATH and retry."; exit 1
+fi
+echo "  Using node: $NODE ($($NODE --version))"
 #
 # What this does:
 #   ✓ Pulls latest code from GitHub
@@ -36,7 +44,7 @@ echo "  ✓ Dependencies ready"
 
 # 3. Run schema migrations only (safe — ADD COLUMN IF NOT EXISTS never breaks data)
 echo "→ Running schema migrations..."
-node -e "
+$NODE -e "
 'use strict';
 const path = require('path');
 const fs   = require('fs');
@@ -78,7 +86,7 @@ db.close();
 
 # 4. Sync achievement definitions (INSERT OR IGNORE — earned badges NEVER touched)
 echo "→ Syncing achievement definitions..."
-node -e "
+$NODE -e "
 'use strict';
 const path = require('path');
 const DB   = require('better-sqlite3');
@@ -111,7 +119,7 @@ db.close();
 
 # 5. Ensure leaderboard rows exist for any NEW analysts (INSERT OR IGNORE — existing scores untouched)
 echo "→ Ensuring leaderboard entries for new analysts..."
-node -e "
+$NODE -e "
 'use strict';
 const path = require('path');
 const DB   = require('better-sqlite3');

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+NODE=$(command -v node 2>/dev/null || ls /usr/local/bin/node /usr/bin/node 2>/dev/null | head -1)
 # Fix graduation-capstone order and title directly in the live DB
-node -e "
+$NODE -e "
 const DB   = require('better-sqlite3');
 const path = require('path');
 const db   = new DB(path.join(__dirname, 'database/diaas.db'));
