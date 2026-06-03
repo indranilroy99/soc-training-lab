@@ -971,15 +971,14 @@ input, textarea, select { font-family: var(--font); }
       <!-- DASHBOARD -->
       <div class="page active" id="page-dashboard">
 
-        <!-- Greeting row -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <!-- Top bar: greeting + CTA -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <div>
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
-              <div style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)"></div>
-              <span style="font-size:10.5px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.2px">SOC Analyst — Online</span>
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+              <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></div>
+              <span style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.2px">SOC Analyst — Online</span>
             </div>
-            <h1 style="font-size:20px;font-weight:700;color:var(--text);line-height:1.2" id="welcome-title">Welcome back</h1>
-            <p style="font-size:12px;color:var(--dim);margin-top:3px" id="dash-hero-sub">Here's your training overview.</p>
+            <h1 style="font-size:18px;font-weight:700;color:var(--text);line-height:1.2" id="welcome-title">Welcome back</h1>
           </div>
           <button class="btn btn-primary btn-sm" id="dash-cta-btn" onclick="App.navigate('labs')">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -987,125 +986,123 @@ input, textarea, select { font-family: var(--font); }
           </button>
         </div>
 
-        <!-- Stat row -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px">
-            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px">Total Score</div>
-            <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">0</div>
-            <div style="font-size:10.5px;color:var(--dim);margin-top:3px">pts earned</div>
+        <!-- Stats row -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Total Score</div>
+            <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:2px">pts earned</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px">
-            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px">Labs Done</div>
-            <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">0</div>
-            <div style="font-size:10.5px;color:var(--dim);margin-top:3px" id="ds-done-sub">of — labs</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Labs Done</div>
+            <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:2px" id="ds-done-sub">of – labs</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px">
-            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px">In Progress</div>
-            <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">0</div>
-            <div style="font-size:10.5px;color:var(--dim);margin-top:3px">labs started</div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">In Progress</div>
+            <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:2px">labs started</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px">
-            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px">Your Rank</div>
-            <div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
-            <div style="font-size:10.5px;color:var(--dim);margin-top:3px">among analysts</div>
-          </div>
-        </div>
-
-        <!-- Middle row: Continue + Labs list -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border)">
-              <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Continue Learning</span>
-              <button class="btn btn-outline btn-sm" style="font-size:9.5px;padding:2px 9px" onclick="App.navigate('labs')">All Labs →</button>
-            </div>
-            <div style="padding:14px" id="dash-inprogress"><div class="loading-state"><div class="spinner"></div></div></div>
-          </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border)">
-              <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">All Labs</span>
-              <span style="font-size:10px;color:var(--dim)" id="dash-labs-count"></span>
-            </div>
-            <div style="max-height:260px;overflow-y:auto;padding:6px 14px" id="dash-all-labs"><div class="loading-state"><div class="spinner"></div></div></div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Your Rank</div>
+            <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--green);line-height:1" id="ds-rank">#–</div>
+            <div style="font-size:10px;color:var(--dim);margin-top:2px">among analysts</div>
           </div>
         </div>
 
-        <!-- Bottom row: Level roadmap + Quick access -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <!-- Main 3-col grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
 
-          <!-- Level roadmap -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px 18px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-              <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Analyst Level Roadmap</span>
-              <span id="dash-level-badge" style="font-size:10px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);padding:2px 9px;border-radius:10px">Lv.1 Rookie</span>
+          <!-- Col 1: Continue learning -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);flex-shrink:0">
+              <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Continue Learning</span>
+              <button class="btn btn-outline btn-sm" style="font-size:9px;padding:2px 8px" onclick="App.navigate('labs')">All Labs →</button>
             </div>
-
-            <!-- Current level progress bar -->
-            <div style="margin-bottom:16px">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
-                <span style="font-size:22px;font-weight:800;font-family:var(--mono);color:var(--text)" id="dash-xp-pts">0</span>
-                <span style="font-size:10.5px;color:var(--dim)" id="dash-xp-next"></span>
-              </div>
-              <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-                <div id="dash-xp-bar" style="height:100%;background:linear-gradient(90deg,#7C3AED,#8B5CF6);border-radius:3px;transition:width .8s ease;width:0%"></div>
-              </div>
-              <div style="font-size:10px;color:var(--dim);margin-top:4px" id="dash-xp-label"></div>
-            </div>
-
-            <!-- Level ladder — all 10 levels -->
-            <div id="dash-level-ladder" style="display:flex;flex-direction:column;gap:4px"></div>
+            <div style="padding:12px;flex:1" id="dash-inprogress"><div class="loading-state" style="padding:24px"><div class="spinner"></div></div></div>
           </div>
 
-          <!-- How it works + Quick access -->
-          <div style="display:flex;flex-direction:column;gap:10px">
-
-            <!-- How it works -->
-            <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 16px">
-              <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:12px">How Training Works</div>
-              <div style="display:flex;flex-direction:column;gap:9px">
-                <div style="display:flex;align-items:flex-start;gap:10px">
-                  <div style="width:20px;height:20px;border-radius:50%;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:var(--blue)">1</div>
-                  <div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Pick a Lab</div><div style="font-size:10.5px;color:var(--dim);margin-top:1px">Choose from 125 labs across SOC, Network, Windows, Linux, Cloud &amp; more.</div></div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:10px">
-                  <div style="width:20px;height:20px;border-radius:50%;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:var(--orange)">2</div>
-                  <div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Analyse the Evidence</div><div style="font-size:10.5px;color:var(--dim);margin-top:1px">Download PCAP, EML or log files. Investigate using real tools.</div></div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:10px">
-                  <div style="width:20px;height:20px;border-radius:50%;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:#8B5CF6">3</div>
-                  <div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Answer Questions</div><div style="font-size:10.5px;color:var(--dim);margin-top:1px">Submit your findings. Earn points for correct answers — no hints needed for full score.</div></div>
-                </div>
-                <div style="display:flex;align-items:flex-start;gap:10px">
-                  <div style="width:20px;height:20px;border-radius:50%;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:var(--green)">4</div>
-                  <div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Level Up &amp; Earn Badges</div><div style="font-size:10.5px;color:var(--dim);margin-top:1px">Score points to rank up. Unlock badges for completing milestones.</div></div>
-                </div>
-              </div>
+          <!-- Col 2: All labs -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);flex-shrink:0">
+              <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">All Labs</span>
+              <span style="font-size:9.5px;color:var(--dim)" id="dash-labs-count">–</span>
             </div>
+            <div style="overflow-y:auto;padding:4px 12px;flex:1" id="dash-all-labs"><div class="loading-state" style="padding:24px"><div class="spinner"></div></div></div>
+          </div>
 
-            <!-- Quick access -->
+          <!-- Col 3: Level roadmap (full height) -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px;overflow:hidden;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0">
+              <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Analyst Level Roadmap</span>
+              <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);padding:1px 7px;border-radius:8px">Lv.1 Rookie</span>
+            </div>
+            <!-- XP bar -->
+            <div style="margin-bottom:10px;flex-shrink:0">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+                <span style="font-size:16px;font-weight:700;font-family:var(--mono);color:var(--text)" id="dash-xp-pts">0 pts</span>
+                <span style="font-size:9.5px;color:var(--dim)" id="dash-xp-next"></span>
+              </div>
+              <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
+                <div id="dash-xp-bar" style="height:100%;background:linear-gradient(90deg,#7C3AED,#8B5CF6);border-radius:2px;transition:width .8s ease;width:0%"></div>
+              </div>
+              <div style="font-size:9.5px;color:var(--dim);margin-top:3px" id="dash-xp-label"></div>
+            </div>
+            <!-- Level ladder -->
+            <div id="dash-level-ladder" style="display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto"></div>
+          </div>
+
+        </div>
+
+        <!-- Bottom row: How it works + Quick access -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+
+          <!-- How training works -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:10px">How Training Works</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <button onclick="App.navigate('soc')" style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px;text-align:left;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(239,68,68,.4)'" onmouseout="this.style.borderColor='var(--border)'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:6px;display:block"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                <div style="font-size:11.5px;font-weight:600;color:var(--text)">SOC Dashboard</div>
-                <div style="font-size:10px;color:var(--dim);margin-top:2px">Live alerts</div>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div style="width:18px;height:18px;border-radius:50%;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;font-weight:700;color:var(--blue);margin-top:1px">1</div>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Pick a Lab</div><div style="font-size:10px;color:var(--dim);margin-top:1px;line-height:1.4">125 labs across SOC, Network, Windows, Linux, Cloud &amp; more.</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div style="width:18px;height:18px;border-radius:50%;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;font-weight:700;color:var(--orange);margin-top:1px">2</div>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Analyse Evidence</div><div style="font-size:10px;color:var(--dim);margin-top:1px;line-height:1.4">Download PCAP, EML or log files. Investigate with real tools.</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div style="width:18px;height:18px;border-radius:50%;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;font-weight:700;color:#8B5CF6;margin-top:1px">3</div>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Answer Questions</div><div style="font-size:10px;color:var(--dim);margin-top:1px;line-height:1.4">Submit findings. No hints = full score. Hints cost pts.</div></div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <div style="width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;font-weight:700;color:var(--green);margin-top:1px">4</div>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Level Up &amp; Earn Badges</div><div style="font-size:10px;color:var(--dim);margin-top:1px;line-height:1.4">Score pts, climb levels, unlock badges for milestones.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick access -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px 14px">
+            <div style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:10px">Quick Access</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <button onclick="App.navigate('soc')" style="background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:8px" onmouseover="this.style.borderColor='rgba(239,68,68,.5)'" onmouseout="this.style.borderColor='var(--border)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">SOC Dashboard</div><div style="font-size:9.5px;color:var(--dim)">Live alerts</div></div>
               </button>
-              <button onclick="App.navigate('achievements')" style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px;text-align:left;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(34,197,94,.4)'" onmouseout="this.style.borderColor='var(--border)'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:6px;display:block"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-                <div style="font-size:11.5px;font-weight:600;color:var(--text)">Badges</div>
-                <div style="font-size:10px;color:var(--dim);margin-top:2px">Achievements</div>
+              <button onclick="App.navigate('achievements')" style="background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:8px" onmouseover="this.style.borderColor='rgba(34,197,94,.5)'" onmouseout="this.style.borderColor='var(--border)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Badges</div><div style="font-size:9.5px;color:var(--dim)">Achievements</div></div>
               </button>
-              <button onclick="App.navigate('leaderboard')" style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px;text-align:left;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(234,179,8,.4)'" onmouseout="this.style.borderColor='var(--border)'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:6px;display:block"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
-                <div style="font-size:11.5px;font-weight:600;color:var(--text)">Leaderboard</div>
-                <div style="font-size:10px;color:var(--dim);margin-top:2px">Rankings</div>
+              <button onclick="App.navigate('leaderboard')" style="background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:8px" onmouseover="this.style.borderColor='rgba(234,179,8,.5)'" onmouseout="this.style.borderColor='var(--border)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Leaderboard</div><div style="font-size:9.5px;color:var(--dim)">Rankings</div></div>
               </button>
-              <button onclick="App.navigate('artefacts')" style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px 14px;text-align:left;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='rgba(59,130,246,.4)'" onmouseout="this.style.borderColor='var(--border)'">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:6px;display:block"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                <div style="font-size:11.5px;font-weight:600;color:var(--text)">Artefacts</div>
-                <div style="font-size:10px;color:var(--dim);margin-top:2px">Evidence files</div>
+              <button onclick="App.navigate('artefacts')" style="background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:8px" onmouseover="this.style.borderColor='rgba(59,130,246,.5)'" onmouseout="this.style.borderColor='var(--border)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <div><div style="font-size:11px;font-weight:600;color:var(--text)">Artefacts</div><div style="font-size:9.5px;color:var(--dim)">Evidence files</div></div>
               </button>
             </div>
-
           </div>
+
         </div>
       </div>
 
@@ -1740,9 +1737,9 @@ const App = {
       document.getElementById('topbar-score').textContent   = me.score;
       document.getElementById('topbar-rank').textContent    = me.rank > 0 ? '#' + me.rank : '–';
       document.getElementById('welcome-title').textContent  = 'Welcome back, ' + (me.display_name ? me.display_name.split(' ')[0] : me.username);
-      document.getElementById('ds-score').textContent       = me.score;
-      document.getElementById('ds-done').textContent        = me.labs_done;
-      document.getElementById('ds-progress').textContent    = me.labs_in_progress;
+      document.getElementById('ds-score').textContent       = me.score ?? 0;
+      document.getElementById('ds-done').textContent        = me.labs_done ?? 0;
+      document.getElementById('ds-progress').textContent    = me.labs_in_progress ?? 0;
       document.getElementById('ds-rank').textContent        = me.rank > 0 ? '#' + me.rank : '–';
       document.getElementById('prof-score').textContent     = me.score;
       document.getElementById('prof-rank').textContent      = me.rank > 0 ? '#' + me.rank : '–';
@@ -2039,16 +2036,16 @@ const Pages = {
     const labs = App.labsData;
     const me = App.meData;
 
-    // Update labs count sub
-    const total = labs.length;
-    const done  = labs.filter(l => l.status === 'completed').length;
+    const total      = labs.length;
+    const done       = labs.filter(l => l.status === 'completed').length;
     const inProgress = labs.filter(l => l.status === 'in_progress');
-    const subEl = document.getElementById('dash-labs-count');
-    if (subEl) subEl.textContent = `${done} / ${total} completed`;
 
-    // Update done sub-label
-    const doneSub = document.getElementById('ds-done-sub');
-    if (doneSub) doneSub.textContent = `of ${total} labs`;
+    // Always sync stats from live data — override whatever loadMe set
+    const el = id => document.getElementById(id);
+    if (el('ds-done'))     el('ds-done').textContent     = done;
+    if (el('ds-progress')) el('ds-progress').textContent = inProgress.length;
+    if (el('ds-done-sub')) el('ds-done-sub').textContent = `of ${total} labs`;
+    if (el('dash-labs-count')) el('dash-labs-count').textContent = `${done} / ${total} completed`;
 
     // Update CTA button
     const ctaBtn = document.getElementById('dash-cta-btn');
@@ -2060,14 +2057,6 @@ const Pages = {
         ctaBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> View Badges`;
         ctaBtn.onclick = () => App.navigate('achievements');
       }
-    }
-
-    // Hero sub
-    const heroSub = document.getElementById('dash-hero-sub');
-    if (heroSub) {
-      if (inProgress.length > 0) heroSub.textContent = `You have ${inProgress.length} lab${inProgress.length!==1?'s':''} in progress. Keep going!`;
-      else if (done > 0) heroSub.textContent = `${done} lab${done!==1?'s':''} completed. Start your next one.`;
-      else heroSub.textContent = `Ready to begin? Start your first lab below.`;
     }
 
     // Resume banner
