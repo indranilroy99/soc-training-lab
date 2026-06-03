@@ -221,6 +221,8 @@ async function router(req, res) {
   const analystActMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/activity$/);
   if (method === 'GET' && analystActMatch) return adminRoutes.getAnalystActivity(req, res, analystActMatch[1]);
 
+  if (method === 'GET' && url === '/api/admin/graduation-exam') return adminRoutes.getGraduationExamResults(req, res);
+
   const analystProfileMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/profile$/);
   if (method === 'GET' && analystProfileMatch) return adminRoutes.getProfile(req, res, analystProfileMatch[1]);
 

@@ -874,6 +874,15 @@ input, textarea, select { font-family: var(--font); }
 .notes-saved-status { font-size:11px; color:var(--dim); }
 .notes-saved-status.saved { color:var(--green); }
 
+
+.exam-choices { display:flex; flex-direction:column; gap:10px; }
+.exam-choice { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:6px; cursor:pointer; transition:border-color .12s, background .12s; user-select:none; }
+.exam-choice:hover:not(.locked) { border-color:var(--blue); background:rgba(59,130,246,.04); }
+.exam-choice.selected { border-color:var(--blue); background:rgba(59,130,246,.08); }
+.exam-choice.locked { cursor:default; opacity:.75; }
+.exam-radio { width:16px; height:16px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; margin-top:2px; transition:border-color .12s, background .12s; }
+.exam-choice.selected .exam-radio, .exam-radio.checked { border-color:var(--blue); background:var(--blue); box-shadow:inset 0 0 0 3px var(--card); }
+.exam-opt-text { font-size:13px; color:var(--text); line-height:1.6; }
 </style>
 </head>
 <body>
@@ -2788,20 +2797,11 @@ const Pages = {
       const allDone     = theoryDone === theoryTotal && theoryTotal > 0;
       const pct         = theoryTotal > 0 ? Math.round((theoryDone / theoryTotal) * 100) : 0;
 
-      const theoryHtml = `
-        <div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;margin-bottom:28px;overflow:hidden">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(59,130,246,.06);border-bottom:1px solid rgba(59,130,246,.2)">
-            <span style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px">
-              Part 1 — Theory Assessment · ${theoryTotal} Questions
-            </span>
-            <span style="font-size:11px;font-weight:600;color:${allDone ? '#10b981' : 'var(--dim)'}">
-              ${allDone ? '✓ Complete' : theoryDone + '/' + theoryTotal + ' correct'}
-            </span>
-          </div>
-          <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
-            ${theoryQs.map((q, i) => Pages._renderQuestion(q, i, lab.slug, false, lab.questions.length)).join('')}
-          </div>
-        </div>`;
+      // CEH-style: show one theory question at a time
+      Pages._examQuestions = theoryQs;
+      Pages._examPage      = Pages._examPage || 0;
+      if (Pages._examPage >= theoryTotal) Pages._examPage = theoryTotal - 1;
+      const theoryHtml = Pages._buildExamTheorySection(lab.slug, theoryQs, allDone, theoryDone);
 
       const practicalHtml = allDone
         ? `<div style="border:1px solid rgba(16,185,129,.35);border-radius:8px;overflow:hidden">
@@ -2977,6 +2977,113 @@ const Pages = {
     const currentSlug = App.currentLabSlug;
     if (currentSlug && qid) {
       API.post('/api/me/position', { lab_slug: currentSlug, question_id: parseInt(qid) }).catch(()=>{});
+    }
+  },
+
+  // ── CEH-style single-question exam renderer for graduation-capstone theory ──
+  _examPage: 0,
+  _examQuestions: [],
+  _examSlug: '',
+
+  _buildExamTheorySection(slug, qs, allDone, doneCnt) {
+    Pages._examSlug = slug;
+    Pages._examQuestions = qs;
+    const total  = qs.length;
+    const page   = Math.min(Pages._examPage, total - 1);
+    const q      = qs[page];
+    const pct    = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
+
+    const opts   = q.options ? JSON.parse(typeof q.options === 'string' ? q.options : JSON.stringify(q.options)) : [];
+    const saved  = Pages._labDraftAnswers[q.id] || '';
+    const locked = q.completed; // already answered in exam mode
+
+    const choices = opts.map(opt => `
+      <label class="exam-choice ${saved === opt ? 'selected' : ''} ${locked ? 'locked' : ''}"
+             onclick="${locked ? '' : `Pages._examSelect('${slug}',${q.id},'${opt.replace(/'/g,"\\'")}',this)`}">
+        <span class="exam-radio ${saved === opt ? 'checked' : ''}"></span>
+        <span class="exam-opt-text">${escapeHtml(opt)}</span>
+      </label>`).join('');
+
+    const isFirst = page === 0;
+    const isLast  = page === total - 1;
+
+    return `
+      <div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;margin-bottom:28px;overflow:hidden" id="exam-theory-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(59,130,246,.06);border-bottom:1px solid rgba(59,130,246,.2)">
+          <span style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px">
+            Part 1 — Theory Assessment
+          </span>
+          <span style="font-size:11px;font-weight:600;color:${allDone ? '#10b981' : 'var(--dim)'}">
+            ${allDone ? '✓ Complete' : doneCnt + ' / ' + total + ' answered'}
+          </span>
+        </div>
+
+        <!-- Progress bar -->
+        <div style="height:3px;background:var(--border)">
+          <div style="height:100%;background:var(--blue);width:${pct}%;transition:width .3s"></div>
+        </div>
+
+        <!-- Question card -->
+        <div style="padding:20px 20px 8px">
+          <div style="font-size:11px;color:var(--dim);margin-bottom:14px;font-weight:600">
+            Question ${page + 1} of ${total}
+          </div>
+          <div style="font-size:14px;color:var(--text);line-height:1.7;white-space:pre-wrap;margin-bottom:20px">${escapeHtml(q.question)}</div>
+          <div class="exam-choices" id="exam-choices-${q.id}">${choices}</div>
+        </div>
+
+        <!-- Navigation row -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);margin-top:8px">
+          <button class="btn btn-outline btn-sm" onclick="Pages._examNav(-1)" ${isFirst ? 'disabled' : ''}>← Previous</button>
+          <button class="btn btn-outline btn-sm" onclick="Pages._examReset('${slug}',${q.id})" ${locked ? 'disabled style=\"opacity:.4\"' : ''}>Reset</button>
+          <button class="btn ${isLast ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="Pages._examNav(1)" ${isLast ? '' : ''}>
+            ${isLast ? 'Done ✓' : 'Next →'}
+          </button>
+        </div>
+      </div>`;
+  },
+
+  async _examSelect(slug, qId, opt, labelEl) {
+    // Visually mark selected
+    const container = document.getElementById('exam-choices-' + qId);
+    if (container) {
+      container.querySelectorAll('.exam-choice').forEach(l => { l.classList.remove('selected'); l.querySelector('.exam-radio')?.classList.remove('checked'); });
+      labelEl.classList.add('selected');
+      labelEl.querySelector('.exam-radio')?.classList.add('checked');
+    }
+    // Store draft
+    Pages._labDraftAnswers[qId] = opt;
+    // Silent submit to backend
+    try {
+      await API.post(`/api/labs/${slug}/submit`, { question_id: qId, answer: opt });
+      // No feedback shown — exam mode
+    } catch(e) { /* silent */ }
+  },
+
+  _examNav(dir) {
+    const total = Pages._examQuestions.length;
+    Pages._examPage = Math.max(0, Math.min(total - 1, (Pages._examPage || 0) + dir));
+    // Rebuild the theory section only
+    const qs       = Pages._examQuestions;
+    const slug     = Pages._examSlug;
+    const doneCnt  = qs.filter(q => q.completed || Pages._labDraftAnswers[q.id]).length;
+    const allDone  = doneCnt === total;
+    const theoryEl = document.getElementById('exam-theory-section');
+    if (theoryEl) {
+      const wrapper = theoryEl.parentElement;
+      const html = Pages._buildExamTheorySection(slug, qs, allDone, doneCnt);
+      wrapper.insertAdjacentHTML('afterbegin', html);
+      theoryEl.remove();
+    }
+    // Scroll to top of theory section
+    document.getElementById('exam-theory-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+
+  _examReset(slug, qId) {
+    delete Pages._labDraftAnswers[qId];
+    const container = document.getElementById('exam-choices-' + qId);
+    if (container) {
+      container.querySelectorAll('.exam-choice').forEach(l => { l.classList.remove('selected'); l.querySelector('.exam-radio')?.classList.remove('checked'); });
     }
   },
 

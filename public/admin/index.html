@@ -365,6 +365,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span class="nav-label">Labs & Questions</span>
       </div>
+      <div class="nav-item" data-page="exam-results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nav-label">Graduation Exam</span>
+      </div>
       <div class="nav-item" data-page="leaderboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
         <span class="nav-label">Leaderboard</span>
@@ -686,7 +690,25 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           </div>
         </div>
       </div>
-      <div class="page" id="page-settings">
+      
+
+      <!-- ── Graduation Exam Results ─────────────────────────────────── -->
+      <div class="page" id="page-exam-results" style="display:none">
+        <div class="page-header">
+          <h2 class="page-title">Graduation Exam Results</h2>
+          <p class="page-subtitle">Theory assessment answers for every analyst (Q1-Q40)</p>
+        </div>
+        <div id="exam-results-loading" style="text-align:center;padding:40px;color:var(--muted)">Loading...</div>
+        <div id="exam-results-body" style="display:none">
+          <div style="margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <select id="exam-analyst-select" class="form-input" style="max-width:280px" onchange="AdminExam.showAnalyst(this.value)">
+              <option value="">— Select an analyst —</option>
+            </select>
+            <span id="exam-analyst-summary" style="font-size:12px;color:var(--muted)"></span>
+          </div>
+          <div id="exam-results-table"></div>
+        </div>
+      </div><div class="page" id="page-settings">
         <div class="page-hdr">
           <div class="page-hdr-left">
             <button class="btn btn-outline btn-sm" onclick="App.navigate('overview')" style="margin-bottom:6px">← Back</button>
@@ -1107,7 +1129,7 @@ const App = {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
     // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile'];
+    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile','exam-results'];
     let startPage = 'overview';
     if (initialPage) {
       // Handle #analyst/123 — open analyst profile directly on refresh
@@ -1141,7 +1163,8 @@ const App = {
     if (page === 'users')       Pages.loadUsers();
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
-    if (page === 'leaderboard') Pages.loadLeaderboard();
+    if (page === 'leaderboard')  Pages.loadLeaderboard();
+    if (page === 'exam-results') AdminExam.load();
     if (page === 'labs')        LabPages.load();
   },
 
@@ -3540,6 +3563,78 @@ window.addEventListener('popstate', (e) => {
   if (validAdminPages.includes(hash)) App.navigate(hash);
   else App.navigate('overview');
 });
+
+
+// ── AdminExam — Graduation theory exam results viewer ─────────────────────
+const AdminExam = {
+  _data: [],
+
+  async load() {
+    document.getElementById('exam-results-loading').style.display = 'block';
+    document.getElementById('exam-results-body').style.display    = 'none';
+    try {
+      const res = await fetch('/api/admin/graduation-exam', { credentials:'include' });
+      const data = await res.json();
+      AdminExam._data = data || [];
+      const sel = document.getElementById('exam-analyst-select');
+      sel.innerHTML = '<option value="">— Select an analyst —</option>';
+      AdminExam._data.forEach(a => {
+        const pct = a.theory_total > 0 ? Math.round((a.theory_correct / a.theory_total) * 100) : 0;
+        const opt = document.createElement('option');
+        opt.value = a.user_id;
+        opt.textContent = `${a.username}  (${a.theory_correct}/${a.theory_total} correct · ${pct}%)`;
+        sel.appendChild(opt);
+      });
+      document.getElementById('exam-results-loading').style.display = 'none';
+      document.getElementById('exam-results-body').style.display    = 'block';
+    } catch(e) {
+      document.getElementById('exam-results-loading').textContent = 'Failed to load exam results.';
+    }
+  },
+
+  showAnalyst(userId) {
+    const analyst = AdminExam._data.find(a => String(a.user_id) === String(userId));
+    const summary = document.getElementById('exam-analyst-summary');
+    const table   = document.getElementById('exam-results-table');
+    if (!analyst) { summary.textContent = ''; table.innerHTML = ''; return; }
+
+    const pct = analyst.theory_total > 0
+      ? Math.round((analyst.theory_correct / analyst.theory_total) * 100) : 0;
+    summary.textContent =
+      `${analyst.theory_correct} / ${analyst.theory_total} correct · ${analyst.theory_score} pts · ${pct}%`;
+    summary.style.color = pct >= 70 ? '#10b981' : pct >= 50 ? '#F59E0B' : '#EF4444';
+
+    const rows = analyst.answers.map(r => {
+      const icon = !r.answered ? '–' : r.is_correct ? '✓' : '✗';
+      const iconColor = !r.answered ? '#aaa' : r.is_correct ? '#10b981' : '#EF4444';
+      const qShort = r.question_preview.replace(/^GROUP \d+ —[^\n]*/,'').trim().slice(0, 70);
+      return `<tr>
+        <td style="color:var(--muted);font-size:11px;white-space:nowrap">Q${r.order_index}</td>
+        <td style="font-size:12px;color:var(--text);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.question_preview}">${qShort || r.question_preview.slice(0,70)}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.submitted_answer||''}">${r.submitted_answer ? r.submitted_answer.slice(0,60) : '<span style="color:#aaa">—</span>'}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.correct_answer}">${r.correct_answer.slice(0,60)}</td>
+        <td style="text-align:center;font-size:14px;font-weight:700;color:${iconColor}">${icon}</td>
+        <td style="text-align:right;font-size:12px;font-weight:600;color:${r.pts_awarded > 0 ? 'var(--blue)' : 'var(--muted)'}">${r.pts_awarded > 0 ? '+' + r.pts_awarded : '—'}</td>
+      </tr>`;
+    }).join('');
+
+    table.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Question</th>
+            <th>Analyst Answer</th>
+            <th>Correct Answer</th>
+            <th class="tc">Result</th>
+            <th class="tr">Pts</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  },
+};
+
 </script>
 
 <!-- ── REPORT CARD MODAL ─────────────────────────────────────── -->

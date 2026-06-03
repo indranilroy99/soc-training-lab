@@ -549,10 +549,61 @@ function resetAnalyst(req, res, userId) {
   return ok(res, { reset: true, user_id: uid, username: user.username });
 }
 
+
+// ── GET /api/admin/graduation-exam ───────────────────────────────────────────
+// Returns every analyst's theory answers for graduation-capstone (Q1-40)
+function getGraduationExamResults(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+
+  const lab = db.prepare("SELECT id FROM labs WHERE slug='graduation-capstone'").get();
+  if (!lab) return ok(res, []);
+
+  const analysts = db.prepare(
+    "SELECT id, username FROM users WHERE role='analyst' ORDER BY username"
+  ).all();
+
+  const questions = db.prepare(
+    `SELECT id, order_index, question, correct_answer
+     FROM questions WHERE lab_id=? AND order_index<=40 ORDER BY order_index`
+  ).all(lab.id);
+
+  const results = analysts.map(u => {
+    const answers = db.prepare(
+      `SELECT question_id, submitted_answer, is_correct, pts_awarded
+       FROM user_answers WHERE user_id=? AND question_id IN
+       (SELECT id FROM questions WHERE lab_id=? AND order_index<=40)`
+    ).all(u.id, lab.id);
+
+    const answerMap = {};
+    answers.forEach(a => { answerMap[a.question_id] = a; });
+
+    const rows = questions.map(q => ({
+      order_index:      q.order_index,
+      question_preview: q.question.replace(/\n/g, ' ').slice(0, 80),
+      correct_answer:   q.correct_answer,
+      submitted_answer: answerMap[q.id]?.submitted_answer || null,
+      is_correct:       answerMap[q.id]?.is_correct ? true : false,
+      pts_awarded:      answerMap[q.id]?.pts_awarded || 0,
+      answered:         !!answerMap[q.id],
+    }));
+
+    const done    = rows.filter(r => r.answered).length;
+    const correct = rows.filter(r => r.is_correct).length;
+    const score   = rows.reduce((s, r) => s + r.pts_awarded, 0);
+
+    return { user_id: u.id, username: u.username,
+             theory_done: done, theory_correct: correct,
+             theory_total: questions.length, theory_score: score,
+             answers: rows };
+  });
+
+  return ok(res, results);
+}
+
 module.exports = {
   getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, batchHistory, getReportCard,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
-  getAnalystActivity,
+  getAnalystActivity, getGraduationExamResults,
 };
