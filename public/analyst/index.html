@@ -1037,7 +1037,7 @@ input, textarea, select { font-family: var(--font); }
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:10px 12px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
               <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Level Roadmap</span>
-              <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);padding:1px 7px;border-radius:8px">Lv.1 Rookie</span>
+              <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);padding:1px 7px;border-radius:8px">Lv.1 Cadet</span>
             </div>
             <div style="margin-bottom:8px">
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
@@ -1729,16 +1729,16 @@ const App = {
 
   getLevelInfo(pts) {
     const levels = [
-      { level:1,  name:'Rookie',             min:0,    max:200  },
-      { level:2,  name:'Trainee',            min:200,  max:500  },
-      { level:3,  name:'Junior Analyst',     min:500,  max:1000 },
-      { level:4,  name:'Analyst',            min:1000, max:1800 },
-      { level:5,  name:'Senior Analyst',     min:1800, max:3000 },
-      { level:6,  name:'SOC Lead',           min:3000, max:4500 },
-      { level:7,  name:'Threat Hunter',      min:4500, max:6500 },
-      { level:8,  name:'Security Engineer',  min:6500, max:9000 },
-      { level:9,  name:'Principal Analyst',  min:9000, max:12500},
-      { level:10, name:'Elite Defender',     min:12500,max:99999},
+      { level:1,  name:'Cadet',              min:0,    max:200   },
+      { level:2,  name:'Tier 1 Analyst',     min:200,  max:500   },
+      { level:3,  name:'Tier 2 Analyst',     min:500,  max:1000  },
+      { level:4,  name:'SOC Analyst',        min:1000, max:2000  },
+      { level:5,  name:'Senior SOC Analyst', min:2000, max:3500  },
+      { level:6,  name:'Threat Hunter',      min:3500, max:5500  },
+      { level:7,  name:'Incident Responder', min:5500, max:8000  },
+      { level:8,  name:'Detection Engineer', min:8000, max:11000 },
+      { level:9,  name:'SOC Team Lead',      min:11000,max:15000 },
+      { level:10, name:'CISO Track',         min:15000,max:99999 },
     ];
     const cur = levels.slice().reverse().find(l => pts >= l.min) || levels[0];
     const next = levels.find(l => l.level === cur.level + 1);
@@ -1813,16 +1813,16 @@ const App = {
       const ladder = document.getElementById('dash-level-ladder');
       if (ladder) {
         const levels = [
-          { level:1,  name:'Rookie',            min:0,    max:200   },
-          { level:2,  name:'Trainee',           min:200,  max:500   },
-          { level:3,  name:'Junior Analyst',    min:500,  max:1000  },
-          { level:4,  name:'Analyst',           min:1000, max:1800  },
-          { level:5,  name:'Senior Analyst',    min:1800, max:3000  },
-          { level:6,  name:'SOC Lead',          min:3000, max:4500  },
-          { level:7,  name:'Threat Hunter',     min:4500, max:6500  },
-          { level:8,  name:'Security Engineer', min:6500, max:9000  },
-          { level:9,  name:'Principal Analyst', min:9000, max:12500 },
-          { level:10, name:'Elite Defender',    min:12500,max:99999 },
+          { level:1,  name:'Cadet',              min:0,    max:200   },
+          { level:2,  name:'Tier 1 Analyst',     min:200,  max:500   },
+          { level:3,  name:'Tier 2 Analyst',     min:500,  max:1000  },
+          { level:4,  name:'SOC Analyst',        min:1000, max:2000  },
+          { level:5,  name:'Senior SOC Analyst', min:2000, max:3500  },
+          { level:6,  name:'Threat Hunter',      min:3500, max:5500  },
+          { level:7,  name:'Incident Responder', min:5500, max:8000  },
+          { level:8,  name:'Detection Engineer', min:8000, max:11000 },
+          { level:9,  name:'SOC Team Lead',      min:11000,max:15000 },
+          { level:10, name:'CISO Track',         min:15000,max:99999 },
         ];
         const score = me.score || 0;
         ladder.innerHTML = levels.map(l => {
