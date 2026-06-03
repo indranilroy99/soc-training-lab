@@ -6,7 +6,15 @@
 
 # Resolve node path — works with nvm, system node, or sudo (which strips PATH)
 NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
-  ls /usr/local/bin/node /usr/bin/node ~/.nvm/versions/node/*/bin/node 2>/dev/null | head -1)
+  ls /usr/local/bin/node \
+     /usr/bin/node \
+     /home/tyrell/.local/bin/node \
+     /root/.local/bin/node \
+     /home/*/.local/bin/node \
+     /home/*/.nvm/versions/node/*/bin/node \
+     /root/.nvm/versions/node/*/bin/node \
+     ~/.nvm/versions/node/*/bin/node \
+     2>/dev/null | head -1)
 if [ -z "$NODE" ]; then
   echo "  ✗ ERROR: node not found. Add Node.js to PATH and retry."; exit 1
 fi
