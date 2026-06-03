@@ -6,6 +6,25 @@ db.pragma('journal_mode = WAL');
 
 // Safe column migrations
 try { db.prepare(`ALTER TABLE labs ADD COLUMN reference TEXT`).run(); console.log('  ✓ Added labs.reference column'); } catch {}
+try { db.prepare(`ALTER TABLE soc_alerts ADD COLUMN is_true_positive INTEGER DEFAULT 1`).run(); } catch {}
+
+// Sync new alerts ALT-221 to ALT-230 from seed into live DB
+const newAlerts = require('./database/new-alerts.js');
+const insertAlert = db.prepare(`INSERT OR REPLACE INTO soc_alerts
+  (id,severity,category,title,source,host,src_ip,dst_ip,username,process,
+   event_id,mitre_tactic,mitre_technique,status,timestamp,description,
+   raw_log,iocs,timeline,recommendations)
+  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+const tx = db.transaction(() => {
+  for (const a of newAlerts) {
+    insertAlert.run(a.id,a.severity,a.category,a.title,a.source,a.host,
+      a.src_ip,a.dst_ip,a.username||null,a.process||null,a.event_id||null,
+      a.mitre_tactic,a.mitre_technique,a.status||'open',a.timestamp,
+      a.description,a.raw_log,a.iocs,a.timeline,a.recommendations);
+  }
+});
+tx();
+console.log(`  ✓ Synced ${newAlerts.length} new SOC alerts (ALT-221 to ALT-230)`);
 
 // Leaderboard — ensure rows exist for all analysts (INSERT OR IGNORE = safe)
 db.prepare(`INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy)
