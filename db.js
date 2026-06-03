@@ -302,8 +302,14 @@ const cluster = require('cluster');
 if (!cluster.isWorker) {
   runMigrations();
   ensureIndexes();
+  // ── Data integrity fixes (safe, idempotent) ─────────────────────────────
+  try {
+    // Always pin graduation-capstone to the end of the lab list
+    db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
+    // Ensure correct title
+    db.prepare(`UPDATE labs SET title='Final Operation — Operation Nightfall · FinCorp Breach Investigation' WHERE slug='graduation-capstone'`).run();
+  } catch {}
 } else {
-  // Workers: just ensure indexes (safe to run concurrently — CREATE INDEX IF NOT EXISTS is idempotent)
   ensureIndexes();
 }
 
