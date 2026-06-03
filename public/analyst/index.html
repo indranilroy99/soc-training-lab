@@ -81,7 +81,7 @@ input, textarea, select { font-family: var(--font); }
 .analyst-score { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--blue); }
 
 /* ── MAIN ── */
-#main { flex: 1; height: 100%; position: relative; overflow: hidden; }
+#main { flex: 1; height: 100vh; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
 
 /* ── TOPBAR ── */
 #topbar { height: var(--topbar-h); background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 14px; flex-shrink: 0; }
@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: scroll; overflow-x: hidden; }
+#content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px 48px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -371,10 +371,10 @@ input, textarea, select { font-family: var(--font); }
 .completion-pts-label { font-size: 10px; color: var(--dim); margin-top: 2px; }
 
 /* ── SCROLLBAR ── */
-::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #1E2128; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+::-webkit-scrollbar-thumb { background: #2A2E38; border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #3B4150; background-clip: padding-box; border: 2px solid transparent; }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 560px)  { .labs-grid { grid-template-columns: 1fr; } }
