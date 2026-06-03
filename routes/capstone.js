@@ -141,15 +141,20 @@ async function adminReviewSubmission(req, res, subId) {
     body = await parseBody(req);
   } catch { body = {}; }
 
-  const { status, admin_notes } = body;
+  const { status, admin_notes, ir_score } = body;
   const validStatuses = ['submitted','reviewed','passed','failed'];
   if (!validStatuses.includes(status)) return badRequest(res, 'Invalid status');
 
+  // ir_score is optional — null means not yet graded, 0-100 is valid
+  const irScoreVal = ir_score !== undefined && ir_score !== null && ir_score !== ''
+    ? Math.min(100, Math.max(0, parseInt(ir_score, 10) || 0))
+    : null;
+
   const result = db.prepare(`
     UPDATE capstone_submissions
-    SET status=?, admin_notes=?, reviewed_by=?, reviewed_at=datetime('now'), updated_at=datetime('now')
+    SET status=?, admin_notes=?, ir_score=?, reviewed_by=?, reviewed_at=datetime('now'), updated_at=datetime('now')
     WHERE id=?
-  `).run(status, (admin_notes||'').substring(0,2000), admin.id, subId);
+  `).run(status, (admin_notes||'').substring(0,2000), irScoreVal, admin.id, subId);
 
   if (!result.changes) return notFound(res, 'Submission not found');
   return ok(res, { updated: true });

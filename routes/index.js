@@ -223,6 +223,7 @@ async function router(req, res) {
 
   if (method === 'GET' && url === '/api/admin/graduation-exam') return adminRoutes.getGraduationExamResults(req, res);
   if (method === 'GET' && url === '/api/admin/analyst-scores') return adminRoutes.getAnalystScores(req, res);
+  if (method === 'GET' && url === '/api/admin/final-scores') return adminRoutes.getFinalScores(req, res);
 
   const analystProfileMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/profile$/);
   if (method === 'GET' && analystProfileMatch) return adminRoutes.getProfile(req, res, analystProfileMatch[1]);

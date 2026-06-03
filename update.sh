@@ -85,6 +85,7 @@ const migrations = [
   'ALTER TABLE labs ADD COLUMN evidence_files TEXT',
   'ALTER TABLE labs ADD COLUMN tools TEXT',
   'ALTER TABLE labs ADD COLUMN is_exam INTEGER DEFAULT 0',
+  'ALTER TABLE capstone_submissions ADD COLUMN ir_score INTEGER DEFAULT NULL',
   'ALTER TABLE questions ADD COLUMN alert_ref TEXT',
   'ALTER TABLE questions ADD COLUMN hint_levels TEXT',
   'ALTER TABLE user_answers ADD COLUMN hints_used INTEGER DEFAULT 0',

@@ -684,10 +684,26 @@ function getAnalystScores(req, res) {
   return ok(res, results);
 }
 
+
+// ── GET /api/admin/final-scores ───────────────────────────────────────────────
+// Final weighted score for every analyst
+function getFinalScores(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const { computeFinalScore } = require('../services/final_score');
+  const analysts = db.prepare(
+    "SELECT id, username FROM users WHERE role='analyst' AND is_active=1 ORDER BY username"
+  ).all();
+  const results = analysts.map(u => ({
+    user_id: u.id, username: u.username,
+    ...computeFinalScore(u.id),
+  }));
+  return ok(res, results);
+}
+
 module.exports = {
   getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, batchHistory, getReportCard,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
-  getAnalystActivity, getGraduationExamResults, getAnalystScores,
+  getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores,
 };
