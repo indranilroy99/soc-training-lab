@@ -5,30 +5,41 @@
 # USE THIS instead of `node database/seed.js` when deploying code changes.
 
 # Resolve node path — works with nvm, system node, or sudo (which strips PATH)
-# sudo strips PATH, so search everywhere node might live
-NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
-  /usr/local/bin/node 2>/dev/null && echo /usr/local/bin/node || \
-  ls /usr/local/bin/node /usr/bin/node /usr/local/nvm/versions/node/*/bin/node \
-     /root/.nvm/versions/node/*/bin/node \
-     /home/*/.nvm/versions/node/*/bin/node \
-     /opt/node*/bin/node 2>/dev/null | head -1)
+# Find node — sudo strips PATH so search explicitly
+NODE=""
+for candidate in \
+  "$(command -v node 2>/dev/null)" \
+  "$(command -v nodejs 2>/dev/null)" \
+  "/usr/local/bin/node" \
+  "/usr/bin/node" \
+  "/usr/local/nvm/versions/node/current/bin/node" \
+  $(ls /home/*/.local/bin/node 2>/dev/null) \
+  $(ls /home/*/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1) \
+  $(ls /root/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1) \
+  $(ls /root/.local/bin/node 2>/dev/null) \
+  $(ls /opt/node*/bin/node 2>/dev/null | tail -1); do
+  if [ -x "$candidate" ]; then
+    NODE="$candidate"
+    break
+  fi
+done
 
-# If still not found, try sourcing nvm
-if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
-  for NVM_INIT in /root/.nvm/nvm.sh /home/*/.nvm/nvm.sh /usr/local/nvm/nvm.sh; do
+# Last resort: source nvm and try again
+if [ -z "$NODE" ]; then
+  for NVM_INIT in /root/.nvm/nvm.sh $(ls /home/*/.nvm/nvm.sh 2>/dev/null); do
     if [ -f "$NVM_INIT" ]; then
       # shellcheck disable=SC1090
       . "$NVM_INIT" 2>/dev/null
       NODE=$(command -v node 2>/dev/null)
-      break
+      [ -n "$NODE" ] && break
     fi
   done
 fi
 
 if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
-  echo "  ✗ ERROR: node not found. Run: sudo env PATH=\$PATH bash update.sh"; exit 1
+  echo "  ✗ ERROR: node not found. Try: sudo env PATH=\$PATH bash update.sh"; exit 1
 fi
-echo "  Using node: $NODE ($($NODE --version))"
+echo "  Using node: $NODE ($($NODE --version))\"
 #
 # What this does:
 #   ✓ Pulls latest code from GitHub
