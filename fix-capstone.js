@@ -16,3 +16,8 @@ if (lab) {
   console.log('✗ graduation-capstone not found in DB');
 }
 db.close();
+
+// Also rename the regular malware-analysis lab to avoid confusion with graduation capstone
+db.prepare(`UPDATE labs SET title = 'FinCorp Breach — Multi-Stage Incident Investigation' WHERE slug = 'malware-analysis'`).run();
+const reg = db.prepare(`SELECT slug, title FROM labs WHERE slug = 'malware-analysis'`).get();
+if (reg) console.log('✓ malware-analysis lab renamed:', reg.title);

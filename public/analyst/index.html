@@ -2365,6 +2365,12 @@ const Pages = {
     {type:'malware',  filename:'pdf-vba-eicar-dropper.pdf',    label:'PDF VBA Dropper — EICAR Test (Safe)',      lab:'ev-malware-pdf-dropper', desc:'OpenAction JS drops eicar-dropper.doc. Safe Didier Stevens sample.'},
     {type:'malware',  filename:'macro-excel-maldoc.xlsm',      label:'Macro-Enabled Excel — VBA Maldoc',         lab:'ev-malware-xlsm',        desc:'Contains xl/vbaProject.bin. xlsm format. Analyse with olevba.'},
     // Capstone
+    // Malware analysis lab — same evidence files, accessible without graduation lock
+    {type:'malware', filename:'nightfall-phishing.eml',       label:'FinCorp — Initial Phishing Email',    lab:'malware-analysis', desc:'Microsoft spoof targeting emily.watson@fincorp.local. Stage 1 of FinCorp breach.'},
+    {type:'malware', filename:'nightfall-windows-events.json',label:'FinCorp — Windows Event Log',         lab:'malware-analysis', desc:'PowerShell dropper, sched task, LSASS, new admin account on WORKSTATION-FC23.'},
+    {type:'malware', filename:'nightfall-auth-log.txt',       label:'FinCorp — Linux Auth Log',            lab:'malware-analysis', desc:'SSH brute force + lateral movement from 85.239.53.219 to FILE-SERVER-FC01.'},
+    {type:'malware', filename:'nightfall-cloudtrail.json',    label:'FinCorp — AWS CloudTrail',            lab:'malware-analysis', desc:'487MB S3 exfil, backdoor IAM user, DeleteTrail on AWS us-east-1.'},
+    // Capstone (graduation) — same files, locked until Stack 2+3 complete
     {type:'capstone', filename:'nightfall-phishing.eml',       label:'Capstone — Initial Phishing Email',   lab:'graduation-capstone', desc:'Microsoft spoof targeting emily.watson@fincorp.local.'},
     {type:'capstone', filename:'nightfall-windows-events.json',label:'Capstone — Windows Event Log',        lab:'graduation-capstone', desc:'PowerShell dropper, sched task, LSASS, new admin account.'},
     {type:'capstone', filename:'nightfall-auth-log.txt',       label:'Capstone — Linux Auth Log',           lab:'graduation-capstone', desc:'SSH brute force + lateral movement from 85.239.53.219.'},
