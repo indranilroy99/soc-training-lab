@@ -2952,6 +2952,13 @@ const Pages = {
         html += '</div>';
       }
       document.getElementById('ach-content').innerHTML = html || '<div class="state-empty">No achievements yet. Start completing labs!</div>';
+      // Force scroll container to re-evaluate scrollHeight after dynamic content injection.
+      // Achievements starts short (spinner) then grows tall (26 badges) — browser needs a nudge
+      // to register the new overflow and enable scrolling.
+      requestAnimationFrame(() => {
+        const c = document.getElementById('content');
+        if (c) { c.style.overflow = 'hidden'; void c.scrollHeight; c.style.overflow = ''; }
+      });
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
   },
 
