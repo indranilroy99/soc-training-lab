@@ -969,10 +969,10 @@ input, textarea, select { font-family: var(--font); }
 
     <div id="content">
       <!-- DASHBOARD -->
-      <div class="page active" id="page-dashboard">
+      <div class="page active" id="page-dashboard" style="height:100%;display:flex;flex-direction:column;gap:10px;padding:14px 18px;box-sizing:border-box;overflow:hidden">
 
         <!-- Greeting + CTA -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
           <div>
             <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
               <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)"></div>
@@ -987,7 +987,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
 
         <!-- Stats -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0">
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:11px 14px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:4px">Total Score</div>
             <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--blue);line-height:1" id="ds-score">–</div>
@@ -1011,28 +1011,28 @@ input, textarea, select { font-family: var(--font); }
         </div>
 
         <!-- Main grid: 2-col left heavy + level roadmap -->
-        <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:10px;align-items:start;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:10px;flex:1;min-height:0;align-items:stretch">
 
           <!-- Col 1: In-progress labs — adaptive, no fixed height -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border)">
               <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Continue Learning</span>
               <button class="btn btn-outline btn-sm" style="font-size:9px;padding:2px 8px" onclick="App.navigate('labs')">All Labs →</button>
             </div>
-            <div style="padding:10px" id="dash-inprogress"><div style="padding:16px;text-align:center"><div class="spinner" style="margin:0 auto"></div></div></div>
+            <div style="padding:10px;flex:1;overflow-y:auto" id="dash-inprogress"><div style="padding:16px;text-align:center"><div class="spinner" style="margin:0 auto"></div></div></div>
           </div>
 
           <!-- Col 2: All labs compact list — fixed height, scroll -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border)">
               <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">All Labs</span>
               <span style="font-size:9.5px;color:var(--dim)" id="dash-labs-count">–</span>
             </div>
-            <div style="height:320px;overflow-y:auto;padding:4px 10px" id="dash-all-labs"><div style="padding:16px;text-align:center"><div class="spinner" style="margin:0 auto"></div></div></div>
+            <div style="flex:1;overflow-y:auto;padding:4px 10px;min-height:0" id="dash-all-labs"><div style="padding:16px;text-align:center"><div class="spinner" style="margin:0 auto"></div></div></div>
           </div>
 
           <!-- Col 3: Level roadmap — fixed, compact -->
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:10px 12px">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:10px 12px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
               <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Level Roadmap</span>
               <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);padding:1px 7px;border-radius:8px">Lv.1 Rookie</span>
@@ -1047,13 +1047,13 @@ input, textarea, select { font-family: var(--font); }
               </div>
               <div style="font-size:9px;color:var(--dim);margin-top:2px" id="dash-xp-label"></div>
             </div>
-            <div id="dash-level-ladder" style="display:flex;flex-direction:column;gap:1px"></div>
+            <div id="dash-level-ladder" style="display:flex;flex-direction:column;gap:1px;flex:1;overflow-y:auto;min-height:0"></div>
           </div>
 
         </div>
 
         <!-- Bottom row: How it works + Quick access (compact, no wasted space) -->
-        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;flex-shrink:0">
 
           <!-- How training works — horizontal 4-step row -->
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:10px 14px">
