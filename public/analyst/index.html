@@ -81,7 +81,7 @@ input, textarea, select { font-family: var(--font); }
 .analyst-score { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--blue); }
 
 /* ── MAIN ── */
-#main { flex: 1; height: 100vh; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+#main { flex: 1; height: 100%; position: relative; overflow: hidden; }
 
 /* ── TOPBAR ── */
 #topbar { height: var(--topbar-h); background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 14px; flex-shrink: 0; }
@@ -92,7 +92,7 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px 48px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -2952,13 +2952,6 @@ const Pages = {
         html += '</div>';
       }
       document.getElementById('ach-content').innerHTML = html || '<div class="state-empty">No achievements yet. Start completing labs!</div>';
-      // Force scroll container to re-evaluate scrollHeight after dynamic content injection.
-      // Achievements starts short (spinner) then grows tall (26 badges) — browser needs a nudge
-      // to register the new overflow and enable scrolling.
-      requestAnimationFrame(() => {
-        const c = document.getElementById('content');
-        if (c) { c.style.overflow = 'hidden'; void c.scrollHeight; c.style.overflow = ''; }
-      });
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
   },
 
