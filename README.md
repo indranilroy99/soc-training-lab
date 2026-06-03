@@ -13,7 +13,7 @@ A self-hosted SOC analyst training platform for classroom deployment. Built on N
 
 | | |
 |---|---|
-| Labs | 135 |
+| Labs | 134 |
 | Questions | 549 (auto-scored) |
 | SOC Alerts | 219 (with full IR rubric engine) |
 | Evidence Files | 37 (real PCAPs, phishing .eml, malware samples) |
@@ -78,7 +78,7 @@ Open `http://<server-ip>:3000` in a browser.
 
 ```bash
 cd /var/www/diaas-sec
-sudo -u tyrell git pull origin main
+git pull origin main
 sudo bash update.sh
 ```
 
