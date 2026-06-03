@@ -1,5 +1,5 @@
 'use strict';
-// Tech Assessment — Reading the Evidence (lab-s2-20)
+// Capstone 1 — Tech Assessment (lab-s2-20)
 // Replaces old alert-based questions with 20 curriculum-aligned questions
 // 10 knowledge MC + 10 short evidence reading questions
 

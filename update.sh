@@ -293,7 +293,7 @@ console.log('  \u2713 ' + updated + ' labs tagged with curriculum IDs (S2-D1-L1 
 
 // Rename capstone labs to match curriculum
 const renames = [
-  ['lab-s2-20',          'Tech Assessment \u2014 Reading the Evidence'],
+  ['lab-s2-20',          'Capstone 1 \u2014 Tech Assessment'],
   ['lab-s3c-14',         'Operation Nightfall \u2014 Part 1 \u00b7 Kill Chain Analysis'],
   ['lab-s3c-15',         'Operation Nightfall \u2014 Part 2 \u00b7 Threat Attribution & IR Report'],
   ['lab-sp-22',          'Operation Nightfall \u2014 Part 3 \u00b7 Incident Response Execution'],
@@ -312,6 +312,21 @@ if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
 
+# Hide removed Operation Blackout labs (replaced by graduation-capstone)
+$RUN_NODE -e "
+'use strict';
+const DB = require('better-sqlite3');
+const db = new DB(require('path').join(__dirname,'database/diaas.db'));
+const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
+let count = 0;
+for (const slug of hidden) {
+  const r = db.prepare('UPDATE labs SET is_visible=0, lab_id=NULL, session_tag=NULL WHERE slug=?').run(slug);
+  if (r.changes) count++;
+}
+if (count) console.log('  \u2713 ' + count + ' redundant labs hidden (Operation Blackout)');
+db.close();
+"
+
 # Safety net: ensure DB files are still owned by the app user
 # (RUN_NODE above should already prevent root ownership, this is a fallback)
 if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
@@ -321,6 +336,21 @@ fi
 # 7. Update Tech Assessment (lab-s2-20) with simplified 20-question format
 echo "→ Updating Tech Assessment lab (lab-s2-20)..."
 $RUN_NODE update-assessment.js
+
+# Hide removed Operation Blackout labs (replaced by graduation-capstone)
+$RUN_NODE -e "
+'use strict';
+const DB = require('better-sqlite3');
+const db = new DB(require('path').join(__dirname,'database/diaas.db'));
+const hidden = ['lab-s3c-14','lab-s3c-15','lab-sp-22'];
+let count = 0;
+for (const slug of hidden) {
+  const r = db.prepare('UPDATE labs SET is_visible=0, lab_id=NULL, session_tag=NULL WHERE slug=?').run(slug);
+  if (r.changes) count++;
+}
+if (count) console.log('  \u2713 ' + count + ' redundant labs hidden (Operation Blackout)');
+db.close();
+"
 
 # Safety net: ensure DB files are still owned by the app user
 if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
