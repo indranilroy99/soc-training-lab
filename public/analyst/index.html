@@ -494,24 +494,22 @@ input, textarea, select { font-family: var(--font); }
 /* ── Achievements ─────────────────────────────────────────────────────────── */
 .ach-stats-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 28px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
   width: 100%;
 }
 @media (max-width: 600px) { .ach-stats-row { grid-template-columns: repeat(2,1fr); } }
 .ach-stat-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 18px 16px;
+  border-radius: 6px;
+  padding: 12px 14px;
   text-align: center;
-  transition: border-color .15s, transform .15s;
 }
-.ach-stat-card:hover { border-color: rgba(59,130,246,.3); transform: translateY(-1px); }
 .ach-stat-val {
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 700;
   font-family: var(--mono);
   color: var(--text);
   line-height: 1;
@@ -522,60 +520,60 @@ input, textarea, select { font-family: var(--font); }
   text-transform: uppercase;
   letter-spacing: 0.9px;
   color: var(--dim);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .ach-section-hdr {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--dim);
-  margin: 28px 0 14px;
-  padding-bottom: 8px;
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Badge card */
+/* Badge grid — compact, more columns */
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
   width: 100%;
 }
-@media (max-width: 700px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 420px) { .ach-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .ach-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 420px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
 
 .ach-card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 16px;
+  border-radius: 8px;
+  padding: 12px 10px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 6px;
   transition: border-color .2s, transform .2s, box-shadow .2s;
   position: relative;
   overflow: hidden;
   cursor: default;
+  min-height: 0;
 }
-.ach-card:not(.earned) { opacity: 0.6; }
+.ach-card:not(.earned) { opacity: 0.55; }
 .ach-card.earned {
   border-color: rgba(34,197,94,.35);
   background: linear-gradient(160deg, rgba(34,197,94,.06) 0%, var(--card) 60%);
-  box-shadow: 0 0 0 1px rgba(34,197,94,.1);
 }
 .ach-card.earned:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0,0,0,.4), 0 0 0 1px rgba(34,197,94,.2);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
   border-color: rgba(34,197,94,.5);
 }
-.ach-card:not(.earned):hover { opacity: 0.75; transform: translateY(-1px); }
+.ach-card:not(.earned):hover { opacity: 0.7; transform: translateY(-1px); }
 
 /* Shine sweep on earned cards */
 .ach-card.earned::before {
@@ -594,24 +592,22 @@ input, textarea, select { font-family: var(--font); }
   50%       { transform: skewX(-20deg) translateX(600%); }
 }
 
-/* Badge icon container */
+/* Badge icon container — smaller */
 .ach-badge-wrap {
-  width: 68px;
-  height: 68px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
+  font-size: 20px;
   position: relative;
   flex-shrink: 0;
   border: 2px solid transparent;
   transition: transform .2s;
 }
-.ach-card.earned:hover .ach-badge-wrap { transform: scale(1.08) rotate(-3deg); }
-.ach-card:not(.earned) .ach-badge-wrap {
-  filter: grayscale(1) opacity(.4);
-}
+.ach-card.earned:hover .ach-badge-wrap { transform: scale(1.1) rotate(-4deg); }
+.ach-card:not(.earned) .ach-badge-wrap { filter: grayscale(1) opacity(.4); }
 
 /* Category-specific badge colours */
 .ach-cat-general  { background: rgba(59,130,246,.12);  border-color: rgba(59,130,246,.3);  }
@@ -625,60 +621,58 @@ input, textarea, select { font-family: var(--font); }
 /* Lock overlay for unearned */
 .ach-lock {
   position: absolute;
-  bottom: -4px; right: -4px;
-  width: 22px; height: 22px;
+  bottom: -3px; right: -3px;
+  width: 16px; height: 16px;
   background: var(--card2);
   border: 1px solid var(--border);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 8px;
 }
 
-/* Text */
+/* Text — constrained so nothing overflows */
 .ach-title {
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text);
-  line-height: 1.3;
+  line-height: 1.25;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 .ach-card:not(.earned) .ach-title { color: var(--muted); }
-.ach-desc {
-  font-size: 11px;
-  color: var(--dim);
-  line-height: 1.5;
-  max-width: 180px;
-}
+.ach-desc { display: none; } /* hidden — tooltip on hover instead */
 .ach-pts {
-  font-size: 10px;
+  font-size: 9px;
   font-family: var(--mono);
   font-weight: 700;
   color: var(--green);
   background: rgba(34,197,94,.1);
   border: 1px solid rgba(34,197,94,.2);
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: 3px;
+  white-space: nowrap;
 }
-.ach-earned-at {
-  font-size: 10px;
-  color: var(--dim);
-}
+.ach-earned-at { display: none; } /* hidden to save space */
+
 /* Earned ribbon corner */
-.ach-card.earned .ach-earned-ribbon {
-  display: block;
-}
+.ach-card.earned .ach-earned-ribbon { display: block; }
 .ach-earned-ribbon {
   display: none;
   position: absolute;
-  top: 10px; right: 10px;
-  font-size: 14px;
+  top: 6px; right: 7px;
+  font-size: 10px;
   opacity: 0.9;
 }
 /* streak banner */
-.streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(234,179,8,.08)); border:1px solid rgba(249,115,22,.3); border-radius:8px; padding:16px 20px; margin-bottom:20px; }
-.streak-fire { font-size:36px; }
-.streak-num { font-size:36px; font-weight:800; font-family:var(--mono); color:#F97316; }
+.streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(234,179,8,.08)); border:1px solid rgba(249,115,22,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
+.streak-fire { font-size:28px; }
+.streak-num { font-size:28px; font-weight:800; font-family:var(--mono); color:#F97316; }
 .streak-lbl { font-size:12px; color:var(--dim); }
 .streak-best { font-size:11px; color:var(--dim); margin-top:2px; }
 
@@ -1182,20 +1176,20 @@ input, textarea, select { font-family: var(--font); }
       <!-- ACHIEVEMENTS PAGE -->
       <div class="page" id="page-achievements">
         <div class="page-hdr">
-          <h1 class="page-title">Achievements</h1>
-          <p class="page-sub">Earn badges by completing labs, closing alerts, building streaks, and mastering skills.</p>
+          <h1 class="page-title">🏅 Badge Collection</h1>
+          <p class="page-sub">Earn badges by completing labs, closing alerts, building streaks, and mastering skills. Keep going — every badge unlocked proves your skill.</p>
         </div>
         <div id="streak-banner-ach" class="streak-banner" style="display:none">
-          <div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:28px">🔥</div>
+          <div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px">🔥</div>
           <div>
             <div style="display:flex;align-items:baseline;gap:8px">
               <span class="streak-num" id="ach-streak-num">0</span>
-              <span style="font-size:15px;font-weight:600;color:var(--text)">day streak</span>
+              <span style="font-size:13px;font-weight:600;color:var(--text)">day streak</span>
             </div>
             <div class="streak-best" id="ach-streak-best">Longest streak: 0 days</div>
           </div>
           <div style="margin-left:auto;text-align:right">
-            <div class="text-base text-dim">Keep it up — log in daily</div>
+            <div style="font-size:11px;color:var(--dim)">Keep it up — log in daily</div>
           </div>
         </div>
         <div class="ach-stats-row">
@@ -2913,45 +2907,43 @@ const Pages = {
       });
 
       const catMeta = {
-        general:    { label: 'Getting Started',   icon: '🚀' },
-        labs:       { label: 'Lab Completion',     icon: '🧪' },
-        score:      { label: 'Score Milestones',   icon: '🏆' },
-        skill:      { label: 'Skill & Quality',    icon: '⚡' },
-        soc:        { label: 'SOC Workflow',        icon: '🛡️' },
-        specialist: { label: 'Specialist',         icon: '🎯' },
-        streak:     { label: 'Consistency',        icon: '🔥' },
+        general:    { label: 'Getting Started',   icon: '🚀', color: '#3B82F6' },
+        labs:       { label: 'Lab Completion',     icon: '🧪', color: '#8B5CF6' },
+        score:      { label: 'Score Milestones',   icon: '🏆', color: '#EAB308' },
+        skill:      { label: 'Skill & Quality',    icon: '⚡', color: '#22C55E' },
+        soc:        { label: 'SOC Workflow',        icon: '🛡️', color: '#EF4444' },
+        specialist: { label: 'Specialist',         icon: '🎯', color: '#14B8A6' },
+        streak:     { label: 'Consistency',        icon: '🔥', color: '#F97316' },
       };
 
-      let html = '';
+      // Flatten all achievements into one array, preserving category order
+      const allItems = [];
       for (const [cat, meta] of Object.entries(catMeta)) {
         const items = byCategory[cat];
         if (!items || items.length === 0) continue;
-        const earnedInCat = items.filter(i => i.earned).length;
-        html += `<div class="ach-section-hdr">${escapeHtml(meta.label)}<span class="ml-auto text-xs text-dim">${earnedInCat}/${items.length}</span></div>`;
-        html += `<div class="ach-grid">`;
-        html += items.map(a => {
+        items.forEach(a => allItems.push({ ...a, cat, meta }));
+      }
+
+      // Sort: earned first, then locked
+      allItems.sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0));
+
+      const html = `<div class="ach-grid">${allItems.map(a => {
           const icon = a.icon || '🏅';
-          const earnedDate = a.earned && a.earned_at
-            ? new Date(a.earned_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
-            : null;
-          return `<div class="ach-card ${a.earned ? 'earned' : ''}">
+          return `<div class="ach-card ${a.earned ? 'earned' : ''}" title="${escapeHtml(a.title + ' — ' + a.description)}">
             <span class="ach-earned-ribbon">✓</span>
-            <div class="ach-badge-wrap ach-cat-${cat}">
-              <span class="ach-emoji">${icon}</span>
+            <div class="ach-badge-wrap ach-cat-${a.cat}">
+              <span>${icon}</span>
               ${!a.earned ? '<span class="ach-lock">🔒</span>' : ''}
             </div>
             <div class="ach-title">${escapeHtml(a.title)}</div>
-            <div class="ach-desc">${escapeHtml(a.description)}</div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px">
-              ${a.points > 0 ? `<span class="ach-pts">+${a.points} pts</span>` : ''}
-              ${earnedDate ? `<div class="ach-earned-at">🗓 ${earnedDate}</div>` : ''}
-              ${!a.earned ? '<div class="ach-earned-at">Locked</div>' : ''}
+            ${a.points > 0 ? `<span class="ach-pts">+${a.points} pts</span>` : ''}
+            <div style="display:flex;align-items:center;gap:4px;margin-top:1px">
+              <span style="width:6px;height:6px;border-radius:50%;background:${a.meta.color};flex-shrink:0;opacity:0.7"></span>
+              <span style="font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px">${escapeHtml(a.meta.label)}</span>
             </div>
           </div>`;
-        }).join('');
-        html += '</div>';
-      }
-      document.getElementById('ach-content').innerHTML = html || '<div class="state-empty">No achievements yet. Start completing labs!</div>';
+        }).join('')}</div>`;
+      document.getElementById('ach-content').innerHTML = html;
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
   },
 
