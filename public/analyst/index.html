@@ -2639,7 +2639,34 @@ const Pages = {
   },
 
   renderLabView(lab) {
-    document.getElementById('lab-breadcrumb').textContent = lab.title;
+    // Handle locked lab (prerequisites not met)
+    if (lab.locked) {
+      document.getElementById('lab-breadcrumb').textContent = lab.title;
+      document.getElementById('lab-view-title').textContent = lab.title;
+      document.getElementById('lab-view-desc').textContent  = lab.description || '';
+      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-advanced">Advanced</span><span class="cat">Final Assessment</span>`;
+      document.getElementById('lab-meta').innerHTML = '';
+      document.getElementById('q-dots').innerHTML = '';
+      document.getElementById('lab-completion-banner').innerHTML = '';
+      const pct = lab.prereq ? Math.round((lab.prereq.completed_count / lab.prereq.required_count) * 100) : 0;
+      document.getElementById('questions-panel').innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:48px 32px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">Final Assessment Locked</div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:360px;line-height:1.6">Complete all Stack 2 &amp; Stack 3 labs to unlock the Operation Nightfall Final Assessment.</div>
+          <div style="width:100%;max-width:320px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px">
+              <span>Progress</span><span style="color:var(--text);font-weight:600">${lab.prereq?.completed_count || 0} / ${lab.prereq?.required_count || 84} labs</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+              <div style="height:100%;background:var(--blue);width:${pct}%;border-radius:3px;transition:width .5s"></div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--dim)">${100 - pct}% remaining</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:24px" onclick="App.navigate('labs')">← Back to Labs</button>
+        </div>`;
+      return;
+    }
     document.getElementById('lab-view-title').textContent = lab.title;
     document.getElementById('lab-view-desc').textContent  = lab.description;
     document.getElementById('lab-badges').innerHTML = `
