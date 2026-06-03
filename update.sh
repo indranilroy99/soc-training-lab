@@ -5,29 +5,10 @@
 # USE THIS instead of `node database/seed.js` when deploying code changes.
 
 # Resolve node path — works with nvm, system node, or sudo (which strips PATH)
-# Find node — works with or without sudo
-# Detect the actual user who owns this repo
-REPO_USER=$(stat -c '%U' . 2>/dev/null || echo "")
-REPO_HOME=$(eval echo ~${REPO_USER} 2>/dev/null || echo "")
-
-NODE=""
-for candidate in   "/usr/local/bin/node"   "/usr/bin/node"   "${REPO_HOME}/.local/bin/node"   "${REPO_HOME}/.nvm/versions/node/v22/bin/node"; do
-  [ -x "$candidate" ] && NODE="$candidate" && break
-done
-
-# Try nvm glob for any version
-if [ -z "$NODE" ] && [ -n "$REPO_HOME" ]; then
-  NODE=$(ls "${REPO_HOME}"/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1)
-fi
-
-# Source nvm as last resort
-if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
-  NVM_INIT="${REPO_HOME}/.nvm/nvm.sh"
-  [ -f "$NVM_INIT" ] && . "$NVM_INIT" 2>/dev/null && NODE=$(command -v node 2>/dev/null)
-fi
-
-if [ -z "$NODE" ] || [ ! -x "$NODE" ]; then
-  echo "  ✗ ERROR: node not found. Run: sudo env PATH=\$PATH bash update.sh"; exit 1
+NODE=$(command -v node 2>/dev/null || command -v nodejs 2>/dev/null || \
+  ls /usr/local/bin/node /usr/bin/node ~/.nvm/versions/node/*/bin/node 2>/dev/null | head -1)
+if [ -z "$NODE" ]; then
+  echo "  ✗ ERROR: node not found. Add Node.js to PATH and retry."; exit 1
 fi
 echo "  Using node: $NODE ($($NODE --version))"
 #
@@ -53,13 +34,7 @@ echo ""
 
 # 1. Pull latest code
 echo "→ Pulling latest code from GitHub..."
-# Detect the repo owner so git pull runs as the right user (not root)
-REPO_OWNER=$(stat -c '%U' .git 2>/dev/null || ls -ld .git | awk '{print $3}')
-if [ "$REPO_OWNER" != "root" ] && [ -n "$REPO_OWNER" ]; then
-  sudo -u "$REPO_OWNER" git pull origin main
-else
-  git pull origin main
-fi
+git pull origin main
 echo "  ✓ Code updated"
 
 # 2. Install dependencies (only installs new ones, safe)
@@ -150,97 +125,14 @@ const path = require('path');
 const DB   = require('better-sqlite3');
 const db   = new DB(path.join(__dirname, 'database/diaas.db'));
 db.pragma('journal_mode = WAL');
-db.prepare('INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy) SELECT id, 0, 0, 0, 0.0 FROM users WHERE role = \'analyst\' AND is_deleted = 0').run();
+db.prepare('INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy) SELECT id, 0, 0, 0, 0.0 FROM users WHERE role = \"analyst\" AND is_active = 1').run();
 // Ensure graduation capstone is always last
-db.prepare('UPDATE labs SET order_index=999 WHERE slug=?').run('graduation-capstone');
-db.prepare('UPDATE labs SET title=? WHERE slug=?').run('Final Operation \u2014 Operation Nightfall \u00b7 FinCorp Breach Investigation','graduation-capstone');
+db.prepare('UPDATE labs SET order_index=999 WHERE slug="graduation-capstone"').run();
+db.prepare('UPDATE labs SET title="Final Operation — Operation Nightfall · FinCorp Breach Investigation" WHERE slug="graduation-capstone"').run();
 console.log('  ✓ Leaderboard entries verified (existing scores preserved)');
 console.log('  ✓ Graduation capstone pinned to end of lab list');
 db.close();
 "
-
-# 6. Sync lab and question content from seed.js (INSERT OR REPLACE — content only, never user progress)
-echo "→ Syncing lab and question content..."
-$NODE -e "
-'use strict';
-const path = require('path');
-const DB   = require('better-sqlite3');
-const db   = new DB(path.join(__dirname, 'database/diaas.db'));
-db.pragma('journal_mode = WAL');
-
-// Re-evaluate seed.js labs/questions arrays without running user-data code
-// We do this by extracting just the INSERT OR REPLACE logic
-const seed = require('./database/seed.js');
-" 2>/dev/null || $NODE << 'NODEEOF'
-'use strict';
-const path = require('path');
-const DB   = require('better-sqlite3');
-const fs   = require('fs');
-const db   = new DB(path.join(__dirname, 'database/diaas.db'));
-db.pragma('journal_mode = WAL');
-
-// Parse labs and questions directly from seed.js source
-// by executing only the data-sync portions
-const seedSrc = fs.readFileSync(path.join(__dirname, 'database/seed.js'), 'utf8');
-
-// Extract labs array
-const labsMatch = seedSrc.match(/const labs\s*=\s*(\[[\s\S]*?\n\];)/);
-const questionsMatch = seedSrc.match(/const questions\s*=\s*(\[[\s\S]*?\n\];)/);
-
-if (!labsMatch) { console.log('  ✗ Could not parse labs array'); process.exit(1); }
-
-const labs = eval(labsMatch[1]);
-const questions = questionsMatch ? eval(questionsMatch[1]) : [];
-
-// Sync labs — INSERT OR REPLACE updates content, preserves nothing user-related
-const insertLab = db.prepare(\`
-  INSERT OR REPLACE INTO labs
-    (slug, title, lab_id, session_tag, description, difficulty, category,
-     points, alert_refs, order_index, is_visible, evidence_files, tools)
-  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-\`);
-
-const labTx = db.transaction(() => {
-  for (const l of labs) {
-    const ef = l.evidence_files ? JSON.stringify(l.evidence_files) : null;
-    const tl = l.tools ? JSON.stringify(l.tools) : null;
-    insertLab.run(
-      l.slug, l.title, l.lab_id || null, l.session_tag || null,
-      l.description, l.difficulty, l.category, l.points,
-      l.alert_refs || '[]', l.order_index || 0,
-      l.is_visible != null ? l.is_visible : 1, ef, tl
-    );
-  }
-});
-labTx();
-console.log('  \u2713 ' + labs.length + ' labs synced (content updated, user progress untouched)');
-
-// Sync questions — INSERT OR REPLACE updates content
-if (questions.length > 0) {
-  // Get column list dynamically
-  const cols = db.pragma('table_info(questions)').map(r => r.name).filter(n => n !== 'id');
-  const insertQ = db.prepare(\`
-    INSERT OR REPLACE INTO questions
-      (lab_slug, order_index, points, difficulty, answer_type, question,
-       options, correct_answer, hint, explanation)
-    VALUES (?,?,?,?,?,?,?,?,?,?)
-  \`);
-  const qTx = db.transaction(() => {
-    for (const q of questions) {
-      insertQ.run(
-        q.lab_slug, q.order_index, q.points, q.difficulty,
-        q.answer_type, q.question, q.options || null,
-        q.correct_answer, q.hint || null, q.explanation || null
-      );
-    }
-  });
-  qTx();
-  console.log('  \u2713 ' + questions.length + ' questions synced');
-}
-
-db.close();
-NODEEOF
-
 
 echo ""
 echo "  ✓ Update complete — all analyst data preserved"
