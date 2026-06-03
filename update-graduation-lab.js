@@ -93,7 +93,26 @@ db.transaction(() => {
   }
 
   // ── Step 3: Update lab metadata ───────────────────────────────────────────
-  db.prepare("UPDATE labs SET points=525, is_exam=1 WHERE slug='graduation-capstone'").run();
+  db.prepare(
+    "UPDATE labs SET points=525, is_exam=1, description=? WHERE slug='graduation-capstone'"
+  ).run(
+    'OPERATION NIGHTFALL \u2014 Final Capstone Assessment\n\n' +
+    'A full-spectrum APT investigation across five real evidence files. ' +
+    'You are the lead SOC analyst on a confirmed breach at FinCorp. ' +
+    'A threat actor used a spearphishing email to gain initial access, ' +
+    'established a Havoc C2 channel, compromised an endpoint via a macro-enabled ' +
+    'Word document, moved laterally to the Linux file server, ' +
+    'and exfiltrated sensitive data from AWS S3 before attempting to destroy the audit trail.\n\n' +
+    'PART 1 \u2014 Theory Assessment (Q1\u2013Q40): ' +
+    '40 scenario-based MCQ covering all ten curriculum areas. Single attempt. No hints. No feedback.\n\n' +
+    'PART 2 \u2014 Operation Nightfall Investigation (Q41\u2013Q54): ' +
+    'Download the five evidence files from the Artefacts tab. Work through each stage \u2014 ' +
+    'phishing email, PCAP, Windows events, auth log, CloudTrail \u2014 to extract specific ' +
+    'indicators, timestamps, account names, and API calls that form the complete attack chain. ' +
+    'After Q54, write and submit your full IR report covering: Executive Summary, ' +
+    'Timeline of Events, Indicators of Compromise, MITRE ATT&CK Mapping, ' +
+    'Containment Actions, and Lessons Learned. No hints. Single attempt per question.'
+  );
   console.log('  \u2713 graduation-capstone: 525 pts, exam mode on (single attempt, answers hidden)');
   console.log('  \u2713 soc-theory-exam: hidden');
 
