@@ -30,6 +30,10 @@ db.prepare(`UPDATE labs SET reference = ? WHERE slug = 'ir-frameworks'`).run(
 );
 
 const lab = db.prepare(`SELECT slug, title, order_index FROM labs WHERE slug = 'graduation-capstone'`).get();
+db.prepare(`UPDATE labs SET reference = ? WHERE slug = 'yara-rules'`).run(
+  'YARA = Yet Another Recursive Acronym. Created by Victor Alvarez at VirusTotal.\n\nBasic rule structure:\nrule RuleName {\n  strings:\n    $a = "powershell" nocase\n    $b = "DownloadString" nocase\n  condition:\n    all of them\n}\n\nKey string modifiers:\n  nocase    — case-insensitive match (POWERSHELL = powershell)\n  wide      — matches Unicode/UTF-16 strings\n  fullword  — only matches complete words\n\nKey conditions:\n  all of them     — every string must match\n  any of them     — at least 1 string must match\n  2 of them       — at least 2 strings must match\n  #a > 5          — string $a appears more than 5 times\n\nYARA integrates with: Wazuh, ClamAV, VirusTotal, CrowdStrike, SentinelOne, MISP'
+);
+
 console.log('  ✓ Leaderboard entries verified (existing scores preserved)');
 console.log('  ✓ Graduation capstone pinned last:', lab ? lab.order_index : 'not found');
 db.close();
