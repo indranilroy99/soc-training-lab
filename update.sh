@@ -299,11 +299,16 @@ if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
 
+# Fix database file permissions in case update ran as root
+DB_OWNER=$(stat -c '%U' /var/www/diaas-sec/server.js 2>/dev/null || echo "")
+if [ -n "$DB_OWNER" ]; then
+  chown "$DB_OWNER":"$DB_OWNER" /var/www/diaas-sec/database/diaas.db* 2>/dev/null || true
+fi
+
 echo ""
 echo "  ✓ Update complete — all analyst data preserved"
 echo ""
 echo "  Restart the server now:"
-echo "    node server.js"
-echo "  or if using pm2:"
-echo "    pm2 restart all"
+echo "    pkill -f 'node server.js'; sleep 1"
+echo "    nohup node server.js >> logs/server.log 2>&1 &"
 echo ""
