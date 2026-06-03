@@ -322,7 +322,11 @@ if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
   chown "$APP_USER":"$APP_USER" /var/www/diaas-sec/database/diaas.db* 2>/dev/null || true
 fi
 
-# 7. Update Tech Assessment (lab-s2-20) with simplified 20-question format
+# 7. Migrate theory questions into graduation-capstone + update points
+echo "→ Updating Graduation Capstone lab..."
+$RUN_NODE update-graduation-lab.js
+
+# 8. Update Tech Assessment (lab-s2-20) with simplified 20-question format
 echo "→ Updating Tech Assessment lab (lab-s2-20)..."
 $RUN_NODE update-assessment.js
 
