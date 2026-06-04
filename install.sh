@@ -201,34 +201,44 @@ install_deps() {
     error "npm not found. Make sure Node.js is installed correctly."
   fi
 
-  # Ensure build tools are available for better-sqlite3 native compilation
-  # Required on ARM64 and fresh Ubuntu 25.04 installs
+  # Ensure build tools are present for better-sqlite3 native compilation
   if command -v apt-get &>/dev/null; then
     sudo apt-get install -y -qq build-essential python3 python3-dev libsqlite3-dev 2>/dev/null || true
   fi
 
-  # Set node headers path so node-gyp does not try to download them from nodejs.org
-  # (download can fail on restricted networks; headers are already installed with node)
-  NODE_HEADERS_DIR="$(node -e "process.stdout.write(require('path').join(require('os').homedir(), '.cache', 'node-gyp', process.versions.node))" 2>/dev/null || true)"
-  if [ -d "$NODE_HEADERS_DIR" ]; then
-    export npm_config_nodedir="$NODE_HEADERS_DIR"
+  # Resolve node headers directory — covers nvm, hermes, nodesource, and system installs
+  # node-gyp needs this to compile native modules without downloading headers
+  NODE_ROOT=$(dirname $(dirname $(which node 2>/dev/null || echo /usr/bin/node)))
+  if [ -d "$NODE_ROOT/include/node" ]; then
+    export npm_config_nodedir="$NODE_ROOT"
+    info "Node headers found at $NODE_ROOT/include/node"
   fi
 
-  # Run npm install — show output so failures are visible
+  # ── Step 1: install all pure-JS packages first with --ignore-scripts ──
+  # This ensures bcryptjs and other deps install even if better-sqlite3 fails
+  info "Installing JavaScript dependencies..."
   set +e
-  "$NPM_BIN" install --omit=dev 2>&1
-  NPM_EXIT=$?
+  "$NPM_BIN" install --omit=dev --ignore-scripts 2>&1
   set -e
 
-  if [ $NPM_EXIT -ne 0 ]; then
-    warn "npm install exited with code $NPM_EXIT — trying with system sqlite3 headers..."
-    # Fallback: force build from source using system libsqlite3
+  # ── Step 2: compile native module separately ───────────────────────────
+  info "Building better-sqlite3 native module..."
+  set +e
+  "$NPM_BIN" rebuild better-sqlite3 2>&1
+  REBUILD_EXIT=$?
+  set -e
+
+  if [ $REBUILD_EXIT -ne 0 ]; then
+    warn "Native build failed — retrying with system sqlite3..."
     set +e
-    "$NPM_BIN" install --omit=dev --build-from-source 2>&1
-    NPM_EXIT=$?
+    cd node_modules/better-sqlite3 &&       node-gyp rebuild --release 2>&1 | tail -20
+    BUILD_EXIT=$?
+    cd "$INSTALL_DIR"
     set -e
-    if [ $NPM_EXIT -ne 0 ]; then
-      error "npm install failed. Check the output above."
+    if [ $BUILD_EXIT -ne 0 ]; then
+      error "better-sqlite3 failed to compile. Install build tools manually:
+  sudo apt-get install -y build-essential python3-dev libsqlite3-dev
+then run: cd /var/www/diaas-sec && npm install"
     fi
   fi
 
