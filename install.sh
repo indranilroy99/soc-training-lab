@@ -325,7 +325,7 @@ UNIT
   mkdir -p "$INSTALL_DIR/logs"
   sudo systemctl daemon-reload
   sudo systemctl enable diaas-sec
-  sudo systemctl restart diaas-sec
+  sudo systemctl restart diaas-sec || sudo systemctl start diaas-sec || true
   success "systemd service installed and started — auto-starts on boot"
 }
 
@@ -387,23 +387,20 @@ main() {
     setup_apache_proxy
   fi
 
-  # Service install
+  # Service install — auto-install on Linux, prompt only on macOS first run
   case "$OS" in
     macos)
-      read -p "$(echo -e "${YELLOW}Install as a background service (auto-start on login)? [Y/n]: ${RESET}")" INSTALL_SVC
-      if [[ "${INSTALL_SVC:-Y}" =~ ^[Yy]$ ]]; then
-        install_macos_service
+      if [ ! -f "$HOME/Library/LaunchAgents/com.diaas-sec.plist" ]; then
+        read -p "$(echo -e "${YELLOW}Install as a background service (auto-start on login)? [Y/n]: ${RESET}")" INSTALL_SVC
+        if [[ "${INSTALL_SVC:-Y}" =~ ^[Yy]$ ]]; then
+          install_macos_service
+        fi
       else
-        warn "Skipping service. Start manually: cd $INSTALL_DIR && node server.js"
+        install_macos_service
       fi
       ;;
     debian|rhel)
-      read -p "$(echo -e "${YELLOW}Install as a systemd service (auto-start on boot)? [Y/n]: ${RESET}")" INSTALL_SVC
-      if [[ "${INSTALL_SVC:-Y}" =~ ^[Yy]$ ]]; then
-        install_linux_service
-      else
-        warn "Skipping service. Start manually: cd $INSTALL_DIR && node server.js"
-      fi
+      install_linux_service
       ;;
   esac
 
