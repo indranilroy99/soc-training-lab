@@ -298,21 +298,20 @@ function healthCheck() {
   }
 }
 
-// Run migrations and index creation only once — in the primary process (or single-process mode)
-// If we let every worker run migrations simultaneously they race on ALTER TABLE statements
+// Run migrations and index creation only in the primary process.
+// Workers must NOT call runMigrations or ensureIndexes — tables are created by the
+// primary before workers are forked. Workers calling ensureIndexes causes a race
+// where the index is created before the table exists, crashing all workers.
 const cluster = require('cluster');
 if (!cluster.isWorker) {
   runMigrations();
-  ensureIndexes();
+  try { ensureIndexes(); } catch (e) { console.error('[db:indexes] warning:', e.message); }
   // ── Data integrity fixes (safe, idempotent) ─────────────────────────────
   try {
-    // Always pin graduation-capstone to the end of the lab list
     db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
-    // Ensure correct title
     db.prepare(`UPDATE labs SET title='Graduation Capstone — Operation Nightfall' WHERE slug='graduation-capstone'`).run();
   } catch {}
-} else {
-  ensureIndexes();
 }
+// Workers share the same SQLite file — all tables and indexes already exist
 
 module.exports = { db, startSessionCleanup, healthCheck, getNextReportId };
