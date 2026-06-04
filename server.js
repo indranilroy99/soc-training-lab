@@ -15,6 +15,10 @@ const uploadDir = path.join(__dirname, 'uploads', 'capstone');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 if (cluster.isPrimary) {
+  // Run DB migrations BEFORE forking workers — guarantees all tables exist
+  // Workers skip migrations because cluster.isWorker === true in db.js
+  require('./db');
+
   const numWorkers = Math.min(
     Math.max(cfg.CLUSTER_MIN_WORKERS, os.cpus().length - 2),
     cfg.CLUSTER_MAX_WORKERS
