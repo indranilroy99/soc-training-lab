@@ -2043,6 +2043,25 @@ const App = {
     if (stalePanel) stalePanel.remove();
     try {
       const lab = await API.get('/api/labs/' + slug);
+      // Guard: if server returned an error, lab.questions will be missing
+      if (!lab || !Array.isArray(lab.questions)) {
+        document.getElementById('questions-panel').innerHTML = `
+          <div style="padding:40px;text-align:center;color:var(--dim)">
+            <div style="font-size:32px;margin-bottom:12px">⚠️</div>
+            <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Lab failed to load</div>
+            <div style="font-size:13px;line-height:1.7;max-width:420px;margin:0 auto">
+              The server returned an unexpected response. This usually means the database
+              needs a permissions fix.<br><br>
+              <strong>Run on the server:</strong><br>
+              <code style="background:var(--card);padding:2px 6px;border-radius:3px;font-size:12px">
+                sudo chown tyrell:tyrell /var/www/diaas-sec/database/diaas.db*
+              </code><br>
+              then restart the server and refresh.
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:20px" onclick="location.reload()">Refresh Page</button>
+          </div>`;
+        return;
+      }
       // Load draft answers for this lab
       let draftsRes = { drafts: {} };
       try { draftsRes = await API.get('/api/me/drafts/' + slug); } catch {}
@@ -2753,6 +2772,12 @@ const Pages = {
           // already done, no handler needed
         }
       });
+      return;
+    }
+
+    // Safety guard — should never be needed after openLab fix but protects renderLabView
+    if (!lab || !Array.isArray(lab.questions)) {
+      document.getElementById('questions-panel').innerHTML = '<div style="padding:40px;text-align:center;color:var(--dim)">No question data returned from server.</div>';
       return;
     }
 
