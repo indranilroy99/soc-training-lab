@@ -2797,11 +2797,20 @@ const Pages = {
       const allDone     = theoryDone === theoryTotal && theoryTotal > 0;
       const pct         = theoryTotal > 0 ? Math.round((theoryDone / theoryTotal) * 100) : 0;
 
-      // CEH-style: show one theory question at a time
-      Pages._examQuestions = theoryQs;
-      Pages._examPage      = Pages._examPage || 0;
-      if (Pages._examPage >= theoryTotal) Pages._examPage = theoryTotal - 1;
-      const theoryHtml = Pages._buildExamTheorySection(lab.slug, theoryQs, allDone, theoryDone);
+      const theoryHtml = `
+        <div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;margin-bottom:28px;overflow:hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(59,130,246,.06);border-bottom:1px solid rgba(59,130,246,.2)">
+            <span style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px">
+              Part 1 — Theory Assessment · ${theoryTotal} Questions
+            </span>
+            <span style="font-size:11px;font-weight:600;color:${allDone ? '#10b981' : 'var(--dim)'}">
+              ${allDone ? '✓ Complete' : theoryDone + '/' + theoryTotal + ' correct'}
+            </span>
+          </div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            ${theoryQs.map((q, i) => Pages._renderQuestion(q, i, lab.slug, false, lab.questions.length)).join('')}
+          </div>
+        </div>`;
 
       const practicalHtml = allDone
         ? `<div style="border:1px solid rgba(16,185,129,.35);border-radius:8px;overflow:hidden">

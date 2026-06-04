@@ -94,7 +94,7 @@ async function submitAnswer(req, res, slug) {
   if (!answer || !String(answer).trim()) return badRequest(res, 'answer is required');
 
   const question = db.prepare(
-    `SELECT id, answer_type, correct_answer, points FROM questions WHERE id=? AND lab_id=?`
+    `SELECT id, answer_type, correct_answer, points, order_index FROM questions WHERE id=? AND lab_id=?`
   ).get(questionId, lab.id);
   if (!question) return notFound(res, 'Question not found');
 
