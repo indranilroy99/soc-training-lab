@@ -400,7 +400,9 @@ main() {
       fi
       ;;
     debian|rhel)
+      set +e
       install_linux_service
+      set -e
       ;;
   esac
 
