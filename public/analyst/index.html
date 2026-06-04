@@ -2799,7 +2799,7 @@ const Pages = {
 
       // CEH-style: show one theory question at a time
       Pages._examQuestions = theoryQs;
-      Pages._examPage      = Pages._examPage || 0;
+      Pages._examPage      = 0;  // always reset on lab open to avoid stale page index
       if (Pages._examPage >= theoryTotal) Pages._examPage = theoryTotal - 1;
       const theoryHtml = Pages._buildExamTheorySection(lab.slug, theoryQs, allDone, theoryDone);
 
@@ -2989,6 +2989,20 @@ const Pages = {
     Pages._examSlug = slug;
     Pages._examQuestions = qs;
     const total  = qs.length;
+
+    // Guard: if no theory questions loaded yet (e.g. DB migration pending), show a safe message
+    // instead of crashing with "Cannot read properties of undefined" on qs[-1]
+    if (total === 0) {
+      return `<div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:36px;text-align:center;margin-bottom:28px">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">Part 1 — Theory Assessment</div>
+        <div style="font-size:12px;color:var(--dim)">
+          Theory questions are not yet loaded.<br>
+          The administrator needs to run <code>sudo bash update.sh</code> on the server,<br>
+          then refresh this page.
+        </div>
+      </div>`;
+    }
+
     const page   = Math.min(Pages._examPage, total - 1);
     const q      = qs[page];
     const pct    = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
