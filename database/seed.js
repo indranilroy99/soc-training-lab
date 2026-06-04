@@ -7449,8 +7449,9 @@ for (const q of questions) {
           }).join('')}`
         ]
       : []);
+  const optionsVal = Array.isArray(q.options) ? JSON.stringify(q.options) : (q.options || null);
   insertQ.run(labId, q.order_index, q.points, q.difficulty, q.answer_type,
-              q.question, q.options || null, q.correct_answer, q.hint || null,
+              q.question, optionsVal, q.correct_answer, q.hint || null,
               JSON.stringify(derivedHintLevels),
               q.explanation || null);
   qCount++;
@@ -7516,8 +7517,9 @@ for (const q of newLabQuestions) {
   db.prepare(`INSERT OR REPLACE INTO questions
     (lab_id, order_index, question, answer_type, options, correct_answer, points, hint, explanation, difficulty)
     VALUES (?,?,?,?,?,?,?,?,?,?)`)
-    .run(lab.id, q.order_index, q.question, q.answer_type, q.options, q.correct_answer,
-         q.points, q.hint, q.explanation, q.difficulty);
+    .run(lab.id, q.order_index, q.question, q.answer_type,
+         Array.isArray(q.options) ? JSON.stringify(q.options) : (q.options || null),
+         q.correct_answer, q.points, q.hint, q.explanation, q.difficulty);
   qCount++;
 }
 
