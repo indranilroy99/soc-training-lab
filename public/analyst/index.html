@@ -986,8 +986,8 @@ input, textarea, select { font-family: var(--font); }
         <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding:4px 0 2px">
           <div>
             <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
-              <div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)"></div>
-              <span style="font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:1.5px">SOC Analyst — Online</span>
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(34,197,94,0.25),0 0 8px var(--green);flex-shrink:0"></div>
+              <span style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:2px">SOC Analyst&nbsp;&nbsp;·&nbsp;&nbsp;Online</span>
             </div>
             <h1 style="font-size:24px;font-weight:700;color:var(--text);line-height:1.3;letter-spacing:-0.3px" id="welcome-title">Welcome back</h1>
           </div>
@@ -1764,7 +1764,8 @@ const App = {
       document.getElementById('sidebar-score').textContent  = me.score;
       document.getElementById('topbar-score').textContent   = me.score;
       document.getElementById('topbar-rank').textContent    = me.rank > 0 ? '#' + me.rank : '–';
-      document.getElementById('welcome-title').textContent  = 'Welcome back, ' + (me.display_name ? me.display_name.split(' ')[0] : me.username);
+      const _dispName = (me.display_name && me.display_name !== 'undefined') ? me.display_name.split(' ')[0] : (me.username && me.username !== 'undefined' ? me.username : 'Analyst');
+      document.getElementById('welcome-title').textContent  = 'Welcome back, ' + _dispName;
       document.getElementById('ds-score').textContent       = me.score ?? 0;
       document.getElementById('ds-done').textContent        = me.labs_done ?? 0;
       document.getElementById('ds-progress').textContent    = me.labs_in_progress ?? 0;
@@ -3592,12 +3593,11 @@ const Pages = {
       // Sort: earned first
       allItems.sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0));
 
-      const html = `<div class="ach-grid">${allItems.map(a => {
+      const renderAch = (a, earned) => {
           const svgArt = BADGE_SVG[a.id] || BADGE_SVG['first_login'];
-          const dimmedSvg = svgArt.replace(/stroke-width="1\.5"/g,'stroke-width="1.5"').replace(/opacity="0\.9"/g,'opacity="0.3"').replace(/opacity="0\.95"/g,'opacity="0.3"').replace(/opacity="0\.85"/g,'opacity="0.25"');
-          return `<div class="ach-card ${a.earned ? 'earned' : ''}" title="${escapeHtml(a.title + ': ' + a.description)}">
+          return `<div class="ach-card ${earned ? 'earned' : ''}" title="${escapeHtml(a.title + ': ' + a.description)}">
             <span class="ach-earned-ribbon">✓</span>
-            <div style="width:52px;height:52px;flex-shrink:0;${!a.earned ? 'filter:grayscale(0.8) opacity(0.45)' : ''}">
+            <div style="width:52px;height:52px;flex-shrink:0;${!earned ? 'filter:grayscale(1) opacity(0.35)' : ''}">
               ${svgArt}
             </div>
             <div class="ach-title">${escapeHtml(a.title)}</div>
@@ -3607,8 +3607,16 @@ const Pages = {
               <span style="font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95px">${escapeHtml(a.meta.label)}</span>
             </div>
           </div>`;
-        }).join('')}</div>`;
-      document.getElementById('ach-content').innerHTML = html;
+        };
+      const earnedItems = allItems.filter(a => a.earned);
+      const unearnedItems = allItems.filter(a => !a.earned);
+      const earnedHtml = earnedItems.length > 0
+        ? `<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 14px">Earned (${earnedItems.length})</div><div class="ach-grid">${earnedItems.map(a => renderAch(a, true)).join('')}</div>`
+        : '';
+      const lockedHtml = unearnedItems.length > 0
+        ? `<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:${earnedItems.length > 0 ? '32px' : '0'} 0 14px">${earnedItems.length === 0 ? '🔒  Complete labs and close alerts to start earning badges' : 'Locked'}</div><div class="ach-grid">${unearnedItems.map(a => renderAch(a, false)).join('')}</div>`
+        : '';
+      document.getElementById('ach-content').innerHTML = earnedHtml + lockedHtml;
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
   },
 
