@@ -202,27 +202,33 @@ install_deps() {
   fi
 
   # Ensure build tools are available for better-sqlite3 native compilation
-  # (needed on ARM64 and fresh Ubuntu 25.04 installs)
+  # Required on ARM64 and fresh Ubuntu 25.04 installs
   if command -v apt-get &>/dev/null; then
-    sudo apt-get install -y -qq build-essential python3 libsqlite3-dev 2>/dev/null || true
+    sudo apt-get install -y -qq build-essential python3 python3-dev libsqlite3-dev 2>/dev/null || true
   fi
 
-  # Run npm install — show output so failures are visible, not silent
-  # set +e so a non-zero exit from npm does not kill the whole script
+  # Set node headers path so node-gyp does not try to download them from nodejs.org
+  # (download can fail on restricted networks; headers are already installed with node)
+  NODE_HEADERS_DIR="$(node -e "process.stdout.write(require('path').join(require('os').homedir(), '.cache', 'node-gyp', process.versions.node))" 2>/dev/null || true)"
+  if [ -d "$NODE_HEADERS_DIR" ]; then
+    export npm_config_nodedir="$NODE_HEADERS_DIR"
+  fi
+
+  # Run npm install — show output so failures are visible
   set +e
   "$NPM_BIN" install --omit=dev 2>&1
   NPM_EXIT=$?
   set -e
 
   if [ $NPM_EXIT -ne 0 ]; then
-    warn "npm install exited with code $NPM_EXIT"
-    warn "Retrying with verbose output..."
+    warn "npm install exited with code $NPM_EXIT — trying with system sqlite3 headers..."
+    # Fallback: force build from source using system libsqlite3
     set +e
-    "$NPM_BIN" install --omit=dev --verbose 2>&1 | tail -30
+    "$NPM_BIN" install --omit=dev --build-from-source 2>&1
     NPM_EXIT=$?
     set -e
     if [ $NPM_EXIT -ne 0 ]; then
-      error "npm install failed. Check the output above. Common fix: sudo apt-get install -y build-essential python3 libsqlite3-dev"
+      error "npm install failed. Check the output above."
     fi
   fi
 
