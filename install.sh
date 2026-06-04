@@ -209,13 +209,17 @@ install_deps() {
 # ── Seed database ─────────────────────────────────────────
 seed_db() {
   cd "$INSTALL_DIR"
+  # Resolve node binary explicitly -- nodesource install may not be in
+  # the current shell PATH yet when running via curl | bash
+  NODE_EXEC="$(which node 2>/dev/null || echo /usr/bin/node)"
   if [ -f "database/diaas.db" ]; then
     warn "Database already exists. Skipping seed."
     warn "To re-seed: cd $INSTALL_DIR && node database/seed.js"
   else
     info "Seeding database..."
-    node database/seed.js
-    success "Database seeded — admin account + 109 labs + 549 questions + 219 SOC alerts"
+    "$NODE_EXEC" database/seed.js && \
+      success "Database seeded -- admin + labs + questions + SOC alerts" || \
+      warn "Seed failed -- run manually: cd $INSTALL_DIR && node database/seed.js"
   fi
 }
 
@@ -382,6 +386,16 @@ main() {
   echo -e "  ${YELLOW}Change all passwords via the Admin panel before sharing with users.${RESET}"
   echo ""
   echo -e "  ${BOLD}Logs:${RESET}  $INSTALL_DIR/logs/server.log"
+  echo ""
+  echo -e "${GREEN}${BOLD}  NEXT STEPS${RESET}"
+  echo -e "  The app is installed in: ${BOLD}$INSTALL_DIR${RESET}"
+  echo -e "  The systemd service starts it automatically."
+  echo ""
+  echo -e "  To start or check it manually:"
+  echo -e "  ${CYAN}  cd $INSTALL_DIR && node server.js${RESET}"
+  echo ""
+  echo -e "  ${YELLOW}IMPORTANT: Do NOT run 'node server.js' from your home directory.${RESET}"
+  echo -e "  ${YELLOW}You must cd to $INSTALL_DIR first or the file will not be found.${RESET}"
   echo ""
 }
 
