@@ -18,23 +18,30 @@
   --card2:      #161820;
   --input-bg:   #0D0F14;
   --border:     #1E2128;
+  /* ── Single accent palette ───────────────────────────── */
+  --accent:     #3B82F6;
+  --accent-dim: rgba(59,130,246,0.12);
+  --accent-muted: rgba(59,130,246,0.07);
+  /* keep --blue as alias so existing refs still resolve */
   --blue:       #3B82F6;
   --blue-dim:   rgba(59,130,246,0.12);
-  --blue-muted: rgba(59,130,246,0.08);
+  --blue-muted: rgba(59,130,246,0.07);
+  /* semantic only — not used for decoration */
+  --green:      #22C55E;
+  --green-dim:  rgba(34,197,94,0.10);
   --red:        #EF4444;
-  --red-dim:    rgba(239,68,68,0.1);
+  --red-dim:    rgba(239,68,68,0.10);
+  /* orange/yellow exist only for severity badges */
   --orange:     #F97316;
-  --orange-dim: rgba(249,115,22,0.1);
+  --orange-dim: rgba(249,115,22,0.10);
   --yellow:     #EAB308;
-  --yellow-dim: rgba(234,179,8,0.1);
+  --yellow-dim: rgba(234,179,8,0.10);
   --low-color:  #6B7280;
   --text:       #F1F5F9;
   --muted:      #94A3B8;
   --dim:        #6B7280;
   --font:       'Space Grotesk', system-ui, sans-serif;
   --mono:       'JetBrains Mono', 'Fira Code', monospace;
-  --green:      #22C55E;
-  --green-dim:  rgba(34,197,94,0.1);
   --radius:     4px;
   --sidebar-w:  220px;
   --topbar-h:   52px;
@@ -185,7 +192,7 @@ input, textarea, select { font-family: var(--font); }
 /* ── DIFFICULTY CHIPS ── */
 .diff { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; border: 1px solid; }
 .diff-easy,.diff-beginner { color: #3B82F6; border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
-.diff-medium,.diff-intermediate { color: #F97316; border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
+.diff-medium,.diff-intermediate { color: var(--accent); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
 .diff-hard,.diff-advanced { color: #EF4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
 .diff-expert { color: #EAB308; border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.08); }
 
@@ -408,7 +415,7 @@ input, textarea, select { font-family: var(--font); }
   width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
 }
 .sev-critical { color: #EF4444; } .sev-critical::before { background: #EF4444; }
-.sev-high     { color: #F97316; } .sev-high::before     { background: #F97316; }
+.sev-high     { color: var(--accent); } .sev-high::before     { background: #F97316; }
 .sev-medium   { color: #EAB308; } .sev-medium::before   { background: #EAB308; }
 .sev-low      { color: #6B7280; } .sev-low::before      { background: #6B7280; }
 .sev-info     { color: #4B5563; } .sev-info::before     { background: #4B5563; }
@@ -627,7 +634,7 @@ input, textarea, select { font-family: var(--font); }
 
 /* Category-specific badge colours */
 .ach-cat-general  { background: rgba(59,130,246,.12);  border-color: rgba(59,130,246,.3);  }
-.ach-cat-labs     { background: rgba(139,92,246,.12);  border-color: rgba(139,92,246,.3);  }
+.ach-cat-labs     { background: rgba(59,130,246,0.12);  border-color: rgba(59,130,246,0.12);  }
 .ach-cat-score    { background: rgba(234,179,8,.12);   border-color: rgba(234,179,8,.3);   }
 .ach-cat-skill    { background: rgba(34,197,94,.12);   border-color: rgba(34,197,94,.3);   }
 .ach-cat-soc      { background: rgba(239,68,68,.12);   border-color: rgba(239,68,68,.3);   }
@@ -807,7 +814,7 @@ input, textarea, select { font-family: var(--font); }
 .xp-bar-container { margin-top:8px; }
 .xp-bar-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-bottom:4px; font-family:var(--mono); }
 .xp-bar-outer { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
-.xp-bar-inner { height:100%; background:linear-gradient(90deg,var(--blue),#6366F1); border-radius:4px; transition:width .8s; }
+.xp-bar-inner { height:100%; background:linear-gradient(90deg,var(--blue),#3B82F6); border-radius:4px; transition:width .8s; }
 
 
 /* ── Graduation / Final Assessment ──────────────────────────────────────── */
@@ -956,7 +963,7 @@ input, textarea, select { font-family: var(--font); }
         <span class="mono-xs" id="xp-pts-text">0 pts</span>
       </div>
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
-        <div style="height:100%;background:linear-gradient(90deg,var(--blue),#6366F1);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
+        <div style="height:100%;background:linear-gradient(90deg,var(--blue),#3B82F6);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
       </div>
     </div>
     <div class="sidebar-footer">
@@ -1026,7 +1033,7 @@ input, textarea, select { font-family: var(--font); }
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">In Progress</div>
-            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:#8B5CF6;line-height:1" id="ds-progress">–</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:#3B82F6;line-height:1" id="ds-progress">–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:3px">active now</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
@@ -1061,7 +1068,7 @@ input, textarea, select { font-family: var(--font); }
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:10px 12px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
               <span style="font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)">Level Roadmap</span>
-              <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#8B5CF6;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);padding:1px 7px;border-radius:8px">Lv.1 Script Kiddie</span>
+              <span id="dash-level-badge" style="font-size:9px;font-weight:700;color:#3B82F6;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.12);padding:1px 7px;border-radius:8px">Lv.1 Script Kiddie</span>
             </div>
             <div style="margin-bottom:8px">
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
@@ -1069,7 +1076,7 @@ input, textarea, select { font-family: var(--font); }
                 <span style="font-size:9px;color:var(--dim)" id="dash-xp-next"></span>
               </div>
               <div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden">
-                <div id="dash-xp-bar" style="height:100%;background:linear-gradient(90deg,#7C3AED,#8B5CF6);border-radius:2px;transition:width .8s ease;width:0%"></div>
+                <div id="dash-xp-bar" style="height:100%;background:linear-gradient(90deg,#7C3AED,#3B82F6);border-radius:2px;transition:width .8s ease;width:0%"></div>
               </div>
               <div style="font-size:9px;color:var(--dim);margin-top:2px" id="dash-xp-label"></div>
             </div>
@@ -1094,7 +1101,7 @@ input, textarea, select { font-family: var(--font); }
                 <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Analyse Evidence</div><div style="font-size:9.5px;color:var(--dim);margin-top:1px;line-height:1.4">Download PCAP, EML or log files. Use real tools.</div></div>
               </div>
               <div style="display:flex;align-items:flex-start;gap:7px">
-                <div style="width:16px;height:16px;border-radius:50%;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:#8B5CF6">3</div>
+                <div style="width:16px;height:16px;border-radius:50%;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:#3B82F6">3</div>
                 <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Answer Questions</div><div style="font-size:9.5px;color:var(--dim);margin-top:1px;line-height:1.4">No hints = full score. Hints deduct points.</div></div>
               </div>
               <div style="display:flex;align-items:flex-start;gap:7px">
@@ -1853,15 +1860,15 @@ const App = {
           const isDone    = score >= l.max || (l.level < lv.level);
           const isLocked  = score < l.min;
           const pct = isDone ? 100 : isLocked ? 0 : Math.round(((score - l.min) / (l.max - l.min)) * 100);
-          const color = isCurrent ? '#8B5CF6' : isDone ? 'var(--green)' : 'var(--border)';
+          const color = isCurrent ? '#3B82F6' : isDone ? 'var(--green)' : 'var(--border)';
           const textCol = isCurrent ? 'var(--text)' : isDone ? 'var(--muted)' : 'var(--dim)';
           const badge = isLocked
             ? `<span style="font-size:9px;color:var(--dim)">🔒 ${l.min.toLocaleString()} pts</span>`
             : isDone
             ? `<span style="font-size:9px;color:var(--green)">✓ Done</span>`
-            : `<span style="font-size:9px;color:#8B5CF6;font-weight:600">${pct}%</span>`;
-          return `<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;${isCurrent?'background:rgba(139,92,246,.06);':''}">
-            <div style="width:16px;height:16px;border-radius:50%;background:${isCurrent?'rgba(139,92,246,.2)':isDone?'rgba(34,197,94,.1)':'var(--input-bg)'};border:1px solid ${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:${color}">${l.level}</div>
+            : `<span style="font-size:9px;color:#3B82F6;font-weight:600">${pct}%</span>`;
+          return `<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;${isCurrent?'background:rgba(59,130,246,0.12);':''}">
+            <div style="width:16px;height:16px;border-radius:50%;background:${isCurrent?'rgba(59,130,246,0.12)':isDone?'rgba(34,197,94,.1)':'var(--input-bg)'};border:1px solid ${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:${color}">${l.level}</div>
             <div style="flex:1;min-width:0">
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <div>
@@ -1871,9 +1878,9 @@ const App = {
                   ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
                   : isLocked
                   ? `<span style="display:flex;align-items:center;gap:3px"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span style="font-size:9px;color:var(--dim);font-family:var(--mono)">${l.min.toLocaleString()}</span></span>`
-                  : `<span style="font-size:9px;color:#8B5CF6;font-weight:600;font-family:var(--mono)">${pct}%</span>`}
+                  : `<span style="font-size:9px;color:#3B82F6;font-weight:600;font-family:var(--mono)">${pct}%</span>`}
               </div>
-              ${isCurrent ? `<div style="height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:3px"><div style="height:100%;background:#8B5CF6;width:${pct}%;border-radius:1px;transition:width .8s ease"></div></div>` : ''}
+              ${isCurrent ? `<div style="height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:3px"><div style="height:100%;background:#3B82F6;width:${pct}%;border-radius:1px;transition:width .8s ease"></div></div>` : ''}
             </div>
           </div>`;
         }).join('')
@@ -2257,7 +2264,7 @@ const Pages = {
   },
 
   _renderFilteredLabs(labs, headerMsg) {
-    const el = document.getElementById('lab-list');
+    const el = document.getElementById('labs-grid');
     if (!el) return;
     // Temporarily override renderLabsGrid data, render, then restore
     const savedData = App.labsData;
@@ -2794,7 +2801,7 @@ const Pages = {
           <span class="text-base text-dim">Click each alert to open it, then return here to answer.</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
-          ${notViewed.map(id => `<button class="btn btn-outline btn-sm" onclick="SOC.openDetail('${escapeHtml(id)}');App.viewedAlerts.add('${escapeHtml(id)}');setTimeout(()=>Pages.openLab(Pages._currentLabSlug),300)">${escapeHtml(id)} — View Alert</button>`).join('')}
+          ${notViewed.map(id => `<button class="btn btn-outline btn-sm" onclick="SocDash.openDetail('${escapeHtml(id)}');App.viewedAlerts.add('${escapeHtml(id)}');setTimeout(()=>Pages.openLab(Pages._currentLabSlug),300)">${escapeHtml(id)} — View Alert</button>`).join('')}
         </div>
       </div>
       ${lab.questions.map((q, i) => {
@@ -3581,7 +3588,7 @@ const Pages = {
 
       const catMeta = {
         general:    { label: 'First Steps',       color: '#3B82F6' },
-        labs:       { label: 'Lab Mastery',        color: '#8B5CF6' },
+        labs:       { label: 'Lab Mastery',        color: '#3B82F6' },
         score:      { label: 'Score Milestones',   color: '#EAB308' },
         skill:      { label: 'Skill & Precision',  color: '#22C55E' },
         soc:        { label: 'SOC Workflow',        color: '#EF4444' },
