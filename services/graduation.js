@@ -18,23 +18,27 @@ const MIN_LABS_REQUIRED   = 10;  // minimum count even if session_tag filtering 
 const REQUIRED_STACKS     = ['Stack 2', 'Stack 3']; // session_tag values
 
 function getPrerequisiteStatus(userId) {
-  // Prerequisites disabled — all trainees can access the graduation lab freely.
-  // To re-enable: restore the full prerequisite check from git history.
+  // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
   const requiredLabs = db.prepare(`
-    SELECT id, slug FROM labs
+    SELECT id, slug, title FROM labs
     WHERE (session_tag LIKE 'Stack 2%' OR session_tag LIKE 'Stack 3%')
       AND (is_visible = 1 OR is_visible IS NULL) AND slug != ?
   `).all(GRADUATION_LAB_SLUG);
+
   const completedLabIds = new Set(
     db.prepare(`SELECT lab_id FROM user_progress WHERE user_id=? AND status='completed'`
     ).all(userId).map(r => r.lab_id)
   );
+
+  const missing = requiredLabs.filter(l => !completedLabIds.has(l.id));
+  const unlocked = missing.length === 0 && requiredLabs.length > 0;
+
   return {
-    unlocked:        true,
+    unlocked,
     required_count:  requiredLabs.length,
-    completed_count: requiredLabs.filter(l => completedLabIds.has(l.id)).length,
-    missing:         [],
-    criteria:        'disabled',
+    completed_count: requiredLabs.length - missing.length,
+    missing:         missing.map(l => ({ id: l.id, slug: l.slug, title: l.title })),
+    criteria:        'stack2_stack3_complete',
   };
 }
 

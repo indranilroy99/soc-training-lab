@@ -3459,7 +3459,8 @@ const Pages = {
     // Load graduation status and show certificate button if graduated
     API.get('/api/graduation/status').then(grad => {
       const certArea = document.getElementById('prof-cert-area');
-      if (certArea && grad && grad.unlocked) {
+      // Only show certificate section when graduation capstone is completed with a verdict
+      if (certArea && grad && grad.completed && grad.verdict) {
         certArea.style.display = '';
       }
     }).catch(() => {});

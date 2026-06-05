@@ -14,7 +14,24 @@ function getGraduationStatus(req, res) {
   // Find the graduation lab
   const lab = db.prepare(`SELECT id, slug, title, description FROM labs WHERE slug=?`).get(GRADUATION_LAB_SLUG);
 
-  return ok(res, { ...status, lab: lab || null });
+  // Check if graduation capstone is actually completed (not just unlocked)
+  let completed = false;
+  let verdict   = null;
+  let completedAt = null;
+  if (lab) {
+    const progress = db.prepare(
+      `SELECT status, completed_at FROM user_progress WHERE user_id=? AND lab_id=?`
+    ).get(user.id, lab.id);
+    if (progress?.status === 'completed') {
+      completed   = true;
+      completedAt = progress.completed_at;
+      // Get verdict from graduation report if available
+      const report = generateGraduationReport(user.id);
+      verdict = report?.grad?.verdict || null;
+    }
+  }
+
+  return ok(res, { ...status, lab: lab || null, completed, verdict, completed_at: completedAt });
 }
 
 // GET /api/graduation/report  — analyst gets their graduation scorecard

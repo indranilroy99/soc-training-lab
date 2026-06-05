@@ -2985,14 +2985,26 @@ function buildReportHTML(d) {
   const reportId = d.report_id || ('DRPT' + now.getFullYear() + '???');
 
   // ── Lab grouping ──────────────────────────────────────────────────────────
-  const stackOrder = ['Stack 1','Stack 2','Stack 3','Advanced','Final Assessment','Graduation'];
   const labsByStack = {};
   (d.labs || []).forEach(lab => {
+    // Only group labs that have a proper curriculum session_tag
+    // Labs without a tag (advanced/extra labs) go into Other
     const tag = lab.session_tag || 'Other';
     if (!labsByStack[tag]) labsByStack[tag] = [];
     labsByStack[tag].push(lab);
   });
-  const allTags = [...new Set([...stackOrder, ...Object.keys(labsByStack)])].filter(k=>labsByStack[k]);
+  // Sort tags: Stack 2 days first (in order), then Stack 3 days, then Other last
+  const allTags = Object.keys(labsByStack).sort((a, b) => {
+    const order = v => {
+      if (v.startsWith('Stack 2')) return 1;
+      if (v.startsWith('Stack 3')) return 2;
+      if (v === 'Other') return 99;
+      return 50;
+    };
+    const od = order(a) - order(b);
+    if (od !== 0) return od;
+    return a.localeCompare(b);
+  });
 
 
   // ── Verdict ───────────────────────────────────────────────────────────────
@@ -3017,7 +3029,7 @@ function buildReportHTML(d) {
       const sc    = lab.score_earned || 0;
       const mx    = lab.max_score    || 0;
       const sp    = pct(sc, mx);
-      const qacc  = pct(lab.questions_correct||0, Math.max(1, lab.questions_total||0));
+      const qacc  = pct(lab.questions_correct||0, Math.max(1, lab.questions_answered||0));
       const diff  = (lab.difficulty||'').toLowerCase();
       const isGrad = (lab.slug||'').includes('graduation') || tag.toLowerCase().includes('graduation') || tag.toLowerCase().includes('final');
       const status = lab.status || 'not_started';
@@ -3315,7 +3327,7 @@ a{color:inherit;text-decoration:none}
 
   <!-- Graduation / Final Assessment -->
   <p class="sec">Final Assessment &amp; Graduation Status</p>
-  ${grad && grad.verdict ? `
+  ${grad && grad.verdict && grad.completed_at ? `
   <div class="grad-box">
     <div class="verdict-stamp">${esc(grad.verdict)}</div>
     <div class="grad-grid">
@@ -3325,8 +3337,8 @@ a{color:inherit;text-decoration:none}
         <div style="font-size:9px;color:#AAA;margin-top:1px">${verdictHint}</div>
       </div>
       <div>
-        <div class="lbl">Prerequisites</div>
-        <div class="val" style="color:#1A5C2A">All Complete</div>
+        <div class="lbl">Labs Completed</div>
+        <div class="val">${grad.labs ? grad.labs.completed + ' / ' + grad.labs.total : '—'}</div>
       </div>
       <div>
         <div class="lbl">Completion Date</div>
@@ -3334,7 +3346,7 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>
   </div>` : `
-  <div class="no-grad">Final assessment not yet attempted. The student must complete all Stack&nbsp;2 and Stack&nbsp;3 labs to unlock the graduation capstone lab.</div>`}
+  <div class="no-grad">Graduation capstone not yet completed. The student must complete all Stack 2 and Stack 3 labs, then pass the graduation capstone exam (Operation Nightfall).</div>`}
 
   <!-- Document footer -->
   <div class="doc-foot">
