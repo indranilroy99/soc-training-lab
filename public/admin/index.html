@@ -3613,11 +3613,15 @@ const AnalystScores = {
     document.getElementById('scores-selected-info').style.display = 'none';
     AnalystScores._selected.clear();
     try {
-      const data = await fetch('/api/admin/analyst-scores', { credentials:'include' });
-      AnalystScores._data = await data.json();
+      const res = await fetch('/api/admin/analyst-scores', {
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('diaas_token') || '') }
+      });
+      const json = await res.json();
+      // Server wraps arrays in { ok:true, data:[...] } — unwrap it
+      AnalystScores._data = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
       AnalystScores._render();
     } catch(e) {
-      document.getElementById('scores-loading').textContent = 'Failed to load scores.';
+      document.getElementById('scores-loading').textContent = 'Failed to load scores: ' + (e.message || '');
     }
   },
 
@@ -3810,9 +3814,12 @@ const AdminExam = {
     document.getElementById('exam-results-loading').style.display = 'block';
     document.getElementById('exam-results-body').style.display    = 'none';
     try {
-      const res = await fetch('/api/admin/graduation-exam', { credentials:'include' });
-      const data = await res.json();
-      AdminExam._data = data || [];
+      const res = await fetch('/api/admin/graduation-exam', {
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('diaas_token') || '') }
+      });
+      const json = await res.json();
+      // Server wraps arrays in { ok:true, data:[...] } — unwrap it
+      AdminExam._data = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
       const sel = document.getElementById('exam-analyst-select');
       sel.innerHTML = '<option value="">— Select an analyst —</option>';
       AdminExam._data.forEach(a => {
