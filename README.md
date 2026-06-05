@@ -36,9 +36,9 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 
 Trainees connect from any browser. No cloud accounts, no per-seat licences, no VMs per trainee.
 
-The analyst dashboard is live data, not a static landing page: active lab work, SOC alert queue health, level progress, skill coverage, rank, and evidence counts all hydrate from authenticated APIs. The SOC console uses the canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
+The analyst dashboard is live data, not a static landing page: current training, recommended next labs, completed labs, in-progress labs, triage completions, accuracy, level progress, skill coverage, rank, and evidence counts all hydrate from authenticated APIs. The SOC console remains a dedicated practice workspace with canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
 
-UI release `v2.3.8` applies the DIAAS brand palette across analyst, admin, login, and shared components: `#996002`, `#254482`, `#FFFFFF`, `#000000`, `#F2F2F2`, and `#808080`. It also adds the refreshed DIAAS mark and collapsible analyst/admin sidebars.
+UI release `v2.3.9` keeps the DIAAS brand palette across analyst, admin, login, and shared components: `#996002`, `#254482`, `#FFFFFF`, `#000000`, `#F2F2F2`, and `#808080`. The achievement collection also uses a small approved badge-art palette for collectible medallions: `#38BDF8`, `#14B8A6`, `#22C55E`, `#FBBF24`, `#F43F5E`, `#A855F7`, and `#475569`. This release adds the Gemini-style collapsible analyst rail, removes duplicate page titles, and turns the home dashboard into a learning command center.
 
 ---
 

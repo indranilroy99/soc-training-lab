@@ -399,7 +399,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div class="brand-mark" aria-hidden="true"><span>D</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.8</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.9</span>
         </div>
       </div>
     </div>
@@ -468,7 +468,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         </svg>
       </button>
       <div class="topbar-breadcrumb">
-        <span class="bc-cur" id="bc-cur">Overview</span>
+        <span class="bc-cur" id="bc-cur">Admin Console</span>
       </div>
       <div class="topbar-right">
         <span class="admin-badge-label">Admin</span>
@@ -1278,8 +1278,8 @@ const App = {
     const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
-    const labels = { overview:'Overview', users:'Manage Users', progress:'Progress Matrix', performance:'Performance', leaderboard:'Leaderboard', labs:'Labs & Questions', 'analyst-profile':'Analyst Profile', settings:'My Profile' };
-    document.getElementById('bc-cur').textContent = labels[page] || page;
+    const bcCur = document.getElementById('bc-cur');
+    if (bcCur) bcCur.textContent = 'Admin Console';
     if (page === 'overview')    Pages.loadOverview();
     if (page === 'users')       Pages.loadUsers();
     if (page === 'progress')    Pages.loadProgress();
@@ -3519,8 +3519,8 @@ window.addEventListener('popstate', (e) => {
     const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
-    const labels = { overview:'Overview', users:'Manage Users', progress:'Progress Matrix', performance:'Performance', leaderboard:'Leaderboard', labs:'Labs & Questions', 'analyst-profile':'Analyst Profile', settings:'My Profile' };
-    document.getElementById('bc-cur').textContent = labels[page] || page;
+    const bcCur = document.getElementById('bc-cur');
+    if (bcCur) bcCur.textContent = 'Admin Console';
     // Load data for the page
     if (page === 'overview')    Pages.loadOverview();
     if (page === 'users')       Pages.loadUsers();

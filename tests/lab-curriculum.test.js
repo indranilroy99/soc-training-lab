@@ -335,15 +335,21 @@ test('analyst lab search preserves input and searches session metadata', () => {
   assert.match(html, /if \(!keepSearch\)\s*\{[\s\S]*searchEl\.value = ''/, 'expected search clear only on category switches');
 });
 
-test('analyst dashboard uses live operational panels instead of static training copy', () => {
+test('analyst dashboard uses live learning panels instead of static or SOC-first copy', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
-  assert.match(html, /id="ds-alerts"/, 'expected live alert queue stat');
-  assert.match(html, /id="dash-alerts"/, 'expected dashboard alert queue panel');
+  assert.match(html, /id="ds-alerts-triaged"/, 'expected live triage training stat');
+  assert.match(html, /id="dash-recommended"/, 'expected live recommended-labs panel');
   assert.match(html, /id="dash-skill-coverage"/, 'expected live skill coverage panel');
   assert.match(html, /loadDashboardAlerts\(\)/, 'expected dashboard alert API loader');
   assert.match(html, /renderDashboardAlerts\(\)/, 'expected dashboard alert renderer');
+  assert.match(html, /\/api\/me\/closures/, 'dashboard triage stat should use authenticated closure records');
+  assert.match(html, /dashboardClosures/, 'dashboard should track analyst-specific triage completions');
+  assert.match(html, /renderDashboardRecommendations\s*\(/, 'expected recommendation renderer');
+  assert.doesNotMatch(html, /Priority Alert Queue/, 'home dashboard should not be a SOC queue');
+  assert.doesNotMatch(html, /id="dash-alerts"/, 'home dashboard should not render the alert queue panel');
   assert.doesNotMatch(html, /How Training Works/, 'dashboard should not render static instructional copy');
   assert.doesNotMatch(html, /125 labs/, 'dashboard should not contain stale hardcoded lab counts');
+  assert.match(html, /id="bc-cur">Learning Console<\/span>/, 'topbar should use stable app context instead of duplicating page titles');
 });
 
 test('frontend shell enforces the DIAAS brand palette and collapsible navigation', () => {
@@ -353,8 +359,14 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
     path.join(__dirname, '..', 'public', 'login.html'),
     path.join(__dirname, '..', 'public', 'css', 'components.css')
   ];
-  const allowedHex = new Set(['#996002', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080']);
-  const allowedRgb = new Set(['153,96,2', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128']);
+  const allowedHex = new Set([
+    '#996002', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080',
+    '#38BDF8', '#14B8A6', '#22C55E', '#FBBF24', '#F43F5E', '#A855F7', '#475569'
+  ]);
+  const allowedRgb = new Set([
+    '153,96,2', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128',
+    '56,189,248', '20,184,166', '34,197,94', '251,191,36', '244,63,94', '168,85,247', '71,85,105'
+  ]);
 
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
@@ -379,6 +391,8 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /class="login-brand-mark"/, 'login should use the DIAAS mark');
   assert.match(analystHtml, /id="sidebar-toggle"/, 'analyst shell should expose sidebar toggle');
   assert.match(analystHtml, /diaas_sidebar_collapsed/, 'analyst sidebar collapsed state should persist');
+  assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
+  assert.match(analystHtml, /achievementBadgeSvg/, 'achievement page should render collectible SVG badge art');
   assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
   assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');
   assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'SOC alert rows should remain readable on dark backgrounds');

@@ -18,6 +18,13 @@
   --brand-black:  #000000;
   --brand-light:  #F2F2F2;
   --brand-dark:   #808080;
+  --badge-sky:    #38BDF8;
+  --badge-teal:   #14B8A6;
+  --badge-green:  #22C55E;
+  --badge-gold:   #FBBF24;
+  --badge-rose:   #F43F5E;
+  --badge-violet: #A855F7;
+  --badge-slate:  #475569;
   --bg:         var(--brand-black);
   --sidebar:    var(--brand-black);
   --card:       rgba(255,255,255,0.045);
@@ -46,8 +53,8 @@
   --font:       'Space Grotesk', system-ui, sans-serif;
   --mono:       'JetBrains Mono', 'Fira Code', monospace;
   --radius:     4px;
-  --sidebar-w:  238px;
-  --sidebar-collapsed-w: 72px;
+  --sidebar-w:  268px;
+  --sidebar-collapsed-w: 68px;
   --topbar-h:   52px;
 }
 html, body { height: 100%; font-family: var(--font); font-size: 13px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
@@ -61,26 +68,29 @@ input, textarea, select { font-family: var(--font); }
 /* ── SIDEBAR ── */
 #sidebar {
   width: var(--sidebar-w); min-width: var(--sidebar-w);
-  background: var(--sidebar); border-right: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(242,242,242,0.055), rgba(0,0,0,0) 210px),
+    var(--sidebar);
+  border-right: 1px solid var(--border);
   display: flex; flex-direction: column; position: relative; z-index: 100;
   transition: width 0.18s ease, min-width 0.18s ease;
 }
 .sidebar-logo {
-  height: 72px;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 14px;
+  height: 76px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px 0 18px;
   border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
-.brand-lockup { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  width: 39px; height: 39px; border-radius: 8px; flex-shrink: 0;
   background: var(--brand-navy); border: 1px solid rgba(242,242,242,0.24);
   display: grid; place-items: center; position: relative; overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32), 0 10px 24px rgba(0,0,0,0.34);
 }
 .brand-mark::before {
-  content: ''; position: absolute; width: 54px; height: 10px;
-  background: var(--brand-orange); transform: rotate(-36deg); right: -19px; bottom: 5px;
+  content: ''; position: absolute; width: 64px; height: 13px;
+  background: var(--brand-orange); transform: rotate(-38deg); right: -21px; bottom: 6px;
 }
 .brand-mark span {
   position: relative; z-index: 1; font-family: var(--mono); font-size: 15px;
@@ -100,13 +110,17 @@ input, textarea, select { font-family: var(--font); }
 .sidebar-nav { padding: 12px 8px; flex: 1; }
 .nav-section-label { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--dim); padding: 0 8px 8px; margin-bottom: 2px; }
 .nav-item {
-  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px;
+  display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 9px 12px; border-radius: 8px;
   cursor: pointer; color: var(--dim); font-size: 13px; font-weight: 600;
   transition: background 0.12s, color 0.12s, border-color 0.12s;
   margin-bottom: 3px; user-select: none; border: 1px solid transparent; background: none;
 }
-.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); border-color: rgba(128,128,128,0.18); }
-.nav-item.active { background: var(--blue-dim); color: var(--text); border-color: rgba(37,68,130,0.55); }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.045); border-color: rgba(128,128,128,0.18); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(37,68,130,0.30), rgba(37,68,130,0.14));
+  color: var(--text); border-color: rgba(37,68,130,0.62);
+  box-shadow: inset 3px 0 0 var(--brand-orange);
+}
 .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
 .nav-item.active svg { opacity: 1; color: var(--brand-white); }
 .nav-label { font-size: 13px; font-weight: 500; }
@@ -119,8 +133,8 @@ input, textarea, select { font-family: var(--font); }
 .analyst-score { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--brand-orange); }
 
 #app.sidebar-collapsed { --sidebar-w: var(--sidebar-collapsed-w); }
-#app.sidebar-collapsed .sidebar-logo { padding: 0 10px; }
-#app.sidebar-collapsed .brand-lockup { justify-content: center; }
+#app.sidebar-collapsed .sidebar-logo { justify-content: center; padding: 0; height: 70px; }
+#app.sidebar-collapsed .brand-lockup { display: none; }
 #app.sidebar-collapsed .brand-copy,
 #app.sidebar-collapsed .nav-section-label,
 #app.sidebar-collapsed .nav-label,
@@ -130,23 +144,26 @@ input, textarea, select { font-family: var(--font); }
 #app.sidebar-collapsed #streak-widget,
 #app.sidebar-collapsed #sidebar-xp-wrap,
 #app.sidebar-collapsed .sidebar-footer .btn span { display: none !important; }
-#app.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
+#app.sidebar-collapsed .sidebar-nav { padding: 10px 8px; }
+#app.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; border-radius: 999px; box-shadow: none; }
 #app.sidebar-collapsed .sidebar-footer { padding: 10px; }
 #app.sidebar-collapsed .analyst-chip { justify-content: center; padding: 8px 0; }
 #app.sidebar-collapsed .sidebar-footer .btn { width: 100%; justify-content: center; padding: 7px 0; }
+#app.sidebar-collapsed #sidebar-toggle { width: 38px; height: 38px; border-radius: 999px; background: rgba(255,255,255,0.065); }
 
 /* ── MAIN ── */
 #main { flex: 1; height: 100%; position: relative; overflow: hidden; }
 
 /* ── TOPBAR ── */
-#topbar { height: var(--topbar-h); background: rgba(0,0,0,0.92); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; }
+#topbar { height: var(--topbar-h); background: rgba(0,0,0,0.78); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; backdrop-filter: blur(12px); }
 .sidebar-toggle {
   width: 32px; height: 32px; display: inline-grid; place-items: center;
-  border: 1px solid var(--border); border-radius: 7px;
+  border: 1px solid var(--border); border-radius: 8px;
   background: rgba(255,255,255,0.035); color: var(--muted);
-  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  transition: color 0.12s, border-color 0.12s, background 0.12s, transform 0.12s;
 }
 .sidebar-toggle:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.07); }
+#app:not(.sidebar-collapsed) .sidebar-toggle svg { transform: scaleX(-1); }
 .topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -154,8 +171,21 @@ input, textarea, select { font-family: var(--font); }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
-#content { position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0; overflow-y: scroll; overflow-x: hidden; }
-.page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
+#content {
+  position: absolute; top: var(--topbar-h); left: 0; right: 0; bottom: 0;
+  overflow-y: scroll; overflow-x: hidden; isolation: isolate;
+  background:
+    linear-gradient(145deg, rgba(37,68,130,0.18) 0%, rgba(0,0,0,0) 42%),
+    linear-gradient(25deg, rgba(153,96,2,0.10) 0%, rgba(0,0,0,0) 34%),
+    repeating-linear-gradient(90deg, rgba(242,242,242,0.018) 0 1px, rgba(0,0,0,0) 1px 76px),
+    var(--brand-black);
+}
+#content::before {
+  content: ''; position: fixed; inset: var(--topbar-h) 0 0 var(--sidebar-w);
+  pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(242,242,242,0.045), rgba(0,0,0,0) 170px);
+}
+.page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; position: relative; z-index: 1; }
 .page.active { display: block; }
 #page-dashboard { padding: 0; }
 #page-dashboard.active {
@@ -164,10 +194,7 @@ input, textarea, select { font-family: var(--font); }
   height: calc(100vh - var(--topbar-h) - 1px);
   min-height: 0;
   box-sizing: border-box; overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(37,68,130,0.16), rgba(0,0,0,0) 230px),
-    radial-gradient(circle at 72% -10%, rgba(153,96,2,0.16), rgba(0,0,0,0) 260px),
-    var(--brand-black);
+  background: transparent;
 }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -176,8 +203,10 @@ input, textarea, select { font-family: var(--font); }
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; flex-shrink: 0;
   padding: 16px 18px; border: 1px solid var(--border);
-  background: linear-gradient(90deg, rgba(255,255,255,0.065), rgba(37,68,130,0.12));
-  border-radius: 10px; position: relative; overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.070), rgba(37,68,130,0.14)),
+    rgba(0,0,0,0.42);
+  border-radius: 8px; position: relative; overflow: hidden;
 }
 .dashboard-top::before {
   content: ''; position: absolute; inset: 0 auto 0 0; width: 4px;
@@ -185,7 +214,7 @@ input, textarea, select { font-family: var(--font); }
 }
 .analyst-status-line {
   display: flex; align-items: center; gap: 7px; margin-bottom: 4px;
-  font-size: 11px; font-weight: 800; color: var(--brand-orange);
+  font-size: 11px; font-weight: 800; color: var(--muted);
   text-transform: uppercase; letter-spacing: 1.4px;
 }
 .analyst-status-line::before {
@@ -201,7 +230,7 @@ input, textarea, select { font-family: var(--font); }
 }
 .dashboard-stat {
   min-width: 0; background: rgba(255,255,255,0.052); border: 1px solid var(--border);
-  border-radius: 10px; padding: 14px 15px; position: relative; overflow: hidden;
+  border-radius: 8px; padding: 14px 15px; position: relative; overflow: hidden;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
 }
 .dashboard-stat::before {
@@ -212,7 +241,7 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-stat[data-tone="progress"]::before { background: var(--brand-navy); }
 .dashboard-stat[data-tone="rank"]::before,
 .dashboard-stat[data-tone="alert"]::before,
-.dashboard-stat[data-tone="evidence"]::before { background: var(--brand-orange); }
+.dashboard-stat[data-tone="accuracy"]::before { background: var(--brand-orange); }
 .dashboard-stat-label {
   font-size: 9.5px; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.9px; color: var(--dim); margin-bottom: 8px;
@@ -225,15 +254,15 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-stat[data-tone="progress"] .dashboard-stat-value { color: var(--blue); }
 .dashboard-stat[data-tone="rank"] .dashboard-stat-value,
 .dashboard-stat[data-tone="alert"] .dashboard-stat-value,
-.dashboard-stat[data-tone="evidence"] .dashboard-stat-value { color: var(--brand-orange); }
+.dashboard-stat[data-tone="accuracy"] .dashboard-stat-value { color: var(--brand-orange); }
 .dashboard-stat-sub { font-size: 10px; color: var(--dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-grid {
-  display: grid; grid-template-columns: minmax(330px, 1fr) minmax(430px, 1.16fr) minmax(292px, 340px);
+  display: grid; grid-template-columns: minmax(360px, 1fr) minmax(390px, 1fr) minmax(292px, 340px);
   gap: 12px; flex: 1 1 0; min-height: 300px;
 }
 .dash-panel {
   min-width: 0; background: rgba(255,255,255,0.045); border: 1px solid var(--border);
-  border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+  border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .dash-panel-header {
@@ -249,16 +278,19 @@ input, textarea, select { font-family: var(--font); }
 .dash-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
 .dash-work-card,
 .dash-alert-row,
+.dash-learning-row,
 .dash-lab-row {
   background: rgba(0,0,0,0.54); border: 1px solid var(--border);
-  border-radius: 9px; padding: 11px 13px; cursor: pointer;
+  border-radius: 8px; padding: 11px 13px; cursor: pointer;
   transition: border-color 0.12s, background 0.12s, transform 0.12s;
 }
 .dash-work-card:hover,
 .dash-alert-row:hover,
+.dash-learning-row:hover,
 .dash-lab-row:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.16); transform: translateY(-1px); }
 .dash-work-card + .dash-work-card,
-.dash-alert-row + .dash-alert-row { margin-top: 9px; }
+.dash-alert-row + .dash-alert-row,
+.dash-learning-row + .dash-learning-row { margin-top: 9px; }
 .dash-row-title {
   min-width: 0; font-size: 13px; font-weight: 700; color: var(--text);
   line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -271,8 +303,16 @@ input, textarea, select { font-family: var(--font); }
 .dash-resume-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(37,68,130,0.42);
-  background: rgba(37,68,130,0.16); border-radius: 9px;
+  background: rgba(37,68,130,0.16); border-radius: 8px;
 }
+.dash-learning-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dash-learning-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; min-width: 0; flex-wrap: wrap; }
+.dash-learning-tag {
+  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 3px;
+  border: 1px solid rgba(37,68,130,0.24); background: rgba(37,68,130,0.11);
+  color: var(--blue); font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+}
+.dash-learning-action { font-size: 10px; font-weight: 800; color: var(--brand-orange); text-transform: uppercase; letter-spacing: 0.55px; white-space: nowrap; }
 .dash-lab-row {
   display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; align-items: center;
   gap: 10px; padding: 8px 0; border: none; border-bottom: 1px solid var(--border);
@@ -300,7 +340,7 @@ input, textarea, select { font-family: var(--font); }
 .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .quick-tile {
   min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
-  background: rgba(255,255,255,0.045); border: 1px solid var(--border); border-radius: 9px;
+  background: rgba(255,255,255,0.045); border: 1px solid var(--border); border-radius: 8px;
   padding: 8px 10px; color: var(--text); transition: border-color 0.12s, background 0.12s;
 }
 .quick-tile:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.14); }
@@ -830,7 +870,13 @@ input, textarea, select { font-family: var(--font); }
 @media (max-width: 420px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
 
 .ach-card {
-  background: var(--card);
+  --badge-primary: var(--badge-sky);
+  --badge-secondary: var(--badge-teal);
+  --badge-soft: rgba(56,189,248,0.10);
+  --badge-glow: rgba(56,189,248,0.24);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.040), rgba(0,0,0,0)),
+    var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 10px 10px;
@@ -847,13 +893,15 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-card:not(.earned) { opacity: 0.55; }
 .ach-card.earned {
-  border-color: rgba(37,68,130,.35);
-  background: linear-gradient(160deg, rgba(37,68,130,.06) 0%, var(--card) 60%);
+  border-color: var(--badge-primary);
+  background:
+    linear-gradient(160deg, var(--badge-soft) 0%, rgba(255,255,255,0.040) 58%, rgba(0,0,0,0.18) 100%),
+    var(--card);
 }
 .ach-card.earned:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0,0,0,.35);
-  border-color: rgba(37,68,130,.5);
+  box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 26px var(--badge-glow);
+  border-color: var(--badge-secondary);
 }
 .ach-card:not(.earned):hover { opacity: 0.7; transform: translateY(-1px); }
 
@@ -868,6 +916,16 @@ input, textarea, select { font-family: var(--font); }
   will-change: transform;
   animation: shine-sweep 4s ease-in-out infinite;
   pointer-events: none;
+}
+.ach-card.earned::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.050) 0 1px, rgba(0,0,0,0) 1px 18px),
+    linear-gradient(45deg, rgba(255,255,255,0.030) 0 1px, rgba(0,0,0,0) 1px 22px);
+  opacity: 0.55;
 }
 @keyframes shine-sweep {
   0%, 100% { transform: skewX(-20deg) translateX(-300%); }
@@ -890,6 +948,32 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-card.earned:hover .ach-badge-wrap { transform: scale(1.1) rotate(-4deg); }
 .ach-card:not(.earned) .ach-badge-wrap { filter: grayscale(1) opacity(.4); }
+.ach-badge-art {
+  width: 58px;
+  height: 64px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+  position: relative;
+  z-index: 1;
+}
+.ach-card:not(.earned) .ach-badge-art { filter: grayscale(1) opacity(0.32); }
+.ach-earned-ribbon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  display: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--badge-primary);
+  color: var(--brand-black);
+  border: 1px solid rgba(255,255,255,0.48);
+  font-size: 11px;
+  font-weight: 900;
+}
+.ach-card.earned .ach-earned-ribbon { display: grid; }
 
 /* Category-specific badge colours */
 .ach-cat-general  { background: rgba(37,68,130,.12);  border-color: rgba(37,68,130,.3);  }
@@ -928,29 +1012,20 @@ input, textarea, select { font-family: var(--font); }
   -webkit-box-orient: vertical;
 }
 .ach-card:not(.earned) .ach-title { color: var(--muted); }
-.ach-desc { display: none; } /* hidden — tooltip on hover instead */
 .ach-pts {
-  font-size: 9px;
+  position: relative;
+  z-index: 1;
   font-family: var(--mono);
-  font-weight: 700;
-  color: var(--green);
-  background: rgba(37,68,130,.1);
-  border: 1px solid rgba(37,68,130,.2);
-  padding: 1px 6px;
-  border-radius: 3px;
-  white-space: nowrap;
-}
-.ach-earned-at { display: none; } /* hidden to save space */
-
-/* Earned ribbon corner */
-.ach-card.earned .ach-earned-ribbon { display: block; }
-.ach-earned-ribbon {
-  display: none;
-  position: absolute;
-  top: 6px; right: 7px;
   font-size: 10px;
-  opacity: 0.9;
+  font-weight: 800;
+  color: var(--badge-secondary);
+  background: rgba(0,0,0,0.44);
+  border: 1px solid var(--badge-primary);
+  border-radius: 4px;
+  padding: 2px 7px;
 }
+.ach-desc { display: none; } /* hidden — tooltip on hover instead */
+.ach-earned-at { display: none; } /* hidden to save space */
 /* streak banner */
 .streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(153,96,2,.12),rgba(153,96,2,.08)); border:1px solid rgba(153,96,2,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
 .streak-fire { font-size:28px; }
@@ -1174,9 +1249,16 @@ input, textarea, select { font-family: var(--font); }
         <div class="brand-mark" aria-hidden="true"><span>D</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.8</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.9</span>
         </div>
       </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M9 4v16"></path>
+          <path d="M14 9l3 3-3 3"></path>
+        </svg>
+      </button>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Navigation</div>
@@ -1249,15 +1331,8 @@ input, textarea, select { font-family: var(--font); }
   <!-- MAIN -->
   <div id="main">
     <header id="topbar">
-      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" onclick="App.toggleSidebar()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <path d="M9 4v16"></path>
-          <path d="M14 9l3 3-3 3"></path>
-        </svg>
-      </button>
       <div class="topbar-breadcrumb">
-        <span class="bc-cur" id="bc-cur">Dashboard</span>
+        <span class="bc-cur" id="bc-cur">Learning Console</span>
       </div>
       <div class="topbar-right">
         <div class="topbar-score-pill">
@@ -1277,7 +1352,7 @@ input, textarea, select { font-family: var(--font); }
 
         <div class="dashboard-top">
           <div>
-            <div class="analyst-status-line">SOC Analyst&nbsp;&nbsp;·&nbsp;&nbsp;Online</div>
+            <div class="analyst-status-line">Training Console&nbsp;&nbsp;·&nbsp;&nbsp;Online</div>
             <h1 class="dashboard-title" id="welcome-title">Welcome back</h1>
             <div class="dashboard-context" id="dash-last-active">Loading analyst telemetry...</div>
           </div>
@@ -1289,12 +1364,12 @@ input, textarea, select { font-family: var(--font); }
 
         <div class="dashboard-stats">
           <div class="dashboard-stat" data-tone="score">
-            <div class="dashboard-stat-label">Total Score</div>
+            <div class="dashboard-stat-label">Score</div>
             <div class="dashboard-stat-value" id="ds-score">–</div>
             <div class="dashboard-stat-sub">points earned</div>
           </div>
           <div class="dashboard-stat" data-tone="progress">
-            <div class="dashboard-stat-label">Labs Done</div>
+            <div class="dashboard-stat-label">Labs Completed</div>
             <div class="dashboard-stat-value" id="ds-done">–</div>
             <div class="dashboard-stat-sub" id="ds-done-sub">of – labs</div>
           </div>
@@ -1304,14 +1379,14 @@ input, textarea, select { font-family: var(--font); }
             <div class="dashboard-stat-sub" id="ds-progress-sub">active labs</div>
           </div>
           <div class="dashboard-stat" data-tone="alert">
-            <div class="dashboard-stat-label">Alert Queue</div>
-            <div class="dashboard-stat-value" id="ds-alerts">–</div>
-            <div class="dashboard-stat-sub" id="ds-alerts-sub">loading alerts</div>
+            <div class="dashboard-stat-label">Alerts Triaged</div>
+            <div class="dashboard-stat-value" id="ds-alerts-triaged">–</div>
+            <div class="dashboard-stat-sub" id="ds-alerts-triaged-sub">loading triage</div>
           </div>
-          <div class="dashboard-stat" data-tone="evidence">
-            <div class="dashboard-stat-label">Evidence Files</div>
-            <div class="dashboard-stat-value" id="ds-evidence">–</div>
-            <div class="dashboard-stat-sub">artefacts indexed</div>
+          <div class="dashboard-stat" data-tone="accuracy">
+            <div class="dashboard-stat-label">Accuracy</div>
+            <div class="dashboard-stat-value" id="ds-accuracy">–</div>
+            <div class="dashboard-stat-sub">answered correctly</div>
           </div>
           <div class="dashboard-stat" data-tone="rank">
             <div class="dashboard-stat-label">Your Rank</div>
@@ -1324,7 +1399,7 @@ input, textarea, select { font-family: var(--font); }
 
           <div class="dash-panel">
             <div class="dash-panel-header">
-              <span class="dash-panel-title">Active Work Queue</span>
+              <span class="dash-panel-title">Current Training</span>
               <button class="btn btn-outline btn-sm" onclick="App.navigate('labs')">All Labs</button>
             </div>
             <div class="dash-panel-body" id="dash-inprogress"><div class="dash-empty"><div class="spinner"></div></div></div>
@@ -1332,10 +1407,10 @@ input, textarea, select { font-family: var(--font); }
 
           <div class="dash-panel">
             <div class="dash-panel-header">
-              <span class="dash-panel-title">Priority Alert Queue</span>
-              <span class="dash-panel-meta" id="dash-alert-count">Loading...</span>
+              <span class="dash-panel-title">Recommended Next Labs</span>
+              <span class="dash-panel-meta" id="dash-recommended-count">Loading...</span>
             </div>
-            <div class="dash-panel-body" id="dash-alerts"><div class="dash-empty"><div class="spinner"></div></div></div>
+            <div class="dash-panel-body" id="dash-recommended"><div class="dash-empty"><div class="spinner"></div></div></div>
           </div>
 
           <div class="dash-panel" style="padding:10px 12px">
@@ -1370,7 +1445,7 @@ input, textarea, select { font-family: var(--font); }
           <div class="quick-grid">
             <button class="quick-tile" onclick="App.navigate('soc')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-              <div><div class="quick-title">SOC</div><div class="quick-sub" id="quick-soc-count">Alerts</div></div>
+              <div><div class="quick-title">Triage</div><div class="quick-sub" id="quick-soc-count">Alerts</div></div>
             </button>
             <button class="quick-tile" onclick="App.navigate('achievements')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
@@ -1654,11 +1729,11 @@ input, textarea, select { font-family: var(--font); }
       <!-- ACHIEVEMENTS PAGE -->
       <div class="page" id="page-achievements">
         <div class="page-hdr">
-          <h1 class="page-title">🏅 Badge Collection</h1>
-          <p class="page-sub">Earn badges by completing labs, closing alerts, building streaks, and mastering skills. Keep going — every badge unlocked proves your skill.</p>
+          <h1 class="page-title">Badge Collection</h1>
+          <p class="page-sub">Collect mastery badges across labs, triage, score milestones, streaks, and specialist tracks.</p>
         </div>
         <div id="streak-banner-ach" class="streak-banner" style="display:none">
-          <div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px">🔥</div>
+          <div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px">◆</div>
           <div>
             <div style="display:flex;align-items:baseline;gap:8px">
               <span class="streak-num" id="ach-streak-num">0</span>
@@ -1667,7 +1742,7 @@ input, textarea, select { font-family: var(--font); }
             <div class="streak-best" id="ach-streak-best">Longest streak: 0 days</div>
           </div>
           <div style="margin-left:auto;text-align:right">
-            <div style="font-size:11px;color:var(--dim)">Keep it up — log in daily</div>
+            <div style="font-size:11px;color:var(--dim)">Current streak</div>
           </div>
         </div>
         <div class="ach-stats-row">
@@ -1935,6 +2010,7 @@ const App = {
   meData: null,
   labsData: [],
   dashboardAlerts: [],
+  dashboardClosures: [],
   dashboardAlertCounts: {},
   dashboardAlertTotal: 0,
   dashboardAlertsLoaded: false,
@@ -2043,6 +2119,8 @@ const App = {
         if (ds) {
           document.getElementById('ds-score').textContent = d.score ?? 0;
           document.getElementById('ds-rank').textContent  = d.rank > 0 ? '#' + d.rank : '–';
+          const dashAccuracy = document.getElementById('ds-accuracy');
+          if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(d.accuracy)) ? d.accuracy + '%' : '–';
         }
       } catch {}
     }, 30000);
@@ -2071,6 +2149,8 @@ const App = {
       document.getElementById('ds-score').textContent       = me.score ?? 0;
       document.getElementById('ds-done').textContent        = me.labs_done ?? 0;
       document.getElementById('ds-progress').textContent    = me.labs_in_progress ?? 0;
+      const dashAccuracy = document.getElementById('ds-accuracy');
+      if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(me.accuracy)) ? me.accuracy + '%' : '–';
       document.getElementById('ds-rank').textContent        = me.rank > 0 ? '#' + me.rank : '–';
       document.getElementById('prof-score').textContent     = me.score;
       document.getElementById('prof-rank').textContent      = me.rank > 0 ? '#' + me.rank : '–';
@@ -2263,27 +2343,24 @@ const App = {
   },
 
   async loadDashboardAlerts() {
-    const alertEl = document.getElementById('dash-alerts');
     App.dashboardAlertsLoaded = false;
-    if (alertEl && App.dashboardAlerts.length === 0) {
-      alertEl.innerHTML = '<div class="dash-empty"><div class="spinner"></div></div>';
-    }
     try {
-      const data = await API.get('/api/alerts?limit=80');
+      const [data, closureData] = await Promise.all([
+        API.get('/api/alerts?limit=80'),
+        API.get('/api/me/closures').catch(() => ({ records: [] }))
+      ]);
       App.dashboardAlerts = Array.isArray(data.alerts) ? data.alerts : [];
+      App.dashboardClosures = Array.isArray(closureData?.records) ? closureData.records : [];
       App.dashboardAlertCounts = data.counts || {};
       App.dashboardAlertTotal = data.total || App.dashboardAlerts.length;
       App.dashboardAlertsLoaded = true;
       Pages.renderDashboardAlerts();
     } catch(e) {
       App.dashboardAlertsLoaded = true;
-      const dsAlerts = document.getElementById('ds-alerts');
-      const dsAlertsSub = document.getElementById('ds-alerts-sub');
-      const dashAlertCount = document.getElementById('dash-alert-count');
+      const dsAlerts = document.getElementById('ds-alerts-triaged');
+      const dsAlertsSub = document.getElementById('ds-alerts-triaged-sub');
       if (dsAlerts) dsAlerts.textContent = '!';
-      if (dsAlertsSub) dsAlertsSub.textContent = 'alert feed unavailable';
-      if (dashAlertCount) dashAlertCount.textContent = 'Feed unavailable';
-      if (alertEl) alertEl.innerHTML = '<div class="dash-empty" style="color:var(--red)">Failed to load alerts</div>';
+      if (dsAlertsSub) dsAlertsSub.textContent = 'triage feed unavailable';
     }
   },
 
@@ -2334,8 +2411,8 @@ const App = {
       else { contentEl.style.overflow = ''; contentEl.scrollTop = 0; }
     }
 
-    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', artefacts:'Artefacts', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
-    document.getElementById('bc-cur').textContent = labels[page] || page;
+    const bcCur = document.getElementById('bc-cur');
+    if (bcCur) bcCur.textContent = 'Learning Console';
 
     if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); App.loadDashboardAlerts(); }
     if (page === 'soc')          SocDash.load();
@@ -2366,7 +2443,8 @@ const App = {
     document.getElementById('content').style.display = 'none';
     document.getElementById('lab-view').classList.add('active');
     document.querySelector('.nav-item[data-page="labs"]').classList.add('active');
-    document.getElementById('bc-cur').textContent = 'Lab';
+    const bcCur = document.getElementById('bc-cur');
+    if (bcCur) bcCur.textContent = 'Learning Console';
     document.getElementById('questions-panel').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading questions...</div>';
     // Always remove stale capstone panel from previous lab navigation
     const stalePanel = document.getElementById('capstone-submit-panel');
@@ -2494,7 +2572,50 @@ const Pages = {
     }
 
     Pages.renderDashboardAlerts();
+    Pages.renderDashboardRecommendations(labs);
     Pages.renderDashboardCoverage(labs);
+  },
+
+  renderDashboardRecommendations(labs = App.labsData || []) {
+    const recEl = document.getElementById('dash-recommended');
+    const countEl = document.getElementById('dash-recommended-count');
+    if (!recEl) return;
+    if (!labs.length) {
+      recEl.innerHTML = '<div class="dash-empty">Loading recommendations...</div>';
+      if (countEl) countEl.textContent = 'Loading...';
+      return;
+    }
+    const ready = labs
+      .filter(l => l.status !== 'completed' && !l.locked)
+      .sort((a, b) => {
+        if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
+        if (b.status === 'in_progress' && a.status !== 'in_progress') return 1;
+        return String(a.lab_id || a.session_tag || '').localeCompare(String(b.lab_id || b.session_tag || ''));
+      });
+    if (countEl) countEl.textContent = ready.length === 1 ? '1 lab ready' : `${ready.length} labs ready`;
+    if (!ready.length) {
+      recEl.innerHTML = '<div class="dash-empty">All available labs completed</div>';
+      return;
+    }
+    recEl.innerHTML = ready.slice(0, 6).map(l => {
+      const totalQ = Number(l.questions_total || 0);
+      const doneQ = Number(l.questions_done || 0);
+      const pct = totalQ > 0 ? Math.round(doneQ / totalQ * 100) : 0;
+      const slugArg = escapeHtml(JSON.stringify(String(l.slug || '')));
+      const tag = l.lab_id || l.session_tag || l.difficulty || 'Lab';
+      return `<div class="dash-learning-row" onclick='App.openLab(${slugArg})'>
+        <div style="min-width:0">
+          <div class="dash-row-title">${escapeHtml(l.title || 'Untitled lab')}</div>
+          <div class="dash-learning-meta">
+            <span class="dash-learning-tag">${escapeHtml(tag)}</span>
+            <span class="dash-row-sub" style="margin-top:0">${escapeHtml(l.category || 'Uncategorised')}</span>
+            ${totalQ ? `<span class="dash-row-sub" style="margin-top:0">${doneQ}/${totalQ} questions</span>` : ''}
+          </div>
+          <div class="dash-progress-track" style="margin-top:8px"><div class="dash-progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <span class="dash-learning-action">${l.status === 'in_progress' ? 'Resume' : 'Start'}</span>
+      </div>`;
+    }).join('');
   },
 
   renderDashboardCoverage(labs = App.labsData || []) {
@@ -2529,51 +2650,22 @@ const Pages = {
 
   renderDashboardAlerts() {
     const alerts = Array.isArray(App.dashboardAlerts) ? App.dashboardAlerts : [];
+    const closures = Array.isArray(App.dashboardClosures) ? App.dashboardClosures : [];
     const active = alerts.filter(a => !['closed','false_positive'].includes(a.status || 'open'));
-    const criticalHigh = alerts.filter(a => ['critical','high'].includes(a.severity)).length;
-    const alertEl = document.getElementById('dash-alerts');
-    const countEl = document.getElementById('dash-alert-count');
-    const statEl = document.getElementById('ds-alerts');
-    const statSub = document.getElementById('ds-alerts-sub');
+    const statEl = document.getElementById('ds-alerts-triaged');
+    const statSub = document.getElementById('ds-alerts-triaged-sub');
     const quickSoc = document.getElementById('quick-soc-count');
 
     if (!App.dashboardAlertsLoaded && !alerts.length) {
       if (statEl) statEl.textContent = '–';
-      if (statSub) statSub.textContent = 'loading alerts';
+      if (statSub) statSub.textContent = 'loading triage';
       if (quickSoc) quickSoc.textContent = 'Alerts';
-      if (countEl) countEl.textContent = 'Loading...';
-      if (alertEl) alertEl.innerHTML = '<div class="dash-empty"><div class="spinner"></div></div>';
       return;
     }
 
-    if (statEl) statEl.textContent = active.length;
-    if (statSub) statSub.textContent = criticalHigh === 1 ? '1 high priority' : `${criticalHigh} high priority`;
-    if (quickSoc) quickSoc.textContent = active.length === 1 ? '1 active' : `${active.length} active`;
-    if (countEl) countEl.textContent = `${active.length} active / ${App.dashboardAlertTotal || alerts.length} total`;
-    if (!alertEl) return;
-
-    if (!alerts.length) {
-      alertEl.innerHTML = '<div class="dash-empty">No alerts available</div>';
-      return;
-    }
-    const rows = active.length ? active.slice(0, 7) : alerts.slice(0, 7);
-    alertEl.innerHTML = rows.map(a => {
-      const status = a.status || 'open';
-      const ts = a.timestamp ? a.timestamp.replace('T', ' ').replace(/\.\d+Z?$/, '') : '';
-      const severity = String(a.severity || 'info').toLowerCase().replace(/[^a-z]/g, '') || 'info';
-      return `<div class="dash-alert-row" onclick='SocDash.openDetail(${escapeHtml(JSON.stringify(String(a.id || '')))})'>
-        <div class="dash-alert-head">
-          <span class="sev-badge sev-${escapeHtml(severity)}">${escapeHtml(severity.toUpperCase())}</span>
-          <span class="status-pill ${Pages._statusClass(status)}">${escapeHtml(Pages._statusLabel(status))}</span>
-        </div>
-        <div class="dash-row-title" style="margin-top:7px">${escapeHtml(a.title || a.id || 'Untitled alert')}</div>
-        <div class="dash-alert-meta">
-          <span class="td-mono">${escapeHtml(a.id || '')}</span>
-          <span>${escapeHtml(a.host || a.username || a.src_ip || 'No entity')}</span>
-          ${ts ? `<span>${escapeHtml(ts)}</span>` : ''}
-        </div>
-      </div>`;
-    }).join('');
+    if (statEl) statEl.textContent = closures.length;
+    if (statSub) statSub.textContent = active.length === 1 ? '1 alert ready for practice' : `${active.length} alerts ready for practice`;
+    if (quickSoc) quickSoc.textContent = closures.length === 1 ? '1 triaged' : `${closures.length} triaged`;
   },
 
   _statusLabel(status) {
@@ -3970,13 +4062,13 @@ const Pages = {
       });
 
       const catMeta = {
-        general:    { label: 'First Steps',       color: '#254482' },
-        labs:       { label: 'Lab Mastery',        color: '#254482' },
-        score:      { label: 'Score Milestones',   color: '#254482' },
-        skill:      { label: 'Skill & Precision',  color: '#254482' },
-        soc:        { label: 'SOC Workflow',        color: '#996002' },
-        specialist: { label: 'Specialist',         color: '#254482' },
-        streak:     { label: 'Consistency',        color: '#254482' },
+        general:    { label: 'First Steps',       color: '#38BDF8' },
+        labs:       { label: 'Lab Mastery',        color: '#22C55E' },
+        score:      { label: 'Score Milestones',   color: '#FBBF24' },
+        skill:      { label: 'Skill & Precision',  color: '#A855F7' },
+        soc:        { label: 'SOC Workflow',        color: '#F43F5E' },
+        specialist: { label: 'Specialist',         color: '#14B8A6' },
+        streak:     { label: 'Consistency',        color: '#FBBF24' },
       };
 
       // World-class SVG badge art — unique hexagonal design per achievement
@@ -4034,6 +4126,51 @@ const Pages = {
         streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl26" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="50%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl26)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="#FFFFFF" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#bl26)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="#FFFFFF" opacity="0.7"/></svg>`,
       };
 
+      const badgePalettes = {
+        general:    { primary:'#38BDF8', secondary:'#254482', soft:'rgba(56,189,248,0.12)', glow:'rgba(56,189,248,0.30)' },
+        labs:       { primary:'#22C55E', secondary:'#14B8A6', soft:'rgba(34,197,94,0.13)',  glow:'rgba(34,197,94,0.28)' },
+        score:      { primary:'#FBBF24', secondary:'#996002', soft:'rgba(251,191,36,0.13)', glow:'rgba(251,191,36,0.32)' },
+        skill:      { primary:'#A855F7', secondary:'#38BDF8', soft:'rgba(168,85,247,0.13)', glow:'rgba(168,85,247,0.30)' },
+        soc:        { primary:'#F43F5E', secondary:'#FBBF24', soft:'rgba(244,63,94,0.13)',  glow:'rgba(244,63,94,0.30)' },
+        specialist: { primary:'#14B8A6', secondary:'#38BDF8', soft:'rgba(20,184,166,0.13)', glow:'rgba(20,184,166,0.30)' },
+        streak:     { primary:'#FBBF24', secondary:'#F43F5E', soft:'rgba(251,191,36,0.13)', glow:'rgba(251,191,36,0.32)' },
+      };
+
+      const badgeGlyph = (cat) => ({
+        general: `<rect x="25" y="28" width="20" height="15" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2.8"/><path d="M29 28v-4a6 6 0 0 1 12 0v4" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/><circle cx="35" cy="35" r="2.5" fill="#FFFFFF"/>`,
+        labs: `<path d="M31 17h12M34 17v15L24 49h26L40 32V17" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/><path d="M30 42h14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="39" r="2" fill="#FFFFFF"/><circle cx="40" cy="44" r="1.7" fill="#FFFFFF"/>`,
+        score: `<path d="M35 15l4 12h12l-9.8 7 3.8 12L35 38.5 25 46l3.8-12-9.8-7h12z" fill="#FFFFFF"/><circle cx="35" cy="32" r="5" fill="#000000" opacity="0.24"/>`,
+        skill: `<circle cx="35" cy="33" r="14" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><path d="M26 33l6 6 13-15" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        soc: `<path d="M35 16l18 34H17z" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/><path d="M35 27v12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="44" r="2.5" fill="#FFFFFF"/>`,
+        specialist: `<circle cx="35" cy="33" r="4" fill="#FFFFFF"/><circle cx="21" cy="24" r="4" fill="#FFFFFF" opacity="0.75"/><circle cx="49" cy="24" r="4" fill="#FFFFFF" opacity="0.75"/><circle cx="24" cy="47" r="4" fill="#FFFFFF" opacity="0.75"/><circle cx="46" cy="47" r="4" fill="#FFFFFF" opacity="0.75"/><path d="M35 33L21 24M35 33l14-9M35 33L24 47M35 33l11 14" stroke="#FFFFFF" stroke-width="2" opacity="0.55"/>`,
+        streak: `<path d="M35 51c9-5 14-12 14-20 0-9-6-16-14-18 2 8-8 10-8 20 0 3 1 6 3 8-5-3-8-7-9-12-3 4-5 8-5 13 0 11 10 18 19 9z" fill="#FFFFFF"/><path d="M35 44c4-3 6-6 6-10 0-3-1-6-4-8-1 4-6 6-6 11 0 3 2 5 4 7z" fill="#000000" opacity="0.22"/>`,
+      }[cat] || `<path d="M25 35l7 7 15-17" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+      const achievementBadgeSvg = (a) => {
+        const cat = a.cat || 'general';
+        const p = badgePalettes[cat] || badgePalettes.general;
+        const uid = ('badge-' + String(a.id || a.title || cat)).replace(/[^a-z0-9_-]/gi, '').slice(0, 34);
+        return `<svg class="ach-badge-art" viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}-face" x1="8" y1="8" x2="62" y2="66">
+              <stop offset="0%" stop-color="${p.primary}"/>
+              <stop offset="52%" stop-color="${p.secondary}"/>
+              <stop offset="100%" stop-color="#254482"/>
+            </linearGradient>
+            <pattern id="${uid}-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M0 10H10M10 0V10" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <path d="M35 2l28 16v32L35 76 7 50V18z" fill="#000000" opacity="0.62"/>
+          <path d="M35 4l27 15v31L35 74 8 50V19z" fill="url(#${uid}-face)" stroke="${p.primary}" stroke-width="2"/>
+          <path d="M35 10l21 12v25L35 65 14 47V22z" fill="rgba(0,0,0,0.24)" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
+          <path d="M35 10l21 12v25L35 65 14 47V22z" fill="url(#${uid}-grid)" opacity="0.34"/>
+          <path d="M18 20L35 10l17 10" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>
+          <g>${badgeGlyph(cat)}</g>
+          <path d="M12 49l23 20 23-20" stroke="${p.primary}" stroke-width="2.4" stroke-linecap="round" opacity="0.74"/>
+        </svg>`;
+      };
+
       // Flatten all achievements into one array
       const allItems = [];
       for (const [cat, meta] of Object.entries(catMeta)) {
@@ -4046,15 +4183,14 @@ const Pages = {
       allItems.sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0));
 
       const renderAch = (a, earned) => {
-          const svgArt = BADGE_SVG[a.id] || BADGE_SVG['first_login'];
-          return `<div class="ach-card ${earned ? 'earned' : ''}" title="${escapeHtml(a.title + ': ' + a.description)}">
+          const palette = badgePalettes[a.cat] || badgePalettes.general;
+          const cardStyle = `--badge-primary:${palette.primary};--badge-secondary:${palette.secondary};--badge-soft:${palette.soft};--badge-glow:${palette.glow}`;
+          return `<div class="ach-card ${earned ? 'earned' : ''}" style="${cardStyle}" title="${escapeHtml((a.title || 'Badge') + ': ' + (a.description || ''))}">
             <span class="ach-earned-ribbon">✓</span>
-            <div style="width:52px;height:52px;flex-shrink:0;${!earned ? 'filter:grayscale(1) opacity(0.35)' : ''}">
-              ${svgArt}
-            </div>
+            ${achievementBadgeSvg(a)}
             <div class="ach-title">${escapeHtml(a.title)}</div>
             ${a.points > 0 ? `<span class="ach-pts">+${a.points} pts</span>` : ''}
-            <div style="display:flex;align-items:center;gap:4px;margin-top:1px">
+            <div style="display:flex;align-items:center;gap:4px;margin-top:1px;position:relative;z-index:1">
               <span style="width:5px;height:5px;border-radius:50%;background:${a.meta.color};flex-shrink:0"></span>
               <span style="font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95px">${escapeHtml(a.meta.label)}</span>
             </div>
@@ -4066,7 +4202,7 @@ const Pages = {
         ? `<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:0 0 14px">Earned (${earnedItems.length})</div><div class="ach-grid">${earnedItems.map(a => renderAch(a, true)).join('')}</div>`
         : '';
       const lockedHtml = unearnedItems.length > 0
-        ? `<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:${earnedItems.length > 0 ? '32px' : '0'} 0 14px">${earnedItems.length === 0 ? '🔒  Complete labs and close alerts to start earning badges' : 'Locked'}</div><div class="ach-grid">${unearnedItems.map(a => renderAch(a, false)).join('')}</div>`
+        ? `<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:${earnedItems.length > 0 ? '32px' : '0'} 0 14px">${earnedItems.length === 0 ? 'Complete labs and close alerts to start earning badges' : 'Locked'}</div><div class="ach-grid">${unearnedItems.map(a => renderAch(a, false)).join('')}</div>`
         : '';
       document.getElementById('ach-content').innerHTML = earnedHtml + lockedHtml;
     } catch(e) { console.error(e); document.getElementById('ach-content').innerHTML = '<div class="text-red p-8">Failed to load achievements.</div>'; }
@@ -5271,8 +5407,8 @@ window.addEventListener('popstate', (e) => {
     const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
-    const labels = { dashboard:'Dashboard', soc:'SOC Dashboard', labs:'My Labs', artefacts:'Artefacts', leaderboard:'Leaderboard', profile:'My Profile', achievements:'Achievements' };
-    document.getElementById('bc-cur').textContent = labels[page] || page;
+    const bcCur = document.getElementById('bc-cur');
+    if (bcCur) bcCur.textContent = 'Learning Console';
     if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); App.loadDashboardAlerts(); }
     if (page === 'soc')          SocDash.load();
     if (page === 'labs')         Pages.renderLabsGrid(Pages._currentCat || 'all');
