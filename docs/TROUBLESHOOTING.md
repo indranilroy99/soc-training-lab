@@ -29,15 +29,17 @@ Common causes:
 If you see `table X has no column named Y`:
 
 ```bash
-node database/seed.js
+bash update.sh
 ```
 
-The seed now runs all `ALTER TABLE` migrations before inserting data. If that doesn't fix it, wipe and reseed:
+`update.sh` runs all schema migrations and preserves analyst data. If this is a clean development database with no analyst progress, you can reseed:
 
 ```bash
 rm database/diaas.db
 node database/seed.js
 ```
+
+If `node database/seed.js` prints `BLOCKED: seed.js detected existing user data`, that is expected safety behavior. Use `bash update.sh` on live installs.
 
 ---
 
@@ -76,6 +78,8 @@ Check the file exists in `public/evidence/`:
 ```bash
 ls public/evidence/phishing/
 ls public/evidence/network/
+ls public/evidence/malware/
+ls public/evidence/capstone/
 ```
 
 The server serves all files under `public/` statically. Files in `public/evidence/` are served with `Content-Disposition: attachment` so they trigger a browser download.

@@ -9,7 +9,8 @@
 | Advanced Track | AD Attacks, Cloud IR, CVE Exploitation, Supply Chain, Forensics | — |
 | Graduation | Final Assessment + Operation Nightfall Investigation | — |
 
-**Total: 134 labs · 549 questions · 219 SOC alerts**
+**Total: 135 visible labs · 761 questions · 229 SOC alerts**
+The seed contains 136 labs total; one lab is hidden/reserved and not shown to analysts.
 
 ---
 
@@ -52,7 +53,7 @@ Every curriculum lab carries a session tag:
 | `S3-D2-L7` | Stack 3 · Day 7 · Lab 7 (Network Security Monitoring) |
 | `S3-D4-L14` | Stack 3 · Day 9 · Lab 14 (Phishing + Threat Intelligence) |
 
-100 of the 134 labs are mapped to the core curriculum. The remaining 34 (Advanced Track, extension scenarios) carry no tag.
+Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence; advanced, specialized, CVE, and capstone scenarios use their own prefixes such as `ADV-*`, `SP-*`, `CVE-*`, and `OB-*`.
 
 ---
 
@@ -73,9 +74,9 @@ Students download real files and analyse them offline (Wireshark, text editor, e
 ## Key Features
 
 - **Auto-scored labs** — multiple choice and free-text questions with hints, explanations, and partial credit
-- **SOC alert triage** — 219 alerts with a 5-step IR rubric engine that scores written responses
+- **SOC alert triage** — 229 alerts with a 5-step IR rubric engine that scores written responses
 - **Performance scoring (DPS 0–100)** — weighted across lab accuracy, alert quality, efficiency, and coverage
-- **Achievements** — 25 badges with category designs, shine animations, earned/locked states
+- **Achievements** — 40 badges with category designs, shine animations, earned/locked states
 - **Artefacts page** — all 37 evidence files browsable with filter tabs and bulk download
 - **Capstone submission** — analysts submit written IR reports + files; admins review and mark pass/fail with feedback
 - **Analyst profiles** — admins see per-analyst lab activity, stuck questions, alert history, DPS breakdown, and capstone submissions

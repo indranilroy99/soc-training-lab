@@ -18,6 +18,7 @@ const perfRoutes   = require('./performance');
 const gradRoutes   = require('./graduation');
 const pathRoutes   = require('./paths');
 const noteRoutes   = require('./notes');
+const capstoneRoutes = require('./capstone');
 
 // ── MIME types ────────────────────────────────────────────────────────────
 const MIME = {

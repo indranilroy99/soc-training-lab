@@ -16,8 +16,11 @@ if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 if (cluster.isPrimary) {
   // Run DB migrations BEFORE forking workers — guarantees all tables exist
-  // Workers skip migrations because cluster.isWorker === true in db.js
+  // Reference data is seeded here once so clustered fresh installs get
+  // achievements and learning paths before analysts hit the UI.
   require('./db');
+  require('./services/achievements').seedAchievements();
+  require('./services/paths').seedLearningPaths();
 
   const numWorkers = Math.min(
     Math.max(cfg.CLUSTER_MIN_WORKERS, os.cpus().length - 2),

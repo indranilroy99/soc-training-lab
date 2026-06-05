@@ -1,6 +1,6 @@
 # API Reference
 
-All routes except `/health`, `/`, `/login.html`, `/analyst`, `/admin` require:
+All API routes except `/health` and `/api/version` require:
 
 ```
 Authorization: Bearer <token>
@@ -9,6 +9,13 @@ Authorization: Bearer <token>
 Token is returned by `POST /api/auth/login`.
 
 ---
+
+## Public
+
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/health` | Process and database health |
+| GET | `/api/version` | Runtime version from `VERSION` |
 
 ## Auth
 
@@ -26,7 +33,6 @@ Token is returned by `POST /api/auth/login`.
 | GET | `/api/me` | Current user stats, score, rank, streak |
 | GET | `/api/me/performance` | Weighted DPS score + 4-pillar breakdown |
 | GET | `/api/me/drafts/:slug` | Autosaved draft answers for a lab |
-| GET | `/api/me/position` | Last known lab + question position |
 | POST | `/api/me/position` | Save current lab + question position |
 | POST | `/api/user/password` | Change own password |
 
@@ -41,6 +47,8 @@ Token is returned by `POST /api/auth/login`.
 | POST | `/api/labs/:slug/reset` | Reset progress on a lab |
 | GET | `/api/labs/:slug/notes` | Get lab notes |
 | PUT | `/api/labs/:slug/notes` | Save lab notes (max 10,000 chars) |
+| POST | `/api/labs/:slug/capstone/submit` | Submit a capstone report and files as multipart/form-data |
+| GET | `/api/labs/:slug/capstone/submission` | Fetch the current analyst's capstone submission |
 
 ## Alerts
 
@@ -58,8 +66,9 @@ Token is returned by `POST /api/auth/login`.
 
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/api/achievements` | All 25 achievements with earned status + streak info |
-| GET | `/api/leaderboard` | All analysts ranked by score (10-second cache) |
+| GET | `/api/achievements` | All 40 achievements with earned status + streak info |
+| GET | `/api/paths` | Learning paths with per-user completion |
+| GET | `/api/leaderboard` | All analysts ranked by score (short cache) |
 
 ---
 
@@ -87,6 +96,9 @@ All routes below require `role = admin`.
 | DELETE | `/api/admin/questions/:id` | Delete a question |
 | GET | `/api/admin/analysts/:id/profile` | Full profile — labs, questions, weak areas, activity |
 | GET | `/api/admin/analysts/:id/activity` | Alert triage history |
+| GET | `/api/admin/analysts/:id/capstone-submissions` | Capstone submissions for one analyst |
+| GET | `/api/admin/capstone-files/:id/download` | Download a submitted capstone file |
+| PUT | `/api/admin/capstone-submissions/:id/review` | Review and grade a capstone submission |
 | GET | `/api/admin/report/:id` | Analyst report card |
 
 ---

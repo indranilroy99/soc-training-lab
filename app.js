@@ -112,6 +112,10 @@ function startServer(port = cfg.PORT, host = cfg.HOST) {
 
 function stopServer() {
   return new Promise((resolve, reject) => {
+    if (cleanupTimer) {
+      clearInterval(cleanupTimer);
+      cleanupTimer = null;
+    }
     if (!server.listening) return resolve();
     server.close(err => err ? reject(err) : resolve());
   });

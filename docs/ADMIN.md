@@ -66,6 +66,14 @@ Admin → Manage Users → Batch Reset. Deletes all analyst accounts and their p
 
 ---
 
+## Lab Content Checks
+
+Visible labs should always have a unique `lab_id`, a `session_tag`, at least one scored question, valid alert references, and evidence files that exist on disk. Run `npm test` after adding or editing labs; the curriculum integrity test checks those rules automatically.
+
+The admin lab builder supports progressive `hint_levels` and per-question `alert_ref` values, so new labs can link questions directly to SOC alerts and evidence.
+
+---
+
 ## Accessing Report Cards
 
 Admin → click analyst → Report Card tab. Generates a sequentially numbered report (format: `DRPT{YEAR}{NNNN}`). Can be printed or saved as PDF from the browser.

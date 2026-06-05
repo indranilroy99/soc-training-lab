@@ -116,8 +116,9 @@ async function adminDownloadFile(req, res, fileId) {
   const file = db.prepare(`SELECT * FROM capstone_files WHERE id=?`).get(fileId);
   if (!file) return notFound(res, 'File not found');
 
-  const filePath = path.join(UPLOAD_DIR, file.stored_name);
-  if (!filePath.startsWith(UPLOAD_DIR)) return badRequest(res, 'Invalid path');
+  const uploadRoot = path.resolve(UPLOAD_DIR);
+  const filePath = path.resolve(UPLOAD_DIR, file.stored_name);
+  if (!filePath.startsWith(uploadRoot + path.sep)) return badRequest(res, 'Invalid path');
   if (!fs.existsSync(filePath)) return notFound(res, 'File missing from disk');
 
   const safeName = file.original_name.replace(/[^a-zA-Z0-9._\-() ]/g, '_');

@@ -228,12 +228,13 @@ async function createLab(req, res) {
   // Bulk-insert questions if provided
   if (Array.isArray(qs) && qs.length > 0) {
     const qInsert = db.prepare(
-      `INSERT INTO questions (lab_id, question, answer_type, correct_answer, options, points, hint, order_index)
-       VALUES (?,?,?,?,?,?,?,?)`
+      `INSERT INTO questions (lab_id, question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref, order_index)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`
     );
     db.transaction(() => {
       qs.forEach((q, i) => qInsert.run(labId, q.question, q.answer_type || 'text', q.correct_answer || '',
-        q.options ? JSON.stringify(q.options) : null, parseInt(q.points) || 10, q.hint || null, i + 1));
+        q.options ? JSON.stringify(q.options) : null, parseInt(q.points) || 10, q.hint || null,
+        q.hint_levels ? JSON.stringify(q.hint_levels) : null, q.alert_ref || null, i + 1));
     })();
   }
   return created(res, { id: labId, slug });
@@ -269,7 +270,11 @@ function getLabQuestions(req, res, labId) {
   const qs = db.prepare(
     `SELECT id, order_index, question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref
      FROM questions WHERE lab_id=? ORDER BY order_index`
-  ).all(parseInt(labId, 10)).map(q => ({ ...q, options: q.options ? (() => { try { return JSON.parse(q.options); } catch { return null; } })() : null }));
+  ).all(parseInt(labId, 10)).map(q => ({
+    ...q,
+    options: q.options ? (() => { try { return JSON.parse(q.options); } catch { return null; } })() : null,
+    hint_levels: q.hint_levels ? (() => { try { return JSON.parse(q.hint_levels); } catch { return []; } })() : [],
+  }));
   return ok(res, qs);
 }
 
@@ -278,15 +283,16 @@ async function addQuestion(req, res, labId) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const id = parseInt(labId, 10);
   if (!db.prepare(`SELECT id FROM labs WHERE id=?`).get(id)) return notFound(res, 'Lab not found');
-  const { question, answer_type, correct_answer, options, points, hint, alert_ref } = await parseBody(req);
+  const { question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref } = await parseBody(req);
   if (!question) return badRequest(res, 'question is required');
   if (!correct_answer) return badRequest(res, 'correct_answer is required');
   const maxOrder = db.prepare(`SELECT COALESCE(MAX(order_index),0) as m FROM questions WHERE lab_id=?`).get(id).m;
   const info = db.prepare(
-    `INSERT INTO questions (lab_id, question, answer_type, correct_answer, options, points, hint, alert_ref, order_index)
-     VALUES (?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO questions (lab_id, question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref, order_index)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`
   ).run(id, question, answer_type || 'text', correct_answer,
-    options ? JSON.stringify(options) : null, parseInt(points) || 10, hint || null, alert_ref || null, maxOrder + 1);
+    options ? JSON.stringify(options) : null, parseInt(points) || 10, hint || null,
+    hint_levels ? JSON.stringify(hint_levels) : null, alert_ref || null, maxOrder + 1);
   return created(res, { id: info.lastInsertRowid });
 }
 
@@ -300,6 +306,7 @@ async function updateQuestion(req, res, qId) {
   const setClauses = []; const vals = [];
   fields.forEach(f => { if (body[f] !== undefined) { setClauses.push(`${f}=?`); vals.push(body[f]); } });
   if (body.options !== undefined) { setClauses.push('options=?'); vals.push(JSON.stringify(body.options)); }
+  if (body.hint_levels !== undefined) { setClauses.push('hint_levels=?'); vals.push(JSON.stringify(body.hint_levels)); }
   if (setClauses.length > 0) { vals.push(id); db.prepare(`UPDATE questions SET ${setClauses.join(',')} WHERE id=?`).run(...vals); }
   return ok(res);
 }

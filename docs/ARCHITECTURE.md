@@ -4,7 +4,7 @@
 
 | Layer | Technology |
 |-------|------------|
-| Runtime | Node.js 18+, built-in `http` module (no Express) |
+| Runtime | Node.js 20.x–26.x, built-in `http` module (no Express) |
 | Database | SQLite via `better-sqlite3` (WAL mode, 32 MB cache) |
 | Auth | bcryptjs password hashing, `crypto.randomBytes` session tokens |
 | Frontend | Vanilla HTML/CSS/JS — no frameworks, no build step |
@@ -34,7 +34,7 @@ diaas-sec/
 │   ├── user.js                 ← Analyst-facing: me, performance, password
 │   ├── labs.js                 ← Labs, submit, hint, reset, notes
 │   ├── alerts.js               ← SOC alerts, IR workflow, escalation
-│   ├── leaderboard.js          ← Leaderboard with 10-second cache
+│   ├── leaderboard.js          ← Leaderboard with short cache
 │   ├── achievements.js         ← Achievement definitions + award engine
 │   ├── performance.js          ← Weighted DPS score, all-student view
 │   └── admin.js                ← All /api/admin/* routes
@@ -45,7 +45,7 @@ diaas-sec/
 │   ├── analyst_profile.js      ← Per-student profiling (all activity, weak areas)
 │   ├── labs.js                 ← getLabsWithProgress() — 4 batch queries
 │   ├── users.js                ← Scores, ranks, hint helpers, alert state
-│   ├── achievements.js         ← 25 achievement definitions
+│   ├── achievements.js         ← 40 achievement definitions
 │   ├── graduation.js           ← Graduation report card generation
 │   └── streaks.js              ← Daily streak tracking + attendance bonus
 │
@@ -61,6 +61,7 @@ diaas-sec/
 │   └── evidence/               ← Evidence files served for download
 │       ├── phishing/           ← 25 .eml files (real phishing samples)
 │       ├── network/            ← 3 PCAP files
+│       ├── malware/            ← 5 malware-analysis samples
 │       └── capstone/           ← 4 synthetic incident files (Operation Nightfall)
 │
 └── docs/                       ← All documentation
@@ -98,17 +99,17 @@ routes/index.js  (URL dispatcher)
 | Table | Purpose |
 |-------|---------|
 | `users` | All accounts (analysts + admins). `points`, `is_active`, `display_name` |
-| `sessions` | Auth tokens, 24-hour TTL |
+| `sessions` | Auth tokens, 7-day TTL with last-seen tracking |
 | `labs` | Lab metadata — slug, category, difficulty, evidence_files, tools |
 | `questions` | Questions per lab — answer_type, options, correct_answer, hint, points |
 | `user_progress` | One row per user per lab — status, score, timestamps |
 | `user_answers` | Every submitted answer — correct, pts_awarded, hints_used, wrong_count |
 | `draft_answers` | Autosaved in-progress answers |
-| `soc_alerts` | 219 training alerts — raw_log, iocs, timeline, MITRE fields |
+| `soc_alerts` | 229 training alerts — raw_log, iocs, timeline, MITRE fields |
 | `alert_closures` | IR close submissions — all 5 step answers, scores, feedback |
 | `alert_rubrics` | Per-alert scoring rubrics (JSON) |
 | `user_alert_state` | Per-user alert status (open / investigating / closed / false_positive) |
-| `achievements` | 25 achievement definitions |
+| `achievements` | 40 achievement definitions |
 | `user_achievements` | Which analysts have earned which badges |
 | `lab_notes` | Per-user per-lab investigation notes |
 | `streaks` | Daily streak tracking per user |
@@ -124,8 +125,9 @@ routes/index.js  (URL dispatcher)
 | Rate limiting | 300 req/min on all API routes, 30/min on answer submission |
 | Input validation | Null-byte sanitisation, length limits, type checks on all routes |
 | Password hashing | bcrypt with cost factor 10 |
-| Session tokens | `crypto.randomBytes(32)` — 256-bit entropy |
-| Timing attacks | Constant-time token comparison |
+| Session tokens | `crypto.randomBytes(48)` — 384-bit entropy |
+| Login timing | Missing-user login uses a dummy bcrypt comparison to reduce username timing leaks |
 | Error handling | Stack traces never sent to clients in production |
 | Crash recovery | Workers auto-restart via cluster; graceful shutdown on SIGTERM/SIGINT |
 | Admin routes | Triple-layer guard — router level + function level + frontend redirect |
+| Uploads | Capstone uploads use extension allowlists, magic-byte checks, randomized storage names, path resolution, and size limits |

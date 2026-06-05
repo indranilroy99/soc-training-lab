@@ -211,6 +211,8 @@ input, textarea, select { font-family: var(--font); }
 .lab-card.completed { border-left: 2px solid var(--blue); }
 .lab-card-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .lab-card-badges { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+.lab-card-labid { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--blue); font-family: var(--mono); background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.2); border-radius: 3px; padding: 1px 6px; letter-spacing: .3px; white-space: nowrap; }
+.lab-card-session-tag { font-size: 10px; color: var(--dim); margin-bottom: 5px; font-weight: 500; letter-spacing: .1px; }
 
 .lab-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
 
@@ -1988,7 +1990,7 @@ const App = {
     } catch(e) {
       console.error('[loadLabs error]', e);
       const el = document.getElementById('labs-grid');
-      if (el) el.innerHTML = '<div style="padding:20px;color:red">Labs load error: ' + e.message + '</div>';
+      if (el) el.innerHTML = '<div style="padding:20px;color:red">Labs load error: ' + escapeHtml(e.message || 'network error') + '</div>';
     }
   },
 
@@ -2336,10 +2338,10 @@ const Pages = {
           <div class="lab-card-badges">
             <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
             <span class="cat">${escapeHtml(l.category)}</span>
-            ${l.lab_id ? `<span style="margin-left:auto;font-size:9px;font-weight:700;color:var(--blue);font-family:var(--mono);background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:3px;padding:1px 6px;letter-spacing:.3px;white-space:nowrap">${l.lab_id}</span>` : ''}
+            ${l.lab_id ? `<span class="lab-card-labid">${escapeHtml(l.lab_id)}</span>` : ''}
             ${l.status === 'completed' ? '<span style="font-size:10px;color:var(--blue);font-weight:700;margin-left:4px">✓</span>' : ''}
           </div>
-          ${l.session_tag ? `<div style="font-size:10px;color:var(--dim);margin-bottom:5px;font-weight:500;letter-spacing:.1px">${escapeHtml(l.session_tag)}</div>` : ''}
+          ${l.session_tag ? `<div class="lab-card-session-tag">${escapeHtml(l.session_tag)}</div>` : ''}
           <div class="lab-card-title">${escapeHtml(l.title)}</div>
           <div class="lab-card-desc">${escapeHtml(l.description)}</div>
         </div>
@@ -4250,6 +4252,10 @@ window.AchPopup = AchPopup;
 window.Notes   = Notes;
 // ─── Certificate HTML builder (global) ──────────────────────────────────────
 function buildCertHTML(name, verdict, score, labsDone, date, credId) {
+  const safeName = escapeHtml(name || 'Analyst');
+  const safeVerdict = escapeHtml(verdict || 'Pass');
+  const safeDate = escapeHtml(date || '');
+  const safeCredId = escapeHtml(credId || '');
   const verdictColor = {
     'Distinction': '#6B21A8',
     'Merit':       '#15803D',
@@ -4301,7 +4307,7 @@ function buildCertHTML(name, verdict, score, labsDone, date, credId) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DIAAS-SEC Certificate — ${name.replace(/</g,'&lt;')}</title>
+<title>DIAAS-SEC Certificate — ${safeName}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;1,400;1,600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
@@ -4398,7 +4404,7 @@ html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:cen
     <p class="cert-title-sub">SOC Analyst Certification Programme</p>
     <div class="cert-divider"></div>
     <p class="cert-presented">This is to certify that</p>
-    <h2 class="cert-name">${name.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</h2>
+    <h2 class="cert-name">${safeName}</h2>
     <p class="cert-description">
       has successfully completed the <strong>DIAAS-SEC SOC Analyst Certification Programme</strong>,
       demonstrating professional competency in threat detection, incident response,
@@ -4415,12 +4421,12 @@ html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:cen
       </div>
       <div class="cert-stat">
         <div class="cert-stat-val" style="font-size:16px;padding-top:4px">
-          <span class="cert-verdict-badge" style="background:${verdictBg};color:${verdictColor};border:1.5px solid ${verdictColor}">${verdict}</span>
+          <span class="cert-verdict-badge" style="background:${verdictBg};color:${verdictColor};border:1.5px solid ${verdictColor}">${safeVerdict}</span>
         </div>
         <div class="cert-stat-lbl">Graduation Verdict</div>
       </div>
       <div class="cert-stat">
-        <div class="cert-stat-val" style="font-size:15px;padding-top:5px">${date}</div>
+        <div class="cert-stat-val" style="font-size:15px;padding-top:5px">${safeDate}</div>
         <div class="cert-stat-lbl">Date of Issue</div>
       </div>
     </div>
@@ -4437,7 +4443,7 @@ html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:cen
     <div class="cert-badge-center">
       ${badgeSVG}
       <div class="cert-cred">
-        <strong>${credId}</strong>
+        <strong>${safeCredId}</strong>
         Credential ID · Verify at diaas.in
       </div>
     </div>

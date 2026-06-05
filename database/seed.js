@@ -5658,7 +5658,7 @@ const labs = [
   {"slug":"s2-d5-l1-python-script-reading","title":"Python Script Reading — IOC Extraction Script Comprehension","lab_id": "S2-D5-L1","session_tag": "Stack 2 · Day 5 · Scripting + Log Formats","description":"Read a 30-line Python script that extracts failed login IOCs from auth.log. Answer 5 questions about what it does — no coding required, reading comprehension only.","difficulty":"beginner","category":"Log Analysis","points":100,"alert_refs":"[]","order_index":83,"is_visible":1},
   {"slug":"s2-d5-l2-bash-pipeline-builder","title":"Bash Pipeline Builder — Analyst Command Construction","lab_id": "S2-D5-L2","session_tag": "Stack 2 · Day 5 · Scripting + Log Formats","description":"Select the correct bash pipeline to solve 5 analyst tasks against an auth.log file. Each question has 4 options — choose the pipeline that correctly extracts the required information.","difficulty":"beginner","category":"Log Analysis","points":100,"alert_refs":"[]","order_index":84,"is_visible":1},
   {"slug":"s2-d5-l3-log-format-recognition","title":"Log Format Recognition — Syslog, JSON, CEF, XML, CSV","lab_id": "S2-D5-L3","session_tag": "Stack 2 · Day 5 · Scripting + Log Formats","description":"Identify the format of 10 log snippets from syslog, Windows Event XML, Wazuh JSON, CEF, and CSV. Extract timestamp, source IP, and event type from each.","difficulty":"beginner","category":"Log Analysis","points":100,"alert_refs":"[]","order_index":85,"is_visible":1},
-  {"slug": "malware-analysis", "title": "FinCorp Breach — Multi-Stage Incident Investigation", "description": "A real multi-stage incident investigation. FinCorp's SOC has detected suspicious activity across endpoints, servers, and cloud infrastructure. You have been given 4 evidence files covering the full attack chain: initial phishing email \u2192 C2 beaconing \u2192 Windows endpoint compromise \u2192 lateral movement to Linux file server \u2192 AWS cloud exfiltration. Download all 4 evidence files. Read each one carefully. Then answer the 10 questions below. Every answer is derived directly from the evidence \u2014 nothing is assumed or inferred.", "category": "Malware Analysis", "difficulty": "advanced", "points": 120, "order_index": 86, "is_visible": 1, "session_tag": "Stack 3 · Day 10 · SIEM Mastery + Forensics", "lab_id": "S3-D5-L5", "evidence": "OPERATION NIGHTFALL \u2014 CASE BRIEF\n\nClient: FinCorp Financial Services\nIncident window: 2024-04-18 02:09 UTC to 02:26 UTC\nAffected systems: WORKSTATION-FC23 (Windows), FILE-SERVER-FC01 (Ubuntu), AWS us-east-1\nVictim account: emily.watson@fincorp.local\nAttacker C2: 85.239.53.219\n\nDownload all 4 evidence files below. Read each file before answering questions.\nThe attack moves across all 5 files in sequence \u2014 connect the dots.", "evidence_files": [{"type": "malware", "filename": "nightfall-phishing.eml", "label": "Stage 1 \u2014 Initial Phishing Email", "hint": "Open in a text editor. Check From, Reply-To, SPF result, and the link URL in the body."}, {"type": "network", "filename": "api-c2-2024.pcap", "label": "Stage 2 \u2014 C2 Network Traffic (Wireshark)", "hint": "Open in Wireshark. Filter: http. Look for API calls to the C2 IP."}, {"type": "malware", "filename": "nightfall-windows-events.json", "label": "Stage 3 \u2014 Windows Event Log (WORKSTATION-FC23)", "hint": "Open in a text editor or JSON viewer. Read EventIDs 4688, 4698, 4656, 4720, 4732 in sequence."}, {"type": "malware", "filename": "nightfall-auth-log.txt", "label": "Stage 4 \u2014 Linux Auth Log (FILE-SERVER-FC01)", "hint": "Open in a text editor. Read the SSH attempts, the successful login, and what happened after."}, {"type": "malware", "filename": "nightfall-cloudtrail.json", "label": "Stage 5 \u2014 AWS CloudTrail Log", "hint": "Open in a text editor or JSON viewer. Read the Records array in order \u2014 it tells the cloud story."}], "tools": ["Text Editor", "Wireshark", "JSON Viewer (jsonlint.com or VS Code)"]},
+  {"slug": "malware-analysis", "title": "FinCorp Breach — Multi-Stage Incident Investigation", "description": "A real multi-stage incident investigation. FinCorp's SOC has detected suspicious activity across endpoints, servers, and cloud infrastructure. You have been given 4 evidence files covering the full attack chain: initial phishing email \u2192 C2 beaconing \u2192 Windows endpoint compromise \u2192 lateral movement to Linux file server \u2192 AWS cloud exfiltration. Download all 4 evidence files. Read each one carefully. Then answer the 10 questions below. Every answer is derived directly from the evidence \u2014 nothing is assumed or inferred.", "category": "Malware Analysis", "difficulty": "advanced", "points": 120, "order_index": 86, "is_visible": 1, "session_tag": "Stack 3 · Day 10 · SIEM Mastery + Forensics", "lab_id": "S3-D5-L5", "evidence": "OPERATION NIGHTFALL \u2014 CASE BRIEF\n\nClient: FinCorp Financial Services\nIncident window: 2024-04-18 02:09 UTC to 02:26 UTC\nAffected systems: WORKSTATION-FC23 (Windows), FILE-SERVER-FC01 (Ubuntu), AWS us-east-1\nVictim account: emily.watson@fincorp.local\nAttacker C2: 85.239.53.219\n\nDownload all 4 evidence files below. Read each file before answering questions.\nThe attack moves across all 5 files in sequence \u2014 connect the dots.", "evidence_files": [{"type": "capstone", "filename": "nightfall-phishing.eml", "label": "Stage 1 \u2014 Initial Phishing Email", "hint": "Open in a text editor. Check From, Reply-To, SPF result, and the link URL in the body."}, {"type": "network", "filename": "api-c2-2024.pcap", "label": "Stage 2 \u2014 C2 Network Traffic (Wireshark)", "hint": "Open in Wireshark. Filter: http. Look for API calls to the C2 IP."}, {"type": "capstone", "filename": "nightfall-windows-events.json", "label": "Stage 3 \u2014 Windows Event Log (WORKSTATION-FC23)", "hint": "Open in a text editor or JSON viewer. Read EventIDs 4688, 4698, 4656, 4720, 4732 in sequence."}, {"type": "capstone", "filename": "nightfall-auth-log.txt", "label": "Stage 4 \u2014 Linux Auth Log (FILE-SERVER-FC01)", "hint": "Open in a text editor. Read the SSH attempts, the successful login, and what happened after."}, {"type": "capstone", "filename": "nightfall-cloudtrail.json", "label": "Stage 5 \u2014 AWS CloudTrail Log", "hint": "Open in a text editor or JSON viewer. Read the Records array in order \u2014 it tells the cloud story."}], "tools": ["Text Editor", "Wireshark", "JSON Viewer (jsonlint.com or VS Code)"]},
   {"slug": "soc-theory-exam", "title": "SOC Analyst Theory Exam", "lab_id": null, "session_tag": null, "description": "A 20-question theory assessment covering all ten days of the SOC Bootcamp curriculum. No hints. Each question can only be answered once — answers are final. Complete this before attempting the Graduation Capstone.", "difficulty": "intermediate", "category": "Assessment", "points": 130, "order_index": 998, "is_visible": 0, "is_exam": 1, "alert_refs": "[]", "evidence": ""},
   {"slug": "graduation-capstone", "title": "Graduation Capstone — Operation Nightfall", "lab_id": "S3-D5-L15", "session_tag": "Stack 3 · Day 10 · Capstone", "description":"OPERATION NIGHTFALL — Final Capstone Assessment\n\nA full-spectrum APT investigation across five real evidence files. You are the lead SOC analyst on a confirmed breach at FinCorp. A threat actor used a spearphishing email to gain initial access, established a Havoc C2 channel, compromised an endpoint via a macro-enabled Word document, moved laterally to the Linux file server, and exfiltrated sensitive data from AWS S3 before attempting to destroy the audit trail.\n\nPART 1 — Theory Assessment (Q1-Q40): 40 scenario-based multiple choice questions covering all ten curriculum areas. Single attempt. No hints. No feedback. Answers are final.\n\nPART 2 — Operation Nightfall Investigation (Q41-Q54): Download the five evidence files from the Artefacts tab and open them in the tools listed. Work through each stage chronologically — phishing email, PCAP, Windows events, auth log, CloudTrail — to extract specific indicators, timestamps, account names, and API calls that form the complete attack chain. Each question is a checkpoint confirming you found the right artefact in the right file. After completing all 14 questions, write and submit your full Incident Response report covering: Executive Summary, Timeline of Events, Indicators of Compromise, MITRE ATT&CK Technique Mapping, Containment Actions, and Lessons Learned. No hints available. Single attempt per question. Answers visible to admin only.", "difficulty": "advanced", "category": "Final Assessment", "points": 525, "alert_refs": "[]", "order_index": 999, "is_visible": 1, "evidence": "ARTEFACTS — FinCorp Breach Investigation\n\n[SURICATA] 03/15-02:14:33 ET POLICY PE EXE download {TCP} 185.220.101.47:443->10.10.5.23:52187\n[SURICATA] 03/15-02:14:51 Suspicious User-Agent Havoc C2 {TCP} 10.10.5.23->185.220.101.47:443\n\n[SYSMON-1] 02:14:52 powershell.exe spawned by WINWORD.EXE | CommandLine: powershell -nop -w hidden -enc JABjAD0...\n[SYSMON-3] 02:14:55 powershell.exe -> 185.220.101.47:443 (outbound connection)\n[SYSMON-8] 02:15:12 CreateRemoteThread: source=powershell.exe target=explorer.exe\n\n[SEC-EVENTS DC01] 02:19:14 EventID 4769 svc_backup requested 5 TGS tickets in 8s using RC4-HMAC\n[SEC-EVENTS DC01] 02:21:19 EventID 4624 svc_backup authenticated to FILE-SERVER-01 via NTLMv2\n\n[DNS] 02:22:14 onwards WORKSTATION-23 -> fincorp-updates.corp-sync.xyz [185.220.101.47] every 60 seconds\n\n[FILE-SERVER-01] 02:23:04 svc_backup read Q1-2024-payroll.xlsx\n[FILE-SERVER-01] 02:23:14 svc_backup read HR-database-export.csv\n[FILE-SERVER-01] 02:23:22 svc_backup read executive-comp-2024.pdf\n\nMITRE: T1566.001 > T1059.001 > T1027 > T1055 > T1558.003 > T1021.002 > T1071.001 > T1039", "is_exam": 1},
 {"slug": "ev-phishing-chase-spoof", "title": "Phishing Header Analysis \u2014 Chase Bank Spoof", "lab_id": "S3-D4-L7", "session_tag": "Stack 3 · Day 9 · Phishing + Threat Intelligence", "description": "A user forwarded a suspicious email claiming to be a Chase Bank security alert. Analyse the raw email headers, identify the authentication results, and determine whether this email is legitimate or phishing. Focus on the From address, the Reply-To field, and SPF/DKIM/DMARC results.", "difficulty": "beginner", "category": "Phishing Analysis", "points": 100, "alert_refs": "[]", "order_index": 100, "is_visible": 1, "evidence_files": [{"type": "phishing", "filename": "chase-bank-spoof.eml", "label": "Chase Bank Security Alert Email", "hint": "Open in a text editor. Read headers top-to-bottom. Focus on: From, Reply-To, Return-Path, and Authentication-Results."}], "tools": ["Text Editor", "MXToolbox Header Analyzer", "Terminal (cat file.eml)"]},
@@ -5718,7 +5718,52 @@ try { db.prepare('ALTER TABLE labs ADD COLUMN session_tag TEXT').run(); } catch(
 const insertLab = db.prepare(`
   INSERT OR REPLACE INTO labs (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible,evidence_files,tools)
   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+const LAB_METADATA_BACKFILL = {
+  'advanced-persistent-threats': ['LEG-01', 'Legacy Labs · Core SOC Scenarios'],
+  'ransomware-ir': ['LEG-02', 'Legacy Labs · Core SOC Scenarios'],
+  'cloud-security-incidents': ['LEG-03', 'Legacy Labs · Core SOC Scenarios'],
+  'red-team-detection': ['LEG-04', 'Legacy Labs · Core SOC Scenarios'],
+  'incident-response': ['LEG-05', 'Legacy Labs · Core SOC Scenarios'],
+  'lab-s3c-14': ['S3-D5-L12', 'Stack 3 · Day 10 · SIEM Mastery + Detection'],
+  'lab-s3c-15': ['S3-D5-L13', 'Stack 3 · Day 10 · SIEM Mastery + Detection'],
+  'lab-sp-01': ['SP-01', 'Specialized Labs · Active Directory'],
+  'lab-sp-02': ['SP-02', 'Specialized Labs · Threat Hunting'],
+  'lab-sp-03': ['SP-03', 'Specialized Labs · Defense Evasion'],
+  'lab-sp-04': ['SP-04', 'Specialized Labs · Cloud Security'],
+  'lab-sp-05': ['SP-05', 'Specialized Labs · Cloud Security'],
+  'lab-sp-06': ['SP-06', 'Specialized Labs · Active Directory'],
+  'lab-sp-07': ['SP-07', 'Specialized Labs · Credential Access'],
+  'lab-sp-08': ['SP-08', 'Specialized Labs · Incident Response'],
+  'lab-sp-09': ['SP-09', 'Specialized Labs · Digital Forensics'],
+  'lab-sp-11': ['SP-11', 'Specialized Labs · Persistence'],
+  'lab-sp-12': ['SP-12', 'Specialized Labs · Network Security'],
+  'lab-sp-13': ['SP-13', 'Specialized Labs · Incident Response'],
+  'lab-sp-15': ['SP-15', 'Specialized Labs · Cloud Security'],
+  'lab-sp-16': ['SP-16', 'Specialized Labs · Cloud Security'],
+  'lab-sp-17': ['SP-17', 'Specialized Labs · Exfiltration'],
+  'lab-sp-18': ['SP-18', 'Specialized Labs · SOC Operations'],
+  'lab-sp-19': ['SP-19', 'Specialized Labs · Web Security'],
+  'lab-sp-20': ['SP-20', 'Specialized Labs · Defense Evasion'],
+  'lab-sp-21': ['SP-21', 'Specialized Labs · Active Directory'],
+  'lab-sp-22': ['SP-22', 'Specialized Labs · Incident Response'],
+  'operation-blackout-containment': ['OB-01', 'Operation Blackout · Containment'],
+  'operation-blackout-eradication': ['OB-02', 'Operation Blackout · Eradication'],
+  'operation-blackout-recovery': ['OB-03', 'Operation Blackout · Recovery'],
+  'operation-blackout-rca': ['OB-04', 'Operation Blackout · Root Cause Analysis'],
+  'supply-chain-attacks': ['ADV-33', 'Additional Labs · Real-World CVEs'],
+  'cve-exploitation': ['ADV-34', 'Additional Labs · Real-World CVEs'],
+  'ddos-response': ['ADV-35', 'Additional Labs · Real-World Scenarios'],
+  'server-compromise': ['ADV-36', 'Additional Labs · Real-World Scenarios'],
+  'ev-network-domain-compromise': ['EV-NET-03', 'Evidence Labs · Network Security Monitoring'],
+  'soc-proxylogon': ['CVE-01', 'Additional Labs · Real-World CVEs'],
+  'soc-sunburst': ['SUP-01', 'Additional Labs · Supply Chain'],
+};
 for (const l of labs) {
+  const backfill = LAB_METADATA_BACKFILL[l.slug];
+  if (backfill) {
+    if (!l.lab_id) l.lab_id = backfill[0];
+    if (!l.session_tag) l.session_tag = backfill[1];
+  }
   const ef = l.evidence_files ? JSON.stringify(l.evidence_files) : null;
   const tl = l.tools ? JSON.stringify(l.tools) : null;
   insertLab.run(l.slug, l.title, l.lab_id || null, l.session_tag || null, l.description, l.difficulty, l.category, l.points,
@@ -5729,6 +5774,38 @@ console.log(`✓ ${labs.length} labs seeded`);
 
 // ── questions ─────────────────────────────────────────────
 const questions = [
+  // Malware & Execution Techniques
+  { lab_slug:'malware-execution-techniques', order_index:1, points:30, difficulty:'intermediate', answer_type:'choice',
+    question:'Open ALT-020. Windows Event 4688 shows cmd.exe launched from WINWORD.EXE with a PowerShell encoded payload. What is the strongest execution-chain indicator?',
+    options:JSON.stringify(['A) cmd.exe exists on every Windows host','B) WINWORD.EXE spawning cmd.exe to run PowerShell is abnormal and strongly suggests malicious macro execution','C) The user jsmith opened a document','D) Event 4688 is always malicious']),
+    correct_answer:'B) WINWORD.EXE spawning cmd.exe to run PowerShell is abnormal and strongly suggests malicious macro execution',
+    hint:'Focus on the parent-child process relationship rather than the process names in isolation.',
+    explanation:'Office applications should not spawn command shells for normal document viewing. WINWORD.EXE -> cmd.exe -> PowerShell is a classic macro execution chain and should be treated as a high-confidence initial execution signal.' },
+  { lab_slug:'malware-execution-techniques', order_index:2, points:30, difficulty:'intermediate', answer_type:'choice',
+    question:'Open ALT-017. The scheduled task action runs mshta.exe with a remote HTA URL. Why is this dangerous?',
+    options:JSON.stringify(['A) mshta.exe is unsigned malware','B) mshta.exe can execute remote HTML Application content as code, making it a living-off-the-land execution and persistence technique','C) Scheduled tasks cannot run as SYSTEM','D) HTA files are only images']),
+    correct_answer:'B) mshta.exe can execute remote HTML Application content as code, making it a living-off-the-land execution and persistence technique',
+    hint:'mshta.exe is a legitimate Windows binary, but what does it execute?',
+    explanation:'mshta.exe is signed by Microsoft and can execute HTA/script content. Attackers abuse it to run remote code while blending in as a trusted binary, especially when combined with scheduled task persistence.' },
+  { lab_slug:'malware-execution-techniques', order_index:3, points:30, difficulty:'intermediate', answer_type:'choice',
+    question:'Open ALT-005. A service named WinUpdate32 points to C:\\Windows\\Temp\\svc.exe and runs as SYSTEM. What makes this service suspicious?',
+    options:JSON.stringify(['A) All Windows services are suspicious','B) Legitimate Windows services never run as SYSTEM','C) The service uses a Windows-like name but the binary lives in Temp, a non-standard writable location','D) The service name contains uppercase letters']),
+    correct_answer:'C) The service uses a Windows-like name but the binary lives in Temp, a non-standard writable location',
+    hint:'Compare the service name with the binary path.',
+    explanation:'Attackers commonly use plausible Windows-like service names while storing payloads in writable directories such as Temp. A SYSTEM service executing from Temp is a strong persistence and privilege signal.' },
+  { lab_slug:'malware-execution-techniques', order_index:4, points:30, difficulty:'intermediate', answer_type:'choice',
+    question:'Open ALT-031. The alert shows a root crontab entry downloading stage3.sh with wget and executing it via bash. Which behavior does this represent?',
+    options:JSON.stringify(['A) Normal package update behavior','B) Linux scheduled persistence and staged malware download','C) DNS tunneling','D) Windows service installation']),
+    correct_answer:'B) Linux scheduled persistence and staged malware download',
+    hint:'The command is stored in root cron and periodically downloads code from an external host.',
+    explanation:'A root cron job that downloads and executes a remote script is persistence plus staged malware delivery. It should trigger immediate containment and a hunt for the downloaded payload and any follow-on execution.' },
+  { lab_slug:'malware-execution-techniques', order_index:5, points:30, difficulty:'intermediate', answer_type:'choice',
+    question:'After confirming a host is executing malware through these alerts, what is the safest first SOC action?',
+    options:JSON.stringify(['A) Delete the suspected file immediately and continue monitoring','B) Isolate the host from the network while preserving evidence, then collect process, file, and timeline data','C) Reboot the host to clear malware from memory','D) Close the alert if antivirus did not quarantine the file']),
+    correct_answer:'B) Isolate the host from the network while preserving evidence, then collect process, file, and timeline data',
+    hint:'Containment should stop spread without destroying evidence needed for investigation.',
+    explanation:'Network isolation limits spread and C2 while preserving volatile and disk evidence. Immediate deletion or rebooting can destroy evidence and make root-cause analysis harder.' },
+
   // ═══════════════════════════════════════════════════════
   // STACK 0 — Alert Triage Basics
   // ═══════════════════════════════════════════════════════

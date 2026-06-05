@@ -27,11 +27,11 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 
 | | |
 |---|---|
-| Labs | 135 hands-on investigation labs |
-| Questions | 549 auto-scored with a hint and penalty engine |
+| Labs | 135 visible hands-on investigation labs, 136 seeded total |
+| Questions | 761 auto-scored questions with progressive hints and retry penalties |
 | SOC Alerts | 229 simulated SIEM alerts for live triage |
 | Evidence Files | 37 artefacts — PCAPs, phishing EML, malware samples |
-| Achievements | 45 badges across 7 categories |
+| Achievements | 40 badges across 7 categories |
 | Admin Panel | Real-time scores, progress matrix, graduation results, CSV import |
 
 Trainees connect from any browser. No cloud accounts, no per-seat licences, no VMs per trainee.
@@ -44,7 +44,7 @@ Trainees connect from any browser. No cloud accounts, no per-seat licences, no V
 |---|---|
 | OS | Ubuntu 25.04, 24.04 LTS, 22.04 LTS, Debian 11/12, macOS 12+ |
 | Architecture | x86\_64 and ARM64 (Apple Silicon, Raspberry Pi 4+) |
-| Node.js | 22 LTS — installed automatically if not present |
+| Node.js | 20.x–26.x supported. The installer uses Node.js 22 LTS if Node is not present |
 | RAM | 512 MB minimum, 1 GB recommended for 10+ concurrent users |
 | Disk | 500 MB free |
 | Network | All trainees must be on the same local network as the server |
@@ -129,7 +129,7 @@ The current version is shown in the top-left corner of the platform next to the 
 ```bash
 cd /var/www/diaas-sec
 bash bump-version.sh patch "fix: description of change"
-git add VERSION package.json
+git add VERSION package.json package-lock.json
 git commit -m "fix: description of change"
 git push origin main
 ```
@@ -148,6 +148,8 @@ sudo systemctl restart diaas-sec
 ```
 
 `update.sh` runs schema migrations and syncs lab content. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+
+Do not run `node database/seed.js` against a live database. The seed script is protected by a user-data guard and is intended for first install, local test databases, and clean development reseeds.
 
 ---
 
@@ -188,7 +190,8 @@ sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
 **If `git pull` says "Your local changes would be overwritten":**
 
 ```bash
-git checkout -- .
+git status
+git stash push --include-untracked -m pre-pull-local-changes
 git pull
 ```
 
@@ -203,9 +206,10 @@ git pull
 | Browser shows 503 Service Unavailable | `sudo systemctl start diaas-sec` |
 | Blank page or nothing loads | `sudo journalctl -u diaas-sec -n 50` |
 | `git pull` — Permission denied | `sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec` |
-| `git pull` — local changes overwritten | `git checkout -- . && git pull` |
+| `git pull` — local changes would be overwritten | `git stash push --include-untracked -m pre-pull-local-changes && git pull` |
 | Login fails after update | `bash update.sh && sudo systemctl restart diaas-sec` |
-| No labs or admin account | `cd /var/www/diaas-sec && node database/seed.js` |
+| No labs or admin account on a fresh install | `cd /var/www/diaas-sec && node database/seed.js` |
+| Labs missing after an update | `bash update.sh && sudo systemctl restart diaas-sec` |
 | Node.js not found after install | `source ~/.bashrc` or open a new terminal |
 
 ARM64 and Apple Silicon are fully supported. Ubuntu 24.04 and 25.04 ARM64 are tested on VMware Fusion and Parallels. The install command is identical.

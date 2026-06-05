@@ -28,19 +28,23 @@ esac
 NEW="$MAJOR.$MINOR.$PATCH"
 echo "$NEW" > VERSION
 
-# Update package.json
+# Update package metadata
 node -e "
 const fs = require('fs');
-const pkg = JSON.parse(fs.readFileSync('package.json','utf8'));
-pkg.version = '$NEW';
-fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+for (const file of ['package.json', 'package-lock.json']) {
+  if (!fs.existsSync(file)) continue;
+  const pkg = JSON.parse(fs.readFileSync(file,'utf8'));
+  pkg.version = '$NEW';
+  if (pkg.packages && pkg.packages['']) pkg.packages[''].version = '$NEW';
+  fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
+}
 "
 
 echo ""
 echo "  Version bumped: $CURRENT → $NEW"
 echo ""
 echo "  Commit and push:"
-echo "    git add VERSION package.json"
+echo "    git add VERSION package.json package-lock.json"
 echo "    git commit -m \"$MSG\""
 echo "    git push origin main"
 echo ""

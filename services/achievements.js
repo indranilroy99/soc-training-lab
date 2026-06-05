@@ -1,7 +1,7 @@
 'use strict';
 
 // ── Achievement system ────────────────────────────────────────────────────
-// Defines all 25 achievements and provides checkAchievements() which is
+// Defines all achievements and provides checkAchievements() which is
 // called after every answer submission and alert closure to award badges.
 
 const { db } = require('../db');

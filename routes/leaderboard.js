@@ -5,7 +5,7 @@ const cfg     = require('../config');
 const { requireAuth } = require('../middleware/auth');
 const { ok }          = require('../middleware/response');
 
-// ── 10-second leaderboard cache ───────────────────────────────────────────
+// ── Short leaderboard cache ───────────────────────────────────────────────
 // 60 students refreshing simultaneously = 1 DB query, not 60.
 let _lbCache   = null;
 let _lbCacheTs = 0;

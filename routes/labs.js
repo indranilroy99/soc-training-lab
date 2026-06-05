@@ -124,6 +124,19 @@ async function submitAnswer(req, res, slug) {
     });
   }
 
+  if (prior && !prior.is_correct && (prior.wrong_count || 0) >= 3 && (prior.hints_used || 0) === 0) {
+    return ok(res, {
+      correct: false,
+      locked: true,
+      pts: 0,
+      attempts: prior.attempt_number || 3,
+      wrong_count: prior.wrong_count || 3,
+      potential_points: getWrongAttemptPenalty(question.points, prior.wrong_count || 3),
+      total_score: getUserTotalScore(user.id),
+      message: 'Maximum attempts reached. Request a hint to continue.',
+    });
+  }
+
   // ── Sequential lock: practical questions (Q41+) need theory (Q1-40) done ─
   if (lab.slug === 'graduation-capstone' && question.order_index >= 41) {
     const theoryTotal = db.prepare(
@@ -332,6 +345,7 @@ async function requestHint(req, res, slug) {
     max_hints:      plan.length,
     hint:           plan[nextIndex],
     points_possible: pointsAfterHint,
+    remaining_points: pointsAfterHint,
     message:        nextHintsUsed >= plan.length ? 'Maximum hints reached.' : 'Hint unlocked.',
   });
 }

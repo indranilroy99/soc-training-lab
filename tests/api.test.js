@@ -13,9 +13,7 @@ const dbBackupPath = path.join(repoRoot, 'database', 'diaas.db.pre-test-backup')
 
 let server;
 let baseUrl;
-let cleanupTimer;
 let db;
-let loginAttempts;
 
 async function api(pathname, { method = 'GET', token, body, headers = {} } = {}) {
   const res = await fetch(baseUrl + pathname, {
@@ -30,7 +28,29 @@ async function api(pathname, { method = 'GET', token, body, headers = {} } = {})
   let data = null;
   const text = await res.text();
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (data && data.ok === true && Array.isArray(data.data)) data = data.data;
   return { status: res.status, data, headers: res.headers };
+}
+
+function ensureAnalyst(username) {
+  const passwordHash = bcrypt.hashSync('Analyst@2024', 10);
+  db.prepare(`INSERT INTO users (username, password_hash, role, is_active, force_pw_change)
+              VALUES (?,?,?,?,0)
+              ON CONFLICT(username) DO UPDATE SET
+                password_hash=excluded.password_hash,
+                role='analyst',
+                is_active=1,
+                force_pw_change=0`)
+    .run(username, passwordHash, 'analyst', 1);
+  const user = db.prepare('SELECT id FROM users WHERE username=?').get(username);
+  db.prepare(`INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy)
+              VALUES (?,0,0,0,0)`).run(user.id);
+}
+
+function ensureTestAnalysts(count = 10) {
+  for (let i = 1; i <= count; i++) {
+    ensureAnalyst(`analyst_${String(i).padStart(2, '0')}`);
+  }
 }
 
 async function login(username, password) {
@@ -47,15 +67,16 @@ test.before(async () => {
 
   execFileSync(process.execPath, ['database/seed.js'], { cwd: repoRoot, stdio: 'inherit' });
 
-  ({ startServer: global.startServer, stopServer: global.stopServer, db, loginAttempts, sessionCleanupTimer: cleanupTimer } = require('../server'));
-  loginAttempts.clear();
+  ({ db } = require('../db'));
+  ({ startServer: global.startServer, stopServer: global.stopServer } = require('../app'));
+  require('../middleware/rateLimit').clearAllLoginFailures();
+  ensureTestAnalysts(10);
   server = await global.startServer(0, '127.0.0.1');
   const { port } = server.address();
   baseUrl = `http://127.0.0.1:${port}`;
 });
 
 test.after(async () => {
-  if (cleanupTimer) clearInterval(cleanupTimer);
   if (global.stopServer) await global.stopServer();
   if (db && db.open) db.close();
   if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
@@ -72,6 +93,31 @@ test('login returns token and api/me returns analyst profile', async () => {
   assert.equal(me.data.username, 'analyst_01');
   assert.equal(me.data.role, 'analyst');
   assert.equal(typeof me.data.score, 'number');
+});
+
+test('reference data is available after server startup', async () => {
+  const token = await login('analyst_01', 'Analyst@2024');
+
+  const achievements = await api('/api/achievements', { token });
+  assert.equal(achievements.status, 200, JSON.stringify(achievements.data));
+  assert.equal(achievements.data.total, 40, 'expected all achievement definitions to be seeded');
+
+  const paths = await api('/api/paths', { token });
+  assert.equal(paths.status, 200, JSON.stringify(paths.data));
+  assert.ok(Array.isArray(paths.data), 'expected learning paths array');
+  assert.equal(paths.data.length, 6, 'expected all learning paths to be seeded');
+});
+
+test('capstone submit route is wired and validates upload content type', async () => {
+  const token = await login('analyst_08', 'Analyst@2024');
+  const res = await api('/api/labs/lab-s2-20/capstone/submit', {
+    method: 'POST',
+    token,
+    body: { report_text: 'not multipart' }
+  });
+
+  assert.equal(res.status, 400, JSON.stringify(res.data));
+  assert.match(res.data.error, /multipart/i);
 });
 
 test('password change invalidates old session and allows login with new password', async () => {
@@ -263,6 +309,66 @@ test('guided hints reduce points progressively without revealing the full answer
   db.prepare('DELETE FROM user_progress WHERE user_id = (SELECT id FROM users WHERE username = ?) AND lab_id = (SELECT id FROM labs WHERE slug = ?)').run('analyst_06', labRow.slug);
 });
 
+test('wrong-attempt lock requires a hint before another answer can score', async () => {
+  const token = await login('analyst_07', 'Analyst@2024');
+  const row = db.prepare(`SELECT l.slug, q.id AS question_id, q.points, q.correct_answer, q.options
+    FROM labs l
+    JOIN questions q ON q.lab_id = l.id
+    WHERE q.answer_type='choice' AND q.options IS NOT NULL
+    ORDER BY l.id ASC, q.order_index ASC
+    LIMIT 1`).get();
+  assert.ok(row, 'expected a choice question');
+
+  const options = JSON.parse(row.options);
+  const normalize = value => String(value).trim().match(/^([a-d])/i)?.[1].toLowerCase() || String(value).trim().toLowerCase();
+  const wrong = options.find(opt => normalize(opt) !== normalize(row.correct_answer));
+  assert.ok(wrong, 'expected at least one wrong option');
+
+  db.prepare('DELETE FROM user_answers WHERE user_id = (SELECT id FROM users WHERE username = ?) AND question_id = ?').run('analyst_07', row.question_id);
+  db.prepare('DELETE FROM user_progress WHERE user_id = (SELECT id FROM users WHERE username = ?) AND lab_id = (SELECT id FROM labs WHERE slug = ?)').run('analyst_07', row.slug);
+
+  for (let i = 1; i <= 3; i++) {
+    const wrongSubmit = await api(`/api/labs/${row.slug}/submit`, {
+      method: 'POST',
+      token,
+      body: { question_id: row.question_id, answer: wrong }
+    });
+    assert.equal(wrongSubmit.status, 200, JSON.stringify(wrongSubmit.data));
+    assert.equal(wrongSubmit.data.correct, false);
+    assert.equal(wrongSubmit.data.wrong_count, i);
+  }
+
+  const blockedCorrect = await api(`/api/labs/${row.slug}/submit`, {
+    method: 'POST',
+    token,
+    body: { question_id: row.question_id, answer: row.correct_answer }
+  });
+  assert.equal(blockedCorrect.status, 200, JSON.stringify(blockedCorrect.data));
+  assert.equal(blockedCorrect.data.correct, false);
+  assert.equal(blockedCorrect.data.locked, true);
+
+  const hint = await api(`/api/labs/${row.slug}/hint`, {
+    method: 'POST',
+    token,
+    body: { question_id: row.question_id }
+  });
+  assert.equal(hint.status, 200, JSON.stringify(hint.data));
+  assert.equal(hint.data.hint_level, 1);
+
+  const acceptedCorrect = await api(`/api/labs/${row.slug}/submit`, {
+    method: 'POST',
+    token,
+    body: { question_id: row.question_id, answer: row.correct_answer }
+  });
+  assert.equal(acceptedCorrect.status, 200, JSON.stringify(acceptedCorrect.data));
+  assert.equal(acceptedCorrect.data.correct, true);
+  assert.equal(acceptedCorrect.data.wrong_count, 3);
+  assert.equal(acceptedCorrect.data.pts, Math.max(0, row.points - 5 - 9));
+
+  db.prepare('DELETE FROM user_answers WHERE user_id = (SELECT id FROM users WHERE username = ?) AND question_id = ?').run('analyst_07', row.question_id);
+  db.prepare('DELETE FROM user_progress WHERE user_id = (SELECT id FROM users WHERE username = ?) AND lab_id = (SELECT id FROM labs WHERE slug = ?)').run('analyst_07', row.slug);
+});
+
 test('concurrent analyst login and read flows succeed under classroom-sized burst', async () => {
   const users = Array.from({ length: 10 }, (_, i) => `analyst_${String(i + 1).padStart(2, '0')}`);
   const sessions = await Promise.all(users.map(async username => {
@@ -285,6 +391,11 @@ test('concurrent analyst login and read flows succeed under classroom-sized burs
 });
 
 test('reseeding upgrades older questions tables missing hint_levels', async () => {
+  db.exec(`
+    DELETE FROM users WHERE role='analyst';
+    DELETE FROM user_answers;
+    DELETE FROM user_progress;
+  `);
   db.exec('DROP TABLE IF EXISTS questions');
   db.exec(`CREATE TABLE questions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

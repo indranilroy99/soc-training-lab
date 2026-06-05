@@ -153,13 +153,12 @@ async function changePassword(req, res) {
   if (err) return badRequest(res, err);
 
   const hash = bcrypt.hashSync(new_password, 10);
-  db.prepare(`UPDATE users SET password_hash=?, force_pw_change=0 WHERE id=?`).run(hash, user.id);
-  // Invalidate all OTHER sessions, keep current one alive
-  const auth  = (req.headers['authorization'] || '').trim();
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (token) db.prepare(`DELETE FROM sessions WHERE user_id=? AND token!=?`).run(user.id, token);
+  db.transaction(() => {
+    db.prepare(`UPDATE users SET password_hash=?, force_pw_change=0 WHERE id=?`).run(hash, user.id);
+    db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(user.id);
+  })();
 
-  return ok(res, { message: 'Password updated successfully.' });
+  return ok(res, { message: 'Password updated successfully. Please log in again.' });
 }
 
 // POST /api/me/draft — save an answer draft for a question

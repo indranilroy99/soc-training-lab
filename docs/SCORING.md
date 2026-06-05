@@ -6,9 +6,11 @@
 |---------|--------|
 | Correct, first attempt, no hints | Full question points |
 | Hint 1 used | −5 pts from potential |
-| Hint 2 used | −10 pts cumulative |
+| Hint 2 used | −15 pts cumulative |
 | Wrong attempt | −3 pts per retry, max 3 retries |
-| After 3 wrong attempts | Locked until a hint is used |
+| After 3 wrong attempts with no hint | Server locks scoring until a hint is used |
+
+Hints are progressive. The API returns `hint_level`, `max_hints`, `points_possible`, and `remaining_points`. The final fallback hint masks the answer instead of revealing it directly.
 
 ## Alert Triage
 

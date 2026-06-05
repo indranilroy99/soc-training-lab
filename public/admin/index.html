@@ -1498,7 +1498,7 @@ const Pages = {
     } catch(e) {
       console.error('[Performance] Load error:', e);
       wrap.innerHTML = `<div class="state-error" style="margin:20px">
-        ⚠ Could not load performance data — ${e.message || 'network error'}.
+        ⚠ Could not load performance data — ${escapeHtml(e.message || 'network error')}.
         <button onclick="Pages.loadPerformance()" class="btn btn-outline btn-sm" style="margin-left:12px">Retry</button>
       </div>`;
     }

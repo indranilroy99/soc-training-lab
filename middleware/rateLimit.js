@@ -89,6 +89,10 @@ function clearLoginFailures(username, ip) {
   loginAttempts.delete(`${String(username || '').toLowerCase()}|${ip}`);
 }
 
+function clearAllLoginFailures() {
+  loginAttempts.clear();
+}
+
 // ── Pre-built limiters ────────────────────────────────────────────────────
 const apiLimiter = createLimiter({
   windowMs: cfg.API_RATE_WINDOW_MS,
@@ -116,5 +120,6 @@ module.exports = {
   isLoginThrottled,
   recordLoginFailure,
   clearLoginFailures,
+  clearAllLoginFailures,
   getClientIp,
 };
