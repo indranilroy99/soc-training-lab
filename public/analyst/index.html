@@ -3316,7 +3316,7 @@ const Pages = {
         // Update the attempts display
         const attemptsEl = card ? card.querySelector('.q-attempts') : null;
         if (attemptsEl) {
-          attemptsEl.textContent = `Attempt ${attemptsUsed}/3${!isLocked && attemptsUsed > 0 ? \` • -${penalty} pts deducted\` : ''}`;
+          attemptsEl.textContent = 'Attempt ' + attemptsUsed + '/3' + (!isLocked && attemptsUsed > 0 ? ' • -' + penalty + ' pts deducted' : '');
         }
         // Update live pts display in card header
         const livePts = document.getElementById('q-pts-live-' + questionId);
