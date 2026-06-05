@@ -1886,7 +1886,12 @@ const App = {
           document.getElementById('streak-count').textContent = me.streak.current_streak;
         }
       }
-    } catch(e) { console.error(e); }
+    } catch(e) {
+      console.error('[loadMe error]', e);
+      // Show visible error on dashboard so we can debug
+      const wt = document.getElementById('welcome-title');
+      if (wt) wt.textContent = 'Load error: ' + e.message;
+    }
   },
 
   async checkForcePwChange() {
@@ -1973,7 +1978,11 @@ const App = {
       document.getElementById('badge-labs').textContent = badge;
       Pages.renderDashboardLabs();
       Pages.renderLabsGrid('all');
-    } catch(e) { console.error(e); }
+    } catch(e) {
+      console.error('[loadLabs error]', e);
+      const el = document.getElementById('labs-grid');
+      if (el) el.innerHTML = '<div style="padding:20px;color:red">Labs load error: ' + e.message + '</div>';
+    }
   },
 
   _navHistory: [],
