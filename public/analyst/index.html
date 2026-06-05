@@ -54,20 +54,23 @@ input, textarea, select { font-family: var(--font); }
   display: flex; flex-direction: column; position: relative; z-index: 100;
 }
 .sidebar-logo {
-  height: 64px;
-  display: flex; align-items: center; padding: 0 18px;
+  height: 72px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 0 12px;
   border-bottom: 1px solid var(--border); flex-shrink: 0;
-  gap: 0; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 3px;
 }
 .sidebar-logo-name {
-  font-size: 15px; font-weight: 700; letter-spacing: 0.5px;
-  color: var(--text); line-height: 1.2;
+  font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
+  color: var(--text); line-height: 1;
   font-family: var(--font-sans, system-ui, sans-serif);
+  text-align: center; white-space: nowrap;
 }
 .sidebar-logo-ver {
-  font-size: 10px; font-weight: 400; color: var(--dim);
-  font-family: var(--mono, monospace); letter-spacing: 0.3px;
-  margin-top: 2px;
+  font-size: 9.5px; font-weight: 400; color: var(--dim);
+  font-family: var(--mono, monospace); letter-spacing: 0.5px;
+  text-align: center;
 }
 .sidebar-nav { padding: 12px 8px; flex: 1; }
 .nav-section-label { font-size: 9px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: #4B5563; padding: 0 8px 8px; margin-bottom: 2px; }
