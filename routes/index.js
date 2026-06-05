@@ -62,6 +62,15 @@ async function router(req, res) {
     return jsonRes(res, h.ok ? 200 : 503, { ok: h.ok, pid: process.pid, ts: new Date().toISOString(), db_size_mb: h.db_size_mb, tables: h.tables });
   }
 
+  // Version endpoint — public, no auth required
+  if (method === 'GET' && url === '/api/version') {
+    const versionFile = path.join(__dirname, '..', 'VERSION');
+    const version = fs.existsSync(versionFile)
+      ? fs.readFileSync(versionFile, 'utf8').trim()
+      : require('../package.json').version;
+    return jsonRes(res, 200, { version });
+  }
+
   // Apply rate limiter to all API routes
   if (url.startsWith('/api/')) {
     let done = false;

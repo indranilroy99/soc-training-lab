@@ -340,8 +340,9 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 <div id="app">
   <!-- SIDEBAR -->
   <aside id="sidebar">
-    <div class="sidebar-logo">
+    <div class="sidebar-logo" style="display:flex;align-items:baseline;gap:8px">
       <span class="capstone-hdr-text">DIAAS-SEC</span>
+      <span id="app-version-badge" style="font-size:10px;font-weight:500;color:var(--dim);letter-spacing:0.3px;font-family:var(--mono)"></span>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Admin Controls</div>
@@ -3565,6 +3566,12 @@ window.addEventListener('popstate', (e) => {
     if (page === 'labs')        LabPages.load();
   }
 });
+
+// Load and display app version
+fetch('/api/version').then(r => r.json()).then(d => {
+  const el = document.getElementById('app-version-badge');
+  if (el && d.version) el.textContent = 'v' + d.version;
+}).catch(() => {});
 
 document.addEventListener('DOMContentLoaded', () => {
   const hashPage = location.hash ? location.hash.slice(1) : null;

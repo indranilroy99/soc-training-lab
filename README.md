@@ -87,6 +87,32 @@ sudo journalctl -u diaas-sec -n 50   # last 50 lines
 
 ---
 
+## Versioning
+
+The platform uses semantic versioning — `MAJOR.MINOR.PATCH`.
+
+| Type | When to use | Example |
+|---|---|---|
+| `patch` | Bug fixes, content corrections | 2.1.0 → 2.1.1 |
+| `minor` | New labs, features, UI changes | 2.1.0 → 2.2.0 |
+| `major` | Breaking changes, full reseeds | 2.1.0 → 3.0.0 |
+
+The current version is shown in the top-left corner of the platform next to the DIAAS-SEC logo.
+
+### Bump the version before each push
+
+```bash
+cd /var/www/diaas-sec
+bash bump-version.sh patch "fix: description of change"
+git add VERSION package.json
+git commit -m "fix: description of change"
+git push origin main
+```
+
+The `VERSION` file is the source of truth. The platform reads it at runtime and displays it in the UI via `/api/version`.
+
+---
+
 ## Updating
 
 ```bash
