@@ -54,9 +54,20 @@ input, textarea, select { font-family: var(--font); }
   display: flex; flex-direction: column; position: relative; z-index: 100;
 }
 .sidebar-logo {
-  height: var(--topbar-h);
-  display: flex; align-items: center; padding: 0 16px;
+  height: 64px;
+  display: flex; align-items: center; padding: 0 18px;
   border-bottom: 1px solid var(--border); flex-shrink: 0;
+  gap: 0; flex-direction: column; align-items: flex-start; justify-content: center;
+}
+.sidebar-logo-name {
+  font-size: 15px; font-weight: 700; letter-spacing: 0.5px;
+  color: var(--text); line-height: 1.2;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+.sidebar-logo-ver {
+  font-size: 10px; font-weight: 400; color: var(--dim);
+  font-family: var(--mono, monospace); letter-spacing: 0.3px;
+  margin-top: 2px;
 }
 .sidebar-nav { padding: 12px 8px; flex: 1; }
 .nav-section-label { font-size: 9px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: #4B5563; padding: 0 8px 8px; margin-bottom: 2px; }
@@ -889,9 +900,9 @@ input, textarea, select { font-family: var(--font); }
 <div id="app">
   <!-- SIDEBAR -->
   <aside id="sidebar">
-    <div class="sidebar-logo" style="display:flex;align-items:baseline;gap:8px">
-      <span class="capstone-hdr-text">DIAAS-SEC</span>
-      <span id="app-version-badge" style="font-size:10px;font-weight:500;color:var(--dim);letter-spacing:0.3px;font-family:var(--mono)"></span>
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-name">DIAAS&#8209;SEC</span>
+      <span class="sidebar-logo-ver" id="app-version-badge">v2.1.0</span>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Navigation</div>
