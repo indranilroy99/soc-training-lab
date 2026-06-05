@@ -1,6 +1,6 @@
 {
   "name": "diaas-sec",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "description": "DIAAS-SEC Security Operations Training Platform",
   "main": "server.js",
   "scripts": {

@@ -186,6 +186,23 @@ test('alert state is isolated per analyst', async () => {
     .run('ALT-002', 'analyst_04', 'analyst_05');
 });
 
+test('alert list status and search filters include default-open and evidence fields', async () => {
+  const token = await login('analyst_09', 'Analyst@2024');
+  const user = db.prepare('SELECT id FROM users WHERE username = ?').get('analyst_09');
+  const openAlert = db.prepare(`SELECT id, dst_ip FROM soc_alerts WHERE status = 'open' AND dst_ip IS NOT NULL LIMIT 1`).get();
+  assert.ok(openAlert, 'expected a seeded open alert with destination IP');
+
+  db.prepare('DELETE FROM user_alert_state WHERE user_id = ? AND alert_id = ?').run(user.id, openAlert.id);
+
+  const openRes = await api('/api/alerts?status=open&limit=200', { token });
+  assert.equal(openRes.status, 200, JSON.stringify(openRes.data));
+  assert.ok(openRes.data.alerts.some(a => a.id === openAlert.id), 'default-open alerts should match status=open for analysts');
+
+  const searchRes = await api(`/api/alerts?q=${encodeURIComponent(openAlert.dst_ip)}&limit=200`, { token });
+  assert.equal(searchRes.status, 200, JSON.stringify(searchRes.data));
+  assert.ok(searchRes.data.alerts.some(a => a.id === openAlert.id), 'alert search should match destination IP');
+});
+
 test('admin can create a lab with evidence and progressive hint questions in one request', async () => {
   const adminToken = await login('admin', 'Admin@2024');
   const uniqueTitle = `Regression Lab ${Date.now()}`;

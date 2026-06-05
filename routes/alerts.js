@@ -33,13 +33,20 @@ function listAlerts(req, res) {
   if (severity) { where.push('severity=?'); args.push(severity); }
   if (category) { where.push('category=?'); args.push(category); }
   if (search) {
-    where.push('(title LIKE ? OR description LIKE ? OR host LIKE ? OR src_ip LIKE ? OR mitre_technique LIKE ?)');
-    const q = `%${search}%`; args.push(q, q, q, q, q);
+    where.push(`(id LIKE ? OR title LIKE ? OR description LIKE ? OR category LIKE ? OR severity LIKE ?
+                 OR source LIKE ? OR host LIKE ? OR username LIKE ? OR src_ip LIKE ? OR dst_ip LIKE ?
+                 OR process LIKE ? OR event_id LIKE ? OR mitre_tactic LIKE ? OR mitre_technique LIKE ?
+                 OR raw_log LIKE ?)`);
+    const q = `%${search}%`;
+    args.push(q, q, q, q, q, q, q, q, q, q, q, q, q, q, q);
   }
 
   // Status filter: join user_alert_state for per-user status (analysts) or use global (admin)
   if (status && user.role !== 'admin') {
-    where.push(`id IN (SELECT alert_id FROM user_alert_state WHERE user_id=? AND status=?)`);
+    where.push(`COALESCE(
+      (SELECT uas.status FROM user_alert_state uas WHERE uas.user_id=? AND uas.alert_id=soc_alerts.id),
+      soc_alerts.status
+    ) = ?`);
     args.push(user.id, status);
   } else if (status && user.role === 'admin') {
     where.push('status=?'); args.push(status);
@@ -48,7 +55,8 @@ function listAlerts(req, res) {
   const whereStr = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
   const alerts = db.prepare(
-    `SELECT id, severity, category, title, source, host, src_ip, dst_ip, username,
+    `SELECT id, severity, category, title, description, source, host, src_ip, dst_ip, username,
+            raw_log,
             process, event_id, mitre_tactic, mitre_technique, status, timestamp
      FROM soc_alerts ${whereStr}
      ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END,

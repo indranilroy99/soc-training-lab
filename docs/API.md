@@ -54,7 +54,7 @@ Token is returned by `POST /api/auth/login`.
 
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/api/alerts` | All alerts — filter by severity, category, status, search |
+| GET | `/api/alerts` | All alerts — filter by severity, category, status, and search. Analyst status uses per-user state with global status fallback. Status values: `open`, `investigating`, `closed`, `false_positive`; search covers IDs, titles, entities, IPs, process, MITRE, and raw log fields |
 | GET | `/api/alerts/:id` | Single alert with raw log, IOCs, timeline, MITRE |
 | POST | `/api/alerts/:id/status` | Close as TP or FP. Triggers rubric scoring |
 | GET | `/api/alerts/:id/incident` | Fetch incident record |

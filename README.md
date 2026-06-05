@@ -36,6 +36,8 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 
 Trainees connect from any browser. No cloud accounts, no per-seat licences, no VMs per trainee.
 
+The analyst dashboard is live data, not a static landing page: active lab work, SOC alert queue health, level progress, skill coverage, rank, and evidence counts all hydrate from authenticated APIs. The SOC console uses the canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
+
 ---
 
 ## Requirements

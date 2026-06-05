@@ -217,6 +217,30 @@ test('analyst lab search preserves input and searches session metadata', () => {
   assert.match(html, /if \(!keepSearch\)\s*\{[\s\S]*searchEl\.value = ''/, 'expected search clear only on category switches');
 });
 
+test('analyst dashboard uses live operational panels instead of static training copy', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  assert.match(html, /id="ds-alerts"/, 'expected live alert queue stat');
+  assert.match(html, /id="dash-alerts"/, 'expected dashboard alert queue panel');
+  assert.match(html, /id="dash-skill-coverage"/, 'expected live skill coverage panel');
+  assert.match(html, /loadDashboardAlerts\(\)/, 'expected dashboard alert API loader');
+  assert.match(html, /renderDashboardAlerts\(\)/, 'expected dashboard alert renderer');
+  assert.doesNotMatch(html, /How Training Works/, 'dashboard should not render static instructional copy');
+  assert.doesNotMatch(html, /125 labs/, 'dashboard should not contain stale hardcoded lab counts');
+});
+
+test('SOC console filters canonical states and searches analyst evidence fields', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  assert.match(html, /<option value="closed">Closed<\/option>/, 'expected closed status filter');
+  assert.match(html, /<option value="false_positive">False Positive<\/option>/, 'expected false positive status filter');
+  assert.doesNotMatch(html, /value="resolved"/, 'resolved is not a backend alert status');
+  assert.match(html, /a\.dst_ip/, 'expected SOC search to include destination IP');
+  assert.match(html, /a\.username/, 'expected SOC search to include username');
+  assert.match(html, /a\.process/, 'expected SOC search to include process');
+  assert.match(html, /a\.mitre_tactic/, 'expected SOC search to include MITRE tactic');
+  assert.match(html, /a\.raw_log/, 'expected SOC search to include raw log content');
+  assert.match(html, /encodeURIComponent\(alertId\)/, 'expected alert action routes to encode alert IDs');
+});
+
 test('cluster entrypoint seeds reference data before forking workers', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(source, /seedAchievements\(\)/, 'expected clustered startup to seed achievements');
