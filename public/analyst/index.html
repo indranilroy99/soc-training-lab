@@ -135,13 +135,13 @@ input, textarea, select { font-family: var(--font); }
 .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 24px; width: 100%; }
 @media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
 .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 16px; border-left: 2px solid var(--blue); }
-.stat-card.orange { border-left-color: var(--orange); }
+.stat-card.orange { border-left-color: var(--accent); }
 .stat-card.blue   { border-left-color: var(--blue); }
 .stat-card.red    { border-left-color: var(--red); }
 .stat-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); margin-bottom: 10px; }
 .stat-val { font-size: 28px; font-weight: 600; font-family: var(--mono); color: var(--text); line-height: 1; margin-bottom: 4px; }
 .stat-val.green { color: var(--blue); }
-.stat-val.orange { color: var(--orange); }
+.stat-val.orange { color: var(--accent); }
 .stat-val.blue { color: var(--blue); }
 .stat-sub { font-size: 11px; color: var(--dim); }
 
@@ -194,7 +194,7 @@ input, textarea, select { font-family: var(--font); }
 .diff-easy,.diff-beginner { color: #3B82F6; border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
 .diff-medium,.diff-intermediate { color: var(--accent); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
 .diff-hard,.diff-advanced { color: #EF4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
-.diff-expert { color: #EAB308; border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.08); }
+.diff-expert { color: #EF4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
 
 /* ── CATEGORY CHIP ── */
 .cat { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; background: var(--blue-muted); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
@@ -220,7 +220,7 @@ input, textarea, select { font-family: var(--font); }
 .lab-progress-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); margin-bottom: 5px; }
 .lab-progress-bar { height: 2px; background: var(--border); overflow: hidden; }
 .lab-progress-fill { height: 100%; background: var(--blue); transition: width 0.4s ease; }
-.lab-progress-fill.orange { background: var(--orange); }
+.lab-progress-fill.orange { background: var(--accent); }
 .lab-pts { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--blue); white-space: nowrap; }
 
 /* ── FILTER TABS ── */
@@ -308,7 +308,7 @@ input, textarea, select { font-family: var(--font); }
 .q-attempts { font-size: 11px; color: var(--dim); }
 .q-hint-btn { background: none; border: none; color: var(--dim); font-size: 11px; cursor: pointer; padding: 0; text-decoration: underline; }
 .q-hint-btn:hover { color: var(--muted); }
-.q-hint-text { display: none; margin-top: 8px; padding: 8px 12px; background: var(--input-bg); border-radius: 4px; border-left: 2px solid var(--yellow); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.q-hint-text { display: none; margin-top: 8px; padding: 8px 12px; background: var(--input-bg); border-radius: 4px; border-left: 2px solid var(--accent); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 .q-hint-text.visible { display: block; }
 .q-feedback { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 4px; font-size: 12.5px; line-height: 1.6; border-left: 2px solid; }
 .q-feedback.visible { display: block; }
@@ -504,7 +504,7 @@ input, textarea, select { font-family: var(--font); }
 .alert-actions-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--card); }
 .escalation-modal textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 4px; padding: 9px 12px; color: var(--text); font-size: 13px; font-family: var(--font); resize: vertical; min-height: 80px; outline: none; margin-top: 8px; }
 .escalation-modal textarea:focus { border-color: var(--blue); }
-.inv-gate { background: var(--input-bg); border: 1px solid var(--border); border-left: 2px solid var(--yellow); border-radius: 4px; padding: 12px 16px; font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; }
+.inv-gate { background: var(--input-bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 4px; padding: 12px 16px; font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; }
 .inv-gate .inv-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
 .inv-gate .inv-text { flex: 1; }
 .inv-gate .inv-link { color: var(--blue); cursor: pointer; text-decoration: underline; font-weight: 500; }
@@ -695,7 +695,7 @@ input, textarea, select { font-family: var(--font); }
 /* streak banner */
 .streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(234,179,8,.08)); border:1px solid rgba(249,115,22,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
 .streak-fire { font-size:28px; }
-.streak-num { font-size:28px; font-weight:800; font-family:var(--mono); color:#F97316; }
+.streak-num { font-size:28px; font-weight:800; font-family:var(--mono); color:var(--accent); }
 .streak-lbl { font-size:12px; color:var(--dim); }
 .streak-best { font-size:11px; color:var(--dim); margin-top:2px; }
 
@@ -819,14 +819,14 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── Graduation / Final Assessment ──────────────────────────────────────── */
 .lab-card.graduation {
-  border-color: var(--purple);
+  border-color: var(--accent);
   background: linear-gradient(180deg, var(--card) 0%, rgba(168,85,247,.04) 100%);
   position: relative;
 }
 .lab-card.graduation::before {
   content: 'FINAL ASSESSMENT';
   position: absolute; top: 0; left: 0; right: 0;
-  background: var(--purple); color: #fff;
+  background: var(--accent); color: #fff;
   font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
   text-align: center; padding: 3px;
 }
@@ -837,7 +837,7 @@ input, textarea, select { font-family: var(--font); }
   margin-top: 8px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden;
 }
 .lab-card.graduation .prereq-fill {
-  height: 100%; background: var(--purple); border-radius: 3px; transition: width .5s;
+  height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s;
 }
 .lab-locked-overlay {
   position: absolute; inset: 0; border-radius: 4px;
@@ -847,9 +847,9 @@ input, textarea, select { font-family: var(--font); }
 }
 .lab-locked-icon {
   width: 36px; height: 36px; background: var(--card);
-  border: 2px solid var(--purple); border-radius: 50%;
+  border: 2px solid var(--accent); border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 16px; color: var(--purple);
+  font-size: 16px; color: var(--accent);
 }
 .lab-locked-text { font-size: 12.5px; font-weight: 600; color: var(--text); }
 .lab-locked-sub  { font-size: 11px; color: var(--muted); }
@@ -872,7 +872,7 @@ input, textarea, select { font-family: var(--font); }
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
   margin-bottom: 10px;
 }
-.scorecard-verdict.Distinction { background:rgba(168,85,247,.15); color:var(--purple); border:1px solid var(--purple); }
+.scorecard-verdict.Distinction { background:rgba(168,85,247,.15); color:var(--accent); border:1px solid var(--accent); }
 .scorecard-verdict.Merit        { background:rgba(34,197,94,.12);  color:var(--green);  border:1px solid var(--green);  }
 .scorecard-verdict.Pass         { background:rgba(59,130,246,.12); color:var(--blue);   border:1px solid var(--blue);   }
 .scorecard-verdict.Refer        { background:rgba(239,68,68,.12);  color:var(--red);    border:1px solid var(--red);    }
@@ -1028,7 +1028,7 @@ input, textarea, select { font-family: var(--font); }
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
             <div style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px">Labs Done</div>
-            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--orange);line-height:1" id="ds-done">–</div>
+            <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--accent);line-height:1" id="ds-done">–</div>
             <div style="font-size:10px;color:var(--dim);margin-top:3px" id="ds-done-sub">of – labs</div>
           </div>
           <div style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:13px 16px">
@@ -1097,7 +1097,7 @@ input, textarea, select { font-family: var(--font); }
                 <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Pick a Lab</div><div style="font-size:9.5px;color:var(--dim);margin-top:1px;line-height:1.4">125 labs — SOC, Network, Windows, Linux, Cloud.</div></div>
               </div>
               <div style="display:flex;align-items:flex-start;gap:7px">
-                <div style="width:16px;height:16px;border-radius:50%;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:var(--orange)">2</div>
+                <div style="width:16px;height:16px;border-radius:50%;background:var(--accent-muted);border:1px solid var(--accent-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:var(--accent)">2</div>
                 <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Analyse Evidence</div><div style="font-size:9.5px;color:var(--dim);margin-top:1px;line-height:1.4">Download PCAP, EML or log files. Use real tools.</div></div>
               </div>
               <div style="display:flex;align-items:flex-start;gap:7px">
@@ -1122,7 +1122,7 @@ input, textarea, select { font-family: var(--font); }
               <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Badges</div><div style="font-size:9px;color:var(--dim)">Earned</div></div>
             </button>
             <button onclick="App.navigate('leaderboard')" style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:9px 10px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:7px" onmouseover="this.style.borderColor='rgba(234,179,8,.5)'" onmouseout="this.style.borderColor='var(--border)'">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
               <div><div style="font-size:10.5px;font-weight:600;color:var(--text)">Ranks</div><div style="font-size:9px;color:var(--dim)">Global</div></div>
             </button>
             <button onclick="App.navigate('artefacts')" style="background:var(--card);border:1px solid var(--border);border-radius:5px;padding:9px 10px;text-align:left;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:7px" onmouseover="this.style.borderColor='rgba(59,130,246,.5)'" onmouseout="this.style.borderColor='var(--border)'">
@@ -1570,7 +1570,7 @@ input, textarea, select { font-family: var(--font); }
       <div class="ir-step-title">Why is this a false positive?</div>
       <div class="ir-step-desc">Explain what evidence shows this is NOT a real incident. Reference specific fields in the alert. Your answer will be reviewed for scoring.</div>
       <textarea class="ir-textarea" id="ir-fp-reason" placeholder="e.g. The source IP 185.220.101.47 is the company's external vulnerability scanner. The PutBucketAcl call was part of a scheduled DR test — verified against the change management ticket CM-2024-0312. No data was actually exfiltrated."></textarea>
-      <div style="margin-top:12px;padding:10px 12px;background:var(--orange-dim);border:1px solid var(--orange);border-radius:4px;font-size:12px;color:var(--orange)">
+      <div style="margin-top:12px;padding:10px 12px;background:var(--accent-muted);border:1px solid var(--accent-dim);border-radius:4px;font-size:12px;color:var(--accent)">
         If this alert is a True Positive and you close it as False Positive, you will receive 0 points.
       </div>
     </div>
@@ -2190,10 +2190,10 @@ const Pages = {
     const allEl = document.getElementById('dash-all-labs');
     allEl.innerHTML = labs.map(l => {
       const pct = l.questions_total > 0 ? Math.round(l.questions_done / l.questions_total * 100) : 0;
-      const statusColor = l.status==='completed' ? 'var(--green)' : l.status==='in_progress' ? 'var(--orange)' : 'var(--dim)';
+      const statusColor = l.status==='completed' ? 'var(--green)' : l.status==='in_progress' ? 'var(--accent)' : 'var(--dim)';
       const statusIcon  = l.status==='completed' ? '✓' : l.status==='in_progress' ? `${pct}%` : '·';
       const diff = l.difficulty?.toLowerCase();
-      const diffColor = {beginner:'#3B82F6',intermediate:'#F97316',advanced:'#EF4444',expert:'#EAB308'}[diff] || 'var(--dim)';
+      const diffColor = {beginner:'#22C55E',intermediate:'#3B82F6',advanced:'#EF4444',expert:'#EF4444'}[diff] || 'var(--dim)';
       return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s" onclick="App.openLab('${l.slug}')" onmouseover="this.style.marginLeft='2px'" onmouseout="this.style.marginLeft='0'">
         <div style="width:3px;height:28px;border-radius:2px;background:${diffColor};flex-shrink:0;opacity:0.7"></div>
         <div style="flex:1;min-width:0">
@@ -2208,7 +2208,7 @@ const Pages = {
   _miniLabCard(lab) {
     const pct = lab.questions_total > 0 ? Math.round(lab.questions_done / lab.questions_total * 100) : 0;
     const diff = lab.difficulty.toLowerCase();
-    const diffColor = {beginner:'#3B82F6',intermediate:'#F97316',advanced:'#EF4444',expert:'#EAB308'}[diff]||'var(--dim)';
+    const diffColor = {beginner:'#22C55E',intermediate:'#3B82F6',advanced:'#EF4444',expert:'#EF4444'}[diff]||'var(--dim)';
     return `<div style="background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .12s" onclick="App.openLab('${lab.slug}')" onmouseover="this.style.borderColor='${diffColor}'" onmouseout="this.style.borderColor='var(--border)'">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
         <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;color:#fff;background:${diffColor};text-transform:uppercase;letter-spacing:.4px">${escapeHtml(lab.difficulty)}</span>
@@ -2271,8 +2271,8 @@ const Pages = {
     App.labsData = labs;
     const savedCat = Pages._currentCat;
     Pages._currentCat = 'all';
-    // Render the filtered grid, prepend the header message
-    Pages.renderLabsGrid('all');
+    // Render the filtered grid, keepSearch=true so input isn't cleared
+    Pages.renderLabsGrid('all', true);
     if (headerMsg) {
       const header = document.createElement('div');
       header.style.cssText = 'font-size:12.5px;color:var(--dim);margin-bottom:12px;padding:4px 0';
@@ -2283,7 +2283,7 @@ const Pages = {
     Pages._currentCat = savedCat;
   },
 
-  renderLabsGrid(cat) {
+  renderLabsGrid(cat, keepSearch = false) {
     Pages._currentCat = cat;
     // Update dynamic subtitle
     const subEl = document.getElementById('labs-count-sub');
@@ -2293,11 +2293,13 @@ const Pages = {
       const inProg = App.labsData.filter(l=>l.status==='in_progress').length;
       subEl.textContent = `${total} labs · ${done} completed · ${inProg} in progress`;
     }
-    // Clear search when switching category
-    const searchEl = document.getElementById('lab-search');
-    const diffEl   = document.getElementById('lab-diff-filter');
-    if (searchEl) searchEl.value = '';
-    if (diffEl)   diffEl.value   = '';
+    // Only clear search when switching category tabs, not when rendering filtered results
+    if (!keepSearch) {
+      const searchEl = document.getElementById('lab-search');
+      const diffEl   = document.getElementById('lab-diff-filter');
+      if (searchEl) searchEl.value = '';
+      if (diffEl)   diffEl.value   = '';
+    }
     document.querySelectorAll('.filter-tab').forEach(t => {
       t.classList.toggle('active', t.dataset.cat === cat);
     });
@@ -2312,13 +2314,13 @@ const Pages = {
       if (l.locked) {
         const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
         return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
-          <div style="position:absolute;top:0;left:0;right:0;background:var(--purple);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
+          <div style="position:absolute;top:0;left:0;right:0;background:var(--accent);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
           <div class="p-5">
             <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">${escapeHtml(l.title)}</div>
             <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">Unlock by completing all Stack 2 &amp; Stack 3 labs</div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${l.prereq ? (l.prereq.completed_count + '/' + l.prereq.required_count + ' required labs done') : 'Prerequisites required'}</div>
             <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-              <div style="height:100%;background:var(--purple);width:${lockPct}%;border-radius:3px;transition:width .5s"></div>
+              <div style="height:100%;background:var(--accent);width:${lockPct}%;border-radius:3px;transition:width .5s"></div>
             </div>
           </div>
         </div>`;
@@ -2329,7 +2331,7 @@ const Pages = {
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
       const isGrad = l.slug === 'graduation-capstone';
       return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''} ${isGrad ? 'graduation' : ''}" style="${isGrad ? 'padding-top:18px;position:relative' : ''}" onclick="App.openLab('${l.slug}')">
-        ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--purple);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
+        ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--accent);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
         <div class="lab-card-top">
           <div class="lab-card-badges">
             <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
@@ -3217,7 +3219,7 @@ const Pages = {
     const livePtsHint = document.getElementById('q-pts-live-' + questionId);
     if (livePtsHint && d.points_possible !== undefined) {
       livePtsHint.textContent = d.points_possible + ' pts';
-      livePtsHint.style.color = 'var(--orange)';
+      livePtsHint.style.color = 'var(--accent)';
     }
     // Unlock submit button if it was locked due to wrong attempts
     const submitBtn = card ? card.querySelector('.btn-green') : null;
@@ -3363,7 +3365,7 @@ const Pages = {
         const livePts = document.getElementById('q-pts-live-' + questionId);
         if (livePts && d.potential_points !== undefined) {
           livePts.textContent = d.potential_points + ' pts';
-          livePts.style.color = d.potential_points < (d.potential_points + penalty) ? 'var(--orange)' : 'var(--muted)';
+          livePts.style.color = d.potential_points < (d.potential_points + penalty) ? 'var(--red)' : 'var(--muted)';
         }
         
         // Lock submit button after 3 wrong attempts (force hint usage)
@@ -3589,11 +3591,11 @@ const Pages = {
       const catMeta = {
         general:    { label: 'First Steps',       color: '#3B82F6' },
         labs:       { label: 'Lab Mastery',        color: '#3B82F6' },
-        score:      { label: 'Score Milestones',   color: '#EAB308' },
+        score:      { label: 'Score Milestones',   color: '#3B82F6' },
         skill:      { label: 'Skill & Precision',  color: '#22C55E' },
         soc:        { label: 'SOC Workflow',        color: '#EF4444' },
         specialist: { label: 'Specialist',         color: '#14B8A6' },
-        streak:     { label: 'Consistency',        color: '#F97316' },
+        streak:     { label: 'Consistency',        color: '#3B82F6' },
       };
 
       // World-class SVG badge art — unique hexagonal design per achievement
@@ -3918,7 +3920,7 @@ const SocDash = {
     }
     tbody.innerHTML = rows.map(a => {
       const ts = a.timestamp ? a.timestamp.replace('T', ' ').replace(/\.\d+Z?$/, '') : '–';
-      const statusColor = a.status === 'resolved' ? 'var(--green)' : a.status === 'investigating' ? 'var(--yellow)' : 'var(--muted)';
+      const statusColor = a.status === 'resolved' ? 'var(--green)' : a.status === 'investigating' ? 'var(--accent)' : 'var(--muted)';
       return `<tr onclick='SocDash.openDetail(${JSON.stringify(String(a.id || ''))})'>
         <td class="td-mono" class="text-blue">${escapeHtml(a.id)}</td>
         <td><span class="sev-badge sev-${a.severity}">${escapeHtml(a.severity.toUpperCase())}</span></td>
