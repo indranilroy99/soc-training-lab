@@ -61,20 +61,15 @@ input, select, textarea { font-family: var(--font); }
   padding: 0 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
 .brand-lockup { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
-  background: var(--brand-navy); border: 1px solid rgba(242,242,242,0.24);
-  display: grid; place-items: center; position: relative; overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
+.brand-ascii-mark {
+  flex-shrink: 0; display: inline-flex; align-items: baseline;
+  font-family: var(--mono); font-weight: 900; font-size: 17px;
+  color: var(--brand-white); letter-spacing: 0; line-height: 1;
+  padding: 3px 0; text-shadow: 0 0 18px rgba(37,68,130,0.72);
 }
-.brand-mark::before {
-  content: ''; position: absolute; width: 54px; height: 10px;
-  background: var(--brand-orange); transform: rotate(-36deg); right: -19px; bottom: 5px;
-}
-.brand-mark span {
-  position: relative; z-index: 1; font-family: var(--mono); font-size: 15px;
-  font-weight: 800; color: var(--brand-white); letter-spacing: 0;
-}
+.brand-ascii-mark .ascii-bracket { color: rgba(242,242,242,0.54); font-weight: 600; }
+.brand-ascii-mark .ascii-core { color: var(--brand-white); }
+.brand-ascii-mark .ascii-slash { color: var(--brand-orange); font-weight: 900; padding: 0 1px; }
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
   font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
@@ -396,10 +391,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <aside id="sidebar">
     <div class="sidebar-logo">
       <div class="brand-lockup" title="DIAAS-SEC">
-        <div class="brand-mark" aria-hidden="true"><span>D</span></div>
+        <div class="brand-ascii-mark" aria-hidden="true"><span class="ascii-bracket">[</span><span class="ascii-core">D</span><span class="ascii-slash">/</span><span class="ascii-bracket">]</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.0</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.1</span>
         </div>
       </div>
     </div>

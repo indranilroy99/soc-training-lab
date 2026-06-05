@@ -38,7 +38,7 @@ Trainees connect from any browser. No cloud accounts, no per-seat licences, no V
 
 The analyst dashboard is live data, not a static landing page: current training, recommended next labs, completed labs, in-progress labs, triage completions, accuracy, level progress, learning matrix, rank, and evidence counts all hydrate from authenticated APIs. The Alerts workspace remains a dedicated practice area with canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
 
-UI release `v2.4.0` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. This release adds the DIAAS wordmark, a denser Gemini-style collapsible analyst rail, the Alerts rename, completed-lab tracking, a radar-style learning matrix, richer profile progress, and larger collectible achievement badges.
+UI release `v2.4.1` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. This release adds the DIAAS wordmark, ASCII-style product mark, a denser Gemini-style collapsible analyst rail, the Alerts rename, completed-lab tracking, a radar-style learning matrix, richer profile progress, responsive scrolling fixes, and unique collectible achievement badge art.
 
 ---
 
@@ -126,7 +126,7 @@ The platform uses semantic versioning — `MAJOR.MINOR.PATCH`.
 | `minor` | New labs, features, UI changes | 2.1.0 → 2.2.0 |
 | `major` | Breaking changes, full reseeds | 2.1.0 → 3.0.0 |
 
-The current version is shown in the top-left corner of the platform next to the DIAAS-SEC logo.
+The current version is shown in the top-left corner of the platform next to the DIAAS-SEC wordmark.
 
 ### Bump the version before each push
 

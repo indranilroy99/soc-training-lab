@@ -73,39 +73,30 @@
     margin-bottom: 8px;
   }
 
-  .login-brand-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+  .login-brand-ascii-mark {
     flex-shrink: 0;
-    background: var(--brand-navy);
-    border: 1px solid rgba(242,242,242,0.24);
-    display: grid;
-    place-items: center;
-    position: relative;
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
-  }
-
-  .login-brand-mark::before {
-    content: '';
-    position: absolute;
-    width: 60px;
-    height: 11px;
-    background: var(--brand-orange);
-    transform: rotate(-36deg);
-    right: -21px;
-    bottom: 6px;
-  }
-
-  .login-brand-mark span {
-    position: relative;
-    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
     font-family: var(--mono);
-    font-size: 16px;
-    font-weight: 800;
+    font-size: 19px;
+    font-weight: 900;
     color: var(--brand-white);
     letter-spacing: 0;
+    line-height: 1;
+    text-shadow: 0 0 18px rgba(37,68,130,0.72);
+  }
+
+  .login-brand-ascii-mark .ascii-bracket {
+    color: rgba(242,242,242,0.54);
+    font-weight: 600;
+  }
+
+  .login-brand-ascii-mark .ascii-core { color: var(--brand-white); }
+
+  .login-brand-ascii-mark .ascii-slash {
+    color: var(--brand-orange);
+    font-weight: 900;
+    padding: 0 1px;
   }
 
   .logo-text {
@@ -244,7 +235,7 @@
 <div class="login-wrap">
   <div class="login-card">
     <div class="logo">
-      <div class="login-brand-mark" aria-hidden="true"><span>D</span></div>
+      <div class="login-brand-ascii-mark" aria-hidden="true"><span class="ascii-bracket">[</span><span class="ascii-core">D</span><span class="ascii-slash">/</span><span class="ascii-bracket">]</span></div>
       <div class="logo-text">DIAAS-SEC</div>
     </div>
     <div class="tagline">Security Operations Training Platform</div>
