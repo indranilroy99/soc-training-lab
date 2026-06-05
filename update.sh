@@ -340,6 +340,22 @@ if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
 fi
 
 echo ""
+# Remove deprecated time-based badges from any existing installs
+echo "→ Removing deprecated badges (early_bird, night_owl)..."
+$RUN_NODE -e "
+'use strict';
+const path = require('path');
+const DB   = require('better-sqlite3');
+const db   = new DB(path.join(__dirname, 'database/diaas.db'));
+db.pragma('journal_mode = WAL');
+try {
+  db.prepare(\"DELETE FROM achievements WHERE id IN ('early_bird','night_owl')\").run();
+  db.prepare(\"DELETE FROM user_achievements WHERE achievement_id IN ('early_bird','night_owl')\").run();
+  console.log('  \u2713 Removed deprecated early_bird and night_owl badges');
+} catch(e) { console.log('  (skipped — ' + e.message + ')'); }
+db.close();
+" 2>/dev/null || true
+
 echo "  ✓ Update complete — all analyst data preserved"
 echo ""
 echo "  Restart the server now:"

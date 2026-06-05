@@ -72,8 +72,7 @@ const ACHIEVEMENTS = [
   { id: 'streak_30',         title: 'Unstoppable',          desc: '30-day streak. You are truly unstoppable.',           icon: '🚀', pts: 500, cat: 'streak' },
 
   // ── Personality / time-based
-  { id: 'night_owl',         title: 'Night Owl',            desc: 'Completed a lab after 22:00. The best analysts never sleep.', icon: '🦉', pts: 25, cat: 'general' },
-  { id: 'early_bird',        title: 'Early Bird',           desc: 'Completed a lab before 07:00. Up before the threats.', icon: '🌅', pts: 25, cat: 'general' },
+
 ];
 
 // ── Seed achievements into DB ─────────────────────────────────────────────
@@ -296,12 +295,7 @@ function checkLabAchievements(userId, labId) {
       }
     } catch {}
 
-    // Night Owl / Early Bird: based on current UTC hour
-    try {
-      const hour = new Date().getUTCHours();
-      if (hour >= 22 || hour < 1) { const a = award(userId, 'night_owl');  if (a) earned.push(a); }
-      if (hour >= 4  && hour < 7) { const a = award(userId, 'early_bird'); if (a) earned.push(a); }
-    } catch {}
+
   }
 
   // ── Streak badges ─────────────────────────────────────────────────────
