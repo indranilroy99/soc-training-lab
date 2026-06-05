@@ -151,7 +151,17 @@ sudo systemctl restart diaas-sec
 curl -s http://127.0.0.1/api/version
 ```
 
-`update.sh` pulls the latest code from GitHub, installs production dependencies, runs schema migrations, and syncs lab content. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+`update.sh` pulls the latest code from GitHub, installs production dependencies, runs schema migrations, and syncs lab/question content from the canonical seed definitions by lab slug and question order. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+
+If a lab shows the right title but the wrong questions, or correct answers are being marked wrong after a deployment, run the normal update flow again:
+
+```bash
+cd /var/www/diaas-sec
+bash update.sh
+sudo systemctl restart diaas-sec
+```
+
+That repair path updates existing question rows in place without running `node database/seed.js`.
 
 If the update says local changes would be overwritten, check what changed:
 
@@ -237,6 +247,8 @@ bash update.sh
 | Login fails after update | `bash update.sh && sudo systemctl restart diaas-sec` |
 | No labs or admin account on a fresh install | `cd /var/www/diaas-sec && node database/seed.js` |
 | Labs missing after an update | `bash update.sh && sudo systemctl restart diaas-sec` |
+| Lab title and questions do not match | `bash update.sh && sudo systemctl restart diaas-sec` |
+| Correct lab answers still mark incorrect after update | `bash update.sh && sudo systemctl restart diaas-sec` |
 | Node.js not found after install | `source ~/.bashrc` or open a new terminal |
 
 ARM64 and Apple Silicon are fully supported. Ubuntu 24.04 and 25.04 ARM64 are tested on VMware Fusion and Parallels. The install command is identical.

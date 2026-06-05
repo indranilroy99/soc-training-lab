@@ -386,6 +386,72 @@ test('wrong-attempt lock requires a hint before another answer can score', async
   db.prepare('DELETE FROM user_progress WHERE user_id = (SELECT id FROM users WHERE username = ?) AND lab_id = (SELECT id FROM labs WHERE slug = ?)').run('analyst_07', row.slug);
 });
 
+test('choice scoring does not collapse unlabeled options to their first letter', async () => {
+  const token = await login('analyst_09', 'Analyst@2024');
+  const slug = `choice-edge-${Date.now()}`;
+  const insertLab = db.prepare(`INSERT INTO labs
+    (slug,title,description,difficulty,category,points,alert_refs,order_index,is_visible,lab_id,session_tag)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
+  const insertQuestion = db.prepare(`INSERT INTO questions
+    (lab_id,order_index,points,difficulty,answer_type,question,options,correct_answer,hint,hint_levels,explanation)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
+
+  const cleanup = db.transaction((labId) => {
+    db.prepare('DELETE FROM user_answers WHERE lab_id=?').run(labId);
+    db.prepare('DELETE FROM user_progress WHERE lab_id=?').run(labId);
+    db.prepare('DELETE FROM questions WHERE lab_id=?').run(labId);
+    db.prepare('DELETE FROM labs WHERE id=?').run(labId);
+  });
+
+  const labInfo = insertLab.run(
+    slug,
+    'Choice Edge Regression',
+    'Regression lab for unlabeled choice values.',
+    'beginner',
+    'Regression',
+    20,
+    '[]',
+    9999,
+    1,
+    'REG-CHOICE-01',
+    'Regression'
+  );
+  const labId = labInfo.lastInsertRowid;
+  const qInfo = insertQuestion.run(
+    labId,
+    1,
+    20,
+    'beginner',
+    'choice',
+    'Which account is the target?',
+    JSON.stringify(['admin', 'administrator', 'root', 'svc-backup']),
+    'administrator',
+    null,
+    '[]',
+    'Only administrator is correct.'
+  );
+
+  try {
+    const wrong = await api(`/api/labs/${slug}/submit`, {
+      method: 'POST',
+      token,
+      body: { question_id: qInfo.lastInsertRowid, answer: 'admin' }
+    });
+    assert.equal(wrong.status, 200, JSON.stringify(wrong.data));
+    assert.equal(wrong.data.correct, false);
+
+    const correct = await api(`/api/labs/${slug}/submit`, {
+      method: 'POST',
+      token,
+      body: { question_id: qInfo.lastInsertRowid, answer: 'administrator' }
+    });
+    assert.equal(correct.status, 200, JSON.stringify(correct.data));
+    assert.equal(correct.data.correct, true);
+  } finally {
+    cleanup(labId);
+  }
+});
+
 test('concurrent analyst login and read flows succeed under classroom-sized burst', async () => {
   const users = Array.from({ length: 10 }, (_, i) => `analyst_${String(i + 1).padStart(2, '0')}`);
   const sessions = await Promise.all(users.map(async username => {

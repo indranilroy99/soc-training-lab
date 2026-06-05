@@ -1,0 +1,241 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const DB = require('better-sqlite3');
+
+function extractArraySource(source, marker, { required = true } = {}) {
+  const markerIndex = source.indexOf(marker);
+  if (markerIndex === -1) {
+    if (required) throw new Error(`Could not find ${marker}`);
+    return null;
+  }
+
+  const start = source.indexOf('[', markerIndex);
+  if (start === -1) throw new Error(`Could not find array start for ${marker}`);
+
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (lineComment) {
+      if (ch === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (ch === '*' && next === '/') {
+        blockComment = false;
+        i++;
+      }
+      continue;
+    }
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === '\\') {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      lineComment = true;
+      i++;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      blockComment = true;
+      i++;
+      continue;
+    }
+    if (ch === '\'' || ch === '"' || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '[') depth++;
+    if (ch === ']') {
+      depth--;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+
+  throw new Error(`Could not find array end for ${marker}`);
+}
+
+function evalSeedArray(source, marker, options) {
+  const arraySource = extractArraySource(source, marker, options);
+  if (!arraySource) return [];
+  return vm.runInNewContext(`(${arraySource})`, { JSON }, { timeout: 1000 });
+}
+
+function loadSeedContent() {
+  const seedPath = path.join(__dirname, 'database', 'seed.js');
+  const source = fs.readFileSync(seedPath, 'utf8');
+  const labs = evalSeedArray(source, 'const labs =');
+  const questions = evalSeedArray(source, 'const questions =');
+  const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
+  return { labs, questions: questions.concat(newLabQuestions) };
+}
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function jsonish(value) {
+  if (value === undefined || value === null) return null;
+  if (Array.isArray(value) || (typeof value === 'object' && value !== null)) {
+    return JSON.stringify(value);
+  }
+  return value;
+}
+
+function optionsValue(value) {
+  if (value === undefined || value === null || value === 'null') return null;
+  return jsonish(value);
+}
+
+function maskAnswer(answer) {
+  return String(answer).trim().split(/(\s+)/).map(token => {
+    if (/^\s+$/.test(token)) return token;
+    if (token.length <= 1) return token;
+    if (token.length === 2) return `${token[0]}_`;
+    return token[0] + ' ' + Array.from({ length: token.length - 1 }, () => '_').join(' ');
+  }).join('');
+}
+
+function hintLevelsValue(question) {
+  if (Array.isArray(question.hint_levels) && question.hint_levels.length) {
+    return JSON.stringify(question.hint_levels);
+  }
+  if (question.hint && question.correct_answer) {
+    return JSON.stringify([
+      question.hint,
+      `The correct answer matches this pattern: ${maskAnswer(question.correct_answer)}`,
+    ]);
+  }
+  return JSON.stringify([]);
+}
+
+function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database', 'diaas.db') } = {}) {
+  const { labs, questions } = loadSeedContent();
+  const db = new DB(dbPath);
+  db.pragma('journal_mode = WAL');
+
+  const insertLab = db.prepare(`INSERT INTO labs
+    (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible,evidence,evidence_files,tools,is_exam)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+
+  const updateQuestion = db.prepare(`UPDATE questions SET
+      points=?, difficulty=?, answer_type=?, question=?, options=?, correct_answer=?,
+      hint=?, hint_levels=?, explanation=?
+    WHERE lab_id=? AND order_index=?`);
+  const insertQuestion = db.prepare(`INSERT INTO questions
+      (lab_id,order_index,points,difficulty,answer_type,question,options,correct_answer,hint,hint_levels,explanation)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
+
+  const summary = db.transaction(() => {
+    let labsUpdated = 0;
+    let labsInserted = 0;
+    let questionsUpdated = 0;
+    let questionsInserted = 0;
+
+    for (const lab of labs) {
+      if (!lab.slug) continue;
+
+      const fields = [];
+      const values = [];
+      for (const field of ['title', 'lab_id', 'session_tag', 'description', 'difficulty', 'category', 'points', 'alert_refs', 'order_index', 'is_visible']) {
+        if (hasOwn(lab, field)) {
+          fields.push(`${field}=?`);
+          values.push(field === 'alert_refs' ? jsonish(lab[field]) : lab[field]);
+        }
+      }
+      for (const field of ['evidence', 'evidence_files', 'tools', 'is_exam']) {
+        if (hasOwn(lab, field)) {
+          fields.push(`${field}=?`);
+          values.push(['evidence_files', 'tools'].includes(field) ? jsonish(lab[field]) : lab[field]);
+        }
+      }
+
+      const existing = db.prepare('SELECT id FROM labs WHERE slug=?').get(lab.slug);
+      if (existing) {
+        if (fields.length) {
+          const result = db.prepare(`UPDATE labs SET ${fields.join(', ')} WHERE slug=?`).run(...values, lab.slug);
+          labsUpdated += result.changes;
+        }
+      } else {
+        insertLab.run(
+          lab.slug,
+          lab.title || lab.slug,
+          lab.lab_id || null,
+          lab.session_tag || null,
+          lab.description || '',
+          lab.difficulty || 'beginner',
+          lab.category || 'General',
+          lab.points || 100,
+          hasOwn(lab, 'alert_refs') ? jsonish(lab.alert_refs) : '[]',
+          lab.order_index || 0,
+          hasOwn(lab, 'is_visible') ? lab.is_visible : 1,
+          hasOwn(lab, 'evidence') ? lab.evidence : null,
+          hasOwn(lab, 'evidence_files') ? jsonish(lab.evidence_files) : null,
+          hasOwn(lab, 'tools') ? jsonish(lab.tools) : null,
+          hasOwn(lab, 'is_exam') ? lab.is_exam : 0
+        );
+        labsInserted++;
+      }
+    }
+
+    const labRows = db.prepare('SELECT id, slug FROM labs').all();
+    const labMap = new Map(labRows.map(row => [row.slug, row.id]));
+
+    for (const q of questions) {
+      const labId = labMap.get(q.lab_slug);
+      if (!labId) continue;
+
+      const row = [
+        q.points || 20,
+        q.difficulty || 'medium',
+        q.answer_type || 'choice',
+        q.question,
+        optionsValue(q.options),
+        String(q.correct_answer),
+        q.hint || null,
+        hintLevelsValue(q),
+        q.explanation || null,
+      ];
+      const result = updateQuestion.run(...row, labId, q.order_index);
+      if (result.changes > 0) {
+        questionsUpdated += result.changes;
+      } else {
+        insertQuestion.run(labId, q.order_index, ...row);
+        questionsInserted++;
+      }
+    }
+
+    return { labsUpdated, labsInserted, questionsUpdated, questionsInserted };
+  })();
+
+  db.close();
+  if (!quiet) {
+    console.log(`  ✓ Seeded lab content synced (${summary.labsUpdated} labs updated, ${summary.labsInserted} inserted)`);
+    console.log(`  ✓ Seeded question content synced (${summary.questionsUpdated} rows updated, ${summary.questionsInserted} inserted)`);
+  }
+  return summary;
+}
+
+if (require.main === module) {
+  syncLabContent();
+}
+
+module.exports = { syncLabContent, loadSeedContent };

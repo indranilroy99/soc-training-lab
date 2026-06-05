@@ -5436,7 +5436,7 @@ const labs = [
     "lab_id": "S3-D1-L1", "session_tag": "Stack 3 · Day 6 · SOC Foundations",
     description: 'Understand the SOC analyst role, alert lifecycle, severity classification and first-response documentation.',
     difficulty: 'Beginner', category: 'SOC Operations', points: 100,
-    alert_refs: JSON.stringify(['ALT-001','ALT-002']),
+    alert_refs: JSON.stringify(['ALT-001','ALT-002','ALT-007']),
     order_index: 2,
   },
   // ── STACK 1: Core SOC Skills ───────────────────────────

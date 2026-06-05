@@ -140,8 +140,8 @@ console.log('  ✓ Achievement definitions synced (' + ACHIEVEMENTS.length + ' a
 db.close();
 "
 
-# 5. Ensure leaderboard rows exist for any NEW analysts (INSERT OR IGNORE — existing scores untouched)
-echo "→ Ensuring leaderboard entries for new analysts..."
+# 5. Sync dynamic content and ensure leaderboard rows exist for any NEW analysts
+echo "→ Syncing dynamic content and leaderboard entries..."
 $RUN_NODE update-db.js
 
 
@@ -313,6 +313,11 @@ if (renamed > 0) console.log('  \u2713 ' + renamed + ' capstone labs renamed to 
 if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
+
+# 6b. Sync canonical seeded lab/question content into existing databases.
+#     UPDATE by slug + order_index only — never runs the destructive first-install seed.
+echo "→ Syncing seeded lab and question content..."
+$RUN_NODE sync-lab-content.js
 
 # Make Advanced SOC labs visible with correct category
 $RUN_NODE update-advanced-labs.js

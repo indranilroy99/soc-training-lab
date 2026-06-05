@@ -94,7 +94,7 @@ async function submitAnswer(req, res, slug) {
   if (!answer || !String(answer).trim()) return badRequest(res, 'answer is required');
 
   const question = db.prepare(
-    `SELECT id, answer_type, correct_answer, points, order_index FROM questions WHERE id=? AND lab_id=?`
+    `SELECT id, answer_type, options, correct_answer, points, order_index FROM questions WHERE id=? AND lab_id=?`
   ).get(questionId, lab.id);
   if (!question) return notFound(res, 'Question not found');
 
@@ -160,17 +160,45 @@ async function submitAnswer(req, res, slug) {
   const subLower     = submitted.toLowerCase();
   const correctLower = String(question.correct_answer || '').trim().toLowerCase();
 
-  // For choice questions: normalize both sides to just the leading letter.
-  // The frontend submits full option text ("C) Containment, Eradication, and Recovery")
-  // but correct_answer is stored as a single letter ("C"). We extract the first letter
-  // from whichever side is the longer form so the comparison always works.
-  function normalizeChoice(s) {
-    const m = s.trim().match(/^([a-d])/i);   // grab leading A/B/C/D
-    return m ? m[1].toLowerCase() : s;
+  function normalizedText(value) {
+    return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function parseOptions(raw) {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(opt => String(opt)) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function explicitChoiceLetter(value) {
+    const text = String(value || '').trim();
+    if (/^[a-d]$/i.test(text)) return text.toLowerCase();
+    const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+    return labelled ? labelled[1].toLowerCase() : null;
+  }
+
+  function matchingOptionLetter(value, options) {
+    const normalized = normalizedText(value);
+    const idx = options.findIndex(opt => normalizedText(opt) === normalized);
+    return idx >= 0 && idx < 26 ? String.fromCharCode(97 + idx) : null;
+  }
+
+  function choiceIdentity(value, options) {
+    return explicitChoiceLetter(value) || matchingOptionLetter(value, options);
   }
 
   const isCorrect = question.answer_type === 'choice'
-    ? normalizeChoice(subLower) === normalizeChoice(correctLower)
+    ? (() => {
+        const options = parseOptions(question.options);
+        const submittedChoice = choiceIdentity(submitted, options);
+        const correctChoice = choiceIdentity(question.correct_answer, options);
+        if (submittedChoice && correctChoice) return submittedChoice === correctChoice;
+        return normalizedText(submitted) === normalizedText(question.correct_answer);
+      })()
     : (() => {
         // Text matching: extract significant keywords (>3 chars) from correct answer
         const keywords = correctLower.split(/\s+/).filter(w => w.length > 3);

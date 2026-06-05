@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const bcrypt = require('bcryptjs');
+const { syncLabContent } = require('../sync-lab-content');
 
 const DB_FILE = path.join(__dirname, '..', 'database', 'diaas.db');
 const BACKUP_FILE = path.join(__dirname, '..', 'database', 'diaas.db.test-backup');
@@ -65,6 +66,34 @@ async function login(username, password) {
   assert.equal(res.status, 200, JSON.stringify(res.data));
   assert.ok(res.data.token);
   return res.data.token;
+}
+
+function normalizedOption(value) {
+  return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function explicitChoiceLetter(value) {
+  const text = String(value || '').trim();
+  if (/^[a-d]$/i.test(text)) return text.toLowerCase();
+  const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  return labelled ? labelled[1].toLowerCase() : null;
+}
+
+function frontendAnswerFor(row) {
+  if (row.answer_type !== 'choice' || !row.options) return row.correct_answer;
+  let options = [];
+  try { options = JSON.parse(row.options); } catch {}
+  if (!Array.isArray(options) || options.length === 0) return row.correct_answer;
+
+  const correctLetter = explicitChoiceLetter(row.correct_answer);
+  if (correctLetter) {
+    const labelled = options.find(opt => explicitChoiceLetter(opt) === correctLetter);
+    if (labelled) return labelled;
+    const idx = correctLetter.charCodeAt(0) - 97;
+    if (options[idx]) return options[idx];
+  }
+
+  return options.find(opt => normalizedOption(opt) === normalizedOption(row.correct_answer)) || row.correct_answer;
 }
 
 test.before(async () => {
@@ -198,6 +227,81 @@ test('visible labs have complete metadata, questions, alert refs, and evidence f
     }
   }
   assert.deepEqual(missingEvidence, [], 'all lab evidence_files should exist under public/evidence');
+});
+
+test('production content sync repairs stale question rows for reported labs', () => {
+  const { db } = require('../db');
+  const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
+  assert.ok(lab, 'expected lab-s2-05 to exist');
+
+  db.prepare(`UPDATE labs SET alert_refs='["ALT-001"]' WHERE slug='soc-fundamentals'`).run();
+  db.prepare(`UPDATE questions SET question='BROKEN STALE QUESTION', correct_answer='BROKEN', options=NULL
+    WHERE lab_id=? AND order_index=1`).run(lab.id);
+
+  syncLabContent({ quiet: true });
+
+  const refs = JSON.parse(db.prepare(`SELECT alert_refs FROM labs WHERE slug='soc-fundamentals'`).get().alert_refs);
+  assert.deepEqual(refs, ['ALT-001', 'ALT-002', 'ALT-007']);
+
+  const expectations = [
+    ['lab-s2-01', 1, '185.220.101.47'],
+    ['soc-fundamentals', 2, 'root'],
+    ['s2-d1-l6-http-request-analysis', 1, 'B) Active attack — path traversal (T1083) attempting to read /etc/passwd by escaping the web root with ../ sequences'],
+    ['lab-s2-05', 1, 'SecurityUpdate'],
+    ['lab-s2-06', 1, 'helpdesk_svc2'],
+    ['lab-s2-12', 1, '1102'],
+    ['lab-s2-19', 1, 'B) Masscan: 20000 ports/sec vs Nmap: approximately 320 ports/sec'],
+    ['lab-s3c-08', 1, '.enc1'],
+  ];
+
+  for (const [slug, orderIndex, answer] of expectations) {
+    const row = db.prepare(`SELECT q.correct_answer
+      FROM labs l JOIN questions q ON q.lab_id=l.id
+      WHERE l.slug=? AND q.order_index=?`).get(slug, orderIndex);
+    assert.equal(row?.correct_answer, answer, `${slug} q${orderIndex} should be synced from seed content`);
+  }
+});
+
+test('reported labs accept their seeded correct answers through the scoring API', async () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+  ensureAnalyst('analyst_reported');
+  const token = await login('analyst_reported', 'Analyst@2024');
+  const userId = db.prepare(`SELECT id FROM users WHERE username='analyst_reported'`).get().id;
+  const targets = new Map([
+    ['lab-s2-01', [2, 3, 4, 5]],
+    ['soc-fundamentals', [4, 5, 8]],
+    ['s2-d1-l6-http-request-analysis', [1, 2, 3, 4, 5]],
+    ['lab-s2-05', [2, 3, 4, 5]],
+    ['lab-s2-06', [2, 3, 4, 5]],
+    ['lab-s2-12', [3, 4, 5]],
+    ['lab-s2-19', [1]],
+    ['lab-s3c-08', [1, 2, 3, 4, 5]],
+  ]);
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id=?`).run(userId);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=?`).run(userId);
+
+  for (const [slug, orderIndexes] of targets) {
+    const rows = db.prepare(`SELECT l.slug, q.id AS question_id, q.order_index, q.answer_type, q.options, q.correct_answer
+      FROM labs l
+      JOIN questions q ON q.lab_id=l.id
+      WHERE l.slug=?
+      ORDER BY q.order_index`).all(slug);
+    const targetedRows = rows.filter(row => orderIndexes.includes(row.order_index));
+    assert.equal(targetedRows.length, orderIndexes.length, `${slug} should have the reported question orders`);
+
+    for (const row of targetedRows) {
+      const answer = frontendAnswerFor(row);
+      const res = await api(`/api/labs/${slug}/submit`, {
+        method: 'POST',
+        token,
+        body: { question_id: row.question_id, answer }
+      });
+      assert.equal(res.status, 200, JSON.stringify(res.data));
+      assert.equal(res.data.correct, true, `${slug} q${row.order_index} should score with frontend answer ${answer}`);
+    }
+  }
 });
 
 test('analyst labs page renders lab ID above title and session tag below badges', async () => {

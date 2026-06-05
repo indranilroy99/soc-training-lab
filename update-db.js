@@ -160,12 +160,24 @@ console.log(`  ✓ Synced ${newSocLabs.length} new SOC labs`);
 
 // Sync questions for new SOC labs
 const newSocQuestions = require('./database/new-soc-questions.js');
-const insertQ = db.prepare(`INSERT OR REPLACE INTO questions (lab_id,order_index,question,answer_type,options,correct_answer,points,hint,explanation,difficulty) VALUES (?,?,?,?,?,?,?,?,?,?)`);
+const updateQ = db.prepare(`UPDATE questions SET
+  question=?, answer_type=?, options=?, correct_answer=?, points=?, hint=?, explanation=?, difficulty=?
+  WHERE lab_id=? AND order_index=?`);
+const insertQ = db.prepare(`INSERT INTO questions
+  (lab_id,order_index,question,answer_type,options,correct_answer,points,hint,explanation,difficulty)
+  VALUES (?,?,?,?,?,?,?,?,?,?)`);
 let qSynced = 0;
 for (const q of newSocQuestions) {
   const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(q.lab_slug);
   if (!lab) continue;
-  insertQ.run(lab.id,q.order_index,q.question,q.answer_type,q.options||null,q.correct_answer,q.points,q.hint,q.explanation,q.difficulty);
+  const updated = updateQ.run(
+    q.question, q.answer_type, q.options || null, q.correct_answer,
+    q.points, q.hint, q.explanation, q.difficulty,
+    lab.id, q.order_index
+  );
+  if (updated.changes === 0) {
+    insertQ.run(lab.id, q.order_index, q.question, q.answer_type, q.options || null, q.correct_answer, q.points, q.hint, q.explanation, q.difficulty);
+  }
   qSynced++;
 }
 console.log(`  ✓ Synced ${qSynced} questions for new SOC labs`);
