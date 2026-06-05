@@ -340,6 +340,9 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.match(html, /id="ds-alerts-triaged"/, 'expected live triage training stat');
   assert.match(html, /id="dash-recommended"/, 'expected live recommended-labs panel');
   assert.match(html, /id="dash-skill-coverage"/, 'expected live skill coverage panel');
+  assert.match(html, /id="dash-completed"/, 'expected completed-labs panel on the training dashboard');
+  assert.match(html, /id="dash-skill-radar"/, 'expected skill-matrix radar on the training dashboard');
+  assert.match(html, /Learning Matrix/, 'expected learning dashboard to expose the skill matrix');
   assert.match(html, /loadDashboardAlerts\(\)/, 'expected dashboard alert API loader');
   assert.match(html, /renderDashboardAlerts\(\)/, 'expected dashboard alert renderer');
   assert.match(html, /\/api\/me\/closures/, 'dashboard triage stat should use authenticated closure records');
@@ -349,6 +352,8 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.doesNotMatch(html, /id="dash-alerts"/, 'home dashboard should not render the alert queue panel');
   assert.doesNotMatch(html, /How Training Works/, 'dashboard should not render static instructional copy');
   assert.doesNotMatch(html, /125 labs/, 'dashboard should not contain stale hardcoded lab counts');
+  assert.doesNotMatch(html, /SOC Dashboard/, 'visible navigation should use Alerts naming');
+  assert.match(html, /<span class="nav-label">Alerts<\/span>/, 'alert workspace should be named Alerts');
   assert.match(html, /id="bc-cur">Learning Console<\/span>/, 'topbar should use stable app context instead of duplicating page titles');
 });
 
@@ -360,11 +365,11 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
     path.join(__dirname, '..', 'public', 'css', 'components.css')
   ];
   const allowedHex = new Set([
-    '#996002', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080',
+    '#FF8C00', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080',
     '#38BDF8', '#14B8A6', '#22C55E', '#FBBF24', '#F43F5E', '#A855F7', '#475569'
   ]);
   const allowedRgb = new Set([
-    '153,96,2', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128',
+    '255,140,0', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128',
     '56,189,248', '20,184,166', '34,197,94', '251,191,36', '244,63,94', '168,85,247', '71,85,105'
   ]);
 
@@ -395,21 +400,21 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /achievementBadgeSvg/, 'achievement page should render collectible SVG badge art');
   assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
   assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');
-  assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'SOC alert rows should remain readable on dark backgrounds');
+  assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'alert rows should remain readable on dark backgrounds');
 });
 
-test('SOC console filters canonical states and searches analyst evidence fields', () => {
+test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /<option value="closed">Closed<\/option>/, 'expected closed status filter');
   assert.match(html, /<option value="false_positive">False Positive<\/option>/, 'expected false positive status filter');
   assert.doesNotMatch(html, /value="resolved"/, 'resolved is not a backend alert status');
-  assert.match(html, /\/api\/alerts\?limit=500/, 'expected SOC dashboard to preload the full seeded alert catalogue');
-  assert.match(html, /autocomplete="off" spellcheck="false"/, 'expected SOC search to avoid browser autofill overlays');
-  assert.match(html, /a\.dst_ip/, 'expected SOC search to include destination IP');
-  assert.match(html, /a\.username/, 'expected SOC search to include username');
-  assert.match(html, /a\.process/, 'expected SOC search to include process');
-  assert.match(html, /a\.mitre_tactic/, 'expected SOC search to include MITRE tactic');
-  assert.match(html, /a\.raw_log/, 'expected SOC search to include raw log content');
+  assert.match(html, /\/api\/alerts\?limit=500/, 'expected Alerts workspace to preload the full seeded alert catalogue');
+  assert.match(html, /autocomplete="off" spellcheck="false"/, 'expected Alerts search to avoid browser autofill overlays');
+  assert.match(html, /a\.dst_ip/, 'expected Alerts search to include destination IP');
+  assert.match(html, /a\.username/, 'expected Alerts search to include username');
+  assert.match(html, /a\.process/, 'expected Alerts search to include process');
+  assert.match(html, /a\.mitre_tactic/, 'expected Alerts search to include MITRE tactic');
+  assert.match(html, /a\.raw_log/, 'expected Alerts search to include raw log content');
   assert.match(html, /encodeURIComponent\(alertId\)/, 'expected alert action routes to encode alert IDs');
 });
 

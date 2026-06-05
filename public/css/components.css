@@ -115,9 +115,9 @@
 }
 .badge-blue   { color: var(--blue);   background: rgba(37,68,130,.1);   border-color: rgba(37,68,130,.25);  }
 .badge-green  { color: var(--green);  background: rgba(37,68,130,.1);    border-color: rgba(37,68,130,.25);   }
-.badge-red    { color: var(--red);    background: rgba(153,96,2,.1);    border-color: rgba(153,96,2,.25);   }
-.badge-yellow { color: var(--yellow); background: rgba(153,96,2,.1);    border-color: rgba(153,96,2,.25);   }
-.badge-orange { color: var(--orange); background: rgba(153,96,2,.1);   border-color: rgba(153,96,2,.25);  }
+.badge-red    { color: var(--red);    background: rgba(255,140,0,.1);    border-color: rgba(255,140,0,.25);   }
+.badge-yellow { color: var(--yellow); background: rgba(255,140,0,.1);    border-color: rgba(255,140,0,.25);   }
+.badge-orange { color: var(--orange); background: rgba(255,140,0,.1);   border-color: rgba(255,140,0,.25);  }
 .badge-dim    { color: var(--muted);  background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
 .badge-solid-blue   { color: #FFFFFF; background: var(--blue);   }
 .badge-solid-green  { color: #FFFFFF; background: var(--green);  }
@@ -139,9 +139,9 @@
   color: #FFFFFF;
 }
 .status-submitted { background: #254482; }
-.status-reviewed  { background: #996002; }
+.status-reviewed  { background: #FF8C00; }
 .status-passed    { background: #254482; }
-.status-failed    { background: #996002; }
+.status-failed    { background: #FF8C00; }
 .status-completed { background: #254482; }
 .status-in_progress { background: #254482; }
 .status-not_started { background: rgba(255,255,255,.1); color: var(--muted); }
@@ -194,15 +194,15 @@
 
 /* Warning panel — amber tinted, for instructor feedback */
 .warn-panel {
-  background: rgba(153,96,2,.06);
-  border: 1px solid rgba(153,96,2,.25);
+  background: rgba(255,140,0,.06);
+  border: 1px solid rgba(255,140,0,.25);
   border-radius: 6px;
   padding: 10px 12px;
 }
 .warn-panel .warn-label {
   font-size: 11px;
   font-weight: 700;
-  color: #996002;
+  color: #FF8C00;
   margin-bottom: 4px;
 }
 
@@ -344,8 +344,8 @@
 .artefact-cb { width:16px; height:16px; accent-color:var(--blue); cursor:pointer; flex-shrink:0; }
 .type-badge-phishing { color: #FFFFFF; background: #254482; }
 .type-badge-network  { color: #FFFFFF; background: #254482; }
-.type-badge-capstone { color: #000000; background: #996002; }
-.type-badge-malware  { color: #FFFFFF; background: #996002; }
+.type-badge-capstone { color: #000000; background: #FF8C00; }
+.type-badge-malware  { color: #FFFFFF; background: #FF8C00; }
 .type-badge {
   font-size: 9px;
   font-weight: 700;
@@ -479,8 +479,8 @@
   align-items: center;
   gap: 8px;
   padding: 12px 14px;
-  background: rgba(153,96,2,.08);
-  border: 1px solid rgba(153,96,2,.2);
+  background: rgba(255,140,0,.08);
+  border: 1px solid rgba(255,140,0,.2);
   border-radius: 6px;
   font-size: 12px;
   color: var(--red);
@@ -856,8 +856,8 @@
 .pill-dim    { background: rgba(255,255,255,.05); color: var(--dim); }
 .pill-blue   { background: rgba(37,68,130,.12);  color: var(--blue); }
 .pill-green  { background: rgba(37,68,130,.12);   color: var(--green); }
-.pill-red    { background: rgba(153,96,2,.12);   color: var(--red); }
-.pill-yellow { background: rgba(153,96,2,.12);   color: var(--yellow); }
+.pill-red    { background: rgba(255,140,0,.12);   color: var(--red); }
+.pill-yellow { background: rgba(255,140,0,.12);   color: var(--yellow); }
 
 /* Section divider — text above a separator */
 .section-sep {
@@ -934,7 +934,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: #996002;
+  color: #FF8C00;
   margin-bottom: 14px;
 }
 

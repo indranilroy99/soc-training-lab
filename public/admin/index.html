@@ -12,7 +12,7 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --brand-orange: #996002;
+  --brand-orange: #FF8C00;
   --brand-navy:   #254482;
   --brand-white:  #FFFFFF;
   --brand-black:  #000000;
@@ -28,11 +28,11 @@
   --blue-dim:    rgba(37,68,130,0.12);
   --blue-muted:  rgba(37,68,130,0.08);
   --red:         var(--brand-orange);
-  --red-dim:     rgba(153,96,2,0.1);
+  --red-dim:     rgba(255,140,0,0.1);
   --green:       var(--brand-navy);
   --green-dim:   rgba(37,68,130,0.1);
   --orange:      var(--brand-orange);
-  --orange-dim:  rgba(153,96,2,0.1);
+  --orange-dim:  rgba(255,140,0,0.1);
   --text:        var(--brand-light);
   --muted:       rgba(242,242,242,0.72);
   --dim:         var(--brand-dark);
@@ -190,8 +190,8 @@ input, select, textarea { font-family: var(--font); }
 .btn-orange:hover { background: #254482; border-color: #254482; }
 .btn-outline { background: transparent; color: var(--dim); border-color: var(--border); }
 .btn-outline:hover { background: rgba(255,255,255,0.03); color: var(--text); }
-.btn-red    { background: var(--red-dim); color: var(--red); border: 1px solid rgba(153,96,2,0.3); }
-.btn-red:hover    { background: rgba(153,96,2,0.08); }
+.btn-red    { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,140,0,0.3); }
+.btn-red:hover    { background: rgba(255,140,0,0.08); }
 .btn-sm { padding: 5px 10px; font-size: 11.5px; }
 .btn-xs { padding: 3px 8px; font-size: 10.5px; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
@@ -298,7 +298,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .lb-table tbody tr:hover { background: var(--card2); }
 .lb-table tbody td { padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .lb-rank { font-family: var(--mono); font-weight: 500; font-size: 14px; }
-.lb-rank.r1 { color: #996002; } .lb-rank.r2 { color: #F2F2F2; } .lb-rank.r3 { color: #996002; }
+.lb-rank.r1 { color: #FF8C00; } .lb-rank.r2 { color: #F2F2F2; } .lb-rank.r3 { color: #FF8C00; }
 
 /* ── TOAST ── */
 #toasts { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none; }
@@ -361,7 +361,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .rc-verdict.Distinction { background:rgba(37,68,130,.15);color:var(--purple);border:1px solid var(--purple); }
 .rc-verdict.Merit       { background:var(--green-dim);color:var(--green);border:1px solid var(--green); }
 .rc-verdict.Pass        { background:var(--blue-muted);color:var(--blue);border:1px solid rgba(37,68,130,.4); }
-.rc-verdict.Refer       { background:var(--red-dim);color:var(--red);border:1px solid rgba(153,96,2,.4); }
+.rc-verdict.Refer       { background:var(--red-dim);color:var(--red);border:1px solid rgba(255,140,0,.4); }
 .rc-dps     { font-size:48px;font-weight:800;font-family:var(--mono);color:var(--blue);line-height:1;margin:8px 0 4px; }
 .rc-name    { font-size:15px;font-weight:600;color:var(--text); }
 .rc-row     { display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.5);font-size:13px; }
@@ -399,7 +399,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div class="brand-mark" aria-hidden="true"><span>D</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.9</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.0</span>
         </div>
       </div>
     </div>
@@ -901,7 +901,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     <div class="modal-body">
       <p class="confirm-text">Are you sure you want to permanently delete <strong id="del-username">–</strong>?</p>
       <p style="font-size:12px;color:var(--dim);margin-top:8px">This will remove their account, all lab progress, answers, scores, streaks, and sessions. <strong class="text-red">This action is permanent and cannot be undone.</strong></p>
-      <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(153,96,2,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
+      <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(255,140,0,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="Modals.close('modal-confirm-delete')">Cancel</button>
@@ -1626,7 +1626,7 @@ const Pages = {
       return;
     }
 
-    const statusColors = { submitted:'#254482', reviewed:'#996002', passed:'#254482', failed:'#996002' };
+    const statusColors = { submitted:'#254482', reviewed:'#FF8C00', passed:'#254482', failed:'#FF8C00' };
     const statusLabels = { submitted:'Pending Review', reviewed:'Reviewed', passed:'Passed', failed:'Needs Revision' };
 
     container.innerHTML = subs.map(s => `
@@ -1655,7 +1655,7 @@ const Pages = {
             </div>
           </div>` : ''}
           ${s.admin_notes ? `
-          <div style="background:rgba(153,96,2,.1);border:1px solid #996002;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
+          <div style="background:rgba(255,140,0,.1);border:1px solid #FF8C00;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
             <strong>Your notes:</strong> ${escapeHtml(s.admin_notes)}
           </div>` : ''}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -3051,7 +3051,7 @@ const ReportCard = {
       win.document.close();
     } catch(e) {
       win.document.open();
-      win.document.write('<html><body style="font-family:Arial;padding:40px;color:#996002"><h2>Failed to load report</h2><p>' + escapeHtml(String(e.message||'Unknown error')) + '</p></body></html>');
+      win.document.write('<html><body style="font-family:Arial;padding:40px;color:#FF8C00"><h2>Failed to load report</h2><p>' + escapeHtml(String(e.message||'Unknown error')) + '</p></body></html>');
       win.document.close();
     }
   },
@@ -3169,7 +3169,7 @@ function buildReportHTML(d) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Performance Report · ${esc(u.display_name||u.username)}</title>
+<title>Training Report · ${esc(u.display_name||u.username)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -3177,19 +3177,19 @@ html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font
 .printbar{background:#000000;color:#FFFFFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
 .printbar .lbl{flex:1;opacity:.75}
 .printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px 'Inter',Arial,sans-serif}
-.btn-p{background:#996002;color:#FFFFFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
+.btn-p{background:#FF8C00;color:#FFFFFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
 .page{width:210mm;min-height:auto;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
 .doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #000000}
 .doc-hdr-l h1{font-size:17px;font-weight:600;line-height:1.1}
 .doc-hdr-l p{font-size:10px;color:#808080;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
-.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#996002}
+.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#FF8C00}
 .doc-hdr-r .site{font-size:9.5px;color:#808080;display:block;margin-top:2px}
 .cand{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #F2F2F2;margin-bottom:13px}
 .cand-cell{padding:7px 11px;border-right:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2}
 .cand-cell:nth-child(3n){border-right:none}.cand-cell:nth-last-child(-n+3){border-bottom:none}
 .cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#808080;margin-bottom:2px}
 .cand-cell .val{font-size:11.5px;font-weight:500}
-.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#996002;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
+.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#FF8C00;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
 .perf-row{display:flex;border:1px solid #F2F2F2}
 .perf-cell{flex:1;padding:9px 10px;border-right:1px solid #F2F2F2;text-align:center}
 .perf-cell:last-child{border-right:none}
@@ -3211,14 +3211,14 @@ html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font
 .tc{text-align:center}.tr{text-align:right}.dim{color:#808080}
 .hi{color:#254482;font-weight:600}.mid{color:#000000}.lo{color:#808080}
 .diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}.diff-hard,.diff-expert{color:#996002}
+.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}.diff-hard,.diff-expert{color:#FF8C00}
 .grad-box{border:1.5px solid #000000;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
 .verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #000000;padding:7px 14px;white-space:nowrap}
 .grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
 .grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-bottom:2px}
 .grad-grid .val{font-size:12px;font-weight:600}
 .doc-foot{padding-top:7px;border-top:1px solid #F2F2F2;display:flex;justify-content:space-between;font-size:9px;color:#808080;margin-top:20px}
-.doc-foot span:first-child{color:#996002;font-weight:600}
+.doc-foot span:first-child{color:#FF8C00;font-weight:600}
 @media print{
   @page{size:A4 portrait;margin:0}
   html,body{background:#FFFFFF}
@@ -3230,7 +3230,7 @@ html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font
 <body>
 
 <div class="printbar">
-  <span class="lbl">DIAAS-SEC &nbsp;·&nbsp; Analyst Performance Report &nbsp;·&nbsp; ${esc(u.display_name||u.username)}</span>
+  <span class="lbl">DIAAS-SEC &nbsp;·&nbsp; Analyst Training Report &nbsp;·&nbsp; ${esc(u.display_name||u.username)}</span>
   <button class="btn-p" onclick="window.print()">Print / Save PDF</button>
   <button class="btn-c" onclick="window.close()">Close</button>
 </div>
@@ -3239,7 +3239,7 @@ html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font
 
   <div class="doc-hdr">
     <div class="doc-hdr-l">
-      <h1>Analyst Performance Report</h1>
+      <h1>Analyst Training Report</h1>
       <p>DIAAS-SEC Security Operations Training &nbsp;·&nbsp; Diaas Learning &amp; Development</p>
     </div>
     <div class="doc-hdr-r">
@@ -3595,14 +3595,14 @@ const AnalystScores = {
       const part2Badge = r.part2_complete
         ? '<span style="color:#254482;font-weight:600;font-size:11px">✓ Complete</span>'
         : r.part2_started
-        ? '<span style="color:#996002;font-weight:600;font-size:11px">In Progress</span>'
+        ? '<span style="color:#FF8C00;font-weight:600;font-size:11px">In Progress</span>'
         : '<span style="color:#808080;font-size:11px">– Not started</span>';
 
       const bar = (pct, color) =>
         `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:60px;display:inline-block;vertical-align:middle;margin-left:6px">` +
         `<div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
 
-      const gradeColor = totalPct >= 80 ? '#254482' : totalPct >= 60 ? '#996002' : totalPct >= 40 ? '#254482' : '#996002';
+      const gradeColor = totalPct >= 80 ? '#254482' : totalPct >= 60 ? '#FF8C00' : totalPct >= 40 ? '#254482' : '#FF8C00';
       const sel = AnalystScores._selected.has(r.user_id);
 
       return `<tr style="border-bottom:1px solid var(--border);cursor:pointer" onclick="AnalystScores.toggleRow(${r.user_id},this)">
@@ -3672,7 +3672,7 @@ const AnalystScores = {
           <span style="font-size:13px;font-weight:700;color:${f.grade_color}">${f.primary_score}</span>
           <span style="font-size:11px;font-weight:600;color:${f.grade_color};margin-left:4px">${f.grade}</span>
           ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#254482;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
-          ${pending ? '<br><span style="font-size:10px;color:#996002">IR pending</span>' : ''}`;
+          ${pending ? '<br><span style="font-size:10px;color:#FF8C00">IR pending</span>' : ''}`;
       });
     } catch(e) { /* silent — final scores are supplementary */ }
   },
@@ -3800,11 +3800,11 @@ const AdminExam = {
       ? Math.round((analyst.theory_correct / analyst.theory_total) * 100) : 0;
     summary.textContent =
       `${analyst.theory_correct} / ${analyst.theory_total} correct · ${analyst.theory_score} pts · ${pct}%`;
-    summary.style.color = pct >= 70 ? '#254482' : pct >= 50 ? '#996002' : '#996002';
+    summary.style.color = pct >= 70 ? '#254482' : pct >= 50 ? '#FF8C00' : '#FF8C00';
 
     const rows = analyst.answers.map(r => {
       const icon = !r.answered ? '–' : r.is_correct ? '✓' : '✗';
-      const iconColor = !r.answered ? '#808080' : r.is_correct ? '#254482' : '#996002';
+      const iconColor = !r.answered ? '#808080' : r.is_correct ? '#254482' : '#FF8C00';
       const qShort = r.question_preview.replace(/^GROUP \d+ —[^\n]*/,'').trim().slice(0, 70);
       return `<tr>
         <td style="color:var(--muted);font-size:11px;white-space:nowrap">Q${r.order_index}</td>
@@ -3907,13 +3907,13 @@ const AdminExam = {
 
 <!-- ── BATCH RESET MODAL ─────────────────────────────────────── -->
 <div id="batch-modal" style="display:none" class="rc-overlay" onclick="if(event.target===this)AdminBatch.hide()">
-  <div style="background:var(--card);border:1px solid rgba(153,96,2,.4);border-radius:8px;width:100%;max-width:480px;padding:28px">
+  <div style="background:var(--card);border:1px solid rgba(255,140,0,.4);border-radius:8px;width:100%;max-width:480px;padding:28px">
     <div style="font-size:16px;font-weight:700;color:var(--red);margin-bottom:6px">New Batch Reset — Delete All Analysts</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:14px">
       This will <strong>permanently delete all analyst accounts</strong> and all their data — lab answers, scores, streaks, sessions, and alert history.
       Only admin accounts are kept. Import a new CSV to start the next batch.
     </div>
-    <div style="background:var(--red-dim);border:1px solid rgba(153,96,2,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
+    <div style="background:var(--red-dim);border:1px solid rgba(255,140,0,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
       ⚠ This cannot be undone. Every analyst account and all their training data will be erased permanently.
     </div>
     <div class="mb-5">
@@ -3922,7 +3922,7 @@ const AdminExam = {
     </div>
     <div class="mb-6">
       <div class="section-sep">Type RESET to confirm</div>
-      <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(153,96,2,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
+      <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(255,140,0,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn btn-outline" onclick="AdminBatch.hide()">Cancel</button>

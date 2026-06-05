@@ -204,8 +204,8 @@ test('alert list status and search filters include default-open and evidence fie
 
   const allRes = await api('/api/alerts?limit=500', { token });
   assert.equal(allRes.status, 200, JSON.stringify(allRes.data));
-  assert.equal(allRes.data.alerts.length, allRes.data.total, 'SOC dashboard preload should be able to fetch all seeded alerts');
-  assert.ok(allRes.data.alerts.some(a => a.id === 'ALT-002'), 'ALT-002 should be present in the dashboard alert preload');
+  assert.equal(allRes.data.alerts.length, allRes.data.total, 'Alerts preload should be able to fetch all seeded alerts');
+  assert.ok(allRes.data.alerts.some(a => a.id === 'ALT-002'), 'ALT-002 should be present in the Alerts preload');
 
   const expectedLow = db.prepare(`SELECT COUNT(*) AS c FROM soc_alerts WHERE LOWER(severity)='low'`).get().c;
   assert.equal(allRes.data.counts.low, expectedLow, 'severity counts should normalize mixed-case seeded severities');
