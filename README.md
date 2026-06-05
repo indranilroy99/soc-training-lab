@@ -295,6 +295,68 @@ sudo systemctl restart apache2
 
 ---
 
+## The sudo Rule — Read This Once
+
+Most problems come from running the wrong commands with `sudo`. Here is the complete rule:
+
+| Command | sudo? |
+|---|---|
+| `systemctl start/stop/restart/status diaas-sec` | ✅ Yes |
+| `systemctl start/stop/restart apache2` | ✅ Yes |
+| `git pull` | ❌ No |
+| `git checkout` | ❌ No |
+| `bash update.sh` | ❌ No |
+| `node server.js` | ❌ No |
+| `node database/seed.js` | ❌ No |
+| `npm install` | ❌ No |
+
+Running `git`, `node`, or `bash update.sh` with `sudo` makes all files owned by root. Then when you run those commands again without `sudo` you get `Permission denied` errors everywhere — on git, the database, and log files.
+
+### Fix broken permissions (run this if anything breaks)
+
+```bash
+sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
+```
+
+Run it once and everything is back to normal.
+
+### The correct update workflow
+
+```bash
+# Always do it this way
+cd /var/www/diaas-sec
+git pull                              # no sudo
+bash update.sh                        # no sudo
+sudo systemctl restart diaas-sec      # sudo here only
+```
+
+### "Permission denied" or "cannot open FETCH_HEAD" on git pull
+
+Root owns the git directory. Fix:
+
+```bash
+sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
+git pull
+```
+
+### "Your local changes would be overwritten" on git pull
+
+A previous sudo command modified a tracked file. Discard it and pull:
+
+```bash
+git checkout -- update.sh    # or whichever file git named
+git pull
+```
+
+To discard all local changes at once:
+
+```bash
+git checkout -- .
+git pull
+```
+
+---
+
 ## Troubleshooting
 
 | Symptom | Fix |
