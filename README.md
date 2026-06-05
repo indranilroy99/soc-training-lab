@@ -140,14 +140,38 @@ The `VERSION` file is the source of truth. The platform reads it at runtime and 
 
 ## Updating
 
+Normal production update:
+
 ```bash
 cd /var/www/diaas-sec
-git pull
+bash update.sh
+sudo systemctl restart diaas-sec
+curl -s http://127.0.0.1/api/version
+```
+
+`update.sh` pulls the latest code from GitHub, installs production dependencies, runs schema migrations, and syncs lab content. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+
+If the update says local changes would be overwritten, check what changed:
+
+```bash
+git status --short
+```
+
+If the only changed file is `package-lock.json`, it is usually from a previous `npm install`. Stash it and rerun the update:
+
+```bash
+git stash push -m pre-update-package-lock package-lock.json
 bash update.sh
 sudo systemctl restart diaas-sec
 ```
 
-`update.sh` runs schema migrations and syncs lab content. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+If other files are listed, do not overwrite them blindly. Review them first or stash all local changes intentionally:
+
+```bash
+git stash push --include-untracked -m pre-update-local-changes
+bash update.sh
+sudo systemctl restart diaas-sec
+```
 
 Do not run `node database/seed.js` against a live database. The seed script is protected by a user-data guard and is intended for first install, local test databases, and clean development reseeds.
 
@@ -187,12 +211,12 @@ Running `git`, `node`, or `bash update.sh` with `sudo` causes all files to be ow
 sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
 ```
 
-**If `git pull` says "Your local changes would be overwritten":**
+**If the update says "Your local changes would be overwritten":**
 
 ```bash
 git status
 git stash push --include-untracked -m pre-pull-local-changes
-git pull
+bash update.sh
 ```
 
 ---
@@ -206,7 +230,8 @@ git pull
 | Browser shows 503 Service Unavailable | `sudo systemctl start diaas-sec` |
 | Blank page or nothing loads | `sudo journalctl -u diaas-sec -n 50` |
 | `git pull` — Permission denied | `sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec` |
-| `git pull` — local changes would be overwritten | `git stash push --include-untracked -m pre-pull-local-changes && git pull` |
+| Update blocked by `package-lock.json` | `git stash push -m pre-update-package-lock package-lock.json && bash update.sh` |
+| Update blocked by other local changes | `git stash push --include-untracked -m pre-update-local-changes && bash update.sh` |
 | Login fails after update | `bash update.sh && sudo systemctl restart diaas-sec` |
 | No labs or admin account on a fresh install | `cd /var/www/diaas-sec && node database/seed.js` |
 | Labs missing after an update | `bash update.sh && sudo systemctl restart diaas-sec` |

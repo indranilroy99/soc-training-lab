@@ -43,6 +43,33 @@ If `node database/seed.js` prints `BLOCKED: seed.js detected existing user data`
 
 ---
 
+## Update blocked by local changes
+
+If `bash update.sh` or `git pull` says local changes would be overwritten:
+
+```bash
+cd /var/www/diaas-sec
+git status --short
+```
+
+If the only changed file is `package-lock.json`, stash it and rerun the update:
+
+```bash
+git stash push -m pre-update-package-lock package-lock.json
+bash update.sh
+sudo systemctl restart diaas-sec
+```
+
+If other files are listed, review them first or stash intentionally:
+
+```bash
+git stash push --include-untracked -m pre-update-local-changes
+bash update.sh
+sudo systemctl restart diaas-sec
+```
+
+---
+
 ## MODULE_NOT_FOUND on a route
 
 Check that all `require()` paths in `routes/` use `../` (parent directory), not `./`:
