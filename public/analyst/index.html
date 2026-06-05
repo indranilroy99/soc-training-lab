@@ -1430,7 +1430,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <!-- toolbar -->
         <div class="alerts-toolbar">
-          <input type="text" id="soc-search" placeholder="Search ID, entity, IP, MITRE, log..." oninput="SocDash.search(this.value)">
+          <input type="text" id="soc-search" placeholder="Search ID, entity, IP, MITRE, log..." autocomplete="off" spellcheck="false" oninput="SocDash.search(this.value)">
           <select id="soc-cat-filter" onchange="SocDash.filterCat(this.value)">
             <option value="">All Categories</option>
             <option>Credential Access</option>
@@ -4140,7 +4140,7 @@ const SocDash = {
     const tbody = document.getElementById('soc-alerts-body');
     if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="state-empty"><div class="spinner" class="mx-auto mb-4"></div>Loading alerts...</td></tr>';
     try {
-      const data = await API.get('/api/alerts?limit=200');
+      const data = await API.get('/api/alerts?limit=500');
       SocDash._all = data.alerts || [];
       App.dashboardAlerts = SocDash._all;
       App.dashboardAlertCounts = data.counts || {};
@@ -4187,18 +4187,29 @@ const SocDash = {
   _apply() {
     let rows = SocDash._all;
     if (SocDash._sev && SocDash._sev !== 'all')
-      rows = rows.filter(a => a.severity === SocDash._sev);
+      rows = rows.filter(a => String(a.severity || '').toLowerCase() === SocDash._sev);
     if (SocDash._cat)
       rows = rows.filter(a => a.category === SocDash._cat);
     if (SocDash._status)
       rows = rows.filter(a => (a.status || 'open') === SocDash._status);
     if (SocDash._search) {
       const q = SocDash._search;
-      rows = rows.filter(a => [
-        a.id, a.title, a.description, a.category, a.severity, a.source,
-        a.host, a.username, a.src_ip, a.dst_ip, a.process, a.event_id,
-        a.mitre_tactic, a.mitre_technique, a.raw_log
-      ].some(v => String(v || '').toLowerCase().includes(q)));
+      const isAlertIdQuery = /^alt-\d+/i.test(q);
+      rows = rows.filter(a => {
+        const id = String(a.id || '').toLowerCase();
+        if (isAlertIdQuery) return id.includes(q);
+        return [
+          a.id, a.title, a.description, a.category, a.severity, a.source,
+          a.host, a.username, a.src_ip, a.dst_ip, a.process, a.event_id,
+          a.mitre_tactic, a.mitre_technique, a.raw_log
+        ].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      rows = rows.slice().sort((a, b) => {
+        const aid = String(a.id || '').toLowerCase();
+        const bid = String(b.id || '').toLowerCase();
+        const rank = id => id === q ? 0 : id.startsWith(q) ? 1 : 2;
+        return rank(aid) - rank(bid);
+      });
     }
     SocDash._filtered = rows;
     const lbl = document.getElementById('soc-count-label');

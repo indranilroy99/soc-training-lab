@@ -201,6 +201,18 @@ test('alert list status and search filters include default-open and evidence fie
   const searchRes = await api(`/api/alerts?q=${encodeURIComponent(openAlert.dst_ip)}&limit=200`, { token });
   assert.equal(searchRes.status, 200, JSON.stringify(searchRes.data));
   assert.ok(searchRes.data.alerts.some(a => a.id === openAlert.id), 'alert search should match destination IP');
+
+  const allRes = await api('/api/alerts?limit=500', { token });
+  assert.equal(allRes.status, 200, JSON.stringify(allRes.data));
+  assert.equal(allRes.data.alerts.length, allRes.data.total, 'SOC dashboard preload should be able to fetch all seeded alerts');
+  assert.ok(allRes.data.alerts.some(a => a.id === 'ALT-002'), 'ALT-002 should be present in the dashboard alert preload');
+
+  const expectedLow = db.prepare(`SELECT COUNT(*) AS c FROM soc_alerts WHERE LOWER(severity)='low'`).get().c;
+  assert.equal(allRes.data.counts.low, expectedLow, 'severity counts should normalize mixed-case seeded severities');
+
+  const altSearch = await api('/api/alerts?q=ALT-002&limit=500', { token });
+  assert.equal(altSearch.status, 200, JSON.stringify(altSearch.data));
+  assert.equal(altSearch.data.alerts[0]?.id, 'ALT-002', 'exact alert ID search should prioritize ALT-002');
 });
 
 test('admin can create a lab with evidence and progressive hint questions in one request', async () => {

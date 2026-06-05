@@ -351,6 +351,8 @@ test('SOC console filters canonical states and searches analyst evidence fields'
   assert.match(html, /<option value="closed">Closed<\/option>/, 'expected closed status filter');
   assert.match(html, /<option value="false_positive">False Positive<\/option>/, 'expected false positive status filter');
   assert.doesNotMatch(html, /value="resolved"/, 'resolved is not a backend alert status');
+  assert.match(html, /\/api\/alerts\?limit=500/, 'expected SOC dashboard to preload the full seeded alert catalogue');
+  assert.match(html, /autocomplete="off" spellcheck="false"/, 'expected SOC search to avoid browser autofill overlays');
   assert.match(html, /a\.dst_ip/, 'expected SOC search to include destination IP');
   assert.match(html, /a\.username/, 'expected SOC search to include username');
   assert.match(html, /a\.process/, 'expected SOC search to include process');

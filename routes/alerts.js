@@ -24,13 +24,14 @@ function listAlerts(req, res) {
 
   const severity = qs.get('severity');
   const category = qs.get('category');
-  const search   = qs.get('q');
+  const search   = (qs.get('q') || '').trim();
   const status   = qs.get('status');
-  const limit    = Math.min(parseInt(qs.get('limit') || '100', 10), 200);
+  const requestedLimit = parseInt(qs.get('limit') || '100', 10);
+  const limit    = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 100, 1), 500);
   const offset   = Math.max(0, parseInt(qs.get('offset') || '0', 10));
 
   const where = []; const args = [];
-  if (severity) { where.push('severity=?'); args.push(severity); }
+  if (severity) { where.push(`LOWER(COALESCE(severity,''))=?`); args.push(String(severity).toLowerCase()); }
   if (category) { where.push('category=?'); args.push(category); }
   if (search) {
     where.push(`(id LIKE ? OR title LIKE ? OR description LIKE ? OR category LIKE ? OR severity LIKE ?
@@ -53,23 +54,40 @@ function listAlerts(req, res) {
   }
 
   const whereStr = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const orderArgs = [];
+  const searchOrder = search
+    ? `CASE
+         WHEN LOWER(id)=LOWER(?) THEN 0
+         WHEN LOWER(id) LIKE LOWER(?) THEN 1
+         ELSE 2
+       END,`
+    : '';
+  if (search) orderArgs.push(search, `${search}%`);
 
   const alerts = db.prepare(
     `SELECT id, severity, category, title, description, source, host, src_ip, dst_ip, username,
             raw_log,
             process, event_id, mitre_tactic, mitre_technique, status, timestamp
      FROM soc_alerts ${whereStr}
-     ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END,
+     ORDER BY ${searchOrder}
+              CASE LOWER(COALESCE(severity,''))
+                WHEN 'critical' THEN 1
+                WHEN 'high' THEN 2
+                WHEN 'medium' THEN 3
+                WHEN 'low' THEN 4
+                ELSE 5
+              END,
               timestamp DESC
      LIMIT ? OFFSET ?`
-  ).all(...args, limit, offset).map(a => ({
+  ).all(...args, ...orderArgs, limit, offset).map(a => ({
     ...a,
+    severity: String(a.severity || 'low').toLowerCase(),
     status: user.role === 'admin' ? a.status : getUserAlertStatus(user.id, a.id, a.status),
   }));
 
   const total = db.prepare(`SELECT COUNT(*) as c FROM soc_alerts ${whereStr}`).get(...args).c;
 
-  const counts = db.prepare(`SELECT severity, COUNT(*) as n FROM soc_alerts GROUP BY severity`)
+  const counts = db.prepare(`SELECT LOWER(COALESCE(severity,'low')) AS severity, COUNT(*) as n FROM soc_alerts GROUP BY LOWER(COALESCE(severity,'low'))`)
     .all().reduce((acc, r) => { acc[r.severity] = r.n; return acc; }, {});
 
   return ok(res, { alerts, total, counts });
