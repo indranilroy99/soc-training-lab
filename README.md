@@ -1,10 +1,44 @@
-# DIAAS-SEC
+<div align="center">
 
-A self-hosted SOC analyst training platform for classroom deployment. Built on Node.js and SQLite — no Docker, no cloud dependencies, runs on a single Ubuntu server or VM.
+```
+  ██████╗ ██╗ █████╗  █████╗ ███████╗      ███████╗███████╗ ██████╗
+  ██╔══██╗██║██╔══██╗██╔══██╗██╔════╝      ██╔════╝██╔════╝██╔════╝
+  ██║  ██║██║███████║███████║███████╗█████╗███████╗█████╗  ██║
+  ██║  ██║██║██╔══██║██╔══██║╚════██║╚════╝╚════██║██╔══╝  ██║
+  ██████╔╝██║██║  ██║██║  ██║███████║      ███████║███████╗╚██████╗
+  ╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚══════╝╚══════╝ ╚═════╝
+```
 
-![Node.js](https://img.shields.io/badge/Node.js-22_LTS-339933?logo=node.js&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-25.04_%2F_24.04_LTS-E95420?logo=ubuntu&logoColor=white)
+### Security Operations Training Platform
+
+**A self-hosted, production-grade SOC analyst training environment.**  
+Labs · Alerts · Scoring · Leaderboards · Graduation Capstone — all in one install.
+
+[![Node.js](https://img.shields.io/badge/Node.js-22_LTS-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![SQLite](https://img.shields.io/badge/SQLite-WAL_mode-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-25.04_%2F_24.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com)
+[![ARM64](https://img.shields.io/badge/ARM64-supported-0091BD?logo=arm&logoColor=white)](https://www.arm.com)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
+</div>
+
+---
+
+## What is DIAAS-SEC?
+
+DIAAS-SEC is a complete SOC analyst training lab you install on a single Ubuntu server. Trainees connect from any browser on the same network — no VMs, no cloud accounts, no per-seat licences. Everything runs locally.
+
+```
+  Trainee laptop  ──────────────────────────────────────────────────────────────
+  Browser → http://192.168.x.x        ┌─────────────────────────────────────┐
+                                       │         DIAAS-SEC Server            │
+  ┌──────────────────┐                 │                                     │
+  │  SOC Dashboard   │  alerts         │  Apache :80  →  Node.js :3000       │
+  │  135 Labs        │  ◄──────────────│  SQLite DB   ·  Scoring Engine      │
+  │  Leaderboard     │  lab progress   │  Auth JWT    ·  Achievement Engine  │
+  │  Achievements    │  ──────────────►│  Cluster     ·  Rate Limiter        │
+  └──────────────────┘                 └─────────────────────────────────────┘
+```
 
 ---
 
@@ -12,11 +46,52 @@ A self-hosted SOC analyst training platform for classroom deployment. Built on N
 
 | | |
 |---|---|
-| Labs | 135 |
-| Questions | 549 (auto-scored) |
-| SOC Alerts | 229 |
-| Evidence Files | 37 (PCAPs, phishing .eml, malware samples) |
-| Capstone Projects | 5 |
+| 🧪 **Labs** | 135 hands-on investigation labs across Stack 2 and Stack 3 |
+| ❓ **Questions** | 549 auto-scored questions with hint system and penalty engine |
+| 🚨 **SOC Alerts** | 229 simulated SIEM alerts for live triage practice |
+| 📁 **Evidence Files** | 37 real artefacts — PCAPs, phishing `.eml` files, malware samples |
+| 🎓 **Capstone** | Operation Nightfall — 5-stage APT investigation, graduation exam |
+| 🏅 **Achievements** | 45 badges across 7 categories |
+| 📊 **Admin Panel** | Real-time scores, progress matrix, graduation results, CSV import |
+
+---
+
+## Curriculum Coverage
+
+```
+  Stack 2 — Technology Foundations (Days 1–5)
+  ┌─────────────────┬──────────────┬──────────────┬───────────────┬───────────────┐
+  │   Day 1         │   Day 2      │   Day 3      │   Day 4       │   Day 5       │
+  │   Networking    │   Windows OS │   Linux OS   │   Cloud + VM  │   Scripting   │
+  │   TCP/IP        │   Event IDs  │   Logs       │   AWS / IAM   │   Bash / Py   │
+  │   Wireshark     │   Sysmon     │   Auth logs  │   CloudTrail  │   Assessment  │
+  └─────────────────┴──────────────┴──────────────┴───────────────┴───────────────┘
+
+  Stack 3 — Core SOC Skills (Days 6–10)
+  ┌─────────────────┬──────────────┬──────────────┬───────────────┬───────────────┐
+  │   Day 6         │   Day 7      │   Day 8      │   Day 9       │   Day 10      │
+  │   SOC Ops       │   NSM        │   EDR        │   Phishing    │   SIEM        │
+  │   Triage        │   Suricata   │   Sysmon     │   TI / MISP   │   Forensics   │
+  │   TheHive       │   Zeek / C2  │   ATT&CK     │   OSINT       │   Capstone    │
+  └─────────────────┴──────────────┴──────────────┴───────────────┴───────────────┘
+```
+
+---
+
+## Scoring System
+
+| Event | Points |
+|---|---|
+| Correct answer — no hints, first attempt | Full question points |
+| Hint 1 used | −5 pts from max |
+| Hint 2 used | −10 pts cumulative |
+| Wrong attempt | −3 pts per retry (max 3 retries) |
+| After 3 wrong attempts | Locked until a hint is used |
+| Correct SOC alert triage (with IR report 90–100%) | 5 pts |
+| Correct SOC alert triage (IR report 75–89%) | 4 pts |
+| Daily attendance streak bonus | +5 pts |
+
+Every analyst also receives a **DPS score (0–100)** — a weighted performance index across Lab Accuracy (40%), Alert Quality (30%), Efficiency (20%), and Coverage (10%).
 
 ---
 
@@ -24,80 +99,92 @@ A self-hosted SOC analyst training platform for classroom deployment. Built on N
 
 | | |
 |---|---|
-| OS | Ubuntu 25.04 · Ubuntu 24.04 LTS · Ubuntu 22.04 LTS · Debian 11/12 · macOS 12+ |
-| Architecture | x86_64 and ARM64 (Apple Silicon, Raspberry Pi) both supported |
-| Node.js | 22 LTS (installed automatically if not present) |
-| RAM | 512 MB minimum · 1 GB recommended |
-| Disk | 500 MB free |
-| User | Regular user with `sudo` access — do **not** run as root |
+| **OS** | Ubuntu 25.04 · Ubuntu 24.04 LTS · Ubuntu 22.04 LTS · Debian 11/12 · macOS 12+ |
+| **Architecture** | x86_64 and ARM64 (Apple Silicon, Raspberry Pi 4+) |
+| **Node.js** | 22 LTS — installed automatically if not present |
+| **RAM** | 512 MB minimum · 1 GB recommended for 10+ concurrent analysts |
+| **Disk** | 500 MB free |
+| **Network** | All trainees must be on the same local network as the server |
+| **User** | Regular user with `sudo` access — do **not** run as root |
 
 ---
 
 ## Installation
 
-### Step 1 — Run the one-line installer
-
-Open a terminal on your Ubuntu machine and run:
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
 ```
 
-The installer will:
-- Detect your OS and architecture (x86_64 or ARM64)
-- Install Node.js 22 if not already present
-- Clone the repo to `/var/www/diaas-sec`
-- Install all Node.js dependencies
-- Seed the database (admin account, labs, questions, alerts)
-- Configure Apache2 as a reverse proxy on port 80
-- Install and start a systemd service that auto-starts on every boot
+The installer runs fully unattended. It detects your OS and architecture, installs Node.js 22 if needed, seeds the database, configures Apache2 as a reverse proxy on port 80, and installs a systemd service that starts automatically on every boot.
 
-The install takes **3 to 5 minutes** depending on your internet speed.
+**Takes 3–5 minutes. When it finishes you will see:**
+
+```
+╔══════════════════════════════════════════════════════╗
+  ✓  DIAAS-SEC installed and running!
+╚══════════════════════════════════════════════════════╝
+
+  ➜  Open in browser:  http://192.168.x.x
+
+   Platform  http://192.168.x.x
+   Admin     http://192.168.x.x/admin
+   Analyst   http://192.168.x.x/analyst
+
+  Admin login  (change before sharing with trainees)
+   Username  admin     Password  Admin@2024
+
+  Admin panel lets you:
+   • Create and manage trainee accounts   (Admin → Manage Users)
+   • Import trainees in bulk via CSV       (Admin → Manage Users → Import)
+   • Watch live scores and progress        (Admin → Progress Matrix)
+   • Review capstone submissions           (Admin → Graduation Exam)
+
+  Quick commands
+   status   sudo systemctl status diaas-sec
+   stop     sudo systemctl stop diaas-sec
+   start    sudo systemctl start diaas-sec
+   restart  sudo systemctl restart diaas-sec
+   update   cd /var/www/diaas-sec && git pull && bash update.sh
+   logs     sudo journalctl -u diaas-sec -f
+   manual   cd /var/www/diaas-sec && node server.js  (debug only)
+```
 
 ---
 
-### Step 2 — Verify the install finished
+## How the Server Works
 
-When the installer finishes successfully you will see a banner at the bottom with the server IP, URLs, login credentials, and a list of commands. If you do not see this, the install did not complete — re-run the installer.
+The installer creates a **systemd service** called `diaas-sec` that runs in the background. You do not need to keep a terminal open. The service starts automatically on every boot and restarts itself if it crashes.
 
----
+```
+Boot
+ └─► systemd starts diaas-sec.service
+      └─► node server.js (primary process)
+           ├─► runMigrations() — creates all DB tables
+           ├─► ensureIndexes() — creates performance indexes
+           └─► cluster.fork() × 2 workers
+                ├─► Worker 1: HTTP server on :3000
+                └─► Worker 2: HTTP server on :3000
+                                    ▲
+Apache :80  ──  ProxyPass  ─────────┘
+```
 
-### Step 3 — Open the platform
-
-Open a browser on any machine on the same network and go to `http://<server-ip>`. Log in with `admin` / `Admin@2024`. **Change this password immediately** via Admin → Manage Users.
-
----
-
-## How the server runs — read this first
-
-The installer creates a **systemd service** called `diaas-sec`. This service:
-- Starts automatically every time the machine boots
-- Keeps the app running in the background — you do not need to keep a terminal open
-- Restarts the app automatically if it crashes
-- Runs Node on port 3000, with Apache on port 80 forwarding traffic to it
-
-**You never need to run `node server.js` manually in normal use.** The service handles everything. Only use the manual run for debugging.
+Port 80 is what trainees connect to. Apache receives the request and forwards it to Node on port 3000. You never need to tell trainees about port 3000.
 
 ---
 
 ## Day-to-Day Commands
 
-### Check if the service is running
+### Check if the server is running
 
 ```bash
 sudo systemctl status diaas-sec
 ```
 
-Look for `Active: active (running)` in the output. If you see `inactive` or `failed`, the server is not running.
+Healthy output shows `Active: active (running)`. If it shows `inactive` or `failed`, start it:
 
-Example of a healthy output:
+```bash
+sudo systemctl start diaas-sec
 ```
-● diaas-sec.service - DIAAS-SEC Training Platform
-     Active: active (running) since Fri 2026-06-05 03:20:46 IST; 2h ago
-   Main PID: 323675 (node)
-```
-
----
 
 ### Stop the server
 
@@ -105,27 +192,11 @@ Example of a healthy output:
 sudo systemctl stop diaas-sec
 ```
 
-Use this before running the server manually, or when you need to free port 3000.
-
----
-
-### Start the server
-
-```bash
-sudo systemctl start diaas-sec
-```
-
----
-
-### Restart the server (after a code update)
+### Restart after an update
 
 ```bash
 sudo systemctl restart diaas-sec
 ```
-
-This is the command you will use most often. It stops and starts the service in one step.
-
----
 
 ### Watch live logs
 
@@ -133,129 +204,105 @@ This is the command you will use most often. It stops and starts the service in 
 sudo journalctl -u diaas-sec -f
 ```
 
-Press `Ctrl+C` to stop watching. The `-f` flag means follow — it streams new log lines as they appear, exactly like `tail -f`.
+Press `Ctrl+C` to stop. Or read the log file directly:
 
-To see the last 50 lines without following:
-```bash
-sudo journalctl -u diaas-sec -n 50
-```
-
-You can also read the log file directly:
 ```bash
 tail -f /var/www/diaas-sec/logs/server.log
 ```
 
----
-
 ### Run manually for debugging
 
-Sometimes you need to run the server yourself to see errors printed directly in your terminal. Before doing this, you **must stop the systemd service first** — otherwise both will try to use port 3000 and the manual run will fail.
+You must **stop the service first** — both cannot use port 3000 at the same time.
 
-**Step 1 — Stop the service:**
 ```bash
+# Step 1 — stop the service
 sudo systemctl stop diaas-sec
-```
 
-**Step 2 — Verify port 3000 is free:**
-```bash
+# Step 2 — confirm port 3000 is free
 ss -tlnp | grep 3000
-```
-If nothing is returned, the port is free. If something shows up, kill it:
-```bash
-kill $(lsof -ti:3000)
-```
+# (no output = port is free)
 
-**Step 3 — Run manually:**
-```bash
+# Step 3 — run manually, errors print directly to your terminal
 cd /var/www/diaas-sec
 node server.js
-```
 
-You will see the startup output directly in your terminal. Press `Ctrl+C` to stop.
-
-**Step 4 — Start the service again when done:**
-```bash
+# Step 4 — press Ctrl+C to stop, then restart the service
 sudo systemctl start diaas-sec
 ```
 
-> ⚠️ **Always `cd /var/www/diaas-sec` before running `node server.js`.** If you run it from your home directory (`/home/yourusername`) it will fail immediately with `Cannot find module '/home/yourusername/server.js'` because `server.js` is not there.
-
----
+> ⚠️ **Always `cd /var/www/diaas-sec` before running `node server.js`.**  
+> Running it from your home directory fails immediately:  
+> `Error: Cannot find module '/home/yourusername/server.js'`
 
 ### Error: Port 3000 is already in use
-
-If you run `node server.js` and see:
 
 ```
 FATAL: Port 3000 is already in use.
 Run: kill $(lsof -ti:3000) to free the port.
 ```
 
-It means the systemd service is already running. Stop it first:
+This means the systemd service is already running. Stop it first:
 
 ```bash
 sudo systemctl stop diaas-sec
-cd /var/www/diaas-sec
-node server.js
+cd /var/www/diaas-sec && node server.js
 ```
 
 ---
 
 ## Updating
 
-### Quick update — bug fixes and UI changes
+### Quick update — bug fixes, UI changes
 
 ```bash
 cd /var/www/diaas-sec && git pull && sudo systemctl restart diaas-sec
 ```
 
-### Full update — new labs, questions, or database changes
+### Full update — new labs, questions, or DB schema changes
 
 ```bash
 cd /var/www/diaas-sec && git pull && bash update.sh && sudo systemctl restart diaas-sec
 ```
 
-> ⚠️ **Never run `node database/seed.js` on a live install.** It wipes all analyst scores, progress, and completed labs. Only run seed.js on a completely fresh install with no analyst data.
+`update.sh` runs schema migrations and syncs lab content without touching any analyst scores, progress, or completed labs. It is safe to run on a live install with active trainees.
 
-> ⚠️ **Never run `sudo bash update.sh`.** Running update.sh as root causes the database files to be owned by root, which breaks everything. If you accidentally did this:
-> ```bash
-> sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
-> ```
+> ⚠️ **Never run `node database/seed.js` on a live install.** It wipes all analyst data.  
+> ⚠️ **Never run `sudo bash update.sh`.** Root ownership breaks the database. Fix with:  
+> `sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec`
 
 ---
 
-## Full Reference — All Commands
+## Complete Command Reference
 
 ```bash
 # ── Service control ────────────────────────────────────────────────────────
-sudo systemctl status diaas-sec       # check if running
-sudo systemctl start diaas-sec        # start the service
-sudo systemctl stop diaas-sec         # stop the service
-sudo systemctl restart diaas-sec      # restart (use after every update)
-sudo systemctl enable diaas-sec       # make it auto-start on boot (already enabled)
-sudo systemctl disable diaas-sec      # stop it auto-starting on boot
+sudo systemctl status diaas-sec         # is it running?
+sudo systemctl start diaas-sec          # start
+sudo systemctl stop diaas-sec           # stop
+sudo systemctl restart diaas-sec        # restart (use after every update)
+sudo systemctl enable diaas-sec         # auto-start on boot (already enabled)
+sudo systemctl disable diaas-sec        # disable auto-start
 
 # ── Logs ───────────────────────────────────────────────────────────────────
-sudo journalctl -u diaas-sec -f       # live log stream
-sudo journalctl -u diaas-sec -n 50    # last 50 lines
-tail -f /var/www/diaas-sec/logs/server.log   # log file directly
+sudo journalctl -u diaas-sec -f         # live stream
+sudo journalctl -u diaas-sec -n 50      # last 50 lines
+tail -f /var/www/diaas-sec/logs/server.log
 
-# ── Manual run (debugging only — stop service first!) ─────────────────────
+# ── Manual run (stop service first!) ──────────────────────────────────────
 sudo systemctl stop diaas-sec
-cd /var/www/diaas-sec && node server.js      # Ctrl+C to stop
-sudo systemctl start diaas-sec               # start service again when done
+cd /var/www/diaas-sec && node server.js     # Ctrl+C to stop
+sudo systemctl start diaas-sec              # restart service when done
 
 # ── Updates ────────────────────────────────────────────────────────────────
-cd /var/www/diaas-sec && git pull && sudo systemctl restart diaas-sec          # quick
-cd /var/www/diaas-sec && git pull && bash update.sh && sudo systemctl restart diaas-sec  # full
+cd /var/www/diaas-sec && git pull && sudo systemctl restart diaas-sec
+cd /var/www/diaas-sec && git pull && bash update.sh && sudo systemctl restart diaas-sec
 
-# ── Apache (port 80 proxy) ─────────────────────────────────────────────────
-sudo systemctl status apache2         # check Apache
-sudo systemctl restart apache2        # restart Apache
-sudo journalctl -u apache2 -n 20      # Apache logs
+# ── Apache ─────────────────────────────────────────────────────────────────
+sudo systemctl status apache2
+sudo systemctl restart apache2
 
-# ── Files ──────────────────────────────────────────────────────────────────
-# App code:    /var/www/diaas-sec/
+# ── File locations ─────────────────────────────────────────────────────────
+# App:         /var/www/diaas-sec/
 # Database:    /var/www/diaas-sec/database/diaas.db
 # Server log:  /var/www/diaas-sec/logs/server.log
 # Error log:   /var/www/diaas-sec/logs/error.log
@@ -283,107 +330,28 @@ sudo rm -rf /var/www/diaas-sec
 
 ## Troubleshooting
 
-### `Cannot find module '/home/yourusername/server.js'`
-
-You ran `node server.js` from your home directory. The app lives at `/var/www/diaas-sec`.
-
-```bash
-cd /var/www/diaas-sec
-node server.js
-```
-
----
-
-### `FATAL: Port 3000 is already in use`
-
-The systemd service is running. Stop it first:
-
-```bash
-sudo systemctl stop diaas-sec
-cd /var/www/diaas-sec && node server.js
-```
-
----
-
-### Browser shows 503 Service Unavailable
-
-Apache is running but Node is not. Check the service:
-
-```bash
-sudo systemctl status diaas-sec
-sudo journalctl -u diaas-sec -n 30
-```
-
-Start it if it is stopped:
-
-```bash
-sudo systemctl start diaas-sec
-```
-
----
-
-### Platform loads but shows a blank page or nothing
-
-Check the server log for JS errors or crash output:
-
-```bash
-sudo journalctl -u diaas-sec -n 50
-cat /var/www/diaas-sec/logs/server.log
-```
-
----
-
-### Install did not finish
-
-Re-run the installer — it is safe to run again on an existing install:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
-```
-
----
-
-### Database not seeded (no labs, no admin account)
-
-```bash
-cd /var/www/diaas-sec
-node database/seed.js
-sudo systemctl restart diaas-sec
-```
-
-Only run this on a fresh install with no analyst data.
-
----
-
-### Port 80 works but login fails after update
-
-The database may need migrations. Run the full update:
-
-```bash
-cd /var/www/diaas-sec && git pull && bash update.sh && sudo systemctl restart diaas-sec
-```
-
----
+| Symptom | Fix |
+|---|---|
+| `Cannot find module '/home/.../server.js'` | `cd /var/www/diaas-sec` then run `node server.js` |
+| `FATAL: Port 3000 is already in use` | `sudo systemctl stop diaas-sec` first |
+| Browser shows `503 Service Unavailable` | `sudo systemctl start diaas-sec` |
+| Browser shows blank / nothing loads | `sudo journalctl -u diaas-sec -n 50` |
+| Login fails after update | `bash update.sh && sudo systemctl restart diaas-sec` |
+| `git pull` fails with permission error | `sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec` |
+| Node.js not found after install | `source ~/.bashrc` or open a new terminal |
+| No labs or admin account after install | `cd /var/www/diaas-sec && node database/seed.js` |
 
 ### ARM64 / Apple Silicon
 
-Fully supported. Ubuntu 24.04 and 25.04 ARM64 are tested. Install command is identical.
+Fully supported. Ubuntu 24.04 and 25.04 ARM64 are tested on VMware Fusion and Parallels. Install command is identical.
 
----
-
-### Node.js not found
+### Node.js not in PATH
 
 ```bash
 source ~/.bashrc
-# or open a new terminal
-```
-
-If still missing:
-
-```bash
+# or
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt-get install -y nodejs
-node --version
 ```
 
 ---
@@ -392,7 +360,16 @@ node --version
 
 | File | Contents |
 |------|----------|
-| [`docs/SCORING.md`](docs/SCORING.md) | Points, hint penalties, wrong attempt penalties, DPS formula |
-| [`docs/ADMIN.md`](docs/ADMIN.md) | User management, CSV import, capstone review |
-| [`docs/API.md`](docs/API.md) | All API routes |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Project structure, tech stack, DB schema |
+| [`docs/SCORING.md`](docs/SCORING.md) | Points system, hint penalties, DPS formula, IR rubric engine |
+| [`docs/ADMIN.md`](docs/ADMIN.md) | User management, CSV import, capstone review workflow |
+| [`docs/API.md`](docs/API.md) | All API routes with request/response formats |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Project structure, tech stack, cluster model, DB schema |
+| [`docs/CURRICULUM.md`](docs/CURRICULUM.md) | Full lab catalogue, Stack 2 and Stack 3 lab IDs |
+
+---
+
+<div align="center">
+
+**DIAAS-SEC** · Built for the classroom · MIT Licence
+
+</div>
