@@ -62,7 +62,32 @@ The installer runs unattended. It detects your OS and architecture, installs Nod
 
 When complete, the terminal prints your server IP, all URLs, default credentials, and a command reference.
 
-Open `http://<server-ip>` in any browser on the same network. Log in with `admin` / `Admin@2024` and change the password immediately via Admin > Manage Users.
+Open `http://<server-ip>` in any browser on the same network.
+
+### First login
+
+The installer creates **one account only** — the admin account. Analyst accounts do not exist until the admin creates them.
+
+| | |
+|---|---|
+| URL | `http://<server-ip>/admin` |
+| Username | `admin` |
+| Password | `Admin@2024` |
+
+**Change this password immediately** before sharing the server with anyone.
+
+### Creating analyst accounts
+
+Analysts cannot self-register. The admin must create every analyst account.
+
+1. Log in to the admin panel at `http://<server-ip>/admin`
+2. Go to **Manage Users**
+3. Click **Add User** — set a username, password, and role of `analyst`
+4. Share the credentials with the trainee
+
+To create multiple accounts at once, use the CSV import in Manage Users.
+
+Analysts log in at `http://<server-ip>/analyst` (or the root URL `http://<server-ip>`).
 
 ---
 
