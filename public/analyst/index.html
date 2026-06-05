@@ -12,38 +12,42 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg:         #0A0B0D;
-  --sidebar:    #0A0B0D;
-  --card:       #13151A;
-  --card2:      #161820;
-  --input-bg:   #0D0F14;
-  --border:     #1E2128;
-  /* ── Single accent palette ───────────────────────────── */
-  --accent:     #3B82F6;
-  --accent-dim: rgba(59,130,246,0.12);
-  --accent-muted: rgba(59,130,246,0.07);
-  /* keep --blue as alias so existing refs still resolve */
-  --blue:       #3B82F6;
-  --blue-dim:   rgba(59,130,246,0.12);
-  --blue-muted: rgba(59,130,246,0.07);
-  /* semantic only — not used for decoration */
-  --green:      #22C55E;
-  --green-dim:  rgba(34,197,94,0.10);
-  --red:        #EF4444;
-  --red-dim:    rgba(239,68,68,0.10);
-  /* orange/yellow exist only for severity badges */
-  --orange:     #F97316;
-  --orange-dim: rgba(249,115,22,0.10);
-  --yellow:     #EAB308;
-  --yellow-dim: rgba(234,179,8,0.10);
-  --low-color:  #6B7280;
-  --text:       #F1F5F9;
-  --muted:      #94A3B8;
-  --dim:        #6B7280;
+  --brand-orange: #996002;
+  --brand-navy:   #254482;
+  --brand-white:  #FFFFFF;
+  --brand-black:  #000000;
+  --brand-light:  #F2F2F2;
+  --brand-dark:   #808080;
+  --bg:         var(--brand-black);
+  --sidebar:    var(--brand-black);
+  --card:       rgba(255,255,255,0.045);
+  --card2:      rgba(242,242,242,0.075);
+  --input-bg:   rgba(0,0,0,0.64);
+  --border:     rgba(128,128,128,0.28);
+  --border-strong: rgba(242,242,242,0.28);
+  --accent:     var(--brand-orange);
+  --accent-dim: rgba(153,96,2,0.16);
+  --accent-muted: rgba(153,96,2,0.10);
+  --blue:       var(--brand-navy);
+  --blue-dim:   rgba(37,68,130,0.18);
+  --blue-muted: rgba(37,68,130,0.10);
+  --green:      var(--brand-orange);
+  --green-dim:  rgba(153,96,2,0.12);
+  --red:        var(--brand-orange);
+  --red-dim:    rgba(153,96,2,0.12);
+  --orange:     var(--brand-orange);
+  --orange-dim: rgba(153,96,2,0.14);
+  --yellow:     var(--brand-orange);
+  --yellow-dim: rgba(153,96,2,0.12);
+  --low-color:  var(--brand-dark);
+  --text:       var(--brand-light);
+  --muted:      rgba(242,242,242,0.72);
+  --dim:        var(--brand-dark);
   --font:       'Space Grotesk', system-ui, sans-serif;
   --mono:       'JetBrains Mono', 'Fira Code', monospace;
   --radius:     4px;
-  --sidebar-w:  220px;
+  --sidebar-w:  238px;
+  --sidebar-collapsed-w: 72px;
   --topbar-h:   52px;
 }
 html, body { height: 100%; font-family: var(--font); font-size: 13px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
@@ -59,53 +63,90 @@ input, textarea, select { font-family: var(--font); }
   width: var(--sidebar-w); min-width: var(--sidebar-w);
   background: var(--sidebar); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; position: relative; z-index: 100;
+  transition: width 0.18s ease, min-width 0.18s ease;
 }
 .sidebar-logo {
   height: 72px;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: 0 12px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 14px;
   border-bottom: 1px solid var(--border); flex-shrink: 0;
-  gap: 3px;
 }
+.brand-lockup { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  background: var(--brand-navy); border: 1px solid rgba(242,242,242,0.24);
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
+}
+.brand-mark::before {
+  content: ''; position: absolute; width: 54px; height: 10px;
+  background: var(--brand-orange); transform: rotate(-36deg); right: -19px; bottom: 5px;
+}
+.brand-mark span {
+  position: relative; z-index: 1; font-family: var(--mono); font-size: 15px;
+  font-weight: 800; color: var(--brand-white); letter-spacing: 0;
+}
+.brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
-  font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
+  font-size: 18px; font-weight: 800; letter-spacing: 1.2px;
   color: var(--text); line-height: 1;
   font-family: var(--font-sans, system-ui, sans-serif);
-  text-align: center; white-space: nowrap;
+  white-space: nowrap;
 }
 .sidebar-logo-ver {
   font-size: 9.5px; font-weight: 400; color: var(--dim);
   font-family: var(--mono, monospace); letter-spacing: 0.5px;
-  text-align: center;
 }
 .sidebar-nav { padding: 12px 8px; flex: 1; }
-.nav-section-label { font-size: 9px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: #4B5563; padding: 0 8px 8px; margin-bottom: 2px; }
+.nav-section-label { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--dim); padding: 0 8px 8px; margin-bottom: 2px; }
 .nav-item {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 0;
-  cursor: pointer; color: #6B7280; font-size: 13px; font-weight: 500;
-  transition: background 0.1s, color 0.1s;
-  margin-bottom: 1px; user-select: none; border-left: 2px solid transparent; background: none;
-  border-top: none; border-right: none; border-bottom: none;
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px;
+  cursor: pointer; color: var(--dim); font-size: 13px; font-weight: 600;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  margin-bottom: 3px; user-select: none; border: 1px solid transparent; background: none;
 }
-.nav-item:hover { color: var(--text); }
-.nav-item.active { background: var(--card); color: var(--text); border-left-color: var(--blue); }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); border-color: rgba(128,128,128,0.18); }
+.nav-item.active { background: var(--blue-dim); color: var(--text); border-color: rgba(37,68,130,0.55); }
 .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
-.nav-item.active svg { opacity: 1; color: var(--blue); }
+.nav-item.active svg { opacity: 1; color: var(--brand-white); }
 .nav-label { font-size: 13px; font-weight: 500; }
 .nav-badge { margin-left: auto; background: var(--border); color: var(--dim); font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; min-width: 18px; text-align: center; }
 .sidebar-footer { padding: 12px 8px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .analyst-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; }
-.analyst-avatar { width: 26px; height: 26px; border-radius: 3px; background: var(--blue); color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.analyst-avatar { width: 28px; height: 28px; border-radius: 7px; background: var(--brand-navy); color: var(--brand-white); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(242,242,242,0.22); }
 .analyst-info .a-name { font-size: 12px; font-weight: 500; color: var(--text); }
 .analyst-info .a-role { font-size: 10.5px; color: var(--muted); }
-.analyst-score { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--blue); }
+.analyst-score { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--brand-orange); }
+
+#app.sidebar-collapsed { --sidebar-w: var(--sidebar-collapsed-w); }
+#app.sidebar-collapsed .sidebar-logo { padding: 0 10px; }
+#app.sidebar-collapsed .brand-lockup { justify-content: center; }
+#app.sidebar-collapsed .brand-copy,
+#app.sidebar-collapsed .nav-section-label,
+#app.sidebar-collapsed .nav-label,
+#app.sidebar-collapsed .nav-badge,
+#app.sidebar-collapsed .analyst-info,
+#app.sidebar-collapsed .analyst-score,
+#app.sidebar-collapsed #streak-widget,
+#app.sidebar-collapsed #sidebar-xp-wrap,
+#app.sidebar-collapsed .sidebar-footer .btn span { display: none !important; }
+#app.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
+#app.sidebar-collapsed .sidebar-footer { padding: 10px; }
+#app.sidebar-collapsed .analyst-chip { justify-content: center; padding: 8px 0; }
+#app.sidebar-collapsed .sidebar-footer .btn { width: 100%; justify-content: center; padding: 7px 0; }
 
 /* ── MAIN ── */
 #main { flex: 1; height: 100%; position: relative; overflow: hidden; }
 
 /* ── TOPBAR ── */
-#topbar { height: var(--topbar-h); background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 14px; flex-shrink: 0; }
+#topbar { height: var(--topbar-h); background: rgba(0,0,0,0.92); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; }
+.sidebar-toggle {
+  width: 32px; height: 32px; display: inline-grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: rgba(255,255,255,0.035); color: var(--muted);
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+.sidebar-toggle:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.07); }
 .topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -117,101 +158,120 @@ input, textarea, select { font-family: var(--font); }
 .page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
 .page.active { display: block; }
 #page-dashboard { padding: 0; }
-#page-dashboard.active { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; height: calc(100vh - var(--topbar-h) - 1px); box-sizing: border-box; overflow: hidden; }
+#page-dashboard.active {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px 20px;
+  height: calc(100vh - var(--topbar-h) - 1px);
+  min-height: 0;
+  box-sizing: border-box; overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(37,68,130,0.16), rgba(0,0,0,0) 230px),
+    radial-gradient(circle at 72% -10%, rgba(153,96,2,0.16), rgba(0,0,0,0) 260px),
+    var(--brand-black);
+}
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── ANALYST DASHBOARD ── */
 .dashboard-top {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-shrink: 0; padding: 2px 0 0;
+  gap: 16px; flex-shrink: 0;
+  padding: 16px 18px; border: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(255,255,255,0.065), rgba(37,68,130,0.12));
+  border-radius: 10px; position: relative; overflow: hidden;
+}
+.dashboard-top::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 4px;
+  background: var(--brand-orange);
 }
 .analyst-status-line {
   display: flex; align-items: center; gap: 7px; margin-bottom: 4px;
-  font-size: 11px; font-weight: 700; color: var(--green);
+  font-size: 11px; font-weight: 800; color: var(--brand-orange);
   text-transform: uppercase; letter-spacing: 1.4px;
 }
 .analyst-status-line::before {
   content: ''; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--green); box-shadow: 0 0 0 2px rgba(34,197,94,0.2), 0 0 8px rgba(34,197,94,0.75);
+  background: var(--brand-orange); box-shadow: 0 0 0 2px rgba(153,96,2,0.22), 0 0 12px rgba(153,96,2,0.65);
   flex-shrink: 0;
 }
-.dashboard-title { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.25; }
-.dashboard-context { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.dashboard-title { font-size: 29px; font-weight: 800; color: var(--text); line-height: 1.12; letter-spacing: 0; }
+.dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px; flex-shrink: 0;
+  gap: 10px; flex-shrink: 0;
 }
 .dashboard-stat {
-  min-width: 0; background: var(--card); border: 1px solid var(--border);
-  border-radius: 5px; padding: 12px 14px; position: relative; overflow: hidden;
+  min-width: 0; background: rgba(255,255,255,0.052); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 15px; position: relative; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
 }
 .dashboard-stat::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: var(--border);
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--border-strong);
 }
-.dashboard-stat[data-tone="score"]::before { background: var(--blue); }
-.dashboard-stat[data-tone="progress"]::before { background: var(--accent); }
-.dashboard-stat[data-tone="rank"]::before { background: var(--green); }
-.dashboard-stat[data-tone="alert"]::before { background: var(--red); }
-.dashboard-stat[data-tone="evidence"]::before { background: var(--yellow); }
+.dashboard-stat[data-tone="score"]::before,
+.dashboard-stat[data-tone="progress"]::before { background: var(--brand-navy); }
+.dashboard-stat[data-tone="rank"]::before,
+.dashboard-stat[data-tone="alert"]::before,
+.dashboard-stat[data-tone="evidence"]::before { background: var(--brand-orange); }
 .dashboard-stat-label {
-  font-size: 9px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.9px; color: var(--dim); margin-bottom: 6px;
+  font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.9px; color: var(--dim); margin-bottom: 8px;
 }
 .dashboard-stat-value {
-  font-size: 27px; font-weight: 700; font-family: var(--mono);
+  font-size: 29px; font-weight: 800; font-family: var(--mono);
   color: var(--text); line-height: 1; white-space: nowrap;
 }
 .dashboard-stat[data-tone="score"] .dashboard-stat-value,
 .dashboard-stat[data-tone="progress"] .dashboard-stat-value { color: var(--blue); }
-.dashboard-stat[data-tone="rank"] .dashboard-stat-value { color: var(--green); }
-.dashboard-stat[data-tone="alert"] .dashboard-stat-value { color: var(--red); }
-.dashboard-stat[data-tone="evidence"] .dashboard-stat-value { color: var(--yellow); }
+.dashboard-stat[data-tone="rank"] .dashboard-stat-value,
+.dashboard-stat[data-tone="alert"] .dashboard-stat-value,
+.dashboard-stat[data-tone="evidence"] .dashboard-stat-value { color: var(--brand-orange); }
 .dashboard-stat-sub { font-size: 10px; color: var(--dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-grid {
-  display: grid; grid-template-columns: minmax(320px, 1.05fr) minmax(380px, 1fr) minmax(280px, 320px);
-  gap: 10px; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: minmax(330px, 1fr) minmax(430px, 1.16fr) minmax(292px, 340px);
+  gap: 12px; flex: 1 1 0; min-height: 300px;
 }
 .dash-panel {
-  min-width: 0; background: var(--card); border: 1px solid var(--border);
-  border-radius: 5px; overflow: hidden; display: flex; flex-direction: column;
+  min-width: 0; background: rgba(255,255,255,0.045); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .dash-panel-header {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border);
+  gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 .dash-panel-title {
-  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.85px; color: var(--dim);
 }
 .dash-panel-meta { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
-.dash-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+.dash-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
 .dash-work-card,
 .dash-alert-row,
 .dash-lab-row {
-  background: var(--input-bg); border: 1px solid var(--border);
-  border-radius: 5px; padding: 10px 12px; cursor: pointer;
+  background: rgba(0,0,0,0.54); border: 1px solid var(--border);
+  border-radius: 9px; padding: 11px 13px; cursor: pointer;
   transition: border-color 0.12s, background 0.12s, transform 0.12s;
 }
 .dash-work-card:hover,
 .dash-alert-row:hover,
-.dash-lab-row:hover { border-color: rgba(59,130,246,0.45); background: #11141B; }
+.dash-lab-row:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.16); transform: translateY(-1px); }
 .dash-work-card + .dash-work-card,
-.dash-alert-row + .dash-alert-row { margin-top: 7px; }
+.dash-alert-row + .dash-alert-row { margin-top: 9px; }
 .dash-row-title {
-  min-width: 0; font-size: 12.5px; font-weight: 650; color: var(--text);
+  min-width: 0; font-size: 13px; font-weight: 700; color: var(--text);
   line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.dash-row-sub { font-size: 10px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-row-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-progress-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.dash-progress-track { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; flex: 1; }
-.dash-progress-fill { height: 100%; background: var(--blue); border-radius: 3px; }
+.dash-progress-track { height: 4px; background: rgba(128,128,128,0.30); border-radius: 999px; overflow: hidden; flex: 1; }
+.dash-progress-fill { height: 100%; background: var(--brand-orange); border-radius: 999px; }
 .dash-pct { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--blue); }
 .dash-resume-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 12px; margin-bottom: 9px; border: 1px solid rgba(59,130,246,0.22);
-  background: rgba(59,130,246,0.08); border-radius: 5px;
+  padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(37,68,130,0.42);
+  background: rgba(37,68,130,0.16); border-radius: 9px;
 }
 .dash-lab-row {
   display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; align-items: center;
@@ -219,7 +279,7 @@ input, textarea, select { font-family: var(--font); }
   border-radius: 0; background: transparent;
 }
 .dash-lab-row:hover { background: transparent; transform: translateX(2px); }
-.dash-lab-mark { width: 3px; height: 30px; border-radius: 2px; background: var(--blue); opacity: 0.8; }
+.dash-lab-mark { width: 3px; height: 30px; border-radius: 2px; background: var(--brand-orange); opacity: 0.9; }
 .dash-alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dash-alert-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-width: 0; flex-wrap: wrap; }
 .status-pill {
@@ -227,11 +287,11 @@ input, textarea, select { font-family: var(--font); }
   border: 1px solid var(--border); background: var(--input-bg); color: var(--muted);
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
 }
-.status-open { color: var(--red); border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.08); }
-.status-investigating { color: var(--yellow); border-color: rgba(234,179,8,0.25); background: rgba(234,179,8,0.08); }
-.status-closed { color: var(--green); border-color: rgba(34,197,94,0.25); background: rgba(34,197,94,0.08); }
+.status-open { color: var(--brand-orange); border-color: rgba(153,96,2,0.38); background: rgba(153,96,2,0.10); }
+.status-investigating { color: var(--brand-orange); border-color: rgba(153,96,2,0.34); background: rgba(153,96,2,0.08); }
+.status-closed { color: var(--brand-navy); border-color: rgba(37,68,130,0.42); background: rgba(37,68,130,0.14); }
 .status-false_positive { color: var(--muted); border-color: var(--border); background: var(--input-bg); }
-.dashboard-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 10px; flex-shrink: 0; }
+.dashboard-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; flex: 0 0 84px; min-height: 84px; }
 .coverage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .coverage-item { min-width: 0; }
 .coverage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
@@ -240,10 +300,10 @@ input, textarea, select { font-family: var(--font); }
 .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .quick-tile {
   min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
-  background: var(--card); border: 1px solid var(--border); border-radius: 5px;
-  padding: 9px 10px; color: var(--text); transition: border-color 0.12s, background 0.12s;
+  background: rgba(255,255,255,0.045); border: 1px solid var(--border); border-radius: 9px;
+  padding: 8px 10px; color: var(--text); transition: border-color 0.12s, background 0.12s;
 }
-.quick-tile:hover { border-color: rgba(59,130,246,0.45); background: #151820; }
+.quick-tile:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.14); }
 .quick-tile svg { flex-shrink: 0; }
 .quick-title { font-size: 10.5px; font-weight: 650; color: var(--text); line-height: 1.15; }
 .quick-sub { font-size: 9px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -279,18 +339,18 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── BUTTONS ── */
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: background 0.1s, border-color 0.1s; white-space: nowrap; line-height: 1.4; font-family: var(--font); }
-.btn-green, .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-.btn-green:hover, .btn-primary:hover { background: #2563EB; }
+.btn-green, .btn-primary { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+.btn-green:hover, .btn-primary:hover { background: #254482; }
 .btn-outline { background: transparent; color: var(--muted); border-color: var(--border); }
 .btn-outline:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-.btn-red { background: var(--red-dim); color: var(--red); border-color: rgba(239,68,68,0.3); }
-.btn-red:hover { background: rgba(239,68,68,0.18); }
-.btn-warn { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
-.btn-warn:hover { background: rgba(249,115,22,0.2); }
+.btn-red { background: var(--red-dim); color: var(--red); border-color: rgba(153,96,2,0.3); }
+.btn-red:hover { background: rgba(153,96,2,0.18); }
+.btn-warn { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(153,96,2,0.3); }
+.btn-warn:hover { background: rgba(153,96,2,0.2); }
 .btn-fp { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange); }
-.btn-fp:hover { background: rgba(249,115,22,0.2); }
+.btn-fp:hover { background: rgba(153,96,2,0.2); }
 .btn-resolve { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
-.btn-resolve:hover { background: rgba(34,197,94,0.2); }
+.btn-resolve:hover { background: rgba(37,68,130,0.2); }
 .ir-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .ir-modal { background: var(--card); border: 1px solid var(--border); border-radius: 6px; width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
 .ir-modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
@@ -323,13 +383,13 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── DIFFICULTY CHIPS ── */
 .diff { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; border: 1px solid; }
-.diff-easy,.diff-beginner { color: #3B82F6; border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
-.diff-medium,.diff-intermediate { color: var(--accent); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.08); }
-.diff-hard,.diff-advanced { color: #EF4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
-.diff-expert { color: #EF4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
+.diff-easy,.diff-beginner { color: #254482; border-color: rgba(37,68,130,0.3); background: rgba(37,68,130,0.08); }
+.diff-medium,.diff-intermediate { color: var(--accent); border-color: rgba(153,96,2,0.3); background: rgba(153,96,2,0.08); }
+.diff-hard,.diff-advanced { color: #996002; border-color: rgba(153,96,2,0.3); background: rgba(153,96,2,0.08); }
+.diff-expert { color: #996002; border-color: rgba(153,96,2,0.3); background: rgba(153,96,2,0.08); }
 
 /* ── CATEGORY CHIP ── */
-.cat { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; background: var(--blue-muted); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+.cat { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; background: var(--blue-muted); color: var(--blue); border: 1px solid rgba(37,68,130,0.2); }
 
 /* ── LAB CARDS GRID ── */
 .labs-grid {
@@ -343,7 +403,7 @@ input, textarea, select { font-family: var(--font); }
 .lab-card.completed { border-left: 2px solid var(--blue); }
 .lab-card-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .lab-card-badges { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
-.lab-card-labid { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--blue); font-family: var(--mono); background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.2); border-radius: 3px; padding: 1px 6px; letter-spacing: .3px; white-space: nowrap; }
+.lab-card-labid { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--blue); font-family: var(--mono); background: rgba(37,68,130,.08); border: 1px solid rgba(37,68,130,.2); border-radius: 3px; padding: 1px 6px; letter-spacing: .3px; white-space: nowrap; }
 .lab-card-session-tag { font-size: 10px; color: var(--dim); margin-bottom: 5px; font-weight: 500; letter-spacing: .1px; }
 
 .lab-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
@@ -405,12 +465,12 @@ input, textarea, select { font-family: var(--font); }
 .q-dot {
   width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center;
   justify-content: center; font-size: 10px; font-weight: 500;
-  background: #1E2128; border: 1px solid var(--border); color: #6B7280;
+  background: #000000; border: 1px solid var(--border); color: #808080;
   transition: all 0.12s; cursor: pointer;
 }
 .q-dot:hover { border-color: var(--blue); color: var(--text); }
-.q-dot.done { background: #22C55E; border-color: #22C55E; color: #fff; }
-.q-dot.current { border: 1px solid var(--blue); color: #fff; background: var(--card2); }
+.q-dot.done { background: #254482; border-color: #254482; color: #FFFFFF; }
+.q-dot.current { border: 1px solid var(--blue); color: #FFFFFF; background: var(--card2); }
 
 /* Right questions panel — independently scrollable */
 .questions-scroll-panel {
@@ -457,31 +517,31 @@ input, textarea, select { font-family: var(--font); }
 .q-nav-btns { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
 .q-nav-btn {
   height: 32px; padding: 0 14px; font-size: 13px; font-weight: 500; font-family: var(--font);
-  background: #1E2128; border: 1px solid #3B7BF6; color: #94A3B8;
+  background: #000000; border: 1px solid #254482; color: #254482;
   border-radius: 4px; cursor: pointer; transition: background 0.1s, color 0.1s;
 }
-.q-nav-btn:hover:not(:disabled) { background: #3B82F6; color: #fff; border-color: #3B82F6; }
-.q-nav-btn:disabled { background: #2A2D35; border-color: transparent; color: #4B5563; cursor: default; }
+.q-nav-btn:hover:not(:disabled) { background: #254482; color: #FFFFFF; border-color: #254482; }
+.q-nav-btn:disabled { background: #808080; border-color: transparent; color: #808080; cursor: default; }
 
 /* ── LEADERBOARD ── */
 .lb-table { width: 100%; border-collapse: collapse; }
 .lb-table thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); background: var(--card); border-bottom: 1px solid var(--border); }
 .lb-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
-.lb-table tbody tr:hover { background: #161820; }
+.lb-table tbody tr:hover { background: #000000; }
 .lb-table tbody tr.me { background: var(--blue-muted); }
 .lb-table tbody td { padding: 11px 14px; font-size: 13px; color: var(--muted); }
 .lb-table tbody td.td-main { color: var(--text); font-weight: 500; }
 .lb-table tbody td.td-mono { font-family: var(--mono); }
 .lb-rank { font-family: var(--mono); font-weight: 600; font-size: 13px; }
-.lb-rank.r1 { color: #EAB308; }
-.lb-rank.r2 { color: #9CA3AF; }
-.lb-rank.r3 { color: #B87333; }
+.lb-rank.r1 { color: #996002; }
+.lb-rank.r2 { color: #808080; }
+.lb-rank.r3 { color: #996002; }
 
 /* ── PROFILE ── */
 .profile-layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; width: 100%; }
-.profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #fff; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
 .profile-username { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
-.profile-role { font-size: 11px; padding: 2px 8px; background: var(--blue-muted); border-radius: 3px; display: inline-block; color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+.profile-role { font-size: 11px; padding: 2px 8px; background: var(--blue-muted); border-radius: 3px; display: inline-block; color: var(--blue); border: 1px solid rgba(37,68,130,0.2); }
 
 /* ── CHANGE PASSWORD ── */
 .form-group { margin-bottom: 14px; }
@@ -519,7 +579,7 @@ input, textarea, select { font-family: var(--font); }
 .empty-title { font-size: 14px; color: var(--dim); }
 
 /* ── COMPLETION BANNER ── */
-.completion-banner { background: var(--blue-muted); border: 1px solid rgba(59,130,246,0.2); border-radius: 4px; padding: 18px 24px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; border-left: 3px solid var(--blue); }
+.completion-banner { background: var(--blue-muted); border: 1px solid rgba(37,68,130,0.2); border-radius: 4px; padding: 18px 24px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; border-left: 3px solid var(--blue); }
 .completion-icon { font-size: 22px; }
 .completion-text h3 { font-size: 14px; font-weight: 600; color: var(--blue); margin-bottom: 4px; }
 .completion-text p { font-size: 13px; color: var(--muted); }
@@ -530,8 +590,8 @@ input, textarea, select { font-family: var(--font); }
 /* ── SCROLLBAR ── */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2A2E38; border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: #3B4150; background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-thumb { background: #808080; border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #808080; background-clip: padding-box; border: 2px solid transparent; }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 1400px) {
@@ -613,11 +673,11 @@ input, textarea, select { font-family: var(--font); }
   content: ''; display: inline-block;
   width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
 }
-.sev-critical { color: #EF4444; } .sev-critical::before { background: #EF4444; }
-.sev-high     { color: var(--accent); } .sev-high::before     { background: #F97316; }
-.sev-medium   { color: #EAB308; } .sev-medium::before   { background: #EAB308; }
-.sev-low      { color: #6B7280; } .sev-low::before      { background: #6B7280; }
-.sev-info     { color: #4B5563; } .sev-info::before     { background: #4B5563; }
+.sev-critical { color: #996002; } .sev-critical::before { background: #996002; }
+.sev-high     { color: var(--accent); } .sev-high::before     { background: #996002; }
+.sev-medium   { color: #996002; } .sev-medium::before   { background: #996002; }
+.sev-low      { color: #808080; } .sev-low::before      { background: #808080; }
+.sev-info     { color: #808080; } .sev-info::before     { background: #808080; }
 
 /* ── SOC COUNTS ROW ── */
 .soc-counts-row {
@@ -635,7 +695,7 @@ input, textarea, select { font-family: var(--font); }
 .soc-count-chip.active { border-bottom-color: var(--blue); }
 .soc-count-chip.active .scc-num { color: var(--text); }
 .scc-num { font-size: 18px; font-weight: 600; color: var(--text); font-family: var(--mono); line-height: 1; transition: color 0.1s; }
-.scc-label { font-size: 11px; font-family: var(--font); font-weight: 400; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; }
+.scc-label { font-size: 11px; font-family: var(--font); font-weight: 400; color: #808080; text-transform: uppercase; letter-spacing: 0.5px; }
 
 /* ── FILTER BAR ── */
 .alerts-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -647,13 +707,13 @@ input, textarea, select { font-family: var(--font); }
   transition: border-color 0.12s;
 }
 .alerts-toolbar input[type=text] { width: 240px; }
-.alerts-toolbar input[type=text]::placeholder { color: #4B5563; font-size: 13px; }
+.alerts-toolbar input[type=text]::placeholder { color: #808080; font-size: 13px; }
 .alerts-toolbar input[type=text]:focus,
 .alerts-toolbar select:focus { border-color: var(--blue); }
 .alerts-toolbar select {
   cursor: pointer; -webkit-appearance: none; appearance: none;
   padding-right: 28px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 9px center;
 }
 .alerts-toolbar select option { background: var(--card); }
@@ -664,7 +724,7 @@ input, textarea, select { font-family: var(--font); }
 .alerts-table th {
   text-align: left; padding: 8px 12px;
   font-size: 11px; font-weight: 500; font-family: var(--font);
-  letter-spacing: 0.08em; text-transform: uppercase; color: #4B5563;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #808080;
   border-bottom: 1px solid var(--border);
   white-space: nowrap; background: transparent;
   border-left: none; border-right: none; border-top: none;
@@ -673,14 +733,14 @@ input, textarea, select { font-family: var(--font); }
   padding: 11px 12px; border-bottom: 1px solid var(--border);
   border-left: none; border-right: none;
   vertical-align: middle; white-space: nowrap;
-  font-size: 13px; color: #94A3B8; font-family: var(--font);
+  font-size: 13px; color: var(--muted); font-family: var(--font);
 }
-.alerts-table tr:hover td { background: #161820; cursor: pointer; }
+.alerts-table tr:hover td { background: #000000; cursor: pointer; }
 .alerts-table .td-title {
   max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-weight: 500; font-family: var(--mono); font-size: 13px; color: #CBD5E1;
+  font-weight: 500; font-family: var(--mono); font-size: 13px; color: var(--text);
 }
-.alerts-table .td-mono { font-family: var(--mono); font-size: 13px; color: #CBD5E1; }
+.alerts-table .td-mono { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 
 /* ── ALERT DETAIL PANEL ── */
 .alert-detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
@@ -699,7 +759,7 @@ input, textarea, select { font-family: var(--font); }
 .tl-time { color: var(--dim); font-family: var(--mono); font-size: 11px; }
 .tl-event { color: var(--muted); }
 .ioc-tag { display: inline-flex; align-items: center; padding: 2px 8px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 3px; font-size: 11px; font-family: var(--mono); color: var(--muted); margin: 2px; }
-.mitre-tag { display: inline-flex; padding: 2px 8px; font-size: 11px; font-family: var(--mono); background: var(--blue-muted); border: 1px solid rgba(59,130,246,0.2); border-radius: 3px; color: var(--blue); }
+.mitre-tag { display: inline-flex; padding: 2px 8px; font-size: 11px; font-family: var(--mono); background: var(--blue-muted); border: 1px solid rgba(37,68,130,0.2); border-radius: 3px; color: var(--blue); }
 .alert-actions-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--card); }
 .escalation-modal textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 4px; padding: 9px 12px; color: var(--text); font-size: 13px; font-family: var(--font); resize: vertical; min-height: 80px; outline: none; margin-top: 8px; }
 .escalation-modal textarea:focus { border-color: var(--blue); }
@@ -787,13 +847,13 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-card:not(.earned) { opacity: 0.55; }
 .ach-card.earned {
-  border-color: rgba(34,197,94,.35);
-  background: linear-gradient(160deg, rgba(34,197,94,.06) 0%, var(--card) 60%);
+  border-color: rgba(37,68,130,.35);
+  background: linear-gradient(160deg, rgba(37,68,130,.06) 0%, var(--card) 60%);
 }
 .ach-card.earned:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
-  border-color: rgba(34,197,94,.5);
+  border-color: rgba(37,68,130,.5);
 }
 .ach-card:not(.earned):hover { opacity: 0.7; transform: translateY(-1px); }
 
@@ -832,13 +892,13 @@ input, textarea, select { font-family: var(--font); }
 .ach-card:not(.earned) .ach-badge-wrap { filter: grayscale(1) opacity(.4); }
 
 /* Category-specific badge colours */
-.ach-cat-general  { background: rgba(59,130,246,.12);  border-color: rgba(59,130,246,.3);  }
-.ach-cat-labs     { background: rgba(59,130,246,0.12);  border-color: rgba(59,130,246,0.12);  }
-.ach-cat-score    { background: rgba(234,179,8,.12);   border-color: rgba(234,179,8,.3);   }
-.ach-cat-skill    { background: rgba(34,197,94,.12);   border-color: rgba(34,197,94,.3);   }
-.ach-cat-soc      { background: rgba(239,68,68,.12);   border-color: rgba(239,68,68,.3);   }
-.ach-cat-specialist{ background: rgba(20,184,166,.12); border-color: rgba(20,184,166,.3);  }
-.ach-cat-streak   { background: rgba(249,115,22,.12);  border-color: rgba(249,115,22,.3);  }
+.ach-cat-general  { background: rgba(37,68,130,.12);  border-color: rgba(37,68,130,.3);  }
+.ach-cat-labs     { background: rgba(37,68,130,0.12);  border-color: rgba(37,68,130,0.12);  }
+.ach-cat-score    { background: rgba(153,96,2,.12);   border-color: rgba(153,96,2,.3);   }
+.ach-cat-skill    { background: rgba(37,68,130,.12);   border-color: rgba(37,68,130,.3);   }
+.ach-cat-soc      { background: rgba(153,96,2,.12);   border-color: rgba(153,96,2,.3);   }
+.ach-cat-specialist{ background: rgba(37,68,130,.12); border-color: rgba(37,68,130,.3);  }
+.ach-cat-streak   { background: rgba(153,96,2,.12);  border-color: rgba(153,96,2,.3);  }
 
 /* Lock overlay for unearned */
 .ach-lock {
@@ -874,8 +934,8 @@ input, textarea, select { font-family: var(--font); }
   font-family: var(--mono);
   font-weight: 700;
   color: var(--green);
-  background: rgba(34,197,94,.1);
-  border: 1px solid rgba(34,197,94,.2);
+  background: rgba(37,68,130,.1);
+  border: 1px solid rgba(37,68,130,.2);
   padding: 1px 6px;
   border-radius: 3px;
   white-space: nowrap;
@@ -892,7 +952,7 @@ input, textarea, select { font-family: var(--font); }
   opacity: 0.9;
 }
 /* streak banner */
-.streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(234,179,8,.08)); border:1px solid rgba(249,115,22,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
+.streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(153,96,2,.12),rgba(153,96,2,.08)); border:1px solid rgba(153,96,2,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
 .streak-fire { font-size:28px; }
 .streak-num { font-size:28px; font-weight:800; font-family:var(--mono); color:var(--accent); }
 .streak-lbl { font-size:12px; color:var(--dim); }
@@ -907,14 +967,14 @@ input, textarea, select { font-family: var(--font); }
 .path-card-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px; }
 .path-card-desc { font-size:12.5px; color:var(--dim); line-height:1.5; margin-bottom:12px; }
 .path-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
-.path-tag { font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.2); color:#60A5FA; letter-spacing:.3px; }
+.path-tag { font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; background:rgba(37,68,130,.1); border:1px solid rgba(37,68,130,.2); color:#254482; letter-spacing:.3px; }
 .path-card-footer { padding:12px 18px; background:var(--bg); border-top:1px solid var(--border); display:flex; align-items:center; gap:10px; }
 .path-progress-bar { flex:1; height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
-.path-progress-fill { height:100%; background:linear-gradient(90deg,var(--green),#34D399); border-radius:3px; transition:width .6s; }
+.path-progress-fill { height:100%; background:linear-gradient(90deg,var(--green),#254482); border-radius:3px; transition:width .6s; }
 .path-progress-pct { font-size:11px; font-family:var(--mono); font-weight:600; color:var(--green); }
 .path-meta-row { display:flex; gap:12px; margin-top:8px; }
 .path-meta-item { font-size:11px; color:var(--dim); display:flex; align-items:center; gap:4px; }
-.path-complete-badge { font-size:10px; font-weight:600; color:var(--green); background:rgba(16,185,129,.12); border:1px solid var(--green); border-radius:3px; padding:2px 7px; }
+.path-complete-badge { font-size:10px; font-weight:600; color:var(--green); background:rgba(37,68,130,.12); border:1px solid var(--green); border-radius:3px; padding:2px 7px; }
 
 /* ── Achievement unlock modal — full screen center ─────────────────────── */
 #ach-unlock-overlay {
@@ -928,13 +988,13 @@ input, textarea, select { font-family: var(--font); }
 }
 #ach-unlock-modal {
   position: relative;
-  background: linear-gradient(145deg, #0F1923 0%, #111827 60%, #0A0B0D 100%);
-  border: 1px solid rgba(34,197,94,.3);
+  background: linear-gradient(145deg, #000000 0%, #000000 60%, #000000 100%);
+  border: 1px solid rgba(37,68,130,.3);
   border-radius: 16px;
   padding: 40px 36px 32px;
   width: 420px;
   text-align: center;
-  box-shadow: 0 0 0 1px rgba(34,197,94,.1), 0 32px 80px rgba(0,0,0,.8), 0 0 120px rgba(34,197,94,.06);
+  box-shadow: 0 0 0 1px rgba(37,68,130,.1), 0 32px 80px rgba(0,0,0,.8), 0 0 120px rgba(37,68,130,.06);
   transform: scale(.7) translateY(30px);
   opacity: 0;
   transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
@@ -948,7 +1008,7 @@ input, textarea, select { font-family: var(--font); }
   content: '';
   position: absolute; top: 0; left: 50%; transform: translateX(-50%);
   width: 200px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(34,197,94,.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(37,68,130,.6), transparent);
 }
 .ach-unlock-label {
   font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
@@ -957,21 +1017,21 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-unlock-label::before, .ach-unlock-label::after {
   content: ''; flex: 1; max-width: 50px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(34,197,94,.4));
+  background: linear-gradient(90deg, transparent, rgba(37,68,130,.4));
 }
 .ach-unlock-label::after { transform: scaleX(-1); }
 #ach-unlock-badge-wrap {
   width: 110px; height: 110px; margin: 0 auto 20px;
   animation: badgePop .6s cubic-bezier(.34,1.56,.64,1) .2s both;
-  filter: drop-shadow(0 0 20px rgba(34,197,94,.4));
+  filter: drop-shadow(0 0 20px rgba(37,68,130,.4));
 }
 @keyframes badgePop {
   from { transform: scale(0) rotate(-20deg); opacity: 0; }
   to   { transform: scale(1) rotate(0deg);  opacity: 1; }
 }
 @keyframes badgeGlow {
-  0%,100% { filter: drop-shadow(0 0 12px rgba(34,197,94,.3)); }
-  50%      { filter: drop-shadow(0 0 28px rgba(34,197,94,.7)); }
+  0%,100% { filter: drop-shadow(0 0 12px rgba(37,68,130,.3)); }
+  50%      { filter: drop-shadow(0 0 28px rgba(37,68,130,.7)); }
 }
 #ach-unlock-badge-wrap.glowing { animation: badgeGlow 2s ease-in-out infinite; }
 #ach-unlock-name {
@@ -985,47 +1045,47 @@ input, textarea, select { font-family: var(--font); }
 #ach-unlock-pts {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 700; font-family: var(--mono);
-  color: var(--green); background: rgba(34,197,94,.1);
-  border: 1px solid rgba(34,197,94,.25); padding: 5px 14px;
+  color: var(--green); background: rgba(37,68,130,.1);
+  border: 1px solid rgba(37,68,130,.25); padding: 5px 14px;
   border-radius: 20px; margin-bottom: 20px;
 }
 #ach-unlock-quote {
   font-size: 12px; color: var(--dim); font-style: italic;
   line-height: 1.6; margin-bottom: 24px; padding: 0 8px;
-  border-left: 2px solid rgba(34,197,94,.3); text-align: left;
+  border-left: 2px solid rgba(37,68,130,.3); text-align: left;
   margin-left: 20px; margin-right: 20px;
 }
 #ach-unlock-close {
   width: 100%; padding: 10px; border-radius: 8px;
-  background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25);
+  background: rgba(37,68,130,.1); border: 1px solid rgba(37,68,130,.25);
   color: var(--green); font-size: 13px; font-weight: 600;
   cursor: pointer; transition: background .15s;
   font-family: var(--font);
 }
-#ach-unlock-close:hover { background: rgba(34,197,94,.2); }
+#ach-unlock-close:hover { background: rgba(37,68,130,.2); }
 /* Particle canvas */
 #ach-particles { position:absolute; inset:0; pointer-events:none; border-radius:16px; }
 
 /* ── Level / XP ────────────────────────────────────────────────────────── */
-.level-badge-lg { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:20px; background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.3); }
+.level-badge-lg { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:20px; background:rgba(37,68,130,.1); border:1px solid rgba(37,68,130,.3); }
 .level-badge-num { font-size:18px; font-weight:800; font-family:var(--mono); color:var(--blue); }
 .level-badge-name { font-size:13px; font-weight:600; color:var(--text); }
 .xp-bar-container { margin-top:8px; }
 .xp-bar-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-bottom:4px; font-family:var(--mono); }
 .xp-bar-outer { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
-.xp-bar-inner { height:100%; background:linear-gradient(90deg,var(--blue),#3B82F6); border-radius:4px; transition:width .8s; }
+.xp-bar-inner { height:100%; background:linear-gradient(90deg,var(--blue),#254482); border-radius:4px; transition:width .8s; }
 
 
 /* ── Graduation / Final Assessment ──────────────────────────────────────── */
 .lab-card.graduation {
   border-color: var(--accent);
-  background: linear-gradient(180deg, var(--card) 0%, rgba(168,85,247,.04) 100%);
+  background: linear-gradient(180deg, var(--card) 0%, rgba(37,68,130,.04) 100%);
   position: relative;
 }
 .lab-card.graduation::before {
   content: 'FINAL ASSESSMENT';
   position: absolute; top: 0; left: 0; right: 0;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: #FFFFFF;
   font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
   text-align: center; padding: 3px;
 }
@@ -1071,14 +1131,14 @@ input, textarea, select { font-family: var(--font); }
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
   margin-bottom: 10px;
 }
-.scorecard-verdict.Distinction { background:rgba(168,85,247,.15); color:var(--accent); border:1px solid var(--accent); }
-.scorecard-verdict.Merit        { background:rgba(34,197,94,.12);  color:var(--green);  border:1px solid var(--green);  }
-.scorecard-verdict.Pass         { background:rgba(59,130,246,.12); color:var(--blue);   border:1px solid var(--blue);   }
-.scorecard-verdict.Refer        { background:rgba(239,68,68,.12);  color:var(--red);    border:1px solid var(--red);    }
+.scorecard-verdict.Distinction { background:rgba(37,68,130,.15); color:var(--accent); border:1px solid var(--accent); }
+.scorecard-verdict.Merit        { background:rgba(37,68,130,.12);  color:var(--green);  border:1px solid var(--green);  }
+.scorecard-verdict.Pass         { background:rgba(37,68,130,.12); color:var(--blue);   border:1px solid var(--blue);   }
+.scorecard-verdict.Refer        { background:rgba(153,96,2,.12);  color:var(--red);    border:1px solid var(--red);    }
 .sc-dps  { font-size: 52px; font-weight: 800; font-family: var(--mono); color: var(--blue); line-height: 1; }
 .sc-name { font-size: 16px; font-weight: 600; color: var(--text); margin-top: 6px; }
 .sc-row  { display: flex; justify-content: space-between; padding: 9px 0;
-           border-bottom: 1px solid rgba(30,33,40,.5); font-size: 13px; }
+           border-bottom: 1px solid rgba(0,0,0,.5); font-size: 13px; }
 .sc-label { color: var(--dim); }
 .sc-value { font-family: var(--mono); font-weight: 600; color: var(--text); }
 .sc-section-title {
@@ -1097,8 +1157,8 @@ input, textarea, select { font-family: var(--font); }
 
 .exam-choices { display:flex; flex-direction:column; gap:10px; }
 .exam-choice { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:6px; cursor:pointer; transition:border-color .12s, background .12s; user-select:none; }
-.exam-choice:hover:not(.locked) { border-color:var(--blue); background:rgba(59,130,246,.04); }
-.exam-choice.selected { border-color:var(--blue); background:rgba(59,130,246,.08); }
+.exam-choice:hover:not(.locked) { border-color:var(--blue); background:rgba(37,68,130,.04); }
+.exam-choice.selected { border-color:var(--blue); background:rgba(37,68,130,.08); }
 .exam-choice.locked { cursor:default; opacity:.75; }
 .exam-radio { width:16px; height:16px; border-radius:50%; border:2px solid var(--border); flex-shrink:0; margin-top:2px; transition:border-color .12s, background .12s; }
 .exam-choice.selected .exam-radio, .exam-radio.checked { border-color:var(--blue); background:var(--blue); box-shadow:inset 0 0 0 3px var(--card); }
@@ -1110,8 +1170,13 @@ input, textarea, select { font-family: var(--font); }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <span class="sidebar-logo-name">DIAAS&#8209;SEC</span>
-      <span class="sidebar-logo-ver" id="app-version-badge">v2.1.0</span>
+      <div class="brand-lockup" title="DIAAS-SEC">
+        <div class="brand-mark" aria-hidden="true"><span>D</span></div>
+        <div class="brand-copy">
+          <span class="sidebar-logo-name">DIAAS-SEC</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.8</span>
+        </div>
+      </div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Navigation</div>
@@ -1158,11 +1223,11 @@ input, textarea, select { font-family: var(--font); }
     <!-- XP Bar -->
     <div id="sidebar-xp-wrap" style="display:none;padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0">
       <div class="row-between mb-1">
-        <span style="font-size:10px;font-weight:700;color:var(--blue);background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);padding:2px 8px;border-radius:10px" id="xp-level-text">Level 1</span>
+        <span style="font-size:10px;font-weight:700;color:var(--blue);background:rgba(37,68,130,.12);border:1px solid rgba(37,68,130,.3);padding:2px 8px;border-radius:10px" id="xp-level-text">Level 1</span>
         <span class="mono-xs" id="xp-pts-text">0 pts</span>
       </div>
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
-        <div style="height:100%;background:linear-gradient(90deg,var(--blue),#3B82F6);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
+        <div style="height:100%;background:linear-gradient(90deg,var(--blue),#254482);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
       </div>
     </div>
     <div class="sidebar-footer">
@@ -1176,7 +1241,7 @@ input, textarea, select { font-family: var(--font); }
       </div>
       <button class="btn btn-outline btn-sm" class="w-full mt-2 justify-center" onclick="App.logout()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Logout
+        <span>Logout</span>
       </button>
     </div>
   </aside>
@@ -1184,6 +1249,13 @@ input, textarea, select { font-family: var(--font); }
   <!-- MAIN -->
   <div id="main">
     <header id="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" onclick="App.toggleSidebar()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M9 4v16"></path>
+          <path d="M14 9l3 3-3 3"></path>
+        </svg>
+      </button>
       <div class="topbar-breadcrumb">
         <span class="bc-cur" id="bc-cur">Dashboard</span>
       </div>
@@ -1277,7 +1349,7 @@ input, textarea, select { font-family: var(--font); }
                 <span style="font-size:9px;color:var(--dim)" id="dash-xp-next"></span>
               </div>
               <div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden">
-                <div id="dash-xp-bar" style="height:100%;background:linear-gradient(90deg,#7C3AED,#3B82F6);border-radius:2px;transition:width .8s ease;width:0%"></div>
+                <div id="dash-xp-bar" style="height:100%;background:var(--brand-orange);border-radius:2px;transition:width .8s ease;width:0%"></div>
               </div>
               <div style="font-size:9px;color:var(--dim);margin-top:2px" id="dash-xp-label"></div>
             </div>
@@ -1297,19 +1369,19 @@ input, textarea, select { font-family: var(--font); }
 
           <div class="quick-grid">
             <button class="quick-tile" onclick="App.navigate('soc')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
               <div><div class="quick-title">SOC</div><div class="quick-sub" id="quick-soc-count">Alerts</div></div>
             </button>
             <button class="quick-tile" onclick="App.navigate('achievements')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
               <div><div class="quick-title">Badges</div><div class="quick-sub" id="quick-badges-count">Earned</div></div>
             </button>
             <button class="quick-tile" onclick="App.navigate('leaderboard')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAB308" stroke-width="1.7" stroke-linecap="round"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="1.7" stroke-linecap="round"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
               <div><div class="quick-title">Ranks</div><div class="quick-sub" id="quick-rank-count">Global</div></div>
             </button>
             <button class="quick-tile" onclick="App.navigate('artefacts')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.7" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
               <div><div class="quick-title">Files</div><div class="quick-sub" id="quick-file-count">Evidence</div></div>
             </button>
           </div>
@@ -1511,7 +1583,7 @@ input, textarea, select { font-family: var(--font); }
                 </div>
                 <!-- Performance Score -->
                 <!-- Certificate button shown after graduation -->
-        <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:8px">
+        <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(37,68,130,.08);border:1px solid rgba(37,68,130,.25);border-radius:8px">
           <div class="text-md font-semibold text-purple mb-1">🎓 Graduation Complete</div>
           <div class="text-base text-dim mb-4">You've completed the DIAAS-SEC SOC Analyst programme.</div>
           <button class="btn btn-primary btn-sm" onclick="Pages.printCertificate()" class="text-base">🖨 Download Certificate</button>
@@ -1881,11 +1953,29 @@ const App = {
     { level:10, name:'The Architect',  title:'Supreme Commander · Legend',   min:15000,max:99999 },
   ],
 
+  applySidebarState() {
+    const collapsed = localStorage.getItem('diaas_sidebar_collapsed') === '1';
+    const app = document.getElementById('app');
+    const btn = document.getElementById('sidebar-toggle');
+    if (app) app.classList.toggle('sidebar-collapsed', collapsed);
+    if (btn) {
+      btn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+      btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+  },
+
+  toggleSidebar() {
+    const collapsed = localStorage.getItem('diaas_sidebar_collapsed') === '1';
+    localStorage.setItem('diaas_sidebar_collapsed', collapsed ? '0' : '1');
+    App.applySidebarState();
+  },
+
   async init() {
     const token = API.token();
     const user  = API.user();
     if (!token || !user) { window.location.href = '/'; return; }
     if (user.role === 'admin') { window.location.href = '/admin'; return; }
+    App.applySidebarState();
 
     // Set sidebar user
     document.getElementById('sidebar-username').textContent = user.username;
@@ -2040,27 +2130,27 @@ const App = {
           const isDone    = score >= l.max || (l.level < lv.level);
           const isLocked  = score < l.min;
           const pct = isDone ? 100 : isLocked ? 0 : Math.round(((score - l.min) / (l.max - l.min)) * 100);
-          const color = isCurrent ? '#3B82F6' : isDone ? 'var(--green)' : 'var(--border)';
+          const color = isCurrent ? 'var(--brand-orange)' : isDone ? 'var(--brand-navy)' : 'var(--border)';
           const textCol = isCurrent ? 'var(--text)' : isDone ? 'var(--muted)' : 'var(--dim)';
           const badge = isLocked
             ? `<span style="font-size:9px;color:var(--dim)">🔒 ${l.min.toLocaleString()} pts</span>`
             : isDone
-            ? `<span style="font-size:9px;color:var(--green)">✓ Done</span>`
-            : `<span style="font-size:9px;color:#3B82F6;font-weight:600">${pct}%</span>`;
-          return `<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;${isCurrent?'background:rgba(59,130,246,0.12);':''}">
-            <div style="width:16px;height:16px;border-radius:50%;background:${isCurrent?'rgba(59,130,246,0.12)':isDone?'rgba(34,197,94,.1)':'var(--input-bg)'};border:1px solid ${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:${color}">${l.level}</div>
+            ? `<span style="font-size:9px;color:var(--brand-navy)">✓ Done</span>`
+            : `<span style="font-size:9px;color:var(--brand-orange);font-weight:600">${pct}%</span>`;
+          return `<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;${isCurrent?'background:rgba(153,96,2,0.12);':''}">
+            <div style="width:16px;height:16px;border-radius:50%;background:${isCurrent?'rgba(153,96,2,0.12)':isDone?'rgba(37,68,130,.14)':'var(--input-bg)'};border:1px solid ${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:${color}">${l.level}</div>
             <div style="flex:1;min-width:0">
               <div style="display:flex;align-items:center;justify-content:space-between">
                 <div>
                   <span style="font-size:10.5px;font-weight:${isCurrent?'700':'500'};color:${textCol}">${l.name}</span>
                 </div>
                 ${isDone
-                  ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                  ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
                   : isLocked
                   ? `<span style="display:flex;align-items:center;gap:3px"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span style="font-size:9px;color:var(--dim);font-family:var(--mono)">${l.min.toLocaleString()}</span></span>`
-                  : `<span style="font-size:9px;color:#3B82F6;font-weight:600;font-family:var(--mono)">${pct}%</span>`}
+                  : `<span style="font-size:9px;color:var(--brand-orange);font-weight:600;font-family:var(--mono)">${pct}%</span>`}
               </div>
-              ${isCurrent ? `<div style="height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:3px"><div style="height:100%;background:#3B82F6;width:${pct}%;border-radius:1px;transition:width .8s ease"></div></div>` : ''}
+              ${isCurrent ? `<div style="height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:3px"><div style="height:100%;background:var(--brand-orange);width:${pct}%;border-radius:1px;transition:width .8s ease"></div></div>` : ''}
             </div>
           </div>`;
         }).join('')
@@ -2168,7 +2258,7 @@ const App = {
     } catch(e) {
       console.error('[loadLabs error]', e);
       const el = document.getElementById('labs-grid');
-      if (el) el.innerHTML = '<div style="padding:20px;color:red">Labs load error: ' + escapeHtml(e.message || 'network error') + '</div>';
+      if (el) el.innerHTML = '<div style="padding:20px;color:var(--red)">Labs load error: ' + escapeHtml(e.message || 'network error') + '</div>';
     }
   },
 
@@ -2499,11 +2589,11 @@ const Pages = {
     const doneQ = Number(lab.questions_done || 0);
     const pct = totalQ > 0 ? Math.round(doneQ / totalQ * 100) : 0;
     const diff = String(lab.difficulty || '').toLowerCase();
-    const diffColor = {beginner:'#22C55E',intermediate:'#3B82F6',advanced:'#EF4444',expert:'#EF4444'}[diff] || 'var(--dim)';
+    const diffColor = {beginner:'var(--brand-navy)',intermediate:'var(--brand-orange)',advanced:'var(--brand-orange)',expert:'var(--brand-orange)'}[diff] || 'var(--dim)';
     const slugArg = escapeHtml(JSON.stringify(String(lab.slug || '')));
     return `<div class="dash-work-card" onclick='App.openLab(${slugArg})'>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0">
-        <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;color:#fff;background:${diffColor};text-transform:uppercase;letter-spacing:.4px">${escapeHtml(lab.difficulty || 'Lab')}</span>
+        <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;color:var(--brand-white);background:${diffColor};text-transform:uppercase;letter-spacing:.4px">${escapeHtml(lab.difficulty || 'Lab')}</span>
         <span style="font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(lab.lab_id || lab.session_tag || lab.category || '')}</span>
       </div>
       <div class="dash-row-title" style="white-space:normal">${escapeHtml(lab.title || 'Untitled lab')}</div>
@@ -2605,7 +2695,7 @@ const Pages = {
       if (l.locked) {
         const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
         return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
-          <div style="position:absolute;top:0;left:0;right:0;background:var(--accent);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
+          <div style="position:absolute;top:0;left:0;right:0;background:var(--accent);color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
           <div class="p-5">
             <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">${escapeHtml(l.title)}</div>
             <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">Unlock by completing all Stack 2 &amp; Stack 3 labs</div>
@@ -2622,7 +2712,7 @@ const Pages = {
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
       const isGrad = l.slug === 'graduation-capstone';
       return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''} ${isGrad ? 'graduation' : ''}" style="${isGrad ? 'padding-top:18px;position:relative' : ''}" onclick="App.openLab('${l.slug}')">
-        ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--accent);color:#fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
+        ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--accent);color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
         <div class="lab-card-top">
           <div class="lab-card-badges">
             <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
@@ -2668,7 +2758,7 @@ const Pages = {
           <div style="font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(ef.filename)}</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(hint)}</div>
         </div>
-        <span style="flex-shrink:0;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px">↓ Download</span>
+        <span style="flex-shrink:0;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px">↓ Download</span>
       </a>`;
     }).join('');
     const toolChips = (lab.tools||['Wireshark','Text Editor','Terminal']).map(t =>
@@ -2676,7 +2766,7 @@ const Pages = {
     ).join('');
     return `<div style="margin-bottom:24px;border:2px solid var(--blue);border-radius:8px;overflow:hidden">
       <div style="background:var(--blue);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
-        <span style="color:#fff;font-weight:700;font-size:13px;letter-spacing:.4px">📁 EVIDENCE FILES</span>
+        <span style="color:#FFFFFF;font-weight:700;font-size:13px;letter-spacing:.4px">📁 EVIDENCE FILES</span>
         <span style="color:rgba(255,255,255,.8);font-size:11px">Download · Analyse · Answer the questions below</span>
       </div>
       <div style="padding:12px;display:flex;flex-direction:column;gap:8px">${items}</div>
@@ -2768,10 +2858,10 @@ const Pages = {
     const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
 
     const typeMeta = {
-      phishing: { label:'Phishing Emails',      color:'#3B82F6', bg:'rgba(59,130,246,.1)' },
-      network:  { label:'Network Captures',     color:'#10B981', bg:'rgba(16,185,129,.1)' },
-      malware:  { label:'Malware Samples',      color:'#EF4444', bg:'rgba(239,68,68,.1)'  },
-      capstone: { label:'Capstone Project', color:'#F59E0B', bg:'rgba(245,158,11,.1)' },
+      phishing: { label:'Phishing Emails',      color:'#254482', bg:'rgba(37,68,130,.1)' },
+      network:  { label:'Network Captures',     color:'#254482', bg:'rgba(37,68,130,.1)' },
+      malware:  { label:'Malware Samples',      color:'#996002', bg:'rgba(153,96,2,.1)'  },
+      capstone: { label:'Capstone Project', color:'#996002', bg:'rgba(153,96,2,.1)' },
     };
     const groupOrder = ['phishing','network','malware','capstone'];
 
@@ -2809,7 +2899,7 @@ const Pages = {
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div style="width:36px;height:36px;border-radius:7px;background:${tm.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:${tm.color}">${extSvg(a.filename)}</div>
           <div style="display:flex;align-items:center;gap:4px">
-            <span style="font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px;color:#fff;background:${tm.color};text-transform:uppercase;letter-spacing:.5px">${escapeHtml(ext)}</span>
+            <span style="font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px;color:#FFFFFF;background:${tm.color};text-transform:uppercase;letter-spacing:.5px">${escapeHtml(ext)}</span>
             <input type="checkbox" class="artefact-cb" ${sel?'checked':''} onclick="event.stopPropagation();Pages._artefactToggleSelect('${escapeHtml(a.filename)}',this.closest('.artefact-card'))">
           </div>
         </div>
@@ -2818,7 +2908,7 @@ const Pages = {
         <div style="font-size:9.5px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px">${escapeHtml(a.desc)}</div>
         <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
           ${a.lab ? `<button class="btn btn-outline btn-sm" style="font-size:9px;padding:2px 6px" onclick="event.stopPropagation();App.openLab('${escapeHtml(a.lab)}')">Lab →</button>` : ''}
-          <a href="${escapeHtml(url)}" download="${escapeHtml(a.filename)}" onclick="event.stopPropagation()" style="margin-left:auto;display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:3px 7px;border-radius:4px;text-decoration:none">
+          <a href="${escapeHtml(url)}" download="${escapeHtml(a.filename)}" onclick="event.stopPropagation()" style="margin-left:auto;display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:3px 7px;border-radius:4px;text-decoration:none">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download
           </a>
@@ -2922,14 +3012,14 @@ const Pages = {
     let existing = null;
     try { const r = await API.get('/api/labs/' + slug + '/capstone/submission'); existing = r.submission; } catch {}
 
-    const statusColors = { submitted:'#3B82F6', reviewed:'#F59E0B', passed:'#10B981', failed:'#EF4444' };
+    const statusColors = { submitted:'#254482', reviewed:'#996002', passed:'#254482', failed:'#996002' };
     const statusLabels = { submitted:'Submitted — Pending Review', reviewed:'Reviewed', passed:'✓ Passed', failed:'✗ Needs Revision' };
 
     container.innerHTML = `
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
-          <span style="color:#fff;font-weight:700;font-size:14px;letter-spacing:.3px">📋 CAPSTONE REPORT SUBMISSION</span>
-          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#6B7280'};color:#fff">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
+          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">📋 CAPSTONE REPORT SUBMISSION</span>
+          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
@@ -2937,8 +3027,8 @@ const Pages = {
           </p>
 
           ${existing && existing.admin_notes ? `
-          <div style="background:rgba(245,158,11,.1);border:1px solid #F59E0B;border-radius:6px;padding:12px;margin-bottom:14px">
-            <div style="font-size:12px;font-weight:700;color:#F59E0B;margin-bottom:4px">Instructor Feedback</div>
+          <div style="background:rgba(153,96,2,.1);border:1px solid #996002;border-radius:6px;padding:12px;margin-bottom:14px">
+            <div style="font-size:12px;font-weight:700;color:#996002;margin-bottom:4px">Instructor Feedback</div>
             <div style="font-size:13px;color:var(--text)">${escapeHtml(existing.admin_notes)}</div>
           </div>` : ''}
 
@@ -2975,7 +3065,7 @@ const Pages = {
             </div>` : ''}
           </div>
 
-          <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:var(--blue);color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px" id="cs-submit-btn">
+          <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:var(--blue);color:#FFFFFF;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px" id="cs-submit-btn">
             📤 ${existing ? 'Resubmit Report' : 'Submit Report'}
           </button>
           <span id="cs-submit-status" style="margin-left:12px;font-size:12px;color:var(--dim)"></span>
@@ -3135,7 +3225,7 @@ const Pages = {
     // Show reference material panel for knowledge labs (no evidence files)
     let referenceHtml = '';
     if (lab.reference && (!lab.evidence_files || !lab.evidence_files.length)) {
-      referenceHtml = `<div style="background:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.2);border-radius:6px;margin-bottom:20px;overflow:hidden">
+      referenceHtml = `<div style="background:rgba(37,68,130,.05);border:1px solid rgba(37,68,130,.2);border-radius:6px;margin-bottom:20px;overflow:hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none" onclick="const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none';this.querySelector('.ref-arrow').style.transform=b.style.display==='none'?'rotate(0)':'rotate(180deg)'">
           <div style="display:flex;align-items:center;gap:8px">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -3143,7 +3233,7 @@ const Pages = {
           </div>
           <svg class="ref-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" style="transition:transform .2s;transform:rotate(180deg)"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
-        <div style="padding:0 14px 14px;border-top:1px solid rgba(59,130,246,.15)">
+        <div style="padding:0 14px 14px;border-top:1px solid rgba(37,68,130,.15)">
           <pre style="font-family:var(--mono);font-size:12px;color:var(--text);line-height:1.7;white-space:pre-wrap;margin:10px 0 0">${escapeHtml(lab.reference)}</pre>
         </div>
       </div>`;
@@ -3298,7 +3388,7 @@ const Pages = {
     // Guard: if no theory questions loaded yet (e.g. DB migration pending), show a safe message
     // instead of crashing with "Cannot read properties of undefined" on qs[-1]
     if (total === 0) {
-      return `<div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:36px;text-align:center;margin-bottom:28px">
+      return `<div style="border:1px solid rgba(37,68,130,.3);border-radius:8px;padding:36px;text-align:center;margin-bottom:28px">
         <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">Part 1 — Theory Assessment</div>
         <div style="font-size:12px;color:var(--dim)">
           Theory questions are not yet loaded.<br>
@@ -3327,12 +3417,12 @@ const Pages = {
     const isLast  = page === total - 1;
 
     return `
-      <div style="border:1px solid rgba(59,130,246,.3);border-radius:8px;margin-bottom:28px;overflow:hidden" id="exam-theory-section">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(59,130,246,.06);border-bottom:1px solid rgba(59,130,246,.2)">
+      <div style="border:1px solid rgba(37,68,130,.3);border-radius:8px;margin-bottom:28px;overflow:hidden" id="exam-theory-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(37,68,130,.06);border-bottom:1px solid rgba(37,68,130,.2)">
           <span style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px">
             Part 1 — Theory Assessment
           </span>
-          <span style="font-size:11px;font-weight:600;color:${allDone ? '#10b981' : 'var(--dim)'}">
+          <span style="font-size:11px;font-weight:600;color:${allDone ? '#254482' : 'var(--dim)'}">
             ${allDone ? '✓ Complete' : doneCnt + ' / ' + total + ' answered'}
           </span>
         </div>
@@ -3450,13 +3540,13 @@ const Pages = {
           <div class="q-hint-text ${hintsUsed > 0 ? 'visible' : ''}" id="q-hint-${q.id}">${hintsUsed > 0 ? escapeHtml(q.hint_plan?.[hintsUsed - 1] || '') : ''}</div>
         </div>
         ${(App.currentLabData && App.currentLabData.evidence_files && App.currentLabData.evidence_files.length) ? `
-        <div style="margin:10px 0;padding:10px 12px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:6px">
+        <div style="margin:10px 0;padding:10px 12px;background:rgba(37,68,130,.06);border:1px solid rgba(37,68,130,.2);border-radius:6px">
           <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">📁 Lab Artefacts</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${App.currentLabData.evidence_files.map(ef => {
               const ext = (ef.filename||'').split('.').pop().toLowerCase();
               const icon = {eml:'📧',pcap:'🔬',json:'📋',txt:'📄'}[ext]||'📁';
-              return `<a href="/evidence/${ef.type}/${ef.filename}" download="${ef.filename}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(59,130,246,.2)" title="${ef.hint||ef.filename}">${icon} ${ef.filename} <span style="opacity:.6">↓</span></a>`;
+              return `<a href="/evidence/${ef.type}/${ef.filename}" download="${ef.filename}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)" title="${ef.hint||ef.filename}">${icon} ${ef.filename} <span style="opacity:.6">↓</span></a>`;
             }).join('')}
           </div>
         </div>` : ''}
@@ -3730,7 +3820,7 @@ const Pages = {
     if (!me) return;
     const win = window.open('', '_blank', 'width=900,height=1100');
     if (!win) { toast('Allow pop-ups to open the report', 'error'); return; }
-    win.document.write('<html><head><title>Loading…</title></head><body style="font-family:Arial;padding:40px;color:#333"><p>Loading your report…</p></body></html>');
+    win.document.write('<html><head><title>Loading…</title></head><body style="font-family:Arial;padding:40px;color:#808080"><p>Loading your report…</p></body></html>');
     win.document.close();
     try {
       const d = await API.get('/api/me/report');
@@ -3880,68 +3970,68 @@ const Pages = {
       });
 
       const catMeta = {
-        general:    { label: 'First Steps',       color: '#3B82F6' },
-        labs:       { label: 'Lab Mastery',        color: '#3B82F6' },
-        score:      { label: 'Score Milestones',   color: '#3B82F6' },
-        skill:      { label: 'Skill & Precision',  color: '#22C55E' },
-        soc:        { label: 'SOC Workflow',        color: '#EF4444' },
-        specialist: { label: 'Specialist',         color: '#14B8A6' },
-        streak:     { label: 'Consistency',        color: '#3B82F6' },
+        general:    { label: 'First Steps',       color: '#254482' },
+        labs:       { label: 'Lab Mastery',        color: '#254482' },
+        score:      { label: 'Score Milestones',   color: '#254482' },
+        skill:      { label: 'Skill & Precision',  color: '#254482' },
+        soc:        { label: 'SOC Workflow',        color: '#996002' },
+        specialist: { label: 'Specialist',         color: '#254482' },
+        streak:     { label: 'Consistency',        color: '#254482' },
       };
 
       // World-class SVG badge art — unique hexagonal design per achievement
       const BADGE_SVG = {
-        first_login:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl1)" stroke="#93C5FD" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="22" y="22" width="16" height="13" rx="2" fill="none" stroke="white" stroke-width="2"/><path d="M26 22v-3.5a4 4 0 0 1 8 0V22" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28.5" r="2" fill="white"/><line x1="30" y1="30.5" x2="30" y2="33" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+        first_login:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl1)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="22" y="22" width="16" height="13" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M26 22v-3.5a4 4 0 0 1 8 0V22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28.5" r="2" fill="#FFFFFF"/><line x1="30" y1="30.5" x2="30" y2="33" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`,
 
-        first_blood:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl2)" stroke="#FCA5A5" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 15c0 0-11 12-11 20a11 11 0 0 0 22 0C41 27 30 15 30 15Z" fill="white" opacity="0.9"/><path d="M30 28c0 0-5 5-5 9a5 5 0 0 0 10 0C35 33 30 28 30 28Z" fill="url(#bl2)"/></svg>`,
+        first_blood:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl2)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 15c0 0-11 12-11 20a11 11 0 0 0 22 0C41 27 30 15 30 15Z" fill="#FFFFFF" opacity="0.9"/><path d="M30 28c0 0-5 5-5 9a5 5 0 0 0 10 0C35 33 30 28 30 28Z" fill="url(#bl2)"/></svg>`,
 
-        first_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl3)" stroke="#6EE7B7" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M27 16v11l-7 13h20l-7-13V16z" stroke="white" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="20" x2="33" y2="20" stroke="white" stroke-width="1.5"/><circle cx="27" cy="36" r="2" fill="#6EE7B7"/><circle cx="33" cy="39" r="1.5" fill="#6EE7B7" opacity="0.7"/></svg>`,
+        first_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl3)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M27 16v11l-7 13h20l-7-13V16z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="20" x2="33" y2="20" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="27" cy="36" r="2" fill="#254482"/><circle cx="33" cy="39" r="1.5" fill="#254482" opacity="0.7"/></svg>`,
 
-        first_alert:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl4)" stroke="#FCD34D" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 16L19 39h22Z" stroke="white" stroke-width="2" stroke-linejoin="round"/><line x1="30" y1="25" x2="30" y2="32" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="35.5" r="1.8" fill="white"/></svg>`,
+        first_alert:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl4)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 16L19 39h22Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><line x1="30" y1="25" x2="30" y2="32" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="35.5" r="1.8" fill="#FFFFFF"/></svg>`,
 
-        labs_5:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl5)" stroke="#C4B5FD" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="19" width="9" height="9" rx="1.5" fill="white" opacity="0.85"/><rect x="32" y="19" width="9" height="9" rx="1.5" fill="white" opacity="0.5"/><rect x="19" y="32" width="9" height="9" rx="1.5" fill="white" opacity="0.5"/><rect x="32" y="32" width="9" height="9" rx="1.5" fill="white" opacity="0.25"/><rect x="25.5" y="25.5" width="9" height="9" rx="1.5" fill="white" opacity="0.95"/></svg>`,
+        labs_5:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl5)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="19" width="9" height="9" rx="1.5" fill="#FFFFFF" opacity="0.85"/><rect x="32" y="19" width="9" height="9" rx="1.5" fill="#FFFFFF" opacity="0.5"/><rect x="19" y="32" width="9" height="9" rx="1.5" fill="#FFFFFF" opacity="0.5"/><rect x="32" y="32" width="9" height="9" rx="1.5" fill="#FFFFFF" opacity="0.25"/><rect x="25.5" y="25.5" width="9" height="9" rx="1.5" fill="#FFFFFF" opacity="0.95"/></svg>`,
 
-        labs_10:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="100%" stop-color="#581C87"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl6)" stroke="#E9D5FF" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 17l2.8 8.6H41l-7.4 5.4 2.8 8.6L30 34.6l-6.4 5-2.8-8.6L13 26.6h8.2z" fill="white" opacity="0.9"/></svg>`,
+        labs_10:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl6)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 17l2.8 8.6H41l-7.4 5.4 2.8 8.6L30 34.6l-6.4 5-2.8-8.6L13 26.6h8.2z" fill="#FFFFFF" opacity="0.9"/></svg>`,
 
-        labs_25:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E879F9"/><stop offset="100%" stop-color="#701A75"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl7)" stroke="#F0ABFC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><polygon points="30,16 33,24 42,24 35.5,29 38,37 30,32 22,37 24.5,29 18,24 27,24" fill="white" opacity="0.9"/><polygon points="30,20 32.5,26 38,26 33.5,29.5 35.5,36 30,32.5 24.5,36 26.5,29.5 22,26 27.5,26" fill="url(#bl7)"/></svg>`,
+        labs_25:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl7)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><polygon points="30,16 33,24 42,24 35.5,29 38,37 30,32 22,37 24.5,29 18,24 27,24" fill="#FFFFFF" opacity="0.9"/><polygon points="30,20 32.5,26 38,26 33.5,29.5 35.5,36 30,32.5 24.5,36 26.5,29.5 22,26 27.5,26" fill="url(#bl7)"/></svg>`,
 
-        labs_all_stack2:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl8)" stroke="#A5B4FC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="17" y="35" width="26" height="5" rx="1.5" fill="white" opacity="0.9"/><rect x="17" y="27.5" width="26" height="5" rx="1.5" fill="white" opacity="0.6"/><rect x="17" y="20" width="26" height="5" rx="1.5" fill="white" opacity="0.35"/></svg>`,
+        labs_all_stack2:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl8)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="17" y="35" width="26" height="5" rx="1.5" fill="#FFFFFF" opacity="0.9"/><rect x="17" y="27.5" width="26" height="5" rx="1.5" fill="#FFFFFF" opacity="0.6"/><rect x="17" y="20" width="26" height="5" rx="1.5" fill="#FFFFFF" opacity="0.35"/></svg>`,
 
-        labs_all_stack3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl9)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/><circle cx="30" cy="30" r="13" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2.5 7.5H40l-6.5 4.7 2.5 7.5L30 30l-6 4.7 2.5-7.5L20 22.5h7.5z" fill="white" opacity="0.95"/><circle cx="30" cy="30" r="3.5" fill="#F59E0B"/></svg>`,
+        labs_all_stack3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl9)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/><circle cx="30" cy="30" r="13" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2.5 7.5H40l-6.5 4.7 2.5 7.5L30 30l-6 4.7 2.5-7.5L20 22.5h7.5z" fill="#FFFFFF" opacity="0.95"/><circle cx="30" cy="30" r="3.5" fill="#996002"/></svg>`,
 
-        score_100:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCD34D"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl10)" stroke="#FDE68A" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-family="'Courier New',monospace" font-weight="900" font-size="13" fill="white" letter-spacing="-0.5">100</text><line x1="19" y1="38" x2="41" y2="38" stroke="white" stroke-width="1" opacity="0.4"/></svg>`,
+        score_100:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl10)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-family="'Courier New',monospace" font-weight="900" font-size="13" fill="#FFFFFF" letter-spacing="-0.5">100</text><line x1="19" y1="38" x2="41" y2="38" stroke="#FFFFFF" stroke-width="1" opacity="0.4"/></svg>`,
 
-        score_500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl11" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#92400E"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl11)" stroke="#FCD34D" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M22 24h10l-3 6.5h7L24 42l4-9.5h-7z" fill="white" opacity="0.95"/></svg>`,
+        score_500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl11" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl11)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M22 24h10l-3 6.5h7L24 42l4-9.5h-7z" fill="#FFFFFF" opacity="0.95"/></svg>`,
 
-        score_1000:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl12" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#451A03"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl12)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2 6h6.5l-5.5 4 2 6-5-3-5 3 2-6-5.5-4H27z" fill="white" opacity="0.9"/><path d="M30 28l1.5 4.5h5l-4 3 1.5 4.5L30 37l-4 3 1.5-4.5-4-3h5z" fill="#F59E0B" opacity="0.95"/></svg>`,
+        score_1000:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl12" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="50%" stop-color="#996002"/><stop offset="100%" stop-color="#000000"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl12)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2 6h6.5l-5.5 4 2 6-5-3-5 3 2-6-5.5-4H27z" fill="#FFFFFF" opacity="0.9"/><path d="M30 28l1.5 4.5h5l-4 3 1.5 4.5L30 37l-4 3 1.5-4.5-4-3h5z" fill="#996002" opacity="0.95"/></svg>`,
 
-        score_2500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl13" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0C4A6E"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl13)" stroke="#7DD3FC" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><polygon points="30,16 33.5,25 43,26 36,32 38.5,42 30,37 21.5,42 24,32 17,26 26.5,25" fill="white" opacity="0.95"/><polygon points="30,20.5 33,27.5 40,28.5 35,33 37,40 30,36 23,40 25,33 20,28.5 27,27.5" fill="url(#bl13)"/><circle cx="30" cy="30" r="3" fill="white"/></svg>`,
+        score_2500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl13" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="50%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl13)" stroke="#254482" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><polygon points="30,16 33.5,25 43,26 36,32 38.5,42 30,37 21.5,42 24,32 17,26 26.5,25" fill="#FFFFFF" opacity="0.95"/><polygon points="30,20.5 33,27.5 40,28.5 35,33 37,40 30,36 23,40 25,33 20,28.5 27,27.5" fill="url(#bl13)"/><circle cx="30" cy="30" r="3" fill="#FFFFFF"/></svg>`,
 
-        no_hints_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl14" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#14532D"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl14)" stroke="#86EFAC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="27" r="8" stroke="white" stroke-width="2"/><path d="M27 24c0-1.7 1.3-3 3-3s3 1.3 3 3-3 5-3 5" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="33.5" r="1.5" fill="white"/><line x1="23" y1="20" x2="37" y2="34" stroke="white" stroke-width="2.5" stroke-linecap="round"/><line x1="37" y1="20" x2="23" y2="34" stroke="white" stroke-width="2.5" stroke-linecap="round"/><line x1="23" y1="20" x2="37" y2="34" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round"/><line x1="37" y1="20" x2="23" y2="34" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+        no_hints_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl14" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl14)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="27" r="8" stroke="#FFFFFF" stroke-width="2"/><path d="M27 24c0-1.7 1.3-3 3-3s3 1.3 3 3-3 5-3 5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="33.5" r="1.5" fill="#FFFFFF"/><line x1="23" y1="20" x2="37" y2="34" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><line x1="37" y1="20" x2="23" y2="34" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><line x1="23" y1="20" x2="37" y2="34" stroke="#254482" stroke-width="1.5" stroke-linecap="round"/><line x1="37" y1="20" x2="23" y2="34" stroke="#254482" stroke-width="1.5" stroke-linecap="round"/></svg>`,
 
-        perfect_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl15" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl15)" stroke="#F1F5F9" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#FCD34D" stroke-width="2"/><circle cx="30" cy="30" r="7" stroke="#FCD34D" stroke-width="1" opacity="0.4"/><path d="M22.5 30l5 5 10-10" stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        perfect_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl15" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl15)" stroke="#254482" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#996002" stroke-width="2"/><circle cx="30" cy="30" r="7" stroke="#996002" stroke-width="1" opacity="0.4"/><path d="M22.5 30l5 5 10-10" stroke="#996002" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
-        questions_50:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#064E3B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl16)" stroke="#6EE7B7" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="23" width="16" height="2.5" rx="1.5" fill="white" opacity="0.9"/><rect x="19" y="28.5" width="16" height="2.5" rx="1.5" fill="white" opacity="0.7"/><rect x="19" y="34" width="11" height="2.5" rx="1.5" fill="white" opacity="0.5"/><circle cx="38" cy="37" r="5.5" fill="#34D399" stroke="white" stroke-width="1.5"/><path d="M35 37l2.5 2.5 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        questions_50:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl16" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl16)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="23" width="16" height="2.5" rx="1.5" fill="#FFFFFF" opacity="0.9"/><rect x="19" y="28.5" width="16" height="2.5" rx="1.5" fill="#FFFFFF" opacity="0.7"/><rect x="19" y="34" width="11" height="2.5" rx="1.5" fill="#FFFFFF" opacity="0.5"/><circle cx="38" cy="37" r="5.5" fill="#254482" stroke="#FFFFFF" stroke-width="1.5"/><path d="M35 37l2.5 2.5 4-4" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
-        questions_100:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl17" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#134E4A"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl17)" stroke="#5EEAD4" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="white" stroke-width="1.5" opacity="0.4"/><circle cx="30" cy="30" r="7" stroke="white" stroke-width="1" opacity="0.3"/><path d="M21 30l6 6 12-12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        questions_100:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl17" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl17)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#FFFFFF" stroke-width="1.5" opacity="0.4"/><circle cx="30" cy="30" r="7" stroke="#FFFFFF" stroke-width="1" opacity="0.3"/><path d="M21 30l6 6 12-12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 
-        alerts_5:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl18" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl18)" stroke="#FCA5A5" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 18a9 9 0 0 1 9 9c0 4-2.5 7-4 8H25c-1.5-1-4-4-4-8a9 9 0 0 1 9-9z" stroke="white" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="37" x2="33" y2="37" stroke="white" stroke-width="2" stroke-linecap="round"/><line x1="28.5" y1="39.5" x2="31.5" y2="39.5" stroke="white" stroke-width="2" stroke-linecap="round"/><line x1="30" y1="15" x2="30" y2="18" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`,
+        alerts_5:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl18" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl18)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 18a9 9 0 0 1 9 9c0 4-2.5 7-4 8H25c-1.5-1-4-4-4-8a9 9 0 0 1 9-9z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="37" x2="33" y2="37" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><line x1="28.5" y1="39.5" x2="31.5" y2="39.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><line x1="30" y1="15" x2="30" y2="18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`,
 
-        alerts_10:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl19" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCA5A5"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl19)" stroke="#FECACA" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M18 38h24M22 33l8-16 8 16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 30h11" stroke="white" stroke-width="1.5" opacity="0.5"/></svg>`,
+        alerts_10:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl19" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl19)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M18 38h24M22 33l8-16 8 16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 30h11" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/></svg>`,
 
-        fp_finder:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1E3A5F"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl20)" stroke="#93C5FD" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="27.5" cy="27.5" r="9" stroke="white" stroke-width="2"/><line x1="34" y1="34" x2="42" y2="42" stroke="white" stroke-width="2.5" stroke-linecap="round"/><line x1="23.5" y1="27.5" x2="31.5" y2="27.5" stroke="white" stroke-width="2" stroke-linecap="round"/><line x1="27.5" y1="23.5" x2="27.5" y2="31.5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`,
+        fp_finder:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl20)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="27.5" cy="27.5" r="9" stroke="#FFFFFF" stroke-width="2"/><line x1="34" y1="34" x2="42" y2="42" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><line x1="23.5" y1="27.5" x2="31.5" y2="27.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><line x1="27.5" y1="23.5" x2="27.5" y2="31.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/></svg>`,
 
-        windows_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl21" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0C4A6E"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl21)" stroke="#7DD3FC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="19" width="10" height="10" rx="1" fill="white" opacity="0.9"/><rect x="31" y="19" width="10" height="10" rx="1" fill="white" opacity="0.7"/><rect x="19" y="31" width="10" height="10" rx="1" fill="white" opacity="0.7"/><rect x="31" y="31" width="10" height="10" rx="1" fill="white" opacity="0.9"/></svg>`,
+        windows_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl21" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl21)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="19" y="19" width="10" height="10" rx="1" fill="#FFFFFF" opacity="0.9"/><rect x="31" y="19" width="10" height="10" rx="1" fill="#FFFFFF" opacity="0.7"/><rect x="19" y="31" width="10" height="10" rx="1" fill="#FFFFFF" opacity="0.7"/><rect x="31" y="31" width="10" height="10" rx="1" fill="#FFFFFF" opacity="0.9"/></svg>`,
 
-        linux_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl22" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A3E635"/><stop offset="100%" stop-color="#1A2E05"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl22)" stroke="#BEF264" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="17" y="21" width="26" height="16" rx="2.5" stroke="white" stroke-width="2"/><text x="30" y="32" text-anchor="middle" font-family="'Courier New',monospace" font-size="8.5" fill="white" font-weight="700">$ _</text><rect x="21" y="39" width="18" height="3" rx="1.5" fill="white" opacity="0.5"/></svg>`,
+        linux_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl22" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#000000"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl22)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="17" y="21" width="26" height="16" rx="2.5" stroke="#FFFFFF" stroke-width="2"/><text x="30" y="32" text-anchor="middle" font-family="'Courier New',monospace" font-size="8.5" fill="#FFFFFF" font-weight="700">$ _</text><rect x="21" y="39" width="18" height="3" rx="1.5" fill="#FFFFFF" opacity="0.5"/></svg>`,
 
-        cloud_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl23" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67E8F9"/><stop offset="100%" stop-color="#164E63"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl23)" stroke="#A5F3FC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M39 34H22a7 7 0 1 1 1.4-13.8A8 8 0 0 1 39 26a6 6 0 0 1 0 8z" fill="white" opacity="0.9"/></svg>`,
+        cloud_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl23" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl23)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M39 34H22a7 7 0 1 1 1.4-13.8A8 8 0 0 1 39 26a6 6 0 0 1 0 8z" fill="#FFFFFF" opacity="0.9"/></svg>`,
 
-        network_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl24" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#134E4A"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl24)" stroke="#5EEAD4" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="30" r="3.5" fill="white"/><circle cx="19" cy="23" r="3" fill="white" opacity="0.7"/><circle cx="41" cy="23" r="3" fill="white" opacity="0.7"/><circle cx="19" cy="37" r="3" fill="white" opacity="0.7"/><circle cx="41" cy="37" r="3" fill="white" opacity="0.7"/><line x1="30" y1="30" x2="19" y2="23" stroke="white" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="41" y2="23" stroke="white" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="19" y2="37" stroke="white" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="41" y2="37" stroke="white" stroke-width="1.5" opacity="0.5"/></svg>`,
+        network_specialist:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl24" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl24)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><circle cx="30" cy="30" r="3.5" fill="#FFFFFF"/><circle cx="19" cy="23" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="41" cy="23" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="19" cy="37" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="41" cy="37" r="3" fill="#FFFFFF" opacity="0.7"/><line x1="30" y1="30" x2="19" y2="23" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="41" y2="23" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="19" y2="37" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/><line x1="30" y1="30" x2="41" y2="37" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5"/></svg>`,
 
-        streak_3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl25" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl25)" stroke="#FCA5A5" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 39c0 0-12-8-12-17a12 12 0 0 1 12-12 12 12 0 0 1 12 12c0 9-12 17-12 17z" fill="white" opacity="0.9"/><path d="M30 33c0 0-6-4-6-9a6 6 0 0 1 12 0c0 5-6 9-6 9z" fill="url(#bl25)"/></svg>`,
+        streak_3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl25" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl25)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 39c0 0-12-8-12-17a12 12 0 0 1 12-12 12 12 0 0 1 12 12c0 9-12 17-12 17z" fill="#FFFFFF" opacity="0.9"/><path d="M30 33c0 0-6-4-6-9a6 6 0 0 1 12 0c0 5-6 9-6 9z" fill="url(#bl25)"/></svg>`,
 
-        streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl26" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl26)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="white" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#bl26)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="white" opacity="0.7"/></svg>`,
+        streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl26" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="50%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#bl26)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="#FFFFFF" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#bl26)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="#FFFFFF" opacity="0.7"/></svg>`,
       };
 
       // Flatten all achievements into one array
@@ -4104,8 +4194,8 @@ const Pages = {
     const btn   = document.getElementById('btn-change-pw');
     function showMsg(msg, ok) {
       msgEl.style.display    = 'block';
-      msgEl.style.background = ok ? 'rgba(59,130,246,0.1)' : 'rgba(255,71,87,0.1)';
-      msgEl.style.border     = `1px solid ${ok ? 'rgba(59,130,246,0.3)' : 'rgba(255,71,87,0.3)'}`;
+      msgEl.style.background = ok ? 'rgba(37,68,130,0.1)' : 'rgba(153,96,2,0.1)';
+      msgEl.style.border     = `1px solid ${ok ? 'rgba(37,68,130,0.3)' : 'rgba(153,96,2,0.3)'}`;
       msgEl.style.color      = ok ? 'var(--blue)' : 'var(--red)';
       msgEl.textContent      = msg;
     }
@@ -4221,7 +4311,7 @@ const SocDash = {
     const tbody = document.getElementById('soc-alerts-body');
     if (!tbody) return;
     if (rows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:48px 32px;color:#4B5563;font-size:14px;border:none">No alerts match your filters</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:48px 32px;color:#808080;font-size:14px;border:none">No alerts match your filters</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(a => {
@@ -4421,16 +4511,16 @@ const AchPopup = {
     // Get SVG from the BADGE_SVG map defined in loadAchievements scope
     // We rebuild a smaller version here for the popup (larger viewBox)
     const svgs = {
-      first_login:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p1)" stroke="#93C5FD" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="22" y="22" width="16" height="13" rx="2" fill="none" stroke="white" stroke-width="2"/><path d="M26 22v-3.5a4 4 0 0 1 8 0V22" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28.5" r="2" fill="white"/><line x1="30" y1="30.5" x2="30" y2="33" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-      first_blood:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="100%" stop-color="#991B1B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p2)" stroke="#FCA5A5" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 15c0 0-11 12-11 20a11 11 0 0 0 22 0C41 27 30 15 30 15Z" fill="white" opacity="0.9"/><path d="M30 28c0 0-5 5-5 9a5 5 0 0 0 10 0C35 33 30 28 30 28Z" fill="url(#p2)"/></svg>`,
-      first_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p3)" stroke="#6EE7B7" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M27 16v11l-7 13h20l-7-13V16z" stroke="white" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="20" x2="33" y2="20" stroke="white" stroke-width="1.5"/><circle cx="27" cy="36" r="2" fill="#6EE7B7"/><circle cx="33" cy="39" r="1.5" fill="#6EE7B7" opacity="0.7"/></svg>`,
-      perfect_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#1E293B"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pp)" stroke="#F1F5F9" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#FCD34D" stroke-width="2"/><circle cx="30" cy="30" r="7" stroke="#FCD34D" stroke-width="1" opacity="0.4"/><path d="M22.5 30l5 5 10-10" stroke="#FCD34D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      labs_all_stack3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ps" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#78350F"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#ps)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2.5 7.5H40l-6.5 4.7 2.5 7.5L30 30l-6 4.7 2.5-7.5L20 22.5h7.5z" fill="white" opacity="0.95"/><circle cx="30" cy="30" r="3.5" fill="#F59E0B"/></svg>`,
-      score_2500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0C4A6E"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pd)" stroke="#7DD3FC" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><polygon points="30,16 33.5,25 43,26 36,32 38.5,42 30,37 21.5,42 24,32 17,26 26.5,25" fill="white" opacity="0.95"/><polygon points="30,20.5 33,27.5 40,28.5 35,33 37,40 30,36 23,40 25,33 20,28.5 27,27.5" fill="url(#pd)"/><circle cx="30" cy="30" r="3" fill="white"/></svg>`,
-      streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pf)" stroke="#FDE68A" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="white" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#pf)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="white" opacity="0.7"/></svg>`,
+      first_login:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p1)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><rect x="22" y="22" width="16" height="13" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M26 22v-3.5a4 4 0 0 1 8 0V22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28.5" r="2" fill="#FFFFFF"/><line x1="30" y1="30.5" x2="30" y2="33" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      first_blood:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p2)" stroke="#996002" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M30 15c0 0-11 12-11 20a11 11 0 0 0 22 0C41 27 30 15 30 15Z" fill="#FFFFFF" opacity="0.9"/><path d="M30 28c0 0-5 5-5 9a5 5 0 0 0 10 0C35 33 30 28 30 28Z" fill="url(#p2)"/></svg>`,
+      first_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#p3)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M27 16v11l-7 13h20l-7-13V16z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/><line x1="27" y1="20" x2="33" y2="20" stroke="#FFFFFF" stroke-width="1.5"/><circle cx="27" cy="36" r="2" fill="#254482"/><circle cx="33" cy="39" r="1.5" fill="#254482" opacity="0.7"/></svg>`,
+      perfect_lab:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pp)" stroke="#254482" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="30" cy="30" r="11" stroke="#996002" stroke-width="2"/><circle cx="30" cy="30" r="7" stroke="#996002" stroke-width="1" opacity="0.4"/><path d="M22.5 30l5 5 10-10" stroke="#996002" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      labs_all_stack3:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ps" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#ps)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 15l2.5 7.5H40l-6.5 4.7 2.5 7.5L30 30l-6 4.7 2.5-7.5L20 22.5h7.5z" fill="#FFFFFF" opacity="0.95"/><circle cx="30" cy="30" r="3.5" fill="#996002"/></svg>`,
+      score_2500:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="50%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pd)" stroke="#254482" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><polygon points="30,16 33.5,25 43,26 36,32 38.5,42 30,37 21.5,42 24,32 17,26 26.5,25" fill="#FFFFFF" opacity="0.95"/><polygon points="30,20.5 33,27.5 40,28.5 35,33 37,40 30,36 23,40 25,33 20,28.5 27,27.5" fill="url(#pd)"/><circle cx="30" cy="30" r="3" fill="#FFFFFF"/></svg>`,
+      streak_7:`<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#996002"/><stop offset="50%" stop-color="#996002"/><stop offset="100%" stop-color="#996002"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pf)" stroke="#996002" stroke-width="2"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><path d="M30 40c0 0-14-9-14-20a14 14 0 0 1 28 0c0 11-14 20-14 20z" fill="#FFFFFF" opacity="0.9"/><path d="M30 33c0 0-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z" fill="url(#pf)"/><path d="M30 27c0 0-3-2.5-3-5a3 3 0 0 1 6 0c0 2.5-3 5-3 5z" fill="#FFFFFF" opacity="0.7"/></svg>`,
     };
     // Fallback generic badge for any id not explicitly listed
-    const generic = `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#14532D"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pg)" stroke="#86EFAC" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M22 30l6 6 12-12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const generic = `<svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#254482"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="url(#pg)" stroke="#254482" stroke-width="1.5"/><polygon points="30,8 50,19.5 50,40.5 30,52 10,40.5 10,19.5" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/><path d="M22 30l6 6 12-12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     return svgs[id] || generic;
   },
 
@@ -4444,7 +4534,7 @@ const AchPopup = {
       vx: (Math.random()-0.5)*8,
       vy: (Math.random()-1.2)*10,
       r: Math.random()*4+2,
-      color: ['#22C55E','#34D399','#6EE7B7','#A78BFA','#60A5FA','#FCD34D'][Math.floor(Math.random()*6)],
+      color: ['#254482','#254482','#254482','#254482','#254482','#996002'][Math.floor(Math.random()*6)],
       life: 1, decay: Math.random()*0.02+0.015,
       gravity: 0.25,
     }));
@@ -4566,34 +4656,34 @@ function buildCertHTML(name, verdict, score, labsDone, date, credId) {
   const safeDate = escapeHtml(date || '');
   const safeCredId = escapeHtml(credId || '');
   const verdictColor = {
-    'Distinction': '#6B21A8',
-    'Merit':       '#15803D',
-    'Pass':        '#1D4ED8',
-    'Refer':       '#B91C1C'
-  }[verdict] || '#1D4ED8';
+    'Distinction': '#254482',
+    'Merit':       '#254482',
+    'Pass':        '#254482',
+    'Refer':       '#996002'
+  }[verdict] || '#254482';
 
   const verdictBg = {
-    'Distinction': '#FAF5FF',
-    'Merit':       '#F0FDF4',
-    'Pass':        '#EFF6FF',
-    'Refer':       '#FEF2F2'
-  }[verdict] || '#EFF6FF';
+    'Distinction': '#254482',
+    'Merit':       '#254482',
+    'Pass':        '#254482',
+    'Refer':       '#996002'
+  }[verdict] || '#254482';
 
   // Build the hex badge SVG (inline)
   const badgeSVG = `<svg width="130" height="150" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#E35205"/>
-        <stop offset="100%" stop-color="#C04A06"/>
+        <stop offset="0%" stop-color="#996002"/>
+        <stop offset="100%" stop-color="#996002"/>
       </linearGradient>
       <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#F97316"/>
-        <stop offset="100%" stop-color="#EA580C"/>
+        <stop offset="0%" stop-color="#996002"/>
+        <stop offset="100%" stop-color="#996002"/>
       </linearGradient>
     </defs>
     <!-- Outer hex ring -->
     <polygon points="65,4 122,36 122,100 65,132 8,100 8,36"
-             fill="none" stroke="#E35205" stroke-width="3" opacity="0.3"/>
+             fill="none" stroke="#996002" stroke-width="3" opacity="0.3"/>
     <!-- Main hex body -->
     <polygon points="65,12 114,40 114,96 65,124 16,96 16,40"
              fill="url(#bg)"/>
@@ -4602,11 +4692,11 @@ function buildCertHTML(name, verdict, score, labsDone, date, credId) {
              fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
     <!-- Shield icon -->
     <path d="M65 38 L82 46 L82 64 C82 74 74 82 65 86 C56 82 48 74 48 64 L48 46 Z"
-          fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="1.5"/>
-    <path d="M58 63 L63 68 L73 56" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          fill="rgba(255,255,255,0.15)" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M58 63 L63 68 L73 56" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- CERTIFIED text arc (approx with tspans) -->
     <text text-anchor="middle" x="65" y="108" font-family="'Arial Narrow',Arial,sans-serif"
-          font-size="8.5" font-weight="700" fill="white" letter-spacing="3.5">CERTIFIED</text>
+          font-size="8.5" font-weight="700" fill="#FFFFFF" letter-spacing="3.5">CERTIFIED</text>
     <text text-anchor="middle" x="65" y="119" font-family="'Arial Narrow',Arial,sans-serif"
           font-size="7" font-weight="600" fill="rgba(255,255,255,0.75)" letter-spacing="2.5">ANALYST</text>
   </svg>`;
@@ -4622,65 +4712,65 @@ function buildCertHTML(name, verdict, score, labsDone, date, credId) {
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;1,400;1,600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:center;justify-content:center;min-height:100vh}
-.cert-wrap{width:1100px;height:778px;background:#F8F5EE;position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.cert-wrap{width:1100px;height:778px;background:#996002;position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
 
 /* Orange top bar */
-.cert-top-bar{height:10px;background:linear-gradient(90deg,#E35205 0%,#F97316 50%,#E35205 100%);flex-shrink:0}
+.cert-top-bar{height:10px;background:linear-gradient(90deg,#996002 0%,#996002 50%,#996002 100%);flex-shrink:0}
 
 /* Header row */
-.cert-header{padding:22px 48px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5D8C4;flex-shrink:0}
+.cert-header{padding:22px 48px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #996002;flex-shrink:0}
 .cert-logo{display:flex;align-items:center;gap:14px}
 .cert-logo img{height:42px;object-fit:contain}
-.cert-logo-fallback{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:700;color:#0D1B3E;letter-spacing:1px}
-.cert-logo-fallback span{color:#E35205}
+.cert-logo-fallback{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:700;color:#000000;letter-spacing:1px}
+.cert-logo-fallback span{color:#996002}
 .cert-hdr-right{text-align:right}
-.cert-hdr-right p{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:11.5px;color:#7A6A55;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
-.cert-hdr-right p.big{font-size:14px;color:#0D1B3E;letter-spacing:0.5px;text-transform:none;margin-top:3px}
+.cert-hdr-right p{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:11.5px;color:#996002;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.cert-hdr-right p.big{font-size:14px;color:#000000;letter-spacing:0.5px;text-transform:none;margin-top:3px}
 
 /* Main certificate body */
 .cert-body{flex:1;padding:24px 72px 0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
 
 /* Watermark background hex pattern */
-.cert-body::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='70' viewBox='0 0 60 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 56,17 56,47 30,62 4,47 4,17' fill='none' stroke='%23E35205' stroke-width='0.4' opacity='0.08'/%3E%3C/svg%3E");background-size:60px 70px;opacity:1;pointer-events:none}
+.cert-body::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='70' viewBox='0 0 60 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 56,17 56,47 30,62 4,47 4,17' fill='none' stroke='%23996002' stroke-width='0.4' opacity='0.08'/%3E%3C/svg%3E");background-size:60px 70px;opacity:1;pointer-events:none}
 
-.cert-type{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#E35205;margin-bottom:6px}
-.cert-title{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:700;color:#0D1B3E;letter-spacing:0.5px;line-height:1.1;margin-bottom:4px}
-.cert-title-sub{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:11px;color:#9C8A72;letter-spacing:3px;text-transform:uppercase;font-weight:400;margin-bottom:18px}
-.cert-divider{width:80px;height:1.5px;background:linear-gradient(90deg,transparent,#E35205,transparent);margin:0 auto 16px}
+.cert-type{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#996002;margin-bottom:6px}
+.cert-title{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:700;color:#000000;letter-spacing:0.5px;line-height:1.1;margin-bottom:4px}
+.cert-title-sub{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:11px;color:#996002;letter-spacing:3px;text-transform:uppercase;font-weight:400;margin-bottom:18px}
+.cert-divider{width:80px;height:1.5px;background:linear-gradient(90deg,transparent,#996002,transparent);margin:0 auto 16px}
 
-.cert-presented{font-family:'Crimson Pro','Book Antiqua','Palatino Linotype',Georgia,serif;font-size:15px;color:#7A6A55;font-style:italic;margin-bottom:6px}
-.cert-name{font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;color:#0D1B3E;line-height:1.1;margin-bottom:10px;letter-spacing:0.5px}
-.cert-name::after{content:'';display:block;width:320px;height:1.5px;background:linear-gradient(90deg,transparent,#C9A84C,transparent);margin:8px auto 0}
+.cert-presented{font-family:'Crimson Pro','Book Antiqua','Palatino Linotype',Georgia,serif;font-size:15px;color:#996002;font-style:italic;margin-bottom:6px}
+.cert-name{font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;color:#000000;line-height:1.1;margin-bottom:10px;letter-spacing:0.5px}
+.cert-name::after{content:'';display:block;width:320px;height:1.5px;background:linear-gradient(90deg,transparent,#996002,transparent);margin:8px auto 0}
 
-.cert-description{font-family:'Crimson Pro','Book Antiqua',Georgia,serif;font-size:15.5px;color:#4A3C2A;line-height:1.6;margin-bottom:14px;max-width:620px}
+.cert-description{font-family:'Crimson Pro','Book Antiqua',Georgia,serif;font-size:15.5px;color:#996002;line-height:1.6;margin-bottom:14px;max-width:620px}
 
 /* Stats row */
-.cert-stats{display:flex;gap:0;border:1.5px solid #D4C5A9;border-radius:8px;overflow:hidden;margin-bottom:0}
-.cert-stat{padding:10px 28px;text-align:center;background:white;border-right:1px solid #D4C5A9;flex:1}
+.cert-stats{display:flex;gap:0;border:1.5px solid #996002;border-radius:8px;overflow:hidden;margin-bottom:0}
+.cert-stat{padding:10px 28px;text-align:center;background:#FFFFFF;border-right:1px solid #996002;flex:1}
 .cert-stat:last-child{border-right:none}
-.cert-stat-val{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:#0D1B3E;line-height:1}
-.cert-stat-lbl{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#9C8A72;text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;font-weight:600}
+.cert-stat-val{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:#000000;line-height:1}
+.cert-stat-lbl{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#996002;text-transform:uppercase;letter-spacing:1.5px;margin-top:3px;font-weight:600}
 .cert-verdict-badge{display:inline-block;padding:3px 14px;border-radius:20px;font-size:13px;font-weight:700;font-family:'Source Sans 3',Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
 
 /* Footer */
-.cert-footer{padding:14px 56px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;border-top:1px solid #E5D8C4;margin-top:14px}
+.cert-footer{padding:14px 56px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;border-top:1px solid #996002;margin-top:14px}
 .cert-sig{text-align:center;flex:1}
-.cert-sig-name{font-family:'Crimson Pro','Book Antiqua',Georgia,serif;font-size:17px;font-style:italic;color:#0D1B3E;margin-bottom:2px}
-.cert-sig-line{width:160px;height:1px;background:#0D1B3E;margin:0 auto 5px;opacity:0.4}
-.cert-sig-title{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#9C8A72;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
-.cert-sig-org{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#C9A84C;text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;font-weight:700}
+.cert-sig-name{font-family:'Crimson Pro','Book Antiqua',Georgia,serif;font-size:17px;font-style:italic;color:#000000;margin-bottom:2px}
+.cert-sig-line{width:160px;height:1px;background:#000000;margin:0 auto 5px;opacity:0.4}
+.cert-sig-title{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#996002;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.cert-sig-org{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;color:#996002;text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;font-weight:700}
 
 .cert-badge-center{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;padding:0 32px}
-.cert-cred{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:9px;color:#9C8A72;letter-spacing:1.5px;text-transform:uppercase;text-align:center;line-height:1.6}
-.cert-cred strong{color:#C9A84C;display:block;font-size:10px}
+.cert-cred{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:9px;color:#996002;letter-spacing:1.5px;text-transform:uppercase;text-align:center;line-height:1.6}
+.cert-cred strong{color:#996002;display:block;font-size:10px}
 
 /* Bottom bar */
-.cert-bot-bar{height:8px;background:linear-gradient(90deg,#0D1B3E 0%,#1A2F5E 40%,#E35205 70%,#F97316 100%);flex-shrink:0}
+.cert-bot-bar{height:8px;background:linear-gradient(90deg,#000000 0%,#254482 40%,#996002 70%,#996002 100%);flex-shrink:0}
 
 /* Print */
 @media print{
-  html,body{background:#fff;display:block}
+  html,body{background:#FFFFFF;display:block}
   .cert-wrap{width:100%;height:auto;box-shadow:none;page-break-inside:avoid}
   @page{size:A4 landscape;margin:0}
   .no-print{display:none!important}
@@ -4695,10 +4785,10 @@ html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:cen
       <img src="https://diaas.in/assets/images/Diaas_Logo.png" alt="Diaas"
            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
       <div class="cert-logo-fallback" style="display:none">DI<span>AA</span>S</div>
-      <div style="width:1px;height:40px;background:#D4C5A9;margin-left:4px"></div>
+      <div style="width:1px;height:40px;background:#996002;margin-left:4px"></div>
       <div style="margin-left:10px">
-        <p style="font-family:'Source Sans 3',Arial,sans-serif;font-size:13px;font-weight:700;color:#0D1B3E;letter-spacing:0.5px">DIAAS-SEC</p>
-        <p style="font-family:'Source Sans 3',Arial,sans-serif;font-size:11px;color:#9C8A72;margin-top:1px">Security Operations Training</p>
+        <p style="font-family:'Source Sans 3',Arial,sans-serif;font-size:13px;font-weight:700;color:#000000;letter-spacing:0.5px">DIAAS-SEC</p>
+        <p style="font-family:'Source Sans 3',Arial,sans-serif;font-size:11px;color:#996002;margin-top:1px">Security Operations Training</p>
       </div>
     </div>
     <div class="cert-hdr-right">
@@ -4770,14 +4860,14 @@ html,body{width:100%;height:100%;background:#E8E0D0;display:flex;align-items:cen
 
 <div class="no-print" style="text-align:center;padding:20px">
   <button onclick="window.print()"
-    style="background:#E35205;color:white;border:none;padding:12px 36px;font-size:15px;font-weight:600;border-radius:6px;cursor:pointer;letter-spacing:0.5px;font-family:Arial,sans-serif;margin-right:12px">
+    style="background:#996002;color:#FFFFFF;border:none;padding:12px 36px;font-size:15px;font-weight:600;border-radius:6px;cursor:pointer;letter-spacing:0.5px;font-family:Arial,sans-serif;margin-right:12px">
     🖨 Print / Save as PDF
   </button>
   <button onclick="window.close()"
-    style="background:transparent;color:#666;border:1px solid #ccc;padding:12px 24px;font-size:15px;border-radius:6px;cursor:pointer;font-family:Arial,sans-serif">
+    style="background:transparent;color:#808080;border:1px solid #F2F2F2;padding:12px 24px;font-size:15px;border-radius:6px;cursor:pointer;font-family:Arial,sans-serif">
     Close
   </button>
-  <p style="margin-top:12px;font-size:12px;color:#999;font-family:Arial,sans-serif">
+  <p style="margin-top:12px;font-size:12px;color:#808080;font-family:Arial,sans-serif">
     In print dialog: select A4 Landscape, set margins to None, enable "Background graphics"
   </p>
 </div>
@@ -4840,7 +4930,7 @@ function buildAnalystReportHTML(d) {
       const isGrad = (lab.slug||'').includes('graduation') || tag.toLowerCase().includes('graduation') || tag.toLowerCase().includes('final');
       const status = lab.status || 'not_started';
       const statusStr = status==='completed' ? 'Complete' : status==='in_progress' ? 'In Progress' : 'Not Started';
-      const bg = i%2===0 ? '#ffffff' : '#f9f8f6';
+      const bg = i%2===0 ? '#FFFFFF' : '#F2F2F2';
       return `<tr style="background:${bg}">
         <td class="c tc dim">${i+1}</td>
         <td class="lab-name-cell">${esc(lab.title||lab.slug)}${isGrad?` <span class="grad-tag">FINAL</span>`:''}</td>
@@ -4905,117 +4995,117 @@ function buildAnalystReportHTML(d) {
 <style>
 /* ── Reset ─────────────────────────────────────────────── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#1C1C1C;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#000000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 a{color:inherit;text-decoration:none}
 
 /* ── Print bar ─────────────────────────────────────────── */
-.printbar{background:#1C1C1C;color:#FFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
+.printbar{background:#000000;color:#FFFFFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
 .printbar .lbl{flex:1;opacity:.75;letter-spacing:.2px}
 .printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px/1 'Inter',Arial,sans-serif;letter-spacing:.3px}
-.btn-p{background:#E35205;color:#FFF}
-.btn-p:hover{background:#C94804}
+.btn-p{background:#996002;color:#FFFFFF}
+.btn-p:hover{background:#996002}
 .btn-c{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12)!important}
 
 /* ── Page ──────────────────────────────────────────────── */
 .page{width:210mm;min-height:297mm;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
 
 /* ── Document header ───────────────────────────────────── */
-.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #1C1C1C}
-.doc-hdr-l h1{font-size:17px;font-weight:600;letter-spacing:-.2px;line-height:1.1;color:#1C1C1C}
-.doc-hdr-l p{font-size:10px;color:#888;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
+.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #000000}
+.doc-hdr-l h1{font-size:17px;font-weight:600;letter-spacing:0;line-height:1.1;color:#000000}
+.doc-hdr-l p{font-size:10px;color:#808080;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
 .doc-hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .doc-hdr-r img{height:30px;object-fit:contain;max-width:120px}
-.logo-text-fb{font-size:17px;font-weight:700;letter-spacing:1px;color:#1C1C1C}
-.logo-text-fb span{color:#E35205}
-.doc-hdr-r .site{font-size:9.5px;color:#AAA;letter-spacing:.5px}
+.logo-text-fb{font-size:17px;font-weight:700;letter-spacing:1px;color:#000000}
+.logo-text-fb span{color:#996002}
+.doc-hdr-r .site{font-size:9.5px;color:#808080;letter-spacing:.5px}
 
 /* ── Candidate block ────────────────────────────────────── */
-.cand{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #DEDAD4;margin-bottom:13px}
-.cand-cell{padding:7px 11px;border-right:1px solid #DEDAD4;border-bottom:1px solid #DEDAD4}
+.cand{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #F2F2F2;margin-bottom:13px}
+.cand-cell{padding:7px 11px;border-right:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2}
 .cand-cell:nth-child(3n){border-right:none}
 .cand-cell:nth-last-child(-n+3){border-bottom:none}
-.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#AAA;margin-bottom:2px}
-.cand-cell .val{font-size:11.5px;font-weight:500;color:#1C1C1C}
+.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#808080;margin-bottom:2px}
+.cand-cell .val{font-size:11.5px;font-weight:500;color:#000000}
 
 /* ── Section headers ────────────────────────────────────── */
-.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#E35205;padding-bottom:5px;border-bottom:1px solid #1C1C1C;margin-bottom:10px}
+.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#996002;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
 
 /* ── Performance summary ────────────────────────────────── */
-.perf-row{display:flex;gap:0;border:1px solid #DEDAD4;margin-bottom:13px}
-.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #DEDAD4;text-align:center}
+.perf-row{display:flex;gap:0;border:1px solid #F2F2F2;margin-bottom:13px}
+.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #F2F2F2;text-align:center}
 .perf-cell:last-child{border-right:none}
-.perf-cell .big{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:#1C1C1C;line-height:1.05}
-.perf-cell .sup{font-size:13px;font-weight:400;color:#AAA}
-.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-top:3px}
+.perf-cell .big{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:#000000;line-height:1.05}
+.perf-cell .sup{font-size:13px;font-weight:400;color:#808080}
+.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-top:3px}
 
 
 /* ── Pillar bars ────────────────────────────────────────── */
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #DEDAD4;margin-bottom:13px}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #F2F2F2;margin-bottom:13px}
 .pillar .top{display:flex;justify-content:space-between;margin-bottom:3px}
-.pillar .name{font-size:10.5px;color:#444;font-weight:500}
-.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600;color:#1C1C1C}
-.pillar .wt{font-size:9.5px;color:#BBB;font-weight:400}
-.track{height:3px;background:#E8E4DE;margin-top:0}
-.fill{height:100%;background:#1C1C1C}
+.pillar .name{font-size:10.5px;color:#808080;font-weight:500}
+.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600;color:#000000}
+.pillar .wt{font-size:9.5px;color:#F2F2F2;font-weight:400}
+.track{height:3px;background:#F2F2F2;margin-top:0}
+.fill{height:100%;background:#000000}
 
 /* ── Stack blocks ───────────────────────────────────────── */
 .stack-block{margin-bottom:16px;break-inside:avoid}
-.stack-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #1C1C1C;margin-bottom:0}
-.stack-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#1C1C1C}
-.stack-summary{font-size:9.5px;color:#888;font-family:'IBM Plex Mono',monospace}
+.stack-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #000000;margin-bottom:0}
+.stack-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#000000}
+.stack-summary{font-size:9.5px;color:#808080;font-family:'IBM Plex Mono',monospace}
 
 /* ── Data tables ─────────────────────────────────────────── */
 .data-table{width:100%;border-collapse:collapse;font-size:10.5px}
-.data-table thead tr{background:#1C1C1C}
-.data-table th{padding:4px 7px;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;text-align:left}
+.data-table thead tr{background:#000000}
+.data-table th{padding:4px 7px;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;text-align:left}
 .data-table th.tc{text-align:center}
 .data-table th.tr{text-align:right}
-.data-table td{padding:4px 7px;border-bottom:.5px solid #F0ECE7;color:#2C2C2C;vertical-align:middle}
-.subtotal td{padding:5px 7px;font-weight:600;background:#F5F2EE;border-top:1px solid #DEDAD4;font-size:10.5px}
-.lab-name-cell{color:#1C1C1C;font-weight:500}
+.data-table td{padding:4px 7px;border-bottom:.5px solid #F2F2F2;color:#808080;vertical-align:middle}
+.subtotal td{padding:5px 7px;font-weight:600;background:#F2F2F2;border-top:1px solid #F2F2F2;font-size:10.5px}
+.lab-name-cell{color:#000000;font-weight:500}
 .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
-.tc{text-align:center}.tr{text-align:right}.dim{color:#AAA}
+.tc{text-align:center}.tr{text-align:right}.dim{color:#808080}
 .earned{font-weight:600}
-.hi{color:#1A5C2A;font-weight:600}.mid{color:#1C1C1C}.lo{color:#888}
+.hi{color:#254482;font-weight:600}.mid{color:#000000}.lo{color:#808080}
 .c{font-size:10px}
 
 /* ── Status badges ───────────────────────────────────────── */
 .st{font-size:9.5px;font-weight:600;letter-spacing:.2px}
-.st-complete{color:#1A5C2A}
-.st-in-progress{color:#1A4899}
-.st-not-started{color:#BBBBBB}
+.st-complete{color:#254482}
+.st-in-progress{color:#254482}
+.st-not-started{color:#F2F2F2}
 
 /* ── Difficulty ──────────────────────────────────────────── */
 .diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#1A5C2A}.diff-intermediate{color:#1A4899}.diff-advanced{color:#6B1878}
+.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}
 
 /* ── Grad tag ────────────────────────────────────────────── */
-.grad-tag{font-size:8.5px;font-weight:700;letter-spacing:.8px;background:#1C1C1C;color:#FFF;padding:1px 5px;margin-left:5px;vertical-align:middle}
+.grad-tag{font-size:8.5px;font-weight:700;letter-spacing:.8px;background:#000000;color:#FFFFFF;padding:1px 5px;margin-left:5px;vertical-align:middle}
 
 /* ── Summary grid ────────────────────────────────────────── */
 .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
-.sum-box{border:1px solid #DEDAD4}
+.sum-box{border:1px solid #F2F2F2}
 .sum-box table{width:100%;border-collapse:collapse;font-size:10.5px}
-.sum-box th{padding:4px 8px;background:#1C1C1C;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;text-align:left}
-.sum-box td{padding:4px 8px;border-bottom:.5px solid #F0ECE7;color:#2C2C2C}
+.sum-box th{padding:4px 8px;background:#000000;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;text-align:left}
+.sum-box td{padding:4px 8px;border-bottom:.5px solid #F2F2F2;color:#808080}
 .sum-box tr:last-child td{border-bottom:none}
 
 /* ── Graduation box ──────────────────────────────────────── */
-.grad-box{border:1.5px solid #1C1C1C;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
-.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #1C1C1C;padding:7px 14px;white-space:nowrap}
+.grad-box{border:1.5px solid #000000;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
+.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #000000;padding:7px 14px;white-space:nowrap}
 .grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
-.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-bottom:2px}
-.grad-grid .val{font-size:12px;font-weight:600;color:#1C1C1C}
-.no-grad{border:1px solid #DEDAD4;padding:10px 12px;font-size:10.5px;color:#888;font-style:italic;margin-bottom:13px}
+.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-bottom:2px}
+.grad-grid .val{font-size:12px;font-weight:600;color:#000000}
+.no-grad{border:1px solid #F2F2F2;padding:10px 12px;font-size:10.5px;color:#808080;font-style:italic;margin-bottom:13px}
 
 /* ── Footer ──────────────────────────────────────────────── */
-.doc-foot{padding-top:7px;border-top:1px solid #1C1C1C;display:flex;justify-content:space-between;font-size:9px;color:#AAA;margin-top:16px}
-.doc-foot span:first-child{color:#E35205;font-weight:600}
+.doc-foot{padding-top:7px;border-top:1px solid #000000;display:flex;justify-content:space-between;font-size:9px;color:#808080;margin-top:16px}
+.doc-foot span:first-child{color:#996002;font-weight:600}
 
 /* ── Print ───────────────────────────────────────────────── */
 @media print{
   @page{size:A4 portrait;margin:0}
-  html,body{background:#FFF}
+  html,body{background:#FFFFFF}
   .printbar{display:none!important}
   .page{padding:8mm 10mm;width:100%;min-height:0}
   .stack-block{break-inside:avoid}
@@ -5099,7 +5189,7 @@ a{color:inherit;text-decoration:none}
   </div>
 
   <!-- Lab completion record -->
-  <p class="sec">Lab Completion Record &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#888">${raw.labs_completed||0} of ${raw.total_labs||0} labs completed</span></p>
+  <p class="sec">Lab Completion Record &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#808080">${raw.labs_completed||0} of ${raw.total_labs||0} labs completed</span></p>
   ${labSection}
 
   <!-- Category + alerts side by side -->
@@ -5139,11 +5229,11 @@ a{color:inherit;text-decoration:none}
       <div>
         <div class="lbl">Final Score</div>
         <div class="val" style="font-size:16px;font-family:'IBM Plex Mono',monospace">${grad.overall_score||0}%</div>
-        <div style="font-size:9px;color:#AAA;margin-top:1px">${verdictHint}</div>
+        <div style="font-size:9px;color:#808080;margin-top:1px">${verdictHint}</div>
       </div>
       <div>
         <div class="lbl">Prerequisites</div>
-        <div class="val" style="color:#1A5C2A">All Complete</div>
+        <div class="val" style="color:#254482">All Complete</div>
       </div>
       <div>
         <div class="lbl">Completion Date</div>
@@ -5418,7 +5508,7 @@ window.irUpdateStatusBadge = function(newStatus) {
   <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:32px;width:100%;max-width:460px;margin:auto">
     <!-- Header -->
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-      <div style="width:36px;height:36px;border-radius:8px;background:rgba(227,82,5,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🛡️</div>
+      <div style="width:36px;height:36px;border-radius:8px;background:rgba(153,96,2,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🛡️</div>
       <div>
         <div style="font-size:16px;font-weight:700;color:var(--text)">Welcome to DIAAS-SEC</div>
         <div style="font-size:12px;color:var(--dim);margin-top:1px">Complete your profile to get started</div>
@@ -5467,7 +5557,7 @@ window.irUpdateStatusBadge = function(newStatus) {
           style="width:100%;height:36px;background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       </div>
 
-      <div id="fpw-error" style="color:var(--red);font-size:12px;display:none;margin-bottom:8px;padding:8px 10px;background:rgba(255,71,87,.08);border-radius:4px"></div>
+      <div id="fpw-error" style="color:var(--red);font-size:12px;display:none;margin-bottom:8px;padding:8px 10px;background:rgba(153,96,2,.08);border-radius:4px"></div>
       <button class="btn btn-primary" onclick="App.submitForcedPwChange()" style="width:100%;height:40px;font-size:14px">
         Complete Setup &amp; Enter Platform →
       </button>

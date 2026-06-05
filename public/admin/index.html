@@ -12,28 +12,35 @@
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --bg:          #0A0B0D;
-  --sidebar:     #0A0B0D;
-  --card:        #13151A;
-  --card2:       #161820;
-  --input-bg:    #0D0F14;
-  --border:      #1E2128;
-  --blue:        #3B82F6;
-  --blue-dim:    rgba(59,130,246,0.12);
-  --blue-muted:  rgba(59,130,246,0.08);
-  --red:         #EF4444;
-  --red-dim:     rgba(239,68,68,0.1);
-  --green:       #22C55E;
-  --green-dim:   rgba(34,197,94,0.1);
-  --orange:      #F97316;
-  --orange-dim:  rgba(249,115,22,0.1);
-  --text:        #F1F5F9;
-  --muted:       #94A3B8;
-  --dim:         #6B7280;
+  --brand-orange: #996002;
+  --brand-navy:   #254482;
+  --brand-white:  #FFFFFF;
+  --brand-black:  #000000;
+  --brand-light:  #F2F2F2;
+  --brand-dark:   #808080;
+  --bg:          var(--brand-black);
+  --sidebar:     var(--brand-black);
+  --card:        rgba(255,255,255,0.045);
+  --card2:       rgba(242,242,242,0.075);
+  --input-bg:    rgba(0,0,0,0.64);
+  --border:      rgba(128,128,128,0.28);
+  --blue:        var(--brand-navy);
+  --blue-dim:    rgba(37,68,130,0.12);
+  --blue-muted:  rgba(37,68,130,0.08);
+  --red:         var(--brand-orange);
+  --red-dim:     rgba(153,96,2,0.1);
+  --green:       var(--brand-navy);
+  --green-dim:   rgba(37,68,130,0.1);
+  --orange:      var(--brand-orange);
+  --orange-dim:  rgba(153,96,2,0.1);
+  --text:        var(--brand-light);
+  --muted:       rgba(242,242,242,0.72);
+  --dim:         var(--brand-dark);
   --font:        'Space Grotesk', system-ui, sans-serif;
   --mono:        'JetBrains Mono', 'Fira Code', monospace;
   --radius:      4px;
   --sidebar-w:   220px;
+  --sidebar-collapsed-w: 72px;
   --topbar-h:    52px;
 }
 html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; line-height: 1.5; }
@@ -47,13 +54,28 @@ input, select, textarea { font-family: var(--font); }
   width: var(--sidebar-w); min-width: var(--sidebar-w);
   background: var(--sidebar); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; z-index: 100;
+  transition: width 0.18s ease, min-width 0.18s ease;
 }
 .sidebar-logo {
-  height: 72px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: 0 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
-  gap: 3px;
+  height: 72px; display: flex; align-items: center; justify-content: center;
+  padding: 0 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
+.brand-lockup { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  background: var(--brand-navy); border: 1px solid rgba(242,242,242,0.24);
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
+}
+.brand-mark::before {
+  content: ''; position: absolute; width: 54px; height: 10px;
+  background: var(--brand-orange); transform: rotate(-36deg); right: -19px; bottom: 5px;
+}
+.brand-mark span {
+  position: relative; z-index: 1; font-family: var(--mono); font-size: 15px;
+  font-weight: 800; color: var(--brand-white); letter-spacing: 0;
+}
+.brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
   font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
   color: var(--text); line-height: 1;
@@ -88,12 +110,25 @@ input, select, textarea { font-family: var(--font); }
 }
 .admin-avatar {
   width: 24px; height: 24px; border-radius: var(--radius);
-  background: var(--blue); color: #fff;
+  background: var(--blue); color: #FFFFFF;
   font-size: 10px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .admin-info .a-name { font-size: 12px; font-weight: 500; color: var(--muted); }
 .admin-info .a-role { font-size: 10.5px; color: var(--dim); }
+
+#app.sidebar-collapsed { --sidebar-w: var(--sidebar-collapsed-w); }
+#app.sidebar-collapsed .sidebar-logo { padding: 0 10px; }
+#app.sidebar-collapsed .brand-lockup { justify-content: center; }
+#app.sidebar-collapsed .brand-copy,
+#app.sidebar-collapsed .nav-section-label,
+#app.sidebar-collapsed .nav-label,
+#app.sidebar-collapsed .admin-info,
+#app.sidebar-collapsed .sidebar-footer .btn span { display: none !important; }
+#app.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
+#app.sidebar-collapsed .sidebar-footer { padding: 10px; }
+#app.sidebar-collapsed .admin-chip { justify-content: center; padding: 8px 0; }
+#app.sidebar-collapsed .sidebar-footer .btn { width: 100%; justify-content: center; padding: 7px 0; }
 
 /* ── MAIN ── */
 #main { flex: 1; height: 100%; position: relative; overflow: hidden; }
@@ -102,6 +137,13 @@ input, select, textarea { font-family: var(--font); }
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; padding: 0 24px; gap: 14px; flex-shrink: 0;
 }
+.sidebar-toggle {
+  width: 32px; height: 32px; display: inline-grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: rgba(255,255,255,0.035); color: var(--muted);
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+.sidebar-toggle:hover { color: var(--text); border-color: rgba(242,242,242,0.28); background: rgba(255,255,255,0.07); }
 .topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .bc-cur { color: var(--text); font-weight: 600; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -141,15 +183,15 @@ input, select, textarea { font-family: var(--font); }
   border: 1px solid transparent; cursor: pointer;
   transition: background 0.12s, border-color 0.12s; white-space: nowrap;
 }
-.btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-.btn-primary:hover { background: #2563EB; border-color: #2563EB; }
+.btn-primary { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+.btn-primary:hover { background: #254482; border-color: #254482; }
 /* keep btn-orange as alias for btn-primary */
-.btn-orange { background: var(--blue); color: #fff; border-color: var(--blue); }
-.btn-orange:hover { background: #2563EB; border-color: #2563EB; }
+.btn-orange { background: var(--blue); color: #FFFFFF; border-color: var(--blue); }
+.btn-orange:hover { background: #254482; border-color: #254482; }
 .btn-outline { background: transparent; color: var(--dim); border-color: var(--border); }
 .btn-outline:hover { background: rgba(255,255,255,0.03); color: var(--text); }
-.btn-red    { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
-.btn-red:hover    { background: rgba(239,68,68,0.08); }
+.btn-red    { background: var(--red-dim); color: var(--red); border: 1px solid rgba(153,96,2,0.3); }
+.btn-red:hover    { background: rgba(153,96,2,0.08); }
 .btn-sm { padding: 5px 10px; font-size: 11.5px; }
 .btn-xs { padding: 3px 8px; font-size: 10.5px; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
@@ -160,13 +202,13 @@ input, select, textarea { font-family: var(--font); }
 table { width: 100%; border-collapse: collapse; }
 thead th {
   padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 500;
-  text-transform: uppercase; letter-spacing: 0.08em; color: #4B5563;
+  text-transform: uppercase; letter-spacing: 0.08em; color: #808080;
   background: transparent; border-bottom: 1px solid var(--border); white-space: nowrap;
 }
 tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
 tbody tr:last-child { border-bottom: none; }
 tbody tr:hover { background: var(--card2); }
-tbody td { padding: 10px 14px; font-size: 13px; color: #CBD5E1; vertical-align: middle; font-family: var(--mono); }
+tbody td { padding: 10px 14px; font-size: 13px; color: var(--muted); vertical-align: middle; font-family: var(--mono); }
 td.td-main { color: var(--text); font-weight: 500; font-family: var(--font); }
 td.td-mono { font-family: var(--mono); font-size: 12px; }
 
@@ -251,12 +293,12 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
 /* ── LEADERBOARD ── */
 .lb-table { width: 100%; border-collapse: collapse; }
-.lb-table thead th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: #4B5563; background: transparent; border-bottom: 1px solid var(--border); }
+.lb-table thead th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: #808080; background: transparent; border-bottom: 1px solid var(--border); }
 .lb-table tbody tr { border-bottom: 1px solid var(--border); }
 .lb-table tbody tr:hover { background: var(--card2); }
 .lb-table tbody td { padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .lb-rank { font-family: var(--mono); font-weight: 500; font-size: 14px; }
-.lb-rank.r1 { color: #ffd32a; } .lb-rank.r2 { color: #b0bec5; } .lb-rank.r3 { color: #cd7f32; }
+.lb-rank.r1 { color: #996002; } .lb-rank.r2 { color: #F2F2F2; } .lb-rank.r3 { color: #996002; }
 
 /* ── TOAST ── */
 #toasts { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none; }
@@ -292,12 +334,12 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .q-meta span { display:flex;align-items:center;gap:4px; }
 .q-actions { display:flex;gap:6px;flex-shrink:0;margin-top:2px; }
 .diff-chip { display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;font-family:var(--mono); }
-.diff-easy   { color:#22C55E; } .diff-medium { color:var(--blue); }
+.diff-easy   { color:#254482; } .diff-medium { color:var(--blue); }
 .diff-hard   { color:var(--orange); } .diff-expert { color:var(--red); }
 .vis-toggle { display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none; }
 .vis-toggle input { display:none; }
 .vis-track { width:32px;height:17px;background:var(--border);border-radius:10px;position:relative;transition:background 0.15s; }
-.vis-thumb { position:absolute;top:2px;left:2px;width:13px;height:13px;background:#fff;border-radius:50%;transition:left 0.15s;opacity:0.5; }
+.vis-thumb { position:absolute;top:2px;left:2px;width:13px;height:13px;background:#FFFFFF;border-radius:50%;transition:left 0.15s;opacity:0.5; }
 .vis-toggle input:checked ~ .vis-track { background:var(--blue); }
 .vis-toggle input:checked ~ .vis-track .vis-thumb { left:17px;opacity:1; }
 .options-builder { display:flex;flex-direction:column;gap:6px; }
@@ -316,13 +358,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .rc-header  { padding:24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
 .rc-body    { padding:24px; }
 .rc-verdict { display:inline-block;padding:3px 14px;border-radius:3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px; }
-.rc-verdict.Distinction { background:rgba(168,85,247,.15);color:var(--purple);border:1px solid var(--purple); }
+.rc-verdict.Distinction { background:rgba(37,68,130,.15);color:var(--purple);border:1px solid var(--purple); }
 .rc-verdict.Merit       { background:var(--green-dim);color:var(--green);border:1px solid var(--green); }
-.rc-verdict.Pass        { background:var(--blue-muted);color:var(--blue);border:1px solid rgba(59,130,246,.4); }
-.rc-verdict.Refer       { background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.4); }
+.rc-verdict.Pass        { background:var(--blue-muted);color:var(--blue);border:1px solid rgba(37,68,130,.4); }
+.rc-verdict.Refer       { background:var(--red-dim);color:var(--red);border:1px solid rgba(153,96,2,.4); }
 .rc-dps     { font-size:48px;font-weight:800;font-family:var(--mono);color:var(--blue);line-height:1;margin:8px 0 4px; }
 .rc-name    { font-size:15px;font-weight:600;color:var(--text); }
-.rc-row     { display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(30,33,40,.5);font-size:13px; }
+.rc-row     { display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.5);font-size:13px; }
 .rc-label   { color:var(--dim); }
 .rc-value   { font-family:var(--mono);font-weight:600;color:var(--text); }
 .rc-section { font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:16px 0 8px; }
@@ -333,16 +375,16 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 @media print {
   body * { visibility:hidden; }
   .rc-modal, .rc-modal * { visibility:visible; }
-  .rc-modal { position:fixed;inset:0;border:none;border-radius:0;max-height:none;background:#fff;color:#000; }
+  .rc-modal { position:fixed;inset:0;border:none;border-radius:0;max-height:none;background:#FFFFFF;color:#000000; }
   .rc-header .btn { display:none; }
-  --bg:#fff; --text:#000; --dim:#555; --border:#ddd; --card:#fff;
+  --bg:#FFFFFF; --text:#000000; --dim:#808080; --border:#F2F2F2; --card:#FFFFFF;
 }
 /* ── CSV import drag area ─────────────────────────────────────────────── */
 .csv-drop-area { border:2px dashed var(--border);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:border-color .15s;margin-bottom:14px; }
 .csv-drop-area:hover,.csv-drop-area.drag-over { border-color:var(--blue);background:var(--blue-muted); }
 .csv-preview-table { width:100%;border-collapse:collapse;font-size:11.5px;margin-top:10px;max-height:200px;overflow-y:auto;display:block; }
 .csv-preview-table th { padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;text-transform:uppercase;color:var(--dim); }
-.csv-preview-table td { padding:6px 10px;border-bottom:1px solid rgba(30,33,40,.4);color:var(--muted); }
+.csv-preview-table td { padding:6px 10px;border-bottom:1px solid rgba(0,0,0,.4);color:var(--muted); }
 .csv-row-ok   { color:var(--green) !important; }
 .csv-row-err  { color:var(--red)   !important; }
 
@@ -353,8 +395,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <span class="sidebar-logo-name">DIAAS&#8209;SEC</span>
-      <span class="sidebar-logo-ver" id="app-version-badge">v2.1.0</span>
+      <div class="brand-lockup" title="DIAAS-SEC">
+        <div class="brand-mark" aria-hidden="true"><span>D</span></div>
+        <div class="brand-copy">
+          <span class="sidebar-logo-name">DIAAS-SEC</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.3.8</span>
+        </div>
+      </div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Admin Controls</div>
@@ -405,7 +452,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       </div>
       <button class="btn btn-outline btn-sm" class="w-full mt-2 justify-center" onclick="App.logout()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Logout
+        <span>Logout</span>
       </button>
     </div>
   </aside>
@@ -413,6 +460,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <!-- MAIN -->
   <div id="main">
     <header id="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" onclick="App.toggleSidebar()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <path d="M9 4v16"></path>
+          <path d="M14 9l3 3-3 3"></path>
+        </svg>
+      </button>
       <div class="topbar-breadcrumb">
         <span class="bc-cur" id="bc-cur">Overview</span>
       </div>
@@ -847,7 +901,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     <div class="modal-body">
       <p class="confirm-text">Are you sure you want to permanently delete <strong id="del-username">–</strong>?</p>
       <p style="font-size:12px;color:var(--dim);margin-top:8px">This will remove their account, all lab progress, answers, scores, streaks, and sessions. <strong class="text-red">This action is permanent and cannot be undone.</strong></p>
-      <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(227,82,5,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
+      <p style="font-size:12px;color:var(--orange);margin-top:8px;padding:8px 10px;background:rgba(153,96,2,.08);border-radius:4px">This deletion will be recorded in the audit log.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="Modals.close('modal-confirm-delete')">Cancel</button>
@@ -1156,6 +1210,23 @@ const App = {
   },
   _resetPwTarget: null,
 
+  applySidebarState() {
+    const collapsed = localStorage.getItem('diaas_admin_sidebar_collapsed') === '1';
+    const app = document.getElementById('app');
+    const btn = document.getElementById('sidebar-toggle');
+    if (app) app.classList.toggle('sidebar-collapsed', collapsed);
+    if (btn) {
+      btn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+      btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+  },
+
+  toggleSidebar() {
+    const collapsed = localStorage.getItem('diaas_admin_sidebar_collapsed') === '1';
+    localStorage.setItem('diaas_admin_sidebar_collapsed', collapsed ? '0' : '1');
+    App.applySidebarState();
+  },
+
   async init(initialPage = null) {
     const token = API.token();
     const user  = API.user();
@@ -1174,6 +1245,7 @@ const App = {
     }
     document.getElementById('sidebar-username').textContent = user.username;
     document.getElementById('sidebar-avatar').textContent   = user.username.slice(0,2).toUpperCase();
+    App.applySidebarState();
     document.querySelectorAll('.nav-item[data-page]').forEach(el => {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
@@ -1478,7 +1550,7 @@ const Pages = {
           <th style="padding:9px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--dim)">Labs</th>
         </tr></thead>
         <tbody>${rows.map((r, i) => `
-          <tr style="border-bottom:1px solid rgba(30,33,40,.5);cursor:pointer" onclick="Pages.showAnalyst(${r.id})">
+          <tr style="border-bottom:1px solid rgba(0,0,0,.5);cursor:pointer" onclick="Pages.showAnalyst(${r.id})">
             <td style="padding:10px 14px;font-family:var(--mono);color:var(--dim)">${i + 1}</td>
             <td class="td text-text font-semibold">${escapeHtml(r.username)}</td>
             <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue)">${r.dps}</td>
@@ -1554,7 +1626,7 @@ const Pages = {
       return;
     }
 
-    const statusColors = { submitted:'#3B82F6', reviewed:'#F59E0B', passed:'#10B981', failed:'#EF4444' };
+    const statusColors = { submitted:'#254482', reviewed:'#996002', passed:'#254482', failed:'#996002' };
     const statusLabels = { submitted:'Pending Review', reviewed:'Reviewed', passed:'Passed', failed:'Needs Revision' };
 
     container.innerHTML = subs.map(s => `
@@ -1564,7 +1636,7 @@ const Pages = {
             <span style="font-weight:600;font-size:13px">${escapeHtml(s.lab_title||s.lab_slug)}</span>
             <span style="font-size:11px;color:var(--dim);margin-left:8px">${new Date(s.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>
           </div>
-          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[s.status]||'#6B7280'};color:#fff">${statusLabels[s.status]||s.status}</span>
+          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[s.status]||'#808080'};color:#FFFFFF">${statusLabels[s.status]||s.status}</span>
         </div>
         <div style="padding:12px 14px">
           ${s.report_text ? `
@@ -1577,13 +1649,13 @@ const Pages = {
             <div style="font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Submitted Files</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               ${s.files.map(f => `
-                <a href="/api/admin/capstone-files/${f.id}/download" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(59,130,246,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(59,130,246,.2)">
+                <a href="/api/admin/capstone-files/${f.id}/download" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)">
                   ↓ ${escapeHtml(f.original_name)} <span style="opacity:.6;font-weight:400">${Math.round(f.file_size/1024)}KB</span>
                 </a>`).join('')}
             </div>
           </div>` : ''}
           ${s.admin_notes ? `
-          <div style="background:rgba(245,158,11,.1);border:1px solid #F59E0B;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
+          <div style="background:rgba(153,96,2,.1);border:1px solid #996002;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
             <strong>Your notes:</strong> ${escapeHtml(s.admin_notes)}
           </div>` : ''}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -1602,7 +1674,7 @@ const Pages = {
                 style="width:70px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center">
               <span style="font-size:11px;color:var(--dim)">/100</span>
             </div>
-            <button onclick="Pages.saveCapstoneReview(${s.id})" style="background:var(--blue);color:#fff;border:none;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">
+            <button onclick="Pages.saveCapstoneReview(${s.id})" style="background:var(--blue);color:#FFFFFF;border:none;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">
               Save Review
             </button>
           </div>
@@ -1681,7 +1753,7 @@ const Pages = {
         } else {
           catEl.innerHTML = d.category_performance.map(c => {
             const col = c.accuracy >= 70 ? 'var(--green)' : c.accuracy >= 50 ? 'var(--blue)' : c.accuracy > 0 ? 'var(--red)' : 'var(--dim)';
-            return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(30,33,40,.4)">
+            return `<div style="display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid rgba(0,0,0,.4)">
               <div class="flex-1-min">
                 <div style="font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(c.category)}</div>
                 <div style="font-size:11px;color:var(--dim);margin-top:1px">${c.labs_done}/${c.lab_count} labs · ${c.correct}/${c.attempted} questions</div>
@@ -1735,7 +1807,7 @@ const Pages = {
                 ? (lab.time_spent_mins < 60 ? lab.time_spent_mins + ' min' : Math.round(lab.time_spent_mins/60*10)/10 + ' hr')
                 : '–';
               const qRows = lab.questions.filter(q => q.attempted).map(q => `
-                <tr style="border-bottom:1px solid rgba(30,33,40,.3)">
+                <tr style="border-bottom:1px solid rgba(0,0,0,.3)">
                   <td style="padding:7px 14px 7px 28px;font-size:11.5px;color:var(--muted)">Q${q.order_index}</td>
                   <td style="padding:7px 14px;font-size:11.5px;color:var(--text);max-width:260px">${escapeHtml(q.question)}</td>
                   <td style="padding:7px 14px;text-align:center"><span style="font-size:11px;font-weight:600;color:${q.is_correct?'var(--green)':'var(--red)'}">${q.is_correct?'✓ Correct':'✗ Wrong'}</span></td>
@@ -1746,7 +1818,7 @@ const Pages = {
               return `<div style="border-bottom:1px solid var(--border)">
                 <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:var(--card)"
                      onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
-                  <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:${lab.status==='completed'?'rgba(34,197,94,.1)':lab.status==='in_progress'?'rgba(59,130,246,.1)':'rgba(255,255,255,.05)'};color:${statusColor};text-transform:capitalize;border:1px solid ${statusColor}40">${lab.status.replace('_',' ')}</span>
+                  <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:${lab.status==='completed'?'rgba(37,68,130,.1)':lab.status==='in_progress'?'rgba(37,68,130,.1)':'rgba(255,255,255,.05)'};color:${statusColor};text-transform:capitalize;border:1px solid ${statusColor}40">${lab.status.replace('_',' ')}</span>
                   <span style="font-size:13px;font-weight:600;color:var(--text);flex:1">${escapeHtml(lab.title)}</span>
                   <span style="font-size:11.5px;color:var(--dim)">${escapeHtml(lab.category || '')}</span>
                   <span style="font-family:var(--mono);font-size:12px;color:var(--blue)">${lab.score_earned}/${lab.max_score} pts</span>
@@ -1838,7 +1910,7 @@ const Pages = {
               : e.type === 'lab_start'  ? `Started lab: ${e.lab_title||''}`
               : e.type === 'lab_complete' ? `Completed lab: ${e.lab_title||''}`
               : e.detail||'';
-            return `<div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(30,33,40,.4)">
+            return `<div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.4)">
               <div style="width:22px;height:22px;border-radius:3px;background:${color}20;border:1px solid ${color}40;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:${color};flex-shrink:0">${icon}</div>
               <div style="flex:1">
                 <div style="font-size:12.5px;color:var(--text)">${escapeHtml(label)}</div>
@@ -1884,7 +1956,7 @@ const Pages = {
       wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div class="text-base mt-2">Click "New Lab" to create the first one.</div></div>';
       return;
     }
-    const diffColor = { easy:'#22C55E', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
+    const diffColor = { easy:'#254482', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
     wrap.innerHTML = `<table>
       <thead><tr>
         <th>#</th><th>Title</th><th>Category</th><th>Difficulty</th>
@@ -2177,7 +2249,7 @@ const Pages = {
       const data = JSON.parse(raw);
       if (!Array.isArray(data)) throw new Error('Must be a JSON array');
       el.textContent = `✓ Valid JSON — ${data.length} question(s) ready to import.`;
-      el.style.color = '#22c55e';
+      el.style.color = '#254482';
     } catch(e) {
       el.textContent = `✗ Invalid JSON: ${e.message}`;
       el.style.color = 'var(--red)';
@@ -2216,7 +2288,7 @@ const Pages = {
       if (res.ok) ok++; else fail++;
     }
     el.textContent = `Done — ${ok} imported, ${fail} failed.`;
-    el.style.color = ok > 0 ? '#22c55e' : 'var(--red)';
+    el.style.color = ok > 0 ? '#254482' : 'var(--red)';
     if (ok > 0) {
       await this._loadQuestions(this._activeLab.id);
       const qs = await API.get('/api/admin/labs/' + this._activeLab.id + '/questions');
@@ -2612,7 +2684,7 @@ const LabPages = {
       wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No labs yet</div><div class="text-base mt-2">Click "New Lab" to create the first one.</div></div>';
       return;
     }
-    const diffColor = { easy:'#22C55E', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
+    const diffColor = { easy:'#254482', medium:'var(--blue)', hard:'var(--orange)', expert:'var(--red)' };
     wrap.innerHTML = `<table>
       <thead><tr>
         <th>#</th><th>Title</th><th>Category</th><th>Difficulty</th>
@@ -2905,7 +2977,7 @@ const LabPages = {
       const data = JSON.parse(raw);
       if (!Array.isArray(data)) throw new Error('Must be a JSON array');
       el.textContent = `✓ Valid JSON — ${data.length} question(s) ready to import.`;
-      el.style.color = '#22c55e';
+      el.style.color = '#254482';
     } catch(e) {
       el.textContent = `✗ Invalid JSON: ${e.message}`;
       el.style.color = 'var(--red)';
@@ -2944,7 +3016,7 @@ const LabPages = {
       if (res.ok) ok++; else fail++;
     }
     el.textContent = `Done — ${ok} imported, ${fail} failed.`;
-    el.style.color = ok > 0 ? '#22c55e' : 'var(--red)';
+    el.style.color = ok > 0 ? '#254482' : 'var(--red)';
     if (ok > 0) {
       await this._loadQuestions(this._activeLab.id);
       const qs = await API.get('/api/admin/labs/' + this._activeLab.id + '/questions');
@@ -2969,7 +3041,7 @@ const ReportCard = {
   async generate(userId, username) {
     const win = window.open('', '_blank', 'width=900,height=1100');
     if (!win) { toast('Allow pop-ups to open the report', 'error'); return; }
-    win.document.write('<html><head><title>Loading report…</title></head><body style="font-family:Arial,sans-serif;padding:40px;color:#333"><p>Loading report for ' + escapeHtml(username || '') + '…</p></body></html>');
+    win.document.write('<html><head><title>Loading report…</title></head><body style="font-family:Arial,sans-serif;padding:40px;color:#808080"><p>Loading report for ' + escapeHtml(username || '') + '…</p></body></html>');
     win.document.close();
     try {
       const d = await API.get('/api/admin/report/' + userId);
@@ -2979,7 +3051,7 @@ const ReportCard = {
       win.document.close();
     } catch(e) {
       win.document.open();
-      win.document.write('<html><body style="font-family:Arial;padding:40px;color:#c00"><h2>Failed to load report</h2><p>' + escapeHtml(String(e.message||'Unknown error')) + '</p></body></html>');
+      win.document.write('<html><body style="font-family:Arial;padding:40px;color:#996002"><h2>Failed to load report</h2><p>' + escapeHtml(String(e.message||'Unknown error')) + '</p></body></html>');
       win.document.close();
     }
   },
@@ -3025,13 +3097,13 @@ function buildReportHTML(d) {
     const sp   = pct(sc,mx);
     const qacc = pct(lab.questions_correct||0, Math.max(1,lab.questions_answered||0));
     const diff = (lab.difficulty||'').toLowerCase();
-    const bg   = i%2===0?'#fff':'#f9f8f6';
+    const bg   = i%2===0?'#FFFFFF':'#F2F2F2';
     return `<tr style="background:${bg}">
       <td class="dim tc" style="width:24px;font-size:10px">${i+1}</td>
-      <td style="font-weight:500;color:#1C1C1C">${esc(lab.title||lab.slug)}</td>
+      <td style="font-weight:500;color:#000000">${esc(lab.title||lab.slug)}</td>
       <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
       <td class="tc mono">${mx||'—'}</td>
-      <td class="tc mono" style="font-weight:600;color:#1A5C2A">${sc}</td>
+      <td class="tc mono" style="font-weight:600;color:#254482">${sc}</td>
       <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':'lo'}">${sp}%</td>
       <td class="tc mono">${qacc}%</td>
       <td class="tr dim">${fmtDate(lab.completed_at)}</td>
@@ -3039,7 +3111,7 @@ function buildReportHTML(d) {
   }).join('');
 
   const labSection = completedLabs.length === 0
-    ? '<p style="color:#999;font-style:italic;padding:10px 0;font-size:10.5px">No labs completed yet.</p>'
+    ? '<p style="color:#808080;font-style:italic;padding:10px 0;font-size:10.5px">No labs completed yet.</p>'
     : `<table class="data-table" style="margin-bottom:13px">
         <thead><tr>
           <th class="tc">#</th><th>Lab</th><th class="tc">Level</th>
@@ -3050,7 +3122,7 @@ function buildReportHTML(d) {
         <tfoot><tr class="subtotal">
           <td colspan="3">${completedLabs.length} lab${completedLabs.length!==1?'s':''} completed</td>
           <td class="tc mono">${totalMax}</td>
-          <td class="tc mono" style="color:#1A5C2A">${totalEarned}</td>
+          <td class="tc mono" style="color:#254482">${totalEarned}</td>
           <td class="tc mono">${pct(totalEarned,totalMax)}%</td>
           <td colspan="2"></td>
         </tr></tfoot>
@@ -3061,7 +3133,7 @@ function buildReportHTML(d) {
     `<p class="sec" style="margin-top:16px">In Progress</p>
      <table class="data-table" style="margin-bottom:13px">
        <thead><tr><th>#</th><th>Lab</th><th class="tc">Level</th><th class="tc">Questions Done</th></tr></thead>
-       <tbody>${inProgressLabs.map((lab,i) => `<tr style="background:${i%2===0?'#fff':'#f9f8f6'}">
+       <tbody>${inProgressLabs.map((lab,i) => `<tr style="background:${i%2===0?'#FFFFFF':'#F2F2F2'}">
          <td class="dim tc" style="font-size:10px">${i+1}</td>
          <td style="font-weight:500">${esc(lab.title||lab.slug)}</td>
          <td class="tc"><span class="diff diff-${(lab.difficulty||'').toLowerCase()}">${(lab.difficulty||'').toLowerCase()||'—'}</span></td>
@@ -3101,55 +3173,55 @@ function buildReportHTML(d) {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#1C1C1C;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.printbar{background:#1C1C1C;color:#FFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
+html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#000000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.printbar{background:#000000;color:#FFFFFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
 .printbar .lbl{flex:1;opacity:.75}
 .printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px 'Inter',Arial,sans-serif}
-.btn-p{background:#E35205;color:#FFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
-.page{width:210mm;min-height:auto;margin:0 auto;background:#FFF;padding:13mm 13mm 10mm}
-.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #1C1C1C}
+.btn-p{background:#996002;color:#FFFFFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
+.page{width:210mm;min-height:auto;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
+.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #000000}
 .doc-hdr-l h1{font-size:17px;font-weight:600;line-height:1.1}
-.doc-hdr-l p{font-size:10px;color:#888;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
-.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#E35205}
-.doc-hdr-r .site{font-size:9.5px;color:#AAA;display:block;margin-top:2px}
-.cand{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #DEDAD4;margin-bottom:13px}
-.cand-cell{padding:7px 11px;border-right:1px solid #DEDAD4;border-bottom:1px solid #DEDAD4}
+.doc-hdr-l p{font-size:10px;color:#808080;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
+.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#996002}
+.doc-hdr-r .site{font-size:9.5px;color:#808080;display:block;margin-top:2px}
+.cand{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #F2F2F2;margin-bottom:13px}
+.cand-cell{padding:7px 11px;border-right:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2}
 .cand-cell:nth-child(3n){border-right:none}.cand-cell:nth-last-child(-n+3){border-bottom:none}
-.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#AAA;margin-bottom:2px}
+.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#808080;margin-bottom:2px}
 .cand-cell .val{font-size:11.5px;font-weight:500}
-.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#E35205;padding-bottom:5px;border-bottom:1px solid #1C1C1C;margin-bottom:10px}
-.perf-row{display:flex;border:1px solid #DEDAD4}
-.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #DEDAD4;text-align:center}
+.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#996002;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
+.perf-row{display:flex;border:1px solid #F2F2F2}
+.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #F2F2F2;text-align:center}
 .perf-cell:last-child{border-right:none}
-.perf-cell .big{font-size:22px;font-weight:600;color:#1C1C1C;line-height:1.1}
-.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-top:3px}
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #DEDAD4;margin-bottom:13px}
+.perf-cell .big{font-size:22px;font-weight:600;color:#000000;line-height:1.1}
+.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-top:3px}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #F2F2F2;margin-bottom:13px}
 .pillar .top{display:flex;justify-content:space-between;margin-bottom:3px}
-.pillar .name{font-size:10.5px;color:#444;font-weight:500}
+.pillar .name{font-size:10.5px;color:#808080;font-weight:500}
 .pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600}
-.pillar .wt{font-size:9.5px;color:#BBB}
-.track{height:3px;background:#E8E4DE}.fill{height:100%;background:#1C1C1C}
+.pillar .wt{font-size:9.5px;color:#F2F2F2}
+.track{height:3px;background:#F2F2F2}.fill{height:100%;background:#000000}
 .data-table{width:100%;border-collapse:collapse;font-size:10.5px}
-.data-table thead tr{background:#1C1C1C}
-.data-table th{padding:4px 7px;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.data-table thead tr{background:#000000}
+.data-table th{padding:4px 7px;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
 .data-table th.tc{text-align:center}.data-table th.tr{text-align:right}
-.data-table td{padding:4px 7px;border-bottom:.5px solid #F0ECE7;color:#2C2C2C;vertical-align:middle}
-.subtotal td{padding:5px 7px;font-weight:600;background:#F5F2EE;border-top:1px solid #DEDAD4}
+.data-table td{padding:4px 7px;border-bottom:.5px solid #F2F2F2;color:#808080;vertical-align:middle}
+.subtotal td{padding:5px 7px;font-weight:600;background:#F2F2F2;border-top:1px solid #F2F2F2}
 .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
-.tc{text-align:center}.tr{text-align:right}.dim{color:#AAA}
-.hi{color:#1A5C2A;font-weight:600}.mid{color:#1C1C1C}.lo{color:#888}
+.tc{text-align:center}.tr{text-align:right}.dim{color:#808080}
+.hi{color:#254482;font-weight:600}.mid{color:#000000}.lo{color:#808080}
 .diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#1A5C2A}.diff-intermediate{color:#1A4899}.diff-advanced{color:#6B1878}.diff-hard,.diff-expert{color:#7B1818}
-.grad-box{border:1.5px solid #1C1C1C;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
-.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #1C1C1C;padding:7px 14px;white-space:nowrap}
+.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}.diff-hard,.diff-expert{color:#996002}
+.grad-box{border:1.5px solid #000000;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
+.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #000000;padding:7px 14px;white-space:nowrap}
 .grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
-.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-bottom:2px}
+.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-bottom:2px}
 .grad-grid .val{font-size:12px;font-weight:600}
-.doc-foot{padding-top:7px;border-top:1px solid #E0DDD8;display:flex;justify-content:space-between;font-size:9px;color:#AAA;margin-top:20px}
-.doc-foot span:first-child{color:#E35205;font-weight:600}
+.doc-foot{padding-top:7px;border-top:1px solid #F2F2F2;display:flex;justify-content:space-between;font-size:9px;color:#808080;margin-top:20px}
+.doc-foot span:first-child{color:#996002;font-weight:600}
 @media print{
   @page{size:A4 portrait;margin:0}
-  html,body{background:#FFF}
+  html,body{background:#FFFFFF}
   .printbar{display:none!important}
   .page{padding:8mm 10mm}
 }
@@ -3171,7 +3243,7 @@ html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font
       <p>DIAAS-SEC Security Operations Training &nbsp;·&nbsp; Diaas Learning &amp; Development</p>
     </div>
     <div class="doc-hdr-r">
-      <div class="logo">DI<span>AA</span>S<span style="color:#1C1C1C">-SEC</span></div>
+      <div class="logo">DI<span>AA</span>S<span style="color:#000000">-SEC</span></div>
       <span class="site">diaas.in</span>
     </div>
   </div>
@@ -3188,9 +3260,9 @@ html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font
   <p class="sec">Performance Summary</p>
   <div class="perf-row" style="margin-bottom:10px">
     <div class="perf-cell"><div class="big">${perf.dps||0}</div><div class="sub">DPS Score / 100</div></div>
-    <div class="perf-cell"><div class="big">${raw.labs_completed||0}<span style="font-size:13px;color:#AAA"> / ${raw.total_labs||0}</span></div><div class="sub">Labs Completed</div></div>
+    <div class="perf-cell"><div class="big">${raw.labs_completed||0}<span style="font-size:13px;color:#808080"> / ${raw.total_labs||0}</span></div><div class="sub">Labs Completed</div></div>
     <div class="perf-cell"><div class="big">${raw.pts_earned||0}</div><div class="sub">Points Earned</div></div>
-    <div class="perf-cell"><div class="big">${raw.questions_correct||0}<span style="font-size:13px;color:#AAA"> / ${raw.questions_attempted||0}</span></div><div class="sub">Questions Correct</div></div>
+    <div class="perf-cell"><div class="big">${raw.questions_correct||0}<span style="font-size:13px;color:#808080"> / ${raw.questions_attempted||0}</span></div><div class="sub">Questions Correct</div></div>
     <div class="perf-cell"><div class="big">${str.current_streak||0}</div><div class="sub">Day Streak</div></div>
   </div>
   <div class="pillars">
@@ -3205,7 +3277,7 @@ html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font
 
   ${gradSection}
 
-  <p class="sec">Completed Labs <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#888">${completedLabs.length} of ${raw.total_labs||0}</span></p>
+  <p class="sec">Completed Labs <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#808080">${completedLabs.length} of ${raw.total_labs||0}</span></p>
   ${labSection}
 
   ${inProgSection}
@@ -3360,7 +3432,7 @@ const AdminCSV = {
       const d = res.data;
       const el = document.getElementById('csv-result');
       el.style.display = '';
-      el.innerHTML = `<div style="background:var(--green-dim);border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:12px">
+      el.innerHTML = `<div style="background:var(--green-dim);border:1px solid rgba(37,68,130,.3);border-radius:4px;padding:12px">
         <div style="font-size:13px;font-weight:600;color:var(--green)">Import complete</div>
         <div style="font-size:12px;color:var(--muted);margin-top:3px">${d.created} users created.${d.errors?.length ? ' ' + d.errors.length + ' rows had errors.' : ''}</div>
         ${d.errors?.length ? '<div style="margin-top:8px;font-size:11.5px;color:var(--red)">' + d.errors.map(e => `Row ${e.row}: ${e.error}`).join('<br>') + '</div>' : ''}
@@ -3521,16 +3593,16 @@ const AnalystScores = {
       const totalPct     = r.total_max     > 0 ? Math.round((r.total_score     / r.total_max)     * 100) : 0;
 
       const part2Badge = r.part2_complete
-        ? '<span style="color:#10b981;font-weight:600;font-size:11px">✓ Complete</span>'
+        ? '<span style="color:#254482;font-weight:600;font-size:11px">✓ Complete</span>'
         : r.part2_started
-        ? '<span style="color:#F59E0B;font-weight:600;font-size:11px">In Progress</span>'
-        : '<span style="color:#aaa;font-size:11px">– Not started</span>';
+        ? '<span style="color:#996002;font-weight:600;font-size:11px">In Progress</span>'
+        : '<span style="color:#808080;font-size:11px">– Not started</span>';
 
       const bar = (pct, color) =>
         `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:60px;display:inline-block;vertical-align:middle;margin-left:6px">` +
         `<div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
 
-      const gradeColor = totalPct >= 80 ? '#10b981' : totalPct >= 60 ? '#F59E0B' : totalPct >= 40 ? '#3B82F6' : '#EF4444';
+      const gradeColor = totalPct >= 80 ? '#254482' : totalPct >= 60 ? '#996002' : totalPct >= 40 ? '#254482' : '#996002';
       const sel = AnalystScores._selected.has(r.user_id);
 
       return `<tr style="border-bottom:1px solid var(--border);cursor:pointer" onclick="AnalystScores.toggleRow(${r.user_id},this)">
@@ -3551,7 +3623,7 @@ const AnalystScores = {
         <td style="padding:10px 12px;font-size:12px">
           <span style="font-weight:600;color:var(--text)">${r.practical_score}</span>
           <span style="color:var(--muted)">/${r.practical_max}</span>
-          ${bar(practPct,'#10b981')}
+          ${bar(practPct,'#254482')}
         </td>
         <td style="padding:10px 12px;font-size:15px;font-weight:700;color:${gradeColor}">${r.total_score}</td>
         <td style="padding:10px 12px;font-size:12px;color:${gradeColor};font-weight:600">${totalPct}%</td>
@@ -3599,8 +3671,8 @@ const AnalystScores = {
         el.innerHTML = `
           <span style="font-size:13px;font-weight:700;color:${f.grade_color}">${f.primary_score}</span>
           <span style="font-size:11px;font-weight:600;color:${f.grade_color};margin-left:4px">${f.grade}</span>
-          ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#10b981;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
-          ${pending ? '<br><span style="font-size:10px;color:#F59E0B">IR pending</span>' : ''}`;
+          ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#254482;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
+          ${pending ? '<br><span style="font-size:10px;color:#996002">IR pending</span>' : ''}`;
       });
     } catch(e) { /* silent — final scores are supplementary */ }
   },
@@ -3613,7 +3685,7 @@ const AnalystScores = {
       if (cb) cb.checked = false;
     } else {
       AnalystScores._selected.add(uid);
-      trEl.style.background = 'rgba(59,130,246,.06)';
+      trEl.style.background = 'rgba(37,68,130,.06)';
       if (cb) cb.checked = true;
     }
     AnalystScores._updateSelInfo();
@@ -3627,7 +3699,7 @@ const AnalystScores = {
       cb.checked = checked;
       const uid = Number(cb.dataset.uid);
       const tr  = cb.closest('tr');
-      if (checked) { AnalystScores._selected.add(uid); tr.style.background = 'rgba(59,130,246,.06)'; }
+      if (checked) { AnalystScores._selected.add(uid); tr.style.background = 'rgba(37,68,130,.06)'; }
       else          { tr.style.background = ''; }
     });
     AnalystScores._updateSelInfo();
@@ -3728,16 +3800,16 @@ const AdminExam = {
       ? Math.round((analyst.theory_correct / analyst.theory_total) * 100) : 0;
     summary.textContent =
       `${analyst.theory_correct} / ${analyst.theory_total} correct · ${analyst.theory_score} pts · ${pct}%`;
-    summary.style.color = pct >= 70 ? '#10b981' : pct >= 50 ? '#F59E0B' : '#EF4444';
+    summary.style.color = pct >= 70 ? '#254482' : pct >= 50 ? '#996002' : '#996002';
 
     const rows = analyst.answers.map(r => {
       const icon = !r.answered ? '–' : r.is_correct ? '✓' : '✗';
-      const iconColor = !r.answered ? '#aaa' : r.is_correct ? '#10b981' : '#EF4444';
+      const iconColor = !r.answered ? '#808080' : r.is_correct ? '#254482' : '#996002';
       const qShort = r.question_preview.replace(/^GROUP \d+ —[^\n]*/,'').trim().slice(0, 70);
       return `<tr>
         <td style="color:var(--muted);font-size:11px;white-space:nowrap">Q${r.order_index}</td>
         <td style="font-size:12px;color:var(--text);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.question_preview}">${qShort || r.question_preview.slice(0,70)}</td>
-        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.submitted_answer||''}">${r.submitted_answer ? r.submitted_answer.slice(0,60) : '<span style="color:#aaa">—</span>'}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.submitted_answer||''}">${r.submitted_answer ? r.submitted_answer.slice(0,60) : '<span style="color:#808080">—</span>'}</td>
         <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.correct_answer}">${r.correct_answer.slice(0,60)}</td>
         <td style="text-align:center;font-size:14px;font-weight:700;color:${iconColor}">${icon}</td>
         <td style="text-align:right;font-size:12px;font-weight:600;color:${r.pts_awarded > 0 ? 'var(--blue)' : 'var(--muted)'}">${r.pts_awarded > 0 ? '+' + r.pts_awarded : '—'}</td>
@@ -3835,13 +3907,13 @@ const AdminExam = {
 
 <!-- ── BATCH RESET MODAL ─────────────────────────────────────── -->
 <div id="batch-modal" style="display:none" class="rc-overlay" onclick="if(event.target===this)AdminBatch.hide()">
-  <div style="background:var(--card);border:1px solid rgba(239,68,68,.4);border-radius:8px;width:100%;max-width:480px;padding:28px">
+  <div style="background:var(--card);border:1px solid rgba(153,96,2,.4);border-radius:8px;width:100%;max-width:480px;padding:28px">
     <div style="font-size:16px;font-weight:700;color:var(--red);margin-bottom:6px">New Batch Reset — Delete All Analysts</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:14px">
       This will <strong>permanently delete all analyst accounts</strong> and all their data — lab answers, scores, streaks, sessions, and alert history.
       Only admin accounts are kept. Import a new CSV to start the next batch.
     </div>
-    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
+    <div style="background:var(--red-dim);border:1px solid rgba(153,96,2,.3);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--red);margin-bottom:16px">
       ⚠ This cannot be undone. Every analyst account and all their training data will be erased permanently.
     </div>
     <div class="mb-5">
@@ -3850,7 +3922,7 @@ const AdminExam = {
     </div>
     <div class="mb-6">
       <div class="section-sep">Type RESET to confirm</div>
-      <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(239,68,68,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
+      <input type="text" id="batch-confirm-input" placeholder="RESET" style="width:100%;height:36px;background:var(--input-bg);border:1px solid rgba(153,96,2,.4);border-radius:4px;padding:0 10px;font-size:13px;color:var(--red);outline:none;font-family:var(--mono)" oninput="AdminBatch.checkConfirm()">
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn btn-outline" onclick="AdminBatch.hide()">Cancel</button>

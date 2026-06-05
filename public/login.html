@@ -11,25 +11,31 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg:          #0A0B0D;
-    --card:        #13151A;
-    --card2:       #161820;
-    --input-bg:    #0D0F14;
-    --border:      #1E2128;
-    --blue:        #3B82F6;
-    --blue-dim:    rgba(59,130,246,0.12);
-    --blue-muted:  rgba(59,130,246,0.08);
-    --red:         #EF4444;
-    --red-dim:     rgba(239,68,68,0.1);
-    --orange:      #F97316;
-    --orange-dim:  rgba(249,115,22,0.1);
-    --text:        #F1F5F9;
-    --muted:       #94A3B8;
-    --dim:         #6B7280;
+    --brand-orange: #996002;
+    --brand-navy:   #254482;
+    --brand-white:  #FFFFFF;
+    --brand-black:  #000000;
+    --brand-light:  #F2F2F2;
+    --brand-dark:   #808080;
+    --bg:          var(--brand-black);
+    --card:        rgba(255,255,255,0.045);
+    --card2:       rgba(242,242,242,0.075);
+    --input-bg:    rgba(0,0,0,0.64);
+    --border:      rgba(128,128,128,0.28);
+    --blue:        var(--brand-navy);
+    --blue-dim:    rgba(37,68,130,0.12);
+    --blue-muted:  rgba(37,68,130,0.08);
+    --red:         var(--brand-orange);
+    --red-dim:     rgba(153,96,2,0.1);
+    --orange:      var(--brand-orange);
+    --orange-dim:  rgba(153,96,2,0.1);
+    --text:        var(--brand-light);
+    --muted:       rgba(242,242,242,0.72);
+    --dim:         var(--brand-dark);
     --font:        'Space Grotesk', system-ui, sans-serif;
     --mono:        'JetBrains Mono', 'Fira Code', monospace;
-    --green:      #22C55E;
-    --green-dim:  rgba(34,197,94,0.1);
+    --green:      var(--brand-navy);
+    --green-dim:  rgba(37,68,130,0.1);
     --radius:      4px;
   }
 
@@ -61,17 +67,54 @@
 
   .logo {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    margin-bottom: 6px;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .login-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    background: var(--brand-navy);
+    border: 1px solid rgba(242,242,242,0.24);
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.32);
+  }
+
+  .login-brand-mark::before {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 11px;
+    background: var(--brand-orange);
+    transform: rotate(-36deg);
+    right: -21px;
+    bottom: 6px;
+  }
+
+  .login-brand-mark span {
+    position: relative;
+    z-index: 1;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--brand-white);
+    letter-spacing: 0;
   }
 
   .logo-text {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
     color: var(--text);
     font-family: var(--font);
+    line-height: 1;
   }
 
   .tagline {
@@ -117,14 +160,14 @@
   .form-input:focus {
     border-color: var(--blue);
   }
-  .form-input::placeholder { color: #4B5563; }
+  .form-input::placeholder { color: #808080; }
 
   .btn-login {
     width: 100%;
     height: 40px;
     padding: 0 14px;
     background: var(--blue);
-    color: #ffffff;
+    color: #FFFFFF;
     font-size: 13px;
     font-weight: 500;
     border: none;
@@ -137,15 +180,15 @@
     align-items: center;
     justify-content: center;
   }
-  .btn-login:hover { background: #2563EB; }
-  .btn-login:active { background: #1D4ED8; }
+  .btn-login:hover { background: #254482; }
+  .btn-login:active { background: #254482; }
   .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .btn-login .spinner {
     display: none;
     width: 16px; height: 16px;
     border: 2px solid rgba(255,255,255,0.2);
-    border-top-color: #ffffff;
+    border-top-color: #FFFFFF;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
     margin: 0 auto;
@@ -157,8 +200,8 @@
 
   .error-banner {
     display: none;
-    background: rgba(239,68,68,0.08);
-    border: 1px solid rgba(239,68,68,0.25);
+    background: rgba(153,96,2,0.08);
+    border: 1px solid rgba(153,96,2,0.25);
     border-radius: 4px;
     padding: 10px 14px;
     font-size: 13px;
@@ -171,7 +214,7 @@
   .footer-text {
     text-align: center;
     font-size: 11px;
-    color: #4B5563;
+    color: #808080;
     margin-top: 24px;
     line-height: 1.6;
   }
@@ -183,7 +226,7 @@
     gap: 6px;
     margin-top: 20px;
     font-size: 11px;
-    color: #4B5563;
+    color: #808080;
   }
   .status-dot {
     width: 6px; height: 6px;
@@ -201,6 +244,7 @@
 <div class="login-wrap">
   <div class="login-card">
     <div class="logo">
+      <div class="login-brand-mark" aria-hidden="true"><span>D</span></div>
       <div class="logo-text">DIAAS-SEC</div>
     </div>
     <div class="tagline">Security Operations Training Platform</div>

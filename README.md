@@ -38,6 +38,8 @@ Trainees connect from any browser. No cloud accounts, no per-seat licences, no V
 
 The analyst dashboard is live data, not a static landing page: active lab work, SOC alert queue health, level progress, skill coverage, rank, and evidence counts all hydrate from authenticated APIs. The SOC console uses the canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
 
+UI release `v2.3.8` applies the DIAAS brand palette across analyst, admin, login, and shared components: `#996002`, `#254482`, `#FFFFFF`, `#000000`, `#F2F2F2`, and `#808080`. It also adds the refreshed DIAAS mark and collapsible analyst/admin sidebars.
+
 ---
 
 ## Requirements

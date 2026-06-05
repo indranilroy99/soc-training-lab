@@ -346,6 +346,44 @@ test('analyst dashboard uses live operational panels instead of static training 
   assert.doesNotMatch(html, /125 labs/, 'dashboard should not contain stale hardcoded lab counts');
 });
 
+test('frontend shell enforces the DIAAS brand palette and collapsible navigation', () => {
+  const files = [
+    path.join(__dirname, '..', 'public', 'analyst', 'index.html'),
+    path.join(__dirname, '..', 'public', 'admin', 'index.html'),
+    path.join(__dirname, '..', 'public', 'login.html'),
+    path.join(__dirname, '..', 'public', 'css', 'components.css')
+  ];
+  const allowedHex = new Set(['#996002', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080']);
+  const allowedRgb = new Set(['153,96,2', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128']);
+
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(path.join(__dirname, '..'), file);
+    for (const match of source.matchAll(/#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\b/g)) {
+      assert.ok(allowedHex.has(match[0].toUpperCase()), `${rel} uses non-brand color ${match[0]}`);
+    }
+    for (const match of source.matchAll(/rgba?\(([^)]*)\)/gi)) {
+      const rgb = match[1].split(',').slice(0, 3).map(v => String(Number.parseInt(v.trim(), 10))).join(',');
+      assert.ok(allowedRgb.has(rgb), `${rel} uses non-brand rgb value ${match[0]}`);
+    }
+    assert.doesNotMatch(source, /\b(?:color|background|fill|stroke):\s*(?:white|black|red|green|blue|yellow|orange|purple)\b/i, `${rel} should use palette tokens instead of named colors`);
+    assert.doesNotMatch(source, /\b(?:fill|stroke)="(?:white|black|red|green|blue|yellow|orange|purple)"/i, `${rel} SVGs should use explicit palette values`);
+    assert.doesNotMatch(source, /letter-spacing:\s*-/i, `${rel} should not use negative letter spacing`);
+  }
+
+  const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+  const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
+  assert.match(analystHtml, /class="brand-mark"/, 'analyst sidebar should use the DIAAS mark');
+  assert.match(adminHtml, /class="brand-mark"/, 'admin sidebar should use the DIAAS mark');
+  assert.match(loginHtml, /class="login-brand-mark"/, 'login should use the DIAAS mark');
+  assert.match(analystHtml, /id="sidebar-toggle"/, 'analyst shell should expose sidebar toggle');
+  assert.match(analystHtml, /diaas_sidebar_collapsed/, 'analyst sidebar collapsed state should persist');
+  assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
+  assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');
+  assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'SOC alert rows should remain readable on dark backgrounds');
+});
+
 test('SOC console filters canonical states and searches analyst evidence fields', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /<option value="closed">Closed<\/option>/, 'expected closed status filter');
@@ -372,7 +410,7 @@ test('frontend dynamic error and certificate fields are html-escaped', () => {
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
 
-  assert.ok(analystHtml.includes("Labs load error: ' + escapeHtml(e.message || 'network error')"), 'analyst lab load error should escape dynamic text');
+  assert.ok(analystHtml.includes("color:var(--red)\">Labs load error: ' + escapeHtml(e.message || 'network error')"), 'analyst lab load error should escape dynamic text');
   assert.ok(adminHtml.includes("${escapeHtml(e.message || 'network error')}"), 'admin performance error should escape dynamic text');
   assert.ok(analystHtml.includes('const safeName = escapeHtml(name ||'), 'certificate name should be escaped');
   assert.ok(analystHtml.includes('<title>DIAAS-SEC Certificate — ${safeName}</title>'), 'certificate title should use escaped name');
