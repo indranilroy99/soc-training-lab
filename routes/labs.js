@@ -186,12 +186,16 @@ async function submitAnswer(req, res, slug) {
         return matched >= threshold && hasMinWords;
       })();
 
-  const nextAttempt = (prior?.attempt_number || 0) + 1;
-  const hintsUsed   = prior?.hints_used || 0;
-  const wrongCount  = !isCorrect ? (prior?.wrong_count || 0) + 1 : (prior?.wrong_count || 0);
-  const locked      = wrongCount >= 3 && hintsUsed === 0;
-  const ptsAwarded  = isCorrect ? getHintPenalty(question.points, hintsUsed) : 0;
-  const potentialPts = getWrongAttemptPenalty(getHintPenalty(question.points, hintsUsed), wrongCount);
+  const nextAttempt  = (prior?.attempt_number || 0) + 1;
+  const hintsUsed    = prior?.hints_used || 0;
+  const wrongCount   = !isCorrect ? (prior?.wrong_count || 0) + 1 : (prior?.wrong_count || 0);
+  const locked       = wrongCount >= 3 && hintsUsed === 0;
+  // Score after hint deductions (-5 first hint, -15 second hint)
+  const afterHints   = getHintPenalty(question.points, hintsUsed);
+  // Score after wrong attempt deductions (-3 per wrong attempt, max 3 attempts)
+  const potentialPts = getWrongAttemptPenalty(afterHints, wrongCount);
+  // Only award points on correct answer — apply both hint AND wrong attempt penalties
+  const ptsAwarded   = isCorrect ? potentialPts : 0;
   const now         = new Date().toISOString();
 
   // Wrap the save + progress update in one transaction
@@ -322,11 +326,13 @@ async function requestHint(req, res, slug) {
       .run(user.id, lab.id, 'in_progress', 0, now);
   }
 
+  const pointsAfterHint = getHintPenalty(question.points, nextHintsUsed);
   return ok(res, {
-    hint_level: nextHintsUsed,
-    max_hints:  plan.length,
-    hint:       plan[nextIndex],
-    message:    nextHintsUsed >= plan.length ? 'Maximum hints reached.' : 'Hint unlocked.',
+    hint_level:     nextHintsUsed,
+    max_hints:      plan.length,
+    hint:           plan[nextIndex],
+    points_possible: pointsAfterHint,
+    message:        nextHintsUsed >= plan.length ? 'Maximum hints reached.' : 'Hint unlocked.',
   });
 }
 
