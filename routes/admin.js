@@ -471,9 +471,9 @@ async function importUsers(req, res) {
       if (db.prepare(`SELECT id FROM users WHERE username=?`).get(uname)) {
         errors.push({ row, error: `username '${uname}' already exists` }); continue;
       }
+      const dn = (r.display_name && r.display_name !== 'undefined') ? r.display_name.trim() : null;
       const info = db.prepare(
         `INSERT INTO users (username, password_hash, role, display_name, email, institution, force_pw_change) VALUES (?,?,?,?,?,?,?)`
-      const dn = (r.display_name && r.display_name !== 'undefined') ? r.display_name.trim() : null;
       ).run(uname, hash, role, dn, r.email || null, r.institution || null, role === 'admin' ? 0 : 1);
       created.push({ id: info.lastInsertRowid, username: uname, role });
     }
