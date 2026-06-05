@@ -234,11 +234,25 @@ test('production content sync repairs stale question rows for reported labs', ()
   const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
   assert.ok(lab, 'expected lab-s2-05 to exist');
 
+  db.prepare(`DELETE FROM user_alert_state WHERE alert_id='ALT-002'`).run();
+  db.prepare(`DELETE FROM alert_closures WHERE alert_id='ALT-002'`).run();
+  db.prepare(`DELETE FROM soc_alerts WHERE id='ALT-002'`).run();
   db.prepare(`UPDATE labs SET alert_refs='["ALT-001"]' WHERE slug='soc-fundamentals'`).run();
   db.prepare(`UPDATE questions SET question='BROKEN STALE QUESTION', correct_answer='BROKEN', options=NULL
     WHERE lab_id=? AND order_index=1`).run(lab.id);
 
-  syncLabContent({ quiet: true });
+  const summary = syncLabContent({ quiet: true });
+  assert.ok(summary.alertsInserted >= 1, 'sync should recreate missing seeded SOC alerts');
+
+  const alt002 = db.prepare(`SELECT src_ip, dst_ip, raw_log, network_flow FROM soc_alerts WHERE id='ALT-002'`).get();
+  assert.equal(alt002?.src_ip, '203.0.113.101');
+  assert.equal(alt002?.dst_ip, '8.8.8.8');
+  assert.match(alt002.raw_log, /FinCorp SOC Alert Bundle/);
+  assert.match(alt002.raw_log, /DestinationPort: 53/);
+  assert.match(alt002.raw_log, /query_type=A/);
+  assert.match(alt002.raw_log, /rcode=NOERROR/);
+  assert.match(alt002.raw_log, /agX7mK9pLqRsTuVwXyZ2aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV\.cdn-delivery-assets\.net/);
+  assert.match(alt002.network_flow, /"parent_domain":"cdn-delivery-assets\.net"/);
 
   const refs = JSON.parse(db.prepare(`SELECT alert_refs FROM labs WHERE slug='soc-fundamentals'`).get().alert_refs);
   assert.deepEqual(refs, ['ALT-001', 'ALT-002', 'ALT-007']);

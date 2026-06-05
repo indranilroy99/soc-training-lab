@@ -82,10 +82,11 @@ function evalSeedArray(source, marker, options) {
 function loadSeedContent() {
   const seedPath = path.join(__dirname, 'database', 'seed.js');
   const source = fs.readFileSync(seedPath, 'utf8');
+  const alerts = evalSeedArray(source, 'const alerts =');
   const labs = evalSeedArray(source, 'const labs =');
   const questions = evalSeedArray(source, 'const questions =');
   const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
-  return { labs, questions: questions.concat(newLabQuestions) };
+  return { alerts, labs, questions: questions.concat(newLabQuestions) };
 }
 
 function hasOwn(obj, key) {
@@ -128,9 +129,35 @@ function hintLevelsValue(question) {
 }
 
 function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database', 'diaas.db') } = {}) {
-  const { labs, questions } = loadSeedContent();
+  const { alerts, labs, questions } = loadSeedContent();
   const db = new DB(dbPath);
   db.pragma('journal_mode = WAL');
+
+  const upsertAlert = db.prepare(`INSERT INTO soc_alerts
+    (id,severity,category,title,source,host,src_ip,dst_ip,username,process,event_id,
+     mitre_tactic,mitre_technique,status,timestamp,description,raw_log,iocs,timeline,network_flow,recommendations)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(id) DO UPDATE SET
+      severity=excluded.severity,
+      category=excluded.category,
+      title=excluded.title,
+      source=excluded.source,
+      host=excluded.host,
+      src_ip=excluded.src_ip,
+      dst_ip=excluded.dst_ip,
+      username=excluded.username,
+      process=excluded.process,
+      event_id=excluded.event_id,
+      mitre_tactic=excluded.mitre_tactic,
+      mitre_technique=excluded.mitre_technique,
+      status=COALESCE(soc_alerts.status, excluded.status),
+      timestamp=excluded.timestamp,
+      description=excluded.description,
+      raw_log=excluded.raw_log,
+      iocs=excluded.iocs,
+      timeline=excluded.timeline,
+      network_flow=excluded.network_flow,
+      recommendations=excluded.recommendations`);
 
   const insertLab = db.prepare(`INSERT INTO labs
     (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible,evidence,evidence_files,tools,is_exam)
@@ -145,10 +172,43 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
     VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
 
   const summary = db.transaction(() => {
+    let alertsUpdated = 0;
+    let alertsInserted = 0;
     let labsUpdated = 0;
     let labsInserted = 0;
     let questionsUpdated = 0;
     let questionsInserted = 0;
+
+    const alertExists = db.prepare('SELECT 1 FROM soc_alerts WHERE id=?');
+    for (const alert of alerts) {
+      if (!alert.id) continue;
+      const existed = !!alertExists.get(alert.id);
+      upsertAlert.run(
+        alert.id,
+        alert.severity || 'low',
+        alert.category || 'General',
+        alert.title || alert.id,
+        alert.source || null,
+        alert.host || null,
+        alert.src_ip || null,
+        alert.dst_ip || null,
+        alert.username || alert.user || null,
+        alert.process || null,
+        alert.event_id || null,
+        alert.mitre_tactic || null,
+        alert.mitre_technique || null,
+        alert.status || 'open',
+        alert.timestamp || null,
+        alert.description || null,
+        alert.raw_log || null,
+        alert.iocs || null,
+        alert.timeline || null,
+        alert.network_flow || null,
+        alert.recommendations || null
+      );
+      if (existed) alertsUpdated++;
+      else alertsInserted++;
+    }
 
     for (const lab of labs) {
       if (!lab.slug) continue;
@@ -223,11 +283,12 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
       }
     }
 
-    return { labsUpdated, labsInserted, questionsUpdated, questionsInserted };
+    return { alertsUpdated, alertsInserted, labsUpdated, labsInserted, questionsUpdated, questionsInserted };
   })();
 
   db.close();
   if (!quiet) {
+    console.log(`  ✓ Seeded SOC alerts synced (${summary.alertsUpdated} alerts updated, ${summary.alertsInserted} inserted)`);
     console.log(`  ✓ Seeded lab content synced (${summary.labsUpdated} labs updated, ${summary.labsInserted} inserted)`);
     console.log(`  ✓ Seeded question content synced (${summary.questionsUpdated} rows updated, ${summary.questionsInserted} inserted)`);
   }

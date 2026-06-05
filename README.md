@@ -151,9 +151,9 @@ sudo systemctl restart diaas-sec
 curl -s http://127.0.0.1/api/version
 ```
 
-`update.sh` pulls the latest code from GitHub, installs production dependencies, runs schema migrations, and syncs lab/question content from the canonical seed definitions by lab slug and question order. It never modifies analyst scores, progress, or completed labs. Safe to run on a live server with active trainees.
+`update.sh` pulls the latest code from GitHub, installs production dependencies, runs schema migrations, and syncs SOC alert, lab, and question content from the canonical seed definitions. Labs are matched by slug and questions by lab slug plus question order. It never modifies analyst scores, progress, completed labs, user answers, or earned badges. Safe to run on a live server with active trainees.
 
-If a lab shows the right title but the wrong questions, or correct answers are being marked wrong after a deployment, run the normal update flow again:
+If a lab shows the right title but the wrong questions, correct answers are being marked wrong after a deployment, or a referenced SOC alert such as `ALT-002` is missing from the dashboard, run the normal update flow again:
 
 ```bash
 cd /var/www/diaas-sec
@@ -161,7 +161,7 @@ bash update.sh
 sudo systemctl restart diaas-sec
 ```
 
-That repair path updates existing question rows in place without running `node database/seed.js`.
+That repair path updates canonical alert/lab/question rows in place without running `node database/seed.js`. Existing analyst scores, progress, closures, and answer history are preserved.
 
 If the update says local changes would be overwritten, check what changed:
 

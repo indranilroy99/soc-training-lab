@@ -85,6 +85,8 @@ const migrations = [
   'ALTER TABLE labs ADD COLUMN evidence_files TEXT',
   'ALTER TABLE labs ADD COLUMN tools TEXT',
   'ALTER TABLE labs ADD COLUMN is_exam INTEGER DEFAULT 0',
+  'ALTER TABLE soc_alerts ADD COLUMN network_flow TEXT',
+  'ALTER TABLE soc_alerts ADD COLUMN is_true_positive INTEGER DEFAULT 1',
   'ALTER TABLE capstone_submissions ADD COLUMN ir_score INTEGER DEFAULT NULL',
   'ALTER TABLE questions ADD COLUMN alert_ref TEXT',
   'ALTER TABLE questions ADD COLUMN hint_levels TEXT',
@@ -314,9 +316,9 @@ if (cleared > 0) console.log('  \u2713 ' + cleared + ' stale tags cleared');
 db.close();
 NODEEOF
 
-# 6b. Sync canonical seeded lab/question content into existing databases.
+# 6b. Sync canonical seeded SOC alert/lab/question content into existing databases.
 #     UPDATE by slug + order_index only — never runs the destructive first-install seed.
-echo "→ Syncing seeded lab and question content..."
+echo "→ Syncing seeded SOC alert, lab, and question content..."
 $RUN_NODE sync-lab-content.js
 
 # Make Advanced SOC labs visible with correct category
