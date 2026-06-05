@@ -1160,7 +1160,18 @@ const App = {
     const token = API.token();
     const user  = API.user();
     if (!token || !user) { window.location.href = '/'; return; }
-    if (user.role !== 'admin') { window.location.href = '/analyst'; return; }
+    if (user.role !== 'admin') {
+      // Validate with server — stored role may be stale
+      try {
+        const me = await fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+          .then(r => r.json());
+        if (!me || (me.role || me.data?.role) !== 'admin') {
+          window.location.href = '/analyst'; return;
+        }
+      } catch {
+        window.location.href = '/analyst'; return;
+      }
+    }
     document.getElementById('sidebar-username').textContent = user.username;
     document.getElementById('sidebar-avatar').textContent   = user.username.slice(0,2).toUpperCase();
     document.querySelectorAll('.nav-item[data-page]').forEach(el => {

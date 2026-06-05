@@ -1958,8 +1958,10 @@ const App = {
       // Check graduation status - mark lab as locked if prereqs not met
       API.get('/api/graduation/status').then(grad => {
         if (!grad) return;
-        if (!grad.unlocked) {
-          // Mark graduation lab as locked in the local data
+        // Only lock graduation lab if prerequisites are actively enforced
+        // (required_count > 0 means admin has enabled the prereq check)
+        const shouldLock = grad.required_count > 0 && !grad.unlocked;
+        if (shouldLock) {
           App.labsData = App.labsData.map(l =>
             l.slug === 'graduation-capstone' ? { ...l, locked: true, prereq: grad } : l
           );
@@ -2034,6 +2036,7 @@ const App = {
   },
 
   async openLab(slug, isRestore = false) {
+    Pages._currentLabSlug = slug;
     App.currentLabSlug = slug;
 
     // Save current state to localStorage AND server (for resume banner)
@@ -2220,6 +2223,11 @@ const Pages = {
     } catch(e) {
       toast('Failed to reset lab', 'error');
     }
+  },
+
+  _searchDebounce(val) {
+    clearTimeout(Pages._searchTimer);
+    Pages._searchTimer = setTimeout(() => Pages.filterLabSearch(val), 180);
   },
 
   filterLabSearch(query) {
@@ -2773,10 +2781,12 @@ const Pages = {
       gateEl.innerHTML = `<div class="inv-gate">
         <div class="inv-icon">⚠</div>
         <div class="inv-text">
-          <strong class="text-text">Investigation required.</strong> Before answering, review the relevant SOC alert${notViewed.length > 1 ? 's' : ''} in the SOC Dashboard.<br>
-          <span class="text-base text-dim">Required: ${notViewed.map(id => `<span class="ioc-tag" class="pointer" onclick="App.navigate('soc')">${escapeHtml(id)}</span>`).join(' ')}</span>
+          <strong class="text-text">Review the required alerts before answering.</strong><br>
+          <span class="text-base text-dim">Click each alert to open it, then return here to answer.</span>
         </div>
-        <button class="btn btn-outline btn-sm" class="flex-shrink-0" onclick="App.navigate('soc')">Go to SOC Dashboard</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+          ${notViewed.map(id => `<button class="btn btn-outline btn-sm" onclick="SOC.openDetail('${escapeHtml(id)}');App.viewedAlerts.add('${escapeHtml(id)}');setTimeout(()=>Pages.openLab(Pages._currentLabSlug),300)">${escapeHtml(id)} — View Alert</button>`).join('')}
+        </div>
       </div>
       ${lab.questions.map((q, i) => {
         return Pages._renderQuestion(q, i, lab.slug, true, lab.questions.length);
