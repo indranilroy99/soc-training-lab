@@ -2995,52 +2995,43 @@ const ReportCard = {
 function buildReportHTML(d) {
   const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const pct = (a,b) => b>0 ? Math.round(a/b*100) : 0;
-  const mono = (v) => `<span class="mono">${v}</span>`;
   const u    = d.user  || {};
   const perf = d.perf  || {};
   const raw  = perf.raw       || {};
   const bd   = perf.breakdown || {};
   const grad = d.grad   || {};
   const str  = d.streak || {};
-  const cats = d.category_breakdown || [];
   const now  = new Date();
   const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
   const genDate = now.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
-  const reportId = d.report_id || ('DRPT' + now.getFullYear() + '???');
+  const reportId = d.report_id || ('DRPT' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0'));
 
-  // ── Lab grouping ──────────────────────────────────────────────────────────
+  // Alert stats — only show if analyst has actually triaged alerts
+  const ah    = d.alert_history || [];
+  const aCorr = ah.filter(a=>a.is_correct).length;
+  const aAcc  = pct(aCorr, ah.length);
+  const avgIR = ah.length>0 ? Math.round(ah.reduce((s,a)=>s+(a.investigation_score||0),0)/ah.length) : 0;
 
-
-
-  // ── Verdict ───────────────────────────────────────────────────────────────
-  const verdictLabel = grad.verdict || '';
-  const verdictHint  = {'Distinction':'≥ 85%','Merit':'≥ 70%','Pass':'≥ 55%','Refer':'< 55%'}[verdictLabel] || '';
-
-  // ── Alert stats ───────────────────────────────────────────────────────────
-  const ah     = d.alert_history || [];
-  const aCorr  = ah.filter(a=>a.is_correct).length;
-  const aAcc   = pct(aCorr, ah.length);
-  const avgIR  = ah.length>0 ? Math.round(ah.reduce((s,a)=>s+(a.investigation_score||0),0)/ah.length) : 0;
-
-  // ── Lab table — completed labs only, no stack/day grouping ─────────────
+  // Completed labs only, sorted by date
   const completedLabs = (d.labs || []).filter(l => l.status === 'completed')
-    .sort((a, b) => new Date(a.completed_at) - new Date(b.completed_at));
+    .sort((a,b) => new Date(a.completed_at) - new Date(b.completed_at));
+  const inProgressLabs = (d.labs || []).filter(l => l.status === 'in_progress');
   const totalEarned = completedLabs.reduce((s,l) => s+(l.score_earned||0), 0);
   const totalMax    = completedLabs.reduce((s,l) => s+(l.max_score||0), 0);
 
-  const labRowsHTML = completedLabs.map((lab, i) => {
+  const labRows = completedLabs.map((lab,i) => {
     const sc   = lab.score_earned || 0;
-    const mx   = lab.max_score    || 0;
-    const sp   = pct(sc, mx);
-    const qacc = pct(lab.questions_correct||0, Math.max(1, lab.questions_answered||0));
+    const mx   = lab.max_score || 0;
+    const sp   = pct(sc,mx);
+    const qacc = pct(lab.questions_correct||0, Math.max(1,lab.questions_answered||0));
     const diff = (lab.difficulty||'').toLowerCase();
-    const bg   = i%2===0 ? '#ffffff' : '#f9f8f6';
+    const bg   = i%2===0?'#fff':'#f9f8f6';
     return `<tr style="background:${bg}">
-      <td class="c tc dim">${i+1}</td>
-      <td class="lab-name-cell">${esc(lab.title||lab.slug)}</td>
+      <td class="dim tc" style="width:24px;font-size:10px">${i+1}</td>
+      <td style="font-weight:500;color:#1C1C1C">${esc(lab.title||lab.slug)}</td>
       <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
       <td class="tc mono">${mx||'—'}</td>
-      <td class="tc mono earned">${sc}</td>
+      <td class="tc mono" style="font-weight:600;color:#1A5C2A">${sc}</td>
       <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':'lo'}">${sp}%</td>
       <td class="tc mono">${qacc}%</td>
       <td class="tr dim">${fmtDate(lab.completed_at)}</td>
@@ -3048,195 +3039,143 @@ function buildReportHTML(d) {
   }).join('');
 
   const labSection = completedLabs.length === 0
-    ? '<p style="color:#888;font-style:italic;padding:12px 0">No labs completed yet.</p>'
-    : `<div class="stack-block">
-    <table class="data-table">
-      <thead><tr>
-        <th class="tc" style="width:28px">#</th>
-        <th>Lab Name</th>
-        <th class="tc" style="width:72px">Level</th>
-        <th class="tc" style="width:44px">Max</th>
-        <th class="tc" style="width:44px">Scored</th>
-        <th class="tc" style="width:46px">Score%</th>
-        <th class="tc" style="width:46px">Q Acc</th>
-        <th class="tr" style="width:84px">Completed</th>
-      </tr></thead>
-      <tbody>${labRowsHTML}</tbody>
-      <tfoot><tr class="subtotal">
-        <td colspan="3">Total — ${completedLabs.length} labs completed</td>
-        <td class="tc mono">${totalMax}</td>
-        <td class="tc mono earned">${totalEarned}</td>
-        <td class="tc mono">${pct(totalEarned,totalMax)}%</td>
-        <td></td>
-        <td></td>
+    ? '<p style="color:#999;font-style:italic;padding:10px 0;font-size:10.5px">No labs completed yet.</p>'
+    : `<table class="data-table" style="margin-bottom:13px">
+        <thead><tr>
+          <th class="tc">#</th><th>Lab</th><th class="tc">Level</th>
+          <th class="tc">Max</th><th class="tc">Scored</th>
+          <th class="tc">Score%</th><th class="tc">Q Acc</th><th class="tr">Completed</th>
+        </tr></thead>
+        <tbody>${labRows}</tbody>
+        <tfoot><tr class="subtotal">
+          <td colspan="3">${completedLabs.length} lab${completedLabs.length!==1?'s':''} completed</td>
+          <td class="tc mono">${totalMax}</td>
+          <td class="tc mono" style="color:#1A5C2A">${totalEarned}</td>
+          <td class="tc mono">${pct(totalEarned,totalMax)}%</td>
+          <td colspan="2"></td>
         </tr></tfoot>
-      </table>
-    </div>`;
+      </table>`;
 
-  // ── Category rows ─────────────────────────────────────────────────────────
-  const catRows = cats.map(cat => `<tr>
-    <td>${esc(cat.category)}</td>
-    <td class="tc mono">${cat.labs_done||0} / ${cat.lab_count||0}</td>
-    <td class="tc mono">${cat.score||0}</td>
-    <td class="tc mono">${pct(cat.score||0,cat.max_possible||1)}%</td>
-  </tr>`).join('');
+  // In-progress labs — brief list
+  const inProgSection = inProgressLabs.length === 0 ? '' :
+    `<p class="sec" style="margin-top:16px">In Progress</p>
+     <table class="data-table" style="margin-bottom:13px">
+       <thead><tr><th>#</th><th>Lab</th><th class="tc">Level</th><th class="tc">Questions Done</th></tr></thead>
+       <tbody>${inProgressLabs.map((lab,i) => `<tr style="background:${i%2===0?'#fff':'#f9f8f6'}">
+         <td class="dim tc" style="font-size:10px">${i+1}</td>
+         <td style="font-weight:500">${esc(lab.title||lab.slug)}</td>
+         <td class="tc"><span class="diff diff-${(lab.difficulty||'').toLowerCase()}">${(lab.difficulty||'').toLowerCase()||'—'}</span></td>
+         <td class="tc mono">${lab.questions_done||0} / ${lab.questions_total||0}</td>
+       </tr>`).join('')}
+       </tbody>
+     </table>`;
 
-  // ── HTML output ───────────────────────────────────────────────────────────
+  // Graduation section — only show if actually completed
+  const gradSection = (grad && grad.verdict && grad.completed_at)
+    ? `<p class="sec">Graduation Status</p>
+       <div class="grad-box">
+         <div class="verdict-stamp">${esc(grad.verdict)}</div>
+         <div class="grad-grid">
+           <div><div class="lbl">Final Score</div><div class="val" style="font-size:16px;font-family:'IBM Plex Mono',monospace">${grad.overall_score||0}%</div></div>
+           <div><div class="lbl">Labs Completed</div><div class="val">${grad.labs ? grad.labs.completed+' / '+grad.labs.total : '—'}</div></div>
+           <div><div class="lbl">Completion Date</div><div class="val">${fmtDate(grad.completed_at)}</div></div>
+         </div>
+       </div>`
+    : '';
+
+  // Alert triage — only show if analyst has triaged at least 1 alert
+  const alertSection = ah.length === 0 ? '' :
+    `<p class="sec" style="margin-top:16px">SOC Alert Triage</p>
+     <div class="perf-row" style="margin-bottom:13px">
+       <div class="perf-cell"><div class="big">${ah.length}</div><div class="sub">Alerts Triaged</div></div>
+       <div class="perf-cell"><div class="big">${aAcc}%</div><div class="sub">Classification Accuracy</div></div>
+       <div class="perf-cell"><div class="big">${avgIR}%</div><div class="sub">Avg IR Report Score</div></div>
+       <div class="perf-cell"><div class="big">${aCorr}</div><div class="sub">Correct Classifications</div></div>
+     </div>`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Performance Report · ${esc(u.display_name||u.username)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* ── Reset ─────────────────────────────────────────────── */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#EDEAE4;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#1C1C1C;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-a{color:inherit;text-decoration:none}
-
-/* ── Print bar ─────────────────────────────────────────── */
 .printbar{background:#1C1C1C;color:#FFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
-.printbar .lbl{flex:1;opacity:.75;letter-spacing:.2px}
-.printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px/1 'Inter',Arial,sans-serif;letter-spacing:.3px}
-.btn-p{background:#E35205;color:#FFF}
-.btn-p:hover{background:#C94804}
-.btn-c{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12)!important}
-
-/* ── Page ──────────────────────────────────────────────── */
-.page{width:210mm;min-height:297mm;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
-
-/* ── Document header ───────────────────────────────────── */
+.printbar .lbl{flex:1;opacity:.75}
+.printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px 'Inter',Arial,sans-serif}
+.btn-p{background:#E35205;color:#FFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
+.page{width:210mm;min-height:auto;margin:0 auto;background:#FFF;padding:13mm 13mm 10mm}
 .doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #1C1C1C}
-.doc-hdr-l h1{font-size:17px;font-weight:600;letter-spacing:-.2px;line-height:1.1;color:#1C1C1C}
+.doc-hdr-l h1{font-size:17px;font-weight:600;line-height:1.1}
 .doc-hdr-l p{font-size:10px;color:#888;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
-.doc-hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.doc-hdr-r img{height:30px;object-fit:contain;max-width:120px}
-.logo-text-fb{font-size:17px;font-weight:700;letter-spacing:1px;color:#1C1C1C}
-.logo-text-fb span{color:#E35205}
-.doc-hdr-r .site{font-size:9.5px;color:#AAA;letter-spacing:.5px}
-
-/* ── Candidate block ────────────────────────────────────── */
-.cand{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #DEDAD4;margin-bottom:13px}
+.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#E35205}
+.doc-hdr-r .site{font-size:9.5px;color:#AAA;display:block;margin-top:2px}
+.cand{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #DEDAD4;margin-bottom:13px}
 .cand-cell{padding:7px 11px;border-right:1px solid #DEDAD4;border-bottom:1px solid #DEDAD4}
-.cand-cell:nth-child(3n){border-right:none}
-.cand-cell:nth-last-child(-n+3){border-bottom:none}
+.cand-cell:nth-child(3n){border-right:none}.cand-cell:nth-last-child(-n+3){border-bottom:none}
 .cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#AAA;margin-bottom:2px}
-.cand-cell .val{font-size:11.5px;font-weight:500;color:#1C1C1C}
-
-/* ── Section headers ────────────────────────────────────── */
+.cand-cell .val{font-size:11.5px;font-weight:500}
 .sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#E35205;padding-bottom:5px;border-bottom:1px solid #1C1C1C;margin-bottom:10px}
-
-/* ── Performance summary ────────────────────────────────── */
-.perf-row{display:flex;gap:0;border:1px solid #DEDAD4;margin-bottom:13px}
+.perf-row{display:flex;border:1px solid #DEDAD4}
 .perf-cell{flex:1;padding:9px 10px;border-right:1px solid #DEDAD4;text-align:center}
 .perf-cell:last-child{border-right:none}
-.perf-cell .big{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:#1C1C1C;line-height:1.05}
-.perf-cell .sup{font-size:13px;font-weight:400;color:#AAA}
+.perf-cell .big{font-size:22px;font-weight:600;color:#1C1C1C;line-height:1.1}
 .perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-top:3px}
-
-
-/* ── Pillar bars ────────────────────────────────────────── */
 .pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #DEDAD4;margin-bottom:13px}
 .pillar .top{display:flex;justify-content:space-between;margin-bottom:3px}
 .pillar .name{font-size:10.5px;color:#444;font-weight:500}
-.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600;color:#1C1C1C}
-.pillar .wt{font-size:9.5px;color:#BBB;font-weight:400}
-.track{height:3px;background:#E8E4DE;margin-top:0}
-.fill{height:100%;background:#1C1C1C}
-
-/* ── Stack blocks ───────────────────────────────────────── */
-.stack-block{margin-bottom:16px;break-inside:avoid}
-.stack-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #1C1C1C;margin-bottom:0}
-.stack-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#1C1C1C}
-.stack-summary{font-size:9.5px;color:#888;font-family:'IBM Plex Mono',monospace}
-
-/* ── Data tables ─────────────────────────────────────────── */
+.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600}
+.pillar .wt{font-size:9.5px;color:#BBB}
+.track{height:3px;background:#E8E4DE}.fill{height:100%;background:#1C1C1C}
 .data-table{width:100%;border-collapse:collapse;font-size:10.5px}
 .data-table thead tr{background:#1C1C1C}
-.data-table th{padding:4px 7px;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;text-align:left}
-.data-table th.tc{text-align:center}
-.data-table th.tr{text-align:right}
+.data-table th{padding:4px 7px;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.data-table th.tc{text-align:center}.data-table th.tr{text-align:right}
 .data-table td{padding:4px 7px;border-bottom:.5px solid #F0ECE7;color:#2C2C2C;vertical-align:middle}
-.subtotal td{padding:5px 7px;font-weight:600;background:#F5F2EE;border-top:1px solid #DEDAD4;font-size:10.5px}
-.lab-name-cell{color:#1C1C1C;font-weight:500}
+.subtotal td{padding:5px 7px;font-weight:600;background:#F5F2EE;border-top:1px solid #DEDAD4}
 .mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
 .tc{text-align:center}.tr{text-align:right}.dim{color:#AAA}
-.earned{font-weight:600}
 .hi{color:#1A5C2A;font-weight:600}.mid{color:#1C1C1C}.lo{color:#888}
-.c{font-size:10px}
-
-/* ── Status badges ───────────────────────────────────────── */
-.st{font-size:9.5px;font-weight:600;letter-spacing:.2px}
-.st-complete{color:#1A5C2A}
-.st-in-progress{color:#1A4899}
-.st-not-started{color:#BBBBBB}
-
-/* ── Difficulty ──────────────────────────────────────────── */
 .diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#1A5C2A}.diff-intermediate{color:#1A4899}.diff-advanced{color:#6B1878}
-
-/* ── Grad tag ────────────────────────────────────────────── */
-.grad-tag{font-size:8.5px;font-weight:700;letter-spacing:.8px;background:#1C1C1C;color:#FFF;padding:1px 5px;margin-left:5px;vertical-align:middle}
-
-/* ── Summary grid ────────────────────────────────────────── */
-.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
-.sum-box{border:1px solid #DEDAD4}
-.sum-box table{width:100%;border-collapse:collapse;font-size:10.5px}
-.sum-box th{padding:4px 8px;background:#1C1C1C;color:#FFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;text-align:left}
-.sum-box td{padding:4px 8px;border-bottom:.5px solid #F0ECE7;color:#2C2C2C}
-.sum-box tr:last-child td{border-bottom:none}
-
-/* ── Graduation box ──────────────────────────────────────── */
+.diff-beginner{color:#1A5C2A}.diff-intermediate{color:#1A4899}.diff-advanced{color:#6B1878}.diff-hard,.diff-expert{color:#7B1818}
 .grad-box{border:1.5px solid #1C1C1C;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
 .verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #1C1C1C;padding:7px 14px;white-space:nowrap}
 .grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
 .grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#AAA;margin-bottom:2px}
-.grad-grid .val{font-size:12px;font-weight:600;color:#1C1C1C}
-.no-grad{border:1px solid #DEDAD4;padding:10px 12px;font-size:10.5px;color:#888;font-style:italic;margin-bottom:13px}
-
-/* ── Footer ──────────────────────────────────────────────── */
-.doc-foot{padding-top:7px;border-top:1px solid #1C1C1C;display:flex;justify-content:space-between;font-size:9px;color:#AAA;margin-top:16px}
+.grad-grid .val{font-size:12px;font-weight:600}
+.doc-foot{padding-top:7px;border-top:1px solid #E0DDD8;display:flex;justify-content:space-between;font-size:9px;color:#AAA;margin-top:20px}
 .doc-foot span:first-child{color:#E35205;font-weight:600}
-
-/* ── Print ───────────────────────────────────────────────── */
 @media print{
   @page{size:A4 portrait;margin:0}
   html,body{background:#FFF}
   .printbar{display:none!important}
-  .page{padding:8mm 10mm;width:100%;min-height:0}
-  .stack-block{break-inside:avoid}
+  .page{padding:8mm 10mm}
 }
 </style>
 </head>
 <body>
 
-<!-- Print toolbar (hidden on print) -->
 <div class="printbar">
   <span class="lbl">DIAAS-SEC &nbsp;·&nbsp; Analyst Performance Report &nbsp;·&nbsp; ${esc(u.display_name||u.username)}</span>
-  <button class="btn-p" onclick="window.print()">Print / Save as PDF</button>
+  <button class="btn-p" onclick="window.print()">Print / Save PDF</button>
   <button class="btn-c" onclick="window.close()">Close</button>
 </div>
 
 <div class="page">
 
-  <!-- Document header -->
   <div class="doc-hdr">
     <div class="doc-hdr-l">
       <h1>Analyst Performance Report</h1>
       <p>DIAAS-SEC Security Operations Training &nbsp;·&nbsp; Diaas Learning &amp; Development</p>
     </div>
     <div class="doc-hdr-r">
-      <img src="/assets/diaas-logo.png" alt="Diaas"
-           onerror="this.style.display='none';document.getElementById('logo-fb').style.display='block'">
-      <div id="logo-fb" class="logo-text-fb" style="display:none">DI<span>AA</span>S</div>
+      <div class="logo">DI<span>AA</span>S<span style="color:#1C1C1C">-SEC</span></div>
       <span class="site">diaas.in</span>
     </div>
   </div>
 
-  <!-- Candidate information (no PII — no email, no DOB) -->
   <div class="cand">
     <div class="cand-cell"><div class="lbl">Name</div><div class="val">${esc(u.display_name||u.username)}</div></div>
     <div class="cand-cell"><div class="lbl">Username</div><div class="val mono" style="font-size:11px">${esc(u.username)}</div></div>
@@ -3246,104 +3185,33 @@ a{color:inherit;text-decoration:none}
     <div class="cand-cell"><div class="lbl">Report ID</div><div class="val mono" style="font-size:10px">${reportId}</div></div>
   </div>
 
-  <!-- Performance summary -->
-  <p class="sec">Overall Performance Summary</p>
-  <div class="perf-row">
-    <div class="perf-cell">
-      <div class="big">${perf.dps||0}</div>
-      <div class="sub">DPS Score / 100</div>
-    </div>
-    <div class="perf-cell">
-      </div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.labs_completed||0}<span class="sup"> / ${raw.total_labs||0}</span></div>
-      <div class="sub">Labs Completed</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.pts_earned||0}</div>
-      <div class="sub">Points Earned</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.questions_correct||0}<span class="sup"> / ${raw.questions_attempted||0}</span></div>
-      <div class="sub">Questions Correct</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${str.current_streak||0}</div>
-      <div class="sub">Day Streak (Best: ${str.longest_streak||0})</div>
-    </div>
+  <p class="sec">Performance Summary</p>
+  <div class="perf-row" style="margin-bottom:10px">
+    <div class="perf-cell"><div class="big">${perf.dps||0}</div><div class="sub">DPS Score / 100</div></div>
+    <div class="perf-cell"><div class="big">${raw.labs_completed||0}<span style="font-size:13px;color:#AAA"> / ${raw.total_labs||0}</span></div><div class="sub">Labs Completed</div></div>
+    <div class="perf-cell"><div class="big">${raw.pts_earned||0}</div><div class="sub">Points Earned</div></div>
+    <div class="perf-cell"><div class="big">${raw.questions_correct||0}<span style="font-size:13px;color:#AAA"> / ${raw.questions_attempted||0}</span></div><div class="sub">Questions Correct</div></div>
+    <div class="perf-cell"><div class="big">${str.current_streak||0}</div><div class="sub">Day Streak</div></div>
   </div>
-
-  <!-- DPS pillars -->
   <div class="pillars">
-    ${Object.values(bd).map(b => {
-      const w = Math.min(100, b.score);
-      return `<div class="pillar">
-        <div class="top">
-          <span class="name">${b.label} <span class="wt">× ${b.weight}%</span></span>
-          <span class="val">${b.score}%</span>
-        </div>
-        <div class="track"><div class="fill" style="width:${w}%"></div></div>
-      </div>`;
-    }).join('')}
+    ${Object.values(bd).map(b => `<div class="pillar">
+      <div class="top">
+        <span class="name">${b.label} <span class="wt">× ${b.weight}%</span></span>
+        <span class="val">${b.score}%</span>
+      </div>
+      <div class="track"><div class="fill" style="width:${Math.min(100,b.score)}%"></div></div>
+    </div>`).join('')}
   </div>
 
-  <!-- Lab completion record -->
-  <p class="sec">Completed Labs &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#888">${raw.labs_completed||0} of ${raw.total_labs||0} total labs</span></p>
+  ${gradSection}
+
+  <p class="sec">Completed Labs <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#888">${completedLabs.length} of ${raw.total_labs||0}</span></p>
   ${labSection}
 
-  <!-- Category + alerts side by side -->
-  <div class="sum-grid">
-    ${catRows ? `<div>
-      <p class="sec" class="mb-3">Performance by Category</p>
-      <div class="sum-box">
-        <table>
-          <thead><tr><th>Category</th><th class="tc">Done / Total</th><th class="tc">Points</th><th class="tc">Avg Score</th></tr></thead>
-          <tbody>${catRows}</tbody>
-        </table>
-      </div>
-    </div>` : `<div></div>`}
-    <div>
-      <p class="sec" class="mb-3">SOC Alert Triage</p>
-      <div class="sum-box">
-        <table>
-          <thead><tr><th>Metric</th><th class="tc">Value</th></tr></thead>
-          <tbody>
-            <tr><td>Alerts Triaged</td><td class="tc mono">${ah.length} / 219</td></tr>
-            <tr><td>Correct Classifications</td><td class="tc mono">${aCorr}</td></tr>
-            <tr><td>Classification Accuracy</td><td class="tc mono ${aAcc>=70?'hi':aAcc>=50?'mid':'lo'}">${aAcc}%</td></tr>
-            <tr><td>Avg IR Report Score</td><td class="tc mono">${avgIR}%</td></tr>
-            <tr><td>Day Streak / Best</td><td class="tc mono">${str.current_streak||0} / ${str.longest_streak||0}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  ${inProgSection}
 
-  <!-- Graduation / Final Assessment -->
-  <p class="sec">Final Assessment &amp; Graduation Status</p>
-  ${grad && grad.verdict && grad.completed_at ? `
-  <div class="grad-box">
-    <div class="verdict-stamp">${esc(grad.verdict)}</div>
-    <div class="grad-grid">
-      <div>
-        <div class="lbl">Final Score</div>
-        <div class="val" style="font-size:16px;font-family:'IBM Plex Mono',monospace">${grad.overall_score||0}%</div>
-        <div style="font-size:9px;color:#AAA;margin-top:1px">${verdictHint}</div>
-      </div>
-      <div>
-        <div class="lbl">Labs Completed</div>
-        <div class="val">${grad.labs ? grad.labs.completed + ' / ' + grad.labs.total : '—'}</div>
-      </div>
-      <div>
-        <div class="lbl">Completion Date</div>
-        <div class="val">${fmtDate(grad.completed_at)}</div>
-      </div>
-    </div>
-  </div>` : `
-  <div class="no-grad">Graduation capstone not yet completed. The student must complete all Stack 2 and Stack 3 labs, then pass the graduation capstone exam (Operation Nightfall).</div>`}
+  ${alertSection}
 
-  <!-- Document footer -->
   <div class="doc-foot">
     <span>Diaas Learning &amp; Development &nbsp;·&nbsp; diaas.in</span>
     <span>Report ID: ${reportId}</span>
@@ -3354,6 +3222,7 @@ a{color:inherit;text-decoration:none}
 </body>
 </html>`;
 }
+
 
 // ── CSV IMPORT / EXPORT ─────────────────────────────────────────────────
 const AdminCSV = {
