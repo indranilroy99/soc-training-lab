@@ -2985,26 +2985,7 @@ function buildReportHTML(d) {
   const reportId = d.report_id || ('DRPT' + now.getFullYear() + '???');
 
   // ── Lab grouping ──────────────────────────────────────────────────────────
-  const labsByStack = {};
-  (d.labs || []).forEach(lab => {
-    // Only group labs that have a proper curriculum session_tag
-    // Labs without a tag (advanced/extra labs) go into Other
-    const tag = lab.session_tag || 'Other';
-    if (!labsByStack[tag]) labsByStack[tag] = [];
-    labsByStack[tag].push(lab);
-  });
-  // Sort tags: Stack 2 days first (in order), then Stack 3 days, then Other last
-  const allTags = Object.keys(labsByStack).sort((a, b) => {
-    const order = v => {
-      if (v.startsWith('Stack 2')) return 1;
-      if (v.startsWith('Stack 3')) return 2;
-      if (v === 'Other') return 99;
-      return 50;
-    };
-    const od = order(a) - order(b);
-    if (od !== 0) return od;
-    return a.localeCompare(b);
-  });
+
 
 
   // ── Verdict ───────────────────────────────────────────────────────────────
@@ -3017,66 +2998,56 @@ function buildReportHTML(d) {
   const aAcc   = pct(aCorr, ah.length);
   const avgIR  = ah.length>0 ? Math.round(ah.reduce((s,a)=>s+(a.investigation_score||0),0)/ah.length) : 0;
 
-  // ── Lab tables ────────────────────────────────────────────────────────────
-  let labSection = '';
-  allTags.forEach(tag => {
-    const labs = labsByStack[tag] || [];
-    if (!labs.length) return;
-    const done     = labs.filter(l=>l.status==='completed').length;
-    const maxPts   = labs.reduce((s,l)=>s+(l.max_score||0),0);
-    const earnPts  = labs.reduce((s,l)=>s+(l.score_earned||0),0);
-    const rowsHTML = labs.map((lab, i) => {
-      const sc    = lab.score_earned || 0;
-      const mx    = lab.max_score    || 0;
-      const sp    = pct(sc, mx);
-      const qacc  = pct(lab.questions_correct||0, Math.max(1, lab.questions_answered||0));
-      const diff  = (lab.difficulty||'').toLowerCase();
-      const isGrad = (lab.slug||'').includes('graduation') || tag.toLowerCase().includes('graduation') || tag.toLowerCase().includes('final');
-      const status = lab.status || 'not_started';
-      const statusStr = status==='completed' ? 'Complete' : status==='in_progress' ? 'In Progress' : 'Not Started';
-      const bg = i%2===0 ? '#ffffff' : '#f9f8f6';
-      return `<tr style="background:${bg}">
-        <td class="c tc dim">${i+1}</td>
-        <td class="lab-name-cell">${esc(lab.title||lab.slug)}${isGrad?` <span class="grad-tag">FINAL</span>`:''}</td>
-        <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
-        <td class="tc mono">${mx||'—'}</td>
-        <td class="tc mono ${status==='completed'?'earned':''}">${status==='completed'?sc:'—'}</td>
-        <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':sp>0?'lo':''}">${status==='completed'?sp+'%':'—'}</td>
-        <td class="tc mono">${status!=='not_started'?qacc+'%':'—'}</td>
-        <td class="tc"><span class="st st-${status.replace('_','-')}">${statusStr}</span></td>
-        <td class="tr dim">${fmtDate(lab.completed_at)}</td>
-      </tr>`;
-    }).join('');
-    labSection += `
-    <div class="stack-block">
-      <div class="stack-row">
-        <span class="stack-name">${esc(tag)}</span>
-        <span class="stack-summary">${done} / ${labs.length} completed &nbsp;·&nbsp; ${earnPts} / ${maxPts} pts &nbsp;·&nbsp; ${pct(earnPts,maxPts)}%</span>
-      </div>
-      <table class="data-table">
-        <thead><tr>
-          <th class="tc" style="width:28px">#</th>
-          <th>Lab Name</th>
-          <th class="tc" style="width:72px">Level</th>
-          <th class="tc" style="width:44px">Max</th>
-          <th class="tc" style="width:44px">Scored</th>
-          <th class="tc" style="width:46px">Score%</th>
-          <th class="tc" style="width:46px">Q Acc</th>
-          <th class="tc" style="width:88px">Status</th>
-          <th class="tr" style="width:84px">Completed</th>
-        </tr></thead>
-        <tbody>${rowsHTML}</tbody>
-        <tfoot><tr class="subtotal">
-          <td colspan="3">Stack Subtotal</td>
-          <td class="tc mono">${maxPts}</td>
-          <td class="tc mono earned">${earnPts}</td>
-          <td class="tc mono">${pct(earnPts,maxPts)}%</td>
-          <td></td>
-          <td colspan="2" class="tr dim">${done} of ${labs.length} labs</td>
+  // ── Lab table — completed labs only, no stack/day grouping ─────────────
+  const completedLabs = (d.labs || []).filter(l => l.status === 'completed')
+    .sort((a, b) => new Date(a.completed_at) - new Date(b.completed_at));
+  const totalEarned = completedLabs.reduce((s,l) => s+(l.score_earned||0), 0);
+  const totalMax    = completedLabs.reduce((s,l) => s+(l.max_score||0), 0);
+
+  const labRowsHTML = completedLabs.map((lab, i) => {
+    const sc   = lab.score_earned || 0;
+    const mx   = lab.max_score    || 0;
+    const sp   = pct(sc, mx);
+    const qacc = pct(lab.questions_correct||0, Math.max(1, lab.questions_answered||0));
+    const diff = (lab.difficulty||'').toLowerCase();
+    const bg   = i%2===0 ? '#ffffff' : '#f9f8f6';
+    return `<tr style="background:${bg}">
+      <td class="c tc dim">${i+1}</td>
+      <td class="lab-name-cell">${esc(lab.title||lab.slug)}</td>
+      <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
+      <td class="tc mono">${mx||'—'}</td>
+      <td class="tc mono earned">${sc}</td>
+      <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':'lo'}">${sp}%</td>
+      <td class="tc mono">${qacc}%</td>
+      <td class="tr dim">${fmtDate(lab.completed_at)}</td>
+    </tr>`;
+  }).join('');
+
+  const labSection = completedLabs.length === 0
+    ? '<p style="color:#888;font-style:italic;padding:12px 0">No labs completed yet.</p>'
+    : `<div class="stack-block">
+    <table class="data-table">
+      <thead><tr>
+        <th class="tc" style="width:28px">#</th>
+        <th>Lab Name</th>
+        <th class="tc" style="width:72px">Level</th>
+        <th class="tc" style="width:44px">Max</th>
+        <th class="tc" style="width:44px">Scored</th>
+        <th class="tc" style="width:46px">Score%</th>
+        <th class="tc" style="width:46px">Q Acc</th>
+        <th class="tr" style="width:84px">Completed</th>
+      </tr></thead>
+      <tbody>${labRowsHTML}</tbody>
+      <tfoot><tr class="subtotal">
+        <td colspan="3">Total — ${completedLabs.length} labs completed</td>
+        <td class="tc mono">${totalMax}</td>
+        <td class="tc mono earned">${totalEarned}</td>
+        <td class="tc mono">${pct(totalEarned,totalMax)}%</td>
+        <td></td>
+        <td></td>
         </tr></tfoot>
       </table>
     </div>`;
-  });
 
   // ── Category rows ─────────────────────────────────────────────────────────
   const catRows = cats.map(cat => `<tr>
@@ -3294,7 +3265,7 @@ a{color:inherit;text-decoration:none}
   </div>
 
   <!-- Lab completion record -->
-  <p class="sec">Lab Completion Record &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#888">${raw.labs_completed||0} of ${raw.total_labs||0} labs completed</span></p>
+  <p class="sec">Completed Labs &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#888">${raw.labs_completed||0} of ${raw.total_labs||0} total labs</span></p>
   ${labSection}
 
   <!-- Category + alerts side by side -->
