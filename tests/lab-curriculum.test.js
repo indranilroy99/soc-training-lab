@@ -430,6 +430,32 @@ test('Alerts workspace filters canonical states and searches analyst evidence fi
   assert.match(html, /encodeURIComponent\(alertId\)/, 'expected alert action routes to encode alert IDs');
 });
 
+test('alert action modals use opaque focus layers over alert details', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const alertOverlay = html.match(/\.alert-detail-overlay \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
+  const irOverlay = html.match(/\.ir-modal-overlay \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
+  const genericOverlay = html.match(/\.modal-overlay \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
+  const irModal = html.match(/\.ir-modal \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
+  const genericModal = html.match(/\.modal \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
+
+  assert.match(alertOverlay, /z-index: 4000/, 'alert detail should sit above the page');
+  assert.match(alertOverlay, /background: rgba\(0,0,0,0\.92\)/, 'alert detail should heavily darken the page behind it');
+  assert.match(alertOverlay, /backdrop-filter: blur\(16px\)/, 'alert detail should blur the page behind it');
+  assert.match(irOverlay, /z-index: 8000/, 'IR action overlays should sit above alert detail');
+  assert.match(irOverlay, /background: rgba\(0,0,0,0\.94\)/, 'IR action overlays should heavily darken alert detail behind them');
+  assert.match(irOverlay, /backdrop-filter: blur\(18px\)/, 'IR action overlays should blur alert detail behind them');
+  assert.match(genericOverlay, /z-index: 8000/, 'generic action overlays should sit above alert detail');
+  assert.match(genericOverlay, /background: rgba\(0,0,0,0\.94\)/, 'generic action overlays should heavily darken alert detail behind them');
+  assert.match(genericOverlay, /backdrop-filter: blur\(18px\)/, 'generic action overlays should blur alert detail behind them');
+  assert.match(irModal, /background: #000000/, 'IR action dialogs should be fully opaque');
+  assert.match(irModal, /border: 1px solid var\(--border-strong\)/, 'IR action dialogs should use a strong visible border');
+  assert.match(genericModal, /background: #000000/, 'generic action dialogs should be fully opaque');
+  assert.match(genericModal, /border: 1px solid var\(--border-strong\)/, 'generic action dialogs should use a strong visible border');
+  assert.match(html, /id="ir-fp-modal"[\s\S]*Close as False Positive/, 'false positive close workflow should still be present');
+  assert.match(html, /id="ir-resolve-modal"[\s\S]*Close as Resolved/, 'resolved close workflow should still be present');
+  assert.match(html, /id="modal-escalate"[\s\S]*Escalate Alert/, 'escalation workflow should still be present');
+});
+
 test('cluster entrypoint seeds reference data before forking workers', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(source, /seedAchievements\(\)/, 'expected clustered startup to seed achievements');
