@@ -341,6 +341,10 @@ $RUN_NODE update-assessment.js
 # Make Advanced SOC labs visible with correct category
 $RUN_NODE update-advanced-labs.js
 
+# Reorder labs: stack-wise, day-wise, ascending (invisible grouping)
+echo "→ Reordering labs by curriculum grouping..."
+$RUN_NODE update-order.js
+
 # Safety net: ensure DB files are still owned by the app user
 if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
   chown "$APP_USER":"$APP_USER" /var/www/diaas-sec/database/diaas.db* 2>/dev/null || true
