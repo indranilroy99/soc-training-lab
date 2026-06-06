@@ -5786,6 +5786,8 @@ const updateLabTags = db.prepare('UPDATE labs SET tags = ? WHERE slug = ?');
   updateLabTags.run('["Hypervisor", "Type 1", "Type 2", "VM Escape", "ESXi", "Virtualisation", "VMDK", "Cloud Security"]', 's2-d4-l8-virtualisation-security');
   updateLabTags.run('["Docker", "Container Escape", "Kubernetes", "RBAC", "Supply Chain", "Falco", "Runtime Security", "--privileged"]', 's2-d4-l9-container-security');
   updateLabTags.run('["SIEM", "EDR", "NDR", "SOAR", "UEBA", "Tool Selection", "SOC Architecture", "Alert Triage"]', 's3-d1-l7-soc-tool-ecosystem');
+  updateLabTags.run('["HTTP Logs", "User-Agent Analysis", "Zeek", "Malicious User-Agents", "C2 Detection", "Network Forensics", "Beginner"]', 'lab-s2-03');
+  updateLabTags.run('["JA3 Fingerprinting", "Zeek", "C2 Beaconing", "Network Protocol Forensics", "TLS Fingerprinting", "Beacon Analysis", "Suricata", "Advanced"]', 'lab-sp-12');
 
 
 
