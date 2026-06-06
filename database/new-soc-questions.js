@@ -2,7 +2,7 @@
 module.exports = [
   // ── soc-kerberoasting (ALT-221) ────────────────────────────────────────
   {lab_slug:'soc-kerberoasting',order_index:1,points:25,difficulty:'intermediate',answer_type:'text',
-   question:'Open ALT-221 in the SOC Dashboard. What Windows Event ID is generated for each Kerberos Service Ticket (TGS) request, and how many were generated in 90 seconds?',
+   question:'Open ALT-221 in the Alerts. What Windows Event ID is generated for each Kerberos Service Ticket (TGS) request, and how many were generated in 90 seconds?',
    options:null,correct_answer:'4769',
    hint:'Look at the event_id field in the alert. Every TGS request generates this Windows Security event.',
    explanation:'EventID 4769 fires for every Kerberos Service Ticket request. 847 in 90 seconds from a single workstation is definitively Kerberoasting — normal hosts request 2-5 per day. This volume indicates automated tooling (Rubeus, Invoke-Kerberoast) harvesting service account hashes for offline cracking.'},

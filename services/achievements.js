@@ -191,8 +191,8 @@ function checkAchievements(userId) {
   if (fpCorrect >= 3)      ea('fp_finder');
 
   // ── Stack completion ─────────────────────────────────────────────────
-  const stack2Done = checkStackComplete(userId, 'Stack 2');
-  const stack3Done = checkStackComplete(userId, 'Stack 3');
+  const stack2Done = checkStackComplete(userId, 'S2');
+  const stack3Done = checkStackComplete(userId, 'S3');
   if (stack2Done) ea('labs_all_stack2');
   if (stack3Done) ea('labs_all_stack3');
 
@@ -211,8 +211,8 @@ function checkAchievements(userId) {
 // ── Helper: check if all labs in a stack are completed ───────────────────
 function checkStackComplete(userId, stackPrefix) {
   const stackLabs = db.prepare(
-    `SELECT id FROM labs WHERE session_tag LIKE ? AND (is_visible=1 OR is_visible IS NULL)`
-  ).all(`${stackPrefix}%`);
+    `SELECT id FROM labs WHERE lab_id LIKE ? AND (is_visible=1 OR is_visible IS NULL)`
+  ).all(`${stackPrefix}-D%`);
   if (!stackLabs.length) return false;
   const done = db.prepare(
     `SELECT COUNT(*) as c FROM user_progress WHERE user_id=? AND lab_id IN (${stackLabs.map(() => '?').join(',')}) AND status='completed'`

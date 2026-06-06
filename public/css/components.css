@@ -705,11 +705,11 @@
 
 /* Font display swap — prevent invisible text during font load */
 @font-face {
-  font-family: 'Space Grotesk';
+  font-family: 'IBM Plex Sans';
   font-display: swap;
 }
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: 'IBM Plex Mono';
   font-display: swap;
 }
 

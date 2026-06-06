@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const DB = require('better-sqlite3');
+const { applyCurriculumMetadataToLabs } = require('./database/curriculum-map');
 
 function extractArraySource(source, marker, { required = true } = {}) {
   const markerIndex = source.indexOf(marker);
@@ -83,7 +84,7 @@ function loadSeedContent() {
   const seedPath = path.join(__dirname, 'database', 'seed.js');
   const source = fs.readFileSync(seedPath, 'utf8');
   const alerts = evalSeedArray(source, 'const alerts =');
-  const labs = evalSeedArray(source, 'const labs =');
+  const labs = applyCurriculumMetadataToLabs(evalSeedArray(source, 'const labs ='));
   const questions = evalSeedArray(source, 'const questions =');
   const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
   return { alerts, labs, questions: questions.concat(newLabQuestions) };

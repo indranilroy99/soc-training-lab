@@ -95,7 +95,6 @@ async function router(req, res) {
 
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
-  if (method === 'GET'  && url === '/api/me/report')    return userRoutes.getMyReport(req, res);
 
   // Capstone submission routes
   const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
@@ -131,10 +130,6 @@ async function router(req, res) {
   // Per-analyst reset
   const analystResetMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/reset$/);
   if (method === 'POST' && analystResetMatch) return adminRoutes.resetAnalyst(req, res, analystResetMatch[1]);
-
-  // Full report card (per analyst)
-  const reportCardMatch = url.match(/^\/api\/admin\/report\/(\d+)$/);
-  if (method === 'GET' && reportCardMatch) return adminRoutes.getReportCard(req, res, reportCardMatch[1]);
 
   const gradReportMatch = url.match(/^\/api\/admin\/graduation\/report\/(\d+)$/);
   if (method === 'GET' && gradReportMatch) return gradRoutes.getStudentReport(req, res, gradReportMatch[1]);

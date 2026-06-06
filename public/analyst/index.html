@@ -6,8 +6,8 @@
 <title>DIAAS-SEC — Analyst</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/css/components.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,8 +50,8 @@
   --text:       var(--brand-light);
   --muted:      rgba(242,242,242,0.72);
   --dim:        var(--brand-dark);
-  --font:       'Space Grotesk', system-ui, sans-serif;
-  --mono:       'JetBrains Mono', 'Fira Code', monospace;
+  --font:       'IBM Plex Sans', system-ui, sans-serif;
+  --mono:       'IBM Plex Mono', 'Fira Code', monospace;
   --radius:     4px;
   --sidebar-w:  244px;
   --sidebar-collapsed-w: 68px;
@@ -82,15 +82,17 @@ input, textarea, select { font-family: var(--font); }
   border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
 .brand-lockup { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.brand-ascii-mark {
-  flex-shrink: 0; display: inline-flex; align-items: baseline;
-  font-family: var(--mono); font-weight: 900; font-size: 17px;
-  color: var(--brand-white); letter-spacing: 0; line-height: 1;
-  padding: 3px 0; text-shadow: 0 0 18px rgba(37,68,130,0.72);
+.brand-wordmark {
+  flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px;
+  color: var(--brand-white); line-height: 1;
+  filter: drop-shadow(0 0 16px rgba(37,68,130,0.55));
 }
-.brand-ascii-mark .ascii-bracket { color: rgba(242,242,242,0.54); font-weight: 600; }
-.brand-ascii-mark .ascii-core { color: var(--brand-white); }
-.brand-ascii-mark .ascii-slash { color: var(--brand-orange); font-weight: 900; padding: 0 1px; }
+.brand-wordmark .brand-diaas {
+  font-size: 20px; font-weight: 500; color: var(--brand-white);
+}
+.brand-wordmark .brand-sec {
+  font-size: 20px; font-weight: 750; color: var(--brand-light);
+}
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sidebar-logo-name {
   font-size: 19px; font-weight: 500; letter-spacing: 0;
@@ -100,11 +102,6 @@ input, textarea, select { font-family: var(--font); }
 }
 .sidebar-logo-name .diaas-word { font-weight: 500; color: var(--brand-white); }
 .sidebar-logo-name .diaas-sec { font-weight: 650; color: var(--brand-light); }
-.brand-underline {
-  display: block; width: 48px; height: 3px; margin-top: 3px;
-  background: var(--brand-orange); transform: skewX(-18deg);
-  transform-origin: left center; border-radius: 99px;
-}
 .sidebar-logo-ver {
   font-size: 9px; font-weight: 500; color: var(--dim);
   font-family: var(--mono, monospace); letter-spacing: 0.2px; margin-top: 1px;
@@ -136,7 +133,8 @@ input, textarea, select { font-family: var(--font); }
 
 #app.sidebar-collapsed { --sidebar-w: var(--sidebar-collapsed-w); }
 #app.sidebar-collapsed .sidebar-logo { flex-direction: column; justify-content: center; padding: 8px 0; height: 70px; gap: 8px; }
-#app.sidebar-collapsed .brand-copy { display: none; }
+#app.sidebar-collapsed .brand-copy,
+#app.sidebar-collapsed .brand-wordmark { display: none; }
 #app.sidebar-collapsed .nav-section-label,
 #app.sidebar-collapsed .nav-label,
 #app.sidebar-collapsed .nav-badge,
@@ -188,12 +186,19 @@ input, textarea, select { font-family: var(--font); }
 }
 .page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; position: relative; z-index: 1; }
 .page.active { display: block; }
+.app-footer {
+  position: relative;
+  z-index: 1;
+  padding: 8px 22px 18px;
+  color: var(--dim);
+  font-size: 11px;
+  text-align: center;
+}
 #page-dashboard { padding: 0; }
 #page-dashboard.active {
   display: flex; flex-direction: column; gap: 12px;
   padding: 16px 20px;
-  height: calc(100vh - var(--topbar-h) - 1px);
-  min-height: 0;
+  min-height: calc(100vh - var(--topbar-h) - 1px);
   box-sizing: border-box; overflow-y: auto; overflow-x: hidden;
   background: transparent;
 }
@@ -203,11 +208,13 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-top {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; flex-shrink: 0;
-  padding: 16px 18px; border: 1px solid var(--border);
+  padding: 18px 20px; border: 1px solid rgba(37,68,130,0.45);
   background:
-    linear-gradient(90deg, rgba(255,255,255,0.070), rgba(37,68,130,0.14)),
-    rgba(0,0,0,0.42);
+    radial-gradient(circle at 85% 18%, rgba(37,68,130,0.28), rgba(0,0,0,0) 36%),
+    linear-gradient(115deg, rgba(37,68,130,0.22), rgba(0,0,0,0.64)),
+    rgba(0,0,0,0.72);
   border-radius: 8px; position: relative; overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.36), inset 0 1px 0 rgba(242,242,242,0.08);
 }
 .dashboard-top::before {
   content: ''; position: absolute; inset: 0 auto 0 0; width: 4px;
@@ -230,15 +237,21 @@ input, textarea, select { font-family: var(--font); }
   gap: 10px; flex-shrink: 0;
 }
 .dashboard-stat {
-  min-width: 0; background: rgba(255,255,255,0.052); border: 1px solid var(--border);
+  --dash-accent: var(--brand-navy);
+  min-width: 0;
+  background:
+    linear-gradient(145deg, rgba(37,68,130,0.16), rgba(0,0,0,0.58)),
+    rgba(0,0,0,0.68);
+  border: 1px solid rgba(37,68,130,0.26);
   border-radius: 8px; padding: 14px 15px; position: relative; overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.06);
 }
 .dashboard-stat::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: var(--border-strong);
+  background: var(--dash-accent);
 }
-.dashboard-stat[data-tone]::before { background: var(--brand-navy); }
+.dashboard-stat[data-tone="alert"] { --dash-accent: var(--brand-orange); }
+.dashboard-stat[data-tone="accuracy"] { --dash-accent: var(--brand-orange); }
 .dashboard-stat-label {
   font-size: 9.5px; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.9px; color: var(--dim); margin-bottom: 8px;
@@ -251,12 +264,16 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-stat-sub { font-size: 10px; color: var(--dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-grid {
   display: grid; grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.04fr) minmax(285px, 0.76fr);
-  gap: 12px; flex: 1 1 0; min-height: 300px;
+  gap: 12px; flex: 1 1 auto; min-height: 300px;
 }
 .dash-panel {
-  min-width: 0; background: rgba(255,255,255,0.045); border: 1px solid var(--border);
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(37,68,130,0.12), rgba(0,0,0,0.28)),
+    rgba(0,0,0,0.70);
+  border: 1px solid rgba(37,68,130,0.24);
   border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.055);
 }
 .dash-panel-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -445,8 +462,6 @@ input, textarea, select { font-family: var(--font); }
 .lab-card-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .lab-card-badges { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
 .lab-card-labid { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--blue); font-family: var(--mono); background: rgba(37,68,130,.08); border: 1px solid rgba(37,68,130,.2); border-radius: 3px; padding: 1px 6px; letter-spacing: .3px; white-space: nowrap; }
-.lab-card-session-tag { font-size: 10px; color: var(--dim); margin-bottom: 5px; font-weight: 500; letter-spacing: .1px; }
-
 .lab-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
 
 .lab-card-desc { font-size: 11.5px; color: var(--dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -611,6 +626,27 @@ input, textarea, select { font-family: var(--font); }
 }
 .profile-track-name { font-size: 11.5px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .profile-track-meta { font-size: 10px; color: var(--dim); font-family: var(--mono); }
+.profile-badge-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.profile-mini-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+  padding: 8px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(37,68,130,0.35);
+  background: rgba(37,68,130,0.13);
+  color: var(--text);
+}
+.profile-mini-badge:hover { border-color: var(--brand-orange); background: rgba(255,140,0,0.10); }
+.profile-mini-badge svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--brand-orange); }
+.profile-mini-badge span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
 
 /* ── CHANGE PASSWORD ── */
 .form-group { margin-bottom: 14px; }
@@ -726,7 +762,8 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-grid { grid-template-columns: 1fr; }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: auto; min-height: auto; }
   .dash-panel-body { max-height: none; overflow: visible; }
-  .alerts-toolbar input[type=text] { width: 100%; }
+  .alerts-toolbar input[type=text],
+  .alerts-toolbar input[type=search] { width: 100%; }
   .alerts-toolbar select { flex: 1 1 150px; min-width: 0; }
   .alert-kv-grid { grid-template-columns: 1fr; }
   .alert-actions-bar { align-items: flex-start; flex-direction: column; }
@@ -774,15 +811,19 @@ input, textarea, select { font-family: var(--font); }
 /* ── FILTER BAR ── */
 .alerts-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .alerts-toolbar input[type=text],
+.alerts-toolbar input[type=search],
 .alerts-toolbar select {
   height: 36px; background: var(--input-bg); border: 1px solid var(--border);
   color: var(--text); border-radius: 4px; padding: 0 12px;
   font-size: 13px; font-family: var(--font); font-weight: 400; outline: none;
   transition: border-color 0.12s;
 }
-.alerts-toolbar input[type=text] { width: 240px; }
-.alerts-toolbar input[type=text]::placeholder { color: #808080; font-size: 13px; }
+.alerts-toolbar input[type=text],
+.alerts-toolbar input[type=search] { width: 260px; }
+.alerts-toolbar input[type=text]::placeholder,
+.alerts-toolbar input[type=search]::placeholder { color: #808080; font-size: 13px; }
 .alerts-toolbar input[type=text]:focus,
+.alerts-toolbar input[type=search]:focus,
 .alerts-toolbar select:focus { border-color: var(--blue); }
 .alerts-toolbar select {
   cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -817,10 +858,15 @@ input, textarea, select { font-family: var(--font); }
 .alerts-table .td-mono { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 
 /* ── ALERT DETAIL PANEL ── */
-.alert-detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
-.alert-detail-panel { background: var(--card); border: 1px solid var(--border); border-radius: 6px; width: 100%; max-width: 840px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
-.alert-detail-header { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-.alert-detail-body { overflow-y: auto; padding: 18px 20px; flex: 1; }
+.alert-detail-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
+.alert-detail-panel {
+  background: linear-gradient(180deg, #000000 0%, #000000 100%);
+  border: 1px solid var(--border-strong); border-radius: 8px; width: 100%; max-width: 960px; max-height: 92vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.76), inset 0 1px 0 rgba(242,242,242,0.08);
+}
+.alert-detail-header { display: flex; align-items: flex-start; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(37,68,130,0.14); }
+.alert-detail-body { overflow-y: auto; padding: 20px 22px; flex: 1; background: #000000; }
 .alert-detail-close { margin-left: auto; background: transparent; border: none; color: var(--muted); font-size: 16px; cursor: pointer; flex-shrink: 0; line-height: 1; padding: 4px 8px; border-radius: 4px; }
 .alert-detail-close:hover { background: var(--red-dim); color: var(--red); }
 .alert-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-bottom: 16px; }
@@ -834,7 +880,20 @@ input, textarea, select { font-family: var(--font); }
 .tl-event { color: var(--muted); }
 .ioc-tag { display: inline-flex; align-items: center; padding: 2px 8px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 3px; font-size: 11px; font-family: var(--mono); color: var(--muted); margin: 2px; }
 .mitre-tag { display: inline-flex; padding: 2px 8px; font-size: 11px; font-family: var(--mono); background: var(--blue-muted); border: 1px solid rgba(37,68,130,0.2); border-radius: 3px; color: var(--blue); }
-.alert-actions-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--card); }
+.alert-log-block {
+  background: #000000;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 11.5px;
+  color: var(--brand-light);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+  box-shadow: inset 0 0 0 1px rgba(37,68,130,0.14);
+}
+.alert-actions-bar { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); flex-shrink: 0; background: #000000; }
 .escalation-modal textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 4px; padding: 9px 12px; color: var(--text); font-size: 13px; font-family: var(--font); resize: vertical; min-height: 80px; outline: none; margin-top: 8px; }
 .escalation-modal textarea:focus { border-color: var(--blue); }
 .inv-gate { background: var(--input-bg); border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 4px; padding: 12px 16px; font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 10px; }
@@ -1098,11 +1157,18 @@ input, textarea, select { font-family: var(--font); }
 .path-card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:border-color .15s, transform .15s; display:flex; flex-direction:column; }
 .path-card:hover { border-color:var(--blue); transform:translateY(-2px); }
 .path-card-top { padding:18px 18px 14px; flex:1; }
-.path-card-icon { font-size:28px; margin-bottom:10px; }
+.path-card-icon {
+  width: 36px; height: 36px; margin-bottom: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1px solid rgba(37,68,130,.38);
+  background: linear-gradient(145deg, rgba(37,68,130,.28), rgba(0,0,0,.34));
+  color: var(--brand-white); font-family: var(--mono); font-size: 11px; font-weight: 800;
+}
 .path-card-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px; }
 .path-card-desc { font-size:12.5px; color:var(--dim); line-height:1.5; margin-bottom:12px; }
 .path-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
-.path-tag { font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; background:rgba(37,68,130,.1); border:1px solid rgba(37,68,130,.2); color:#254482; letter-spacing:.3px; }
+.path-tag { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:500; padding:2px 7px; border-radius:3px; background:rgba(37,68,130,.1); border:1px solid rgba(37,68,130,.2); color:#254482; letter-spacing:.3px; }
+.path-tag-dot { width:5px; height:5px; border-radius:999px; background:var(--brand-orange); }
 .path-card-footer { padding:12px 18px; background:var(--bg); border-top:1px solid var(--border); display:flex; align-items:center; gap:10px; }
 .path-progress-bar { flex:1; height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
 .path-progress-fill { height:100%; background:linear-gradient(90deg,var(--green),#254482); border-radius:3px; transition:width .6s; }
@@ -1305,12 +1371,10 @@ input, textarea, select { font-family: var(--font); }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <div class="brand-lockup" title="DIAAS-SEC">
-        <div class="brand-ascii-mark" aria-hidden="true"><span class="ascii-bracket">[</span><span class="ascii-core">D</span><span class="ascii-slash">/</span><span class="ascii-bracket">]</span></div>
+      <div class="brand-lockup" title="Diaas Sec">
+        <div class="brand-wordmark" aria-label="Diaas Sec"><span class="brand-diaas">Diaas</span><span class="brand-sec">Sec</span></div>
         <div class="brand-copy">
-          <span class="sidebar-logo-name"><span class="diaas-word">Diaas</span><span class="diaas-sec">-Sec</span></span>
-          <span class="brand-underline" aria-hidden="true"></span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.2</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.3</span>
         </div>
       </div>
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
@@ -1335,7 +1399,7 @@ input, textarea, select { font-family: var(--font); }
       <div class="nav-item" data-page="labs">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
         <span class="nav-label">My Labs</span>
-        <span class="nav-badge" id="badge-labs">6</span>
+        <span class="nav-badge" id="badge-labs">…</span>
       </div>
       <div class="nav-item" data-page="artefacts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -1532,7 +1596,7 @@ input, textarea, select { font-family: var(--font); }
         <div class="row-wrap-gap mb-5">
             <div style="position:relative;flex:1;min-width:200px;max-width:320px">
               <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="lab-search" type="text" placeholder="Search labs…" autocomplete="off"
+              <input id="lab-search" type="search" placeholder="Search labs, tags, evidence, alerts…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" role="searchbox"
                 style="width:100%;height:34px;padding:0 12px 0 32px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);outline:none;box-sizing:border-box"
                 oninput="Pages._searchDebounce(this.value)">
             </div>
@@ -1581,6 +1645,12 @@ input, textarea, select { font-family: var(--font); }
             <button class="filter-tab" data-atype="network" onclick="Pages.filterArtefacts('network',this)">Network</button>
             <button class="filter-tab" data-atype="capstone" onclick="Pages.filterArtefacts('capstone',this)">Capstone</button>
             <button class="filter-tab" data-atype="malware" onclick="Pages.filterArtefacts('malware',this)">Malware</button>
+          </div>
+          <div style="position:relative;flex:1;min-width:220px;max-width:340px">
+            <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="artefact-search" type="search" placeholder="Search evidence files…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" role="searchbox"
+              style="width:100%;height:34px;padding:0 12px 0 32px;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--text);outline:none;box-sizing:border-box"
+              oninput="Pages.searchArtefacts(this.value)">
           </div>
           <div class="row gap-3 ml-auto">
             <span id="artefact-sel-count" class="text-base text-dim">0 selected</span>
@@ -1636,7 +1706,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <!-- toolbar -->
         <div class="alerts-toolbar">
-          <input type="text" id="soc-search" placeholder="Search ID, entity, IP, MITRE, log..." autocomplete="off" spellcheck="false" oninput="SocDash.search(this.value)">
+          <input type="search" id="soc-search" placeholder="Search ID, entity, IP, MITRE, log..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search" oninput="SocDash.search(this.value)">
           <select id="soc-cat-filter" onchange="SocDash.filterCat(this.value)">
             <option value="">All Categories</option>
             <option>Credential Access</option>
@@ -1715,19 +1785,11 @@ input, textarea, select { font-family: var(--font); }
                     <span class="text-dim">Accuracy</span><span class="text-text font-semibold" id="prof-acc">–</span>
                   </div>
                 </div>
-                <!-- Certificate button shown after graduation -->
+        <!-- Certificate button shown after graduation -->
         <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(37,68,130,.08);border:1px solid rgba(37,68,130,.25);border-radius:8px">
-          <div class="text-md font-semibold text-purple mb-1">🎓 Graduation Complete</div>
+          <div class="text-md font-semibold text-purple mb-1">Graduation Complete</div>
           <div class="text-base text-dim mb-4">You've completed the DIAAS-SEC SOC Analyst programme.</div>
-          <button class="btn btn-primary btn-sm" onclick="Pages.printCertificate()" class="text-base">🖨 Download Certificate</button>
-        </div>
-        <!-- Training report button — always visible -->
-        <div style="margin-bottom:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:space-between">
-          <div>
-            <div class="text-md font-semibold text-text">Training Report</div>
-            <div class="text-sm text-dim mt-1">Lab-by-lab progress, scores, and completion record</div>
-          </div>
-          <button class="btn btn-outline btn-sm" id="btn-open-report" onclick="Pages.openMyReport()" class="flex-shrink-0">View Report</button>
+          <button class="btn btn-primary btn-sm" onclick="Pages.printCertificate()" class="text-base">Download Certificate</button>
         </div>
         <div class="profile-progress-card" id="profile-progress-card">
           <div class="row-between mb-3">
@@ -1743,6 +1805,7 @@ input, textarea, select { font-family: var(--font); }
           <div class="profile-track-list" id="profile-track-list">
             <div class="dash-empty"><div class="spinner"></div></div>
           </div>
+          <div class="profile-badge-strip" id="profile-badge-strip"></div>
         </div>
               </div>
             </div>
@@ -1812,6 +1875,7 @@ input, textarea, select { font-family: var(--font); }
         <div id="ach-content"><div class="loading-state"><div class="spinner"></div>Loading achievements...</div></div>
       </div>
 
+      <footer class="app-footer">© 2026 Diaas. All rights reserved.</footer>
     </div><!-- end #content -->
 
     <!-- Achievement unlock modal — centered, world-class -->
@@ -2063,6 +2127,26 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function normalizeSearchText(value) {
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function searchTokens(query) {
+  return normalizeSearchText(query).split(/\s+/).filter(Boolean);
+}
+
+function recordMatchesSearch(query, values) {
+  const tokens = searchTokens(query);
+  if (tokens.length === 0) return true;
+  const haystack = normalizeSearchText(values.flatMap(v => Array.isArray(v) ? v : [v]).join(' '));
+  return tokens.every(token => haystack.includes(token));
+}
+
 // ── APP ─────────────────────────────────────────────────
 const App = {
   meData: null,
@@ -2268,7 +2352,7 @@ const App = {
           const color = isCurrent ? 'var(--brand-orange)' : isDone ? 'var(--brand-navy)' : 'var(--border)';
           const textCol = isCurrent ? 'var(--text)' : isDone ? 'var(--muted)' : 'var(--dim)';
           const badge = isLocked
-            ? `<span style="font-size:9px;color:var(--dim)">🔒 ${l.min.toLocaleString()} pts</span>`
+            ? `<span style="font-size:9px;color:var(--dim)">Locked · ${l.min.toLocaleString()} pts</span>`
             : isDone
             ? `<span style="font-size:9px;color:var(--brand-navy)">✓ Done</span>`
             : `<span style="font-size:9px;color:var(--brand-orange);font-weight:600">${pct}%</span>`;
@@ -2386,7 +2470,7 @@ const App = {
           Pages.renderDashboardLabs();
         }
       }).catch(() => {});
-      const badge = App.labsData.filter(l => l.status !== 'completed').length;
+      const badge = App.labsData.length;
       document.getElementById('badge-labs').textContent = badge;
       Pages.renderDashboardLabs();
       Pages.renderLabsGrid('all');
@@ -2510,7 +2594,7 @@ const App = {
       if (!lab || !Array.isArray(lab.questions)) {
         document.getElementById('questions-panel').innerHTML = `
           <div style="padding:40px;text-align:center;color:var(--dim)">
-            <div style="font-size:32px;margin-bottom:12px">⚠️</div>
+            <div style="font-size:32px;margin-bottom:12px;font-family:var(--font-mono);color:var(--orange)">!</div>
             <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px">Lab failed to load</div>
             <div style="font-size:13px;line-height:1.7;max-width:420px;margin:0 auto">
               The server returned an unexpected response. This usually means the database
@@ -2645,7 +2729,7 @@ const Pages = {
       .sort((a, b) => {
         if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
         if (b.status === 'in_progress' && a.status !== 'in_progress') return 1;
-        return String(a.lab_id || a.session_tag || '').localeCompare(String(b.lab_id || b.session_tag || ''));
+        return String(a.lab_id || '').localeCompare(String(b.lab_id || ''));
       });
     if (countEl) countEl.textContent = ready.length === 1 ? '1 lab ready' : `${ready.length} labs ready`;
     if (!ready.length) {
@@ -2657,7 +2741,7 @@ const Pages = {
       const doneQ = Number(l.questions_done || 0);
       const pct = totalQ > 0 ? Math.round(doneQ / totalQ * 100) : 0;
       const slugArg = escapeHtml(JSON.stringify(String(l.slug || '')));
-      const tag = l.lab_id || l.session_tag || l.difficulty || 'Lab';
+      const tag = l.lab_id || l.difficulty || 'Lab';
       return `<div class="dash-learning-row" onclick='App.openLab(${slugArg})'>
         <div style="min-width:0">
           <div class="dash-row-title">${escapeHtml(l.title || 'Untitled lab')}</div>
@@ -2687,7 +2771,7 @@ const Pages = {
 	    }
 	    completedEl.innerHTML = `<div class="dash-completed-list">${done.slice(0, 4).map(l => {
 	      const slugArg = escapeHtml(JSON.stringify(String(l.slug || '')));
-	      const tag = l.lab_id || l.session_tag || l.difficulty || 'Lab';
+	      const tag = l.lab_id || l.difficulty || 'Lab';
 	      return `<div class="dash-completed-row" onclick='App.openLab(${slugArg})'>
 	        <div style="min-width:0">
 	          <div class="dash-row-title">${escapeHtml(l.title || 'Untitled lab')}</div>
@@ -2755,7 +2839,7 @@ const Pages = {
     return `<div class="dash-work-card" onclick='App.openLab(${slugArg})'>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0">
         <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;color:var(--brand-white);background:${diffColor};text-transform:uppercase;letter-spacing:.4px">${escapeHtml(lab.difficulty || 'Lab')}</span>
-        <span style="font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(lab.lab_id || lab.session_tag || lab.category || '')}</span>
+        <span style="font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(lab.lab_id || lab.category || '')}</span>
       </div>
       <div class="dash-row-title" style="white-space:normal">${escapeHtml(lab.title || 'Untitled lab')}</div>
       <div class="dash-row-sub">${escapeHtml(lab.category || 'Uncategorised')}</div>
@@ -2789,7 +2873,7 @@ const Pages = {
   },
 
   filterLabSearch(query) {
-    const q = (query || '').toLowerCase().trim();
+    const q = (query || '').trim();
     const diff = (document.getElementById('lab-diff-filter')?.value || '').toLowerCase();
     const cat = Pages._currentCat || 'all';
     if (!q && !diff) { Pages.renderLabsGrid(cat); return; }
@@ -2797,8 +2881,12 @@ const Pages = {
       if (cat !== 'all' && l.category !== cat) return false;
       if (diff && l.difficulty !== diff) return false;
       if (q) {
-        const text = ((l.title||'') + ' ' + (l.description||'') + ' ' + (l.category||'') + ' ' + (l.session_tag||'')).toLowerCase();
-        if (!text.includes(q)) return false;
+        const evidence = Array.isArray(l.evidence_files) ? l.evidence_files.map(e => [e.filename, e.label, e.hint, e.type].join(' ')) : [];
+        const alertRefs = Array.isArray(l.alert_refs) ? l.alert_refs : [l.alert_refs];
+        if (!recordMatchesSearch(q, [
+          l.slug, l.title, l.description, l.category, l.difficulty, l.lab_id,
+          l.session_tag, l.tags, l.tools, evidence, alertRefs,
+        ])) return false;
       }
       return true;
     });
@@ -2815,12 +2903,8 @@ const Pages = {
     Pages._currentCat = 'all';
     // Render the filtered grid, keepSearch=true so input isn't cleared
     Pages.renderLabsGrid('all', true);
-    if (headerMsg) {
-      const header = document.createElement('div');
-      header.style.cssText = 'font-size:12.5px;color:var(--dim);margin-bottom:12px;padding:4px 0';
-      header.textContent = headerMsg;
-      el.insertBefore(header, el.firstChild);
-    }
+    const subEl = document.getElementById('labs-count-sub');
+    if (headerMsg && subEl) subEl.textContent = headerMsg;
     App.labsData = savedData;
     Pages._currentCat = savedCat;
   },
@@ -2881,7 +2965,6 @@ const Pages = {
             ${l.lab_id ? `<span class="lab-card-labid">${escapeHtml(l.lab_id)}</span>` : ''}
             ${l.status === 'completed' ? '<span style="font-size:10px;color:var(--blue);font-weight:700;margin-left:4px">✓</span>' : ''}
           </div>
-          ${l.session_tag ? `<div class="lab-card-session-tag">${escapeHtml(l.session_tag)}</div>` : ''}
           <div class="lab-card-title">${escapeHtml(l.title)}</div>
           <div class="lab-card-desc">${escapeHtml(l.description)}</div>
         </div>
@@ -2904,11 +2987,11 @@ const Pages = {
 
   renderEvidenceFiles(lab) {
     if (!lab.evidence_files || !lab.evidence_files.length) return '';
-    const extIcons = { eml:'📧', pcap:'🔬', json:'📋', log:'📄', txt:'📄', pcapng:'🔬', exe:'⚠️', docx:'📄', xlsm:'📊', pdf:'📕' };
+    const extIcons = { eml:'EML', pcap:'PCAP', json:'JSON', log:'LOG', txt:'TXT', pcapng:'PCAP', exe:'EXE', docx:'DOC', xlsm:'XLS', pdf:'PDF' };
     const extLabels = { eml:'Email File', pcap:'Network Capture', json:'JSON Log', log:'Log File', txt:'Text Log', pcapng:'Network Capture' };
     const items = lab.evidence_files.map(ef => {
       const ext   = (ef.filename||'').split('.').pop().toLowerCase();
-      const icon  = extIcons[ext] || '📁';
+      const icon  = extIcons[ext] || 'FILE';
       const label = ef.label || extLabels[ext] || ef.filename;
       const url   = `/evidence/${ef.type}/${ef.filename}`;
       const hint  = ef.hint || 'Download · open in Wireshark, text editor, or mail client · analyse · answer questions below';
@@ -2927,7 +3010,7 @@ const Pages = {
     ).join('');
     return `<div style="margin-bottom:24px;border:2px solid var(--blue);border-radius:8px;overflow:hidden">
       <div style="background:var(--blue);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
-        <span style="color:#FFFFFF;font-weight:700;font-size:13px;letter-spacing:.4px">📁 EVIDENCE FILES</span>
+        <span style="color:#FFFFFF;font-weight:700;font-size:13px;letter-spacing:.4px">EVIDENCE FILES</span>
         <span style="color:rgba(255,255,255,.8);font-size:11px">Download · Analyse · Answer the questions below</span>
       </div>
       <div style="padding:12px;display:flex;flex-direction:column;gap:8px">${items}</div>
@@ -2942,6 +3025,8 @@ const Pages = {
   _artefactSelected: new Set(),
   _artefactGradUnlocked: false,
   _artefactGradProgress: null,
+  _artefactType: 'all',
+  _artefactSearch: '',
 
   _artefactCatalogue: [
     // Phishing
@@ -2994,9 +3079,15 @@ const Pages = {
   ],
 
   filterArtefacts(type, btn) {
+    Pages._artefactType = type;
     document.querySelectorAll('#artefact-type-tabs .filter-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     Pages._renderArtefactCards(type);
+  },
+
+  searchArtefacts(query) {
+    Pages._artefactSearch = query || '';
+    Pages._renderArtefactCards(Pages._artefactType || 'all');
   },
 
   renderArtefacts(type='all') {
@@ -3016,7 +3107,13 @@ const Pages = {
   _renderArtefactCards(type='all') {
     const grid = document.getElementById('artefacts-grid');
     if (!grid) return;
-    const cat = Pages._artefactCatalogue.filter(a => type === 'all' || a.type === type);
+    const cat = Pages._artefactCatalogue.filter(a => {
+      if (type !== 'all' && a.type !== type) return false;
+      if (!Pages._artefactSearch) return true;
+      return recordMatchesSearch(Pages._artefactSearch, [
+        a.type, a.filename, a.label, a.lab, a.desc,
+      ]);
+    });
 
     const typeMeta = {
       phishing: { label:'Phishing Emails',      color:'#254482', bg:'rgba(37,68,130,.1)' },
@@ -3080,10 +3177,14 @@ const Pages = {
     if (type === 'all') {
       // Flat grid — render cards directly into #artefacts-grid, no wrapper
       grid.className = 'artefacts-grid';
-      grid.innerHTML = cat.map(renderCard).join('');
+      grid.innerHTML = cat.length ? cat.map(renderCard).join('') : '<div class="empty-state"><div class="empty-title">No evidence files match your search</div></div>';
     } else {
       // Filtered tab — section header + grid
       grid.className = ''; // reset grid class, groups handle their own grids
+      if (!cat.length) {
+        grid.innerHTML = '<div class="empty-state"><div class="empty-title">No evidence files match your search</div></div>';
+        return;
+      }
       grid.innerHTML = groupOrder.map(t => {
         const items = cat.filter(a => a.type === t);
         if (!items.length) return '';
@@ -3179,7 +3280,7 @@ const Pages = {
     container.innerHTML = `
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
-          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">📋 CAPSTONE REPORT SUBMISSION</span>
+          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">CAPSTONE REPORT SUBMISSION</span>
           ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
@@ -3324,7 +3425,7 @@ const Pages = {
     const bannerEl = document.getElementById('lab-completion-banner');
     if (lab.progress && lab.progress.status === 'completed') {
       bannerEl.innerHTML = `<div class="completion-banner">
-        <div class="completion-icon">🎉</div>
+        <div class="completion-icon">Done</div>
         <div class="completion-text"><h3>Lab Complete!</h3><p>You have completed all questions in this lab.</p></div>
         <div class="completion-score"><div class="completion-pts">${lab.progress.score}</div><div class="completion-pts-label">pts earned</div></div>
       </div>`;
@@ -3702,11 +3803,11 @@ const Pages = {
         </div>
         ${(App.currentLabData && App.currentLabData.evidence_files && App.currentLabData.evidence_files.length) ? `
         <div style="margin:10px 0;padding:10px 12px;background:rgba(37,68,130,.06);border:1px solid rgba(37,68,130,.2);border-radius:6px">
-          <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">📁 Lab Artefacts</div>
+          <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">Lab Artefacts</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
             ${App.currentLabData.evidence_files.map(ef => {
               const ext = (ef.filename||'').split('.').pop().toLowerCase();
-              const icon = {eml:'📧',pcap:'🔬',json:'📋',txt:'📄'}[ext]||'📁';
+              const icon = {eml:'EML',pcap:'PCAP',json:'JSON',txt:'TXT'}[ext]||'FILE';
               return `<a href="/evidence/${ef.type}/${ef.filename}" download="${ef.filename}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)" title="${ef.hint||ef.filename}">${icon} ${ef.filename} <span style="opacity:.6">↓</span></a>`;
             }).join('')}
           </div>
@@ -3853,7 +3954,7 @@ const Pages = {
         if (d.lab_status === 'completed') {
           setTimeout(() => {
             document.getElementById('lab-completion-banner').innerHTML = `<div class="completion-banner">
-              <div class="completion-icon">🎉</div>
+              <div class="completion-icon">Done</div>
               <div class="completion-text"><h3>Lab Complete!</h3><p>You solved every question. Final score depends on how many hints you used.</p></div>
               <div class="completion-score"><div class="completion-pts">${d.total_score}</div><div class="completion-pts-label">total pts</div></div>
             </div>`;
@@ -3873,7 +3974,7 @@ const Pages = {
           if (d.theory_locked) {
             // Theory gate — practical question locked until theory complete
             fbEl.className = 'q-feedback wrong visible';
-            fbEl.innerHTML = `<div class="fb-title">🔒 Theory gate</div>${escapeHtml(d.message)}`;
+            fbEl.innerHTML = `<div class="fb-title">Theory gate</div>${escapeHtml(d.message)}`;
             if (btn) { btn.disabled = false; btn.textContent = 'Submit Answer'; }
             toast(d.message, 'error', 4000);
             // Reload lab to refresh section lock status
@@ -3883,8 +3984,8 @@ const Pages = {
           if (d.exam_locked) {
             // Exam mode — lock question, do NOT reveal correct answer to trainee
             fbEl.className = 'q-feedback wrong visible';
-            fbEl.innerHTML = `<div class="fb-title">⛔ Exam locked</div>${msg}<div style="margin-top:8px;font-size:11px;color:var(--muted)">This was your one attempt. Your answer has been recorded.</div>`;
-            if (btn) { btn.disabled = true; btn.textContent = '⛔ Locked'; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
+            fbEl.innerHTML = `<div class="fb-title">Exam locked</div>${msg}<div style="margin-top:8px;font-size:11px;color:var(--muted)">This was your one attempt. Your answer has been recorded.</div>`;
+            if (btn) { btn.disabled = true; btn.textContent = 'Locked'; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
             if (card) card.classList.add('exam-locked');
             const inp = document.getElementById('q-input-' + questionId);
             if (inp) inp.disabled = true;
@@ -3973,20 +4074,6 @@ const Pages = {
         </tr>`).join('')}</tbody>
       </table>`;
     } catch(e) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Failed to load</div></div>'; }
-  },
-
-  async openMyReport() {
-    const me = App.meData;
-    if (!me) return;
-    const win = window.open('', '_blank', 'width=900,height=1100');
-    if (!win) { toast('Allow pop-ups to open the report', 'error'); return; }
-    win.document.write('<html><head><title>Loading…</title></head><body style="font-family:Arial;padding:40px;color:#808080"><p>Loading your report…</p></body></html>');
-    win.document.close();
-    try {
-      const d = await API.get('/api/me/report');
-      const html = buildAnalystReportHTML(d);
-      win.document.open(); win.document.write(html); win.document.close();
-    } catch(e) { win.close(); toast('Failed to load report: ' + (e.message||''), 'error'); }
   },
 
   async printCertificate() {
@@ -4103,6 +4190,24 @@ const Pages = {
 	      const [closures, achievements] = await Promise.all([closuresPromise, achievementsPromise]);
 	      set('prof-progress-alerts', Array.isArray(closures.records) ? closures.records.length : 0);
 	      set('prof-progress-badges', achievements.earned_count || 0);
+	      const badgeStrip = document.getElementById('profile-badge-strip');
+	      if (badgeStrip) {
+	        const earned = Array.isArray(achievements.achievements) ? achievements.achievements.filter(a => a.earned).slice(0, 6) : [];
+	        badgeStrip.innerHTML = earned.length
+	          ? earned.map(a => `<button class="profile-mini-badge" type="button" onclick="App.navigate('achievements')" title="${escapeHtml(a.title || 'Badge')}">
+	              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	                <path d="M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"></path>
+	                <path d="M9 12l2 2 4-5"></path>
+	              </svg>
+	              <span>${escapeHtml(a.title || 'Badge')}</span>
+	            </button>`).join('')
+	          : `<button class="profile-mini-badge" type="button" onclick="App.navigate('achievements')">
+	              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	                <circle cx="12" cy="8" r="5"></circle><path d="M8 13l-1 8 5-3 5 3-1-8"></path>
+	              </svg>
+	              <span>View badges</span>
+	            </button>`;
+	      }
 	    } catch {
 	      set('prof-progress-alerts', 0);
 	      set('prof-progress-badges', 0);
@@ -4241,15 +4346,13 @@ const Pages = {
           <path d="M17 21c8-8 22-10 33-3 7 4 10 12 9 20-1 14-13 24-27 22-12-2-21-12-20-25 .4-6 2-10 5-14z" fill="rgba(0,0,0,0.20)" stroke="rgba(255,255,255,0.34)" stroke-width="1.4"/>
           <g>${icon}</g>
           ${accents}
-          <g>
-            <rect x="24" y="43" width="22" height="13" rx="6.5" fill="rgba(0,0,0,0.44)" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
-            <circle cx="31" cy="49" r="1.6" fill="#FFFFFF"/>
-            <circle cx="39" cy="49" r="1.6" fill="#FFFFFF"/>
-            <path d="M31 53c3 2 7 2 10 0" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+          <g opacity="0.86">
+            <path d="M23 47h24M27 53h16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+            <path d="M30 58h10" stroke="${p.secondary}" stroke-width="2.2" stroke-linecap="round" opacity="0.84"/>
           </g>
           ${prize}
           <rect x="23" y="59" width="24" height="10" rx="5" fill="rgba(0,0,0,0.54)" stroke="${p.primary}" stroke-width="1"/>
-          <text x="35" y="66.4" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7" font-weight="900" fill="#FFFFFF">${code}</text>
+          <text x="35" y="66.4" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="7" font-weight="900" fill="#FFFFFF">${code}</text>
         `;
       };
 
@@ -4302,7 +4405,6 @@ const Pages = {
                 <span class="ach-chip-dot" style="background:${a.meta.color}"></span>
                 ${escapeHtml(a.meta.label)}
               </span>
-              <span class="ach-chip ach-rarity">${rarity}</span>
               ${earned && a.earned_at ? `<span class="ach-chip">${escapeHtml(new Date(a.earned_at).toLocaleDateString())}</span>` : ''}
             </div>
           </div>
@@ -4327,26 +4429,33 @@ const Pages = {
         document.getElementById('paths-content').innerHTML = '<div class="state-empty">No learning paths available yet.</div>';
         return;
       }
-      const diffIcon = { Beginner:'🟢', Intermediate:'🟡', Advanced:'🟠', Expert:'🔴' };
+      const diffLabel = { Beginner:'Foundation', Intermediate:'Intermediate', Advanced:'Advanced', Expert:'Expert' };
       const html = `<div class="paths-grid">${paths.map(p => {
         const pct = p.progress_pct || 0;
         const done = p.labs_completed || 0;
         const total = p.labs_total || (p.lab_slugs ? p.lab_slugs.length : 0);
         const tags = Array.isArray(p.tags) ? p.tags : [];
+        const initials = String(p.title || 'Path')
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(w => w[0])
+          .join('')
+          .toUpperCase() || 'LP';
         return `
         <div class="path-card" onclick="Pages.openPath('${escapeHtml(p.id)}')">
           <div class="path-card-top">
-            <div class="path-card-icon">${escapeHtml(p.icon || '📚')}</div>
+            <div class="path-card-icon">${escapeHtml(initials)}</div>
             <div class="path-card-title">${escapeHtml(p.title)}</div>
             <div class="path-card-desc">${escapeHtml(p.description)}</div>
             <div class="path-tags">
-              ${diffIcon[p.difficulty] ? `<span class="path-tag">${diffIcon[p.difficulty]} ${escapeHtml(p.difficulty)}</span>` : ''}
+              ${diffLabel[p.difficulty] ? `<span class="path-tag"><span class="path-tag-dot"></span>${escapeHtml(diffLabel[p.difficulty])}</span>` : ''}
               ${p.estimated_hours ? `<span class="path-tag">~${p.estimated_hours}h</span>` : ''}
               ${tags.slice(0,3).map(t => `<span class="path-tag">${escapeHtml(t)}</span>`).join('')}
             </div>
             <div class="path-meta-row">
-              <span class="path-meta-item">📋 ${total} labs</span>
-              <span class="path-meta-item">✅ ${done} done</span>
+              <span class="path-meta-item">Labs ${total}</span>
+              <span class="path-meta-item">Done ${done}</span>
             </div>
           </div>
           <div class="path-card-footer">
@@ -4518,7 +4627,7 @@ const SocDash = {
   },
 
   search(q) {
-    SocDash._search = q.toLowerCase();
+    SocDash._search = q || '';
     SocDash._apply();
   },
 
@@ -4531,20 +4640,20 @@ const SocDash = {
     if (SocDash._status)
       rows = rows.filter(a => (a.status || 'open') === SocDash._status);
     if (SocDash._search) {
-      const q = SocDash._search;
-      const isAlertIdQuery = /^alt-\d+/i.test(q);
+      const q = normalizeSearchText(SocDash._search);
+      const isAlertIdQuery = /^alt \d+/.test(q);
       rows = rows.filter(a => {
-        const id = String(a.id || '').toLowerCase();
+        const id = normalizeSearchText(a.id);
         if (isAlertIdQuery) return id.includes(q);
-        return [
+        return recordMatchesSearch(q, [
           a.id, a.title, a.description, a.category, a.severity, a.source,
           a.host, a.username, a.src_ip, a.dst_ip, a.process, a.event_id,
-          a.mitre_tactic, a.mitre_technique, a.raw_log
-        ].some(v => String(v || '').toLowerCase().includes(q));
+          a.mitre_tactic, a.mitre_technique, a.raw_log, a.iocs, a.timeline, a.network_flow
+        ]);
       });
       rows = rows.slice().sort((a, b) => {
-        const aid = String(a.id || '').toLowerCase();
-        const bid = String(b.id || '').toLowerCase();
+        const aid = normalizeSearchText(a.id);
+        const bid = normalizeSearchText(b.id);
         const rank = id => id === q ? 0 : id.startsWith(q) ? 1 : 2;
         return rank(aid) - rank(bid);
       });
@@ -4638,7 +4747,7 @@ const SocDash = {
           </div>
 
           ${a.raw_log ? `<div class="alert-section-title">Raw Log</div>
-          <pre style="background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:11px;color:var(--muted);overflow-x:auto;white-space:pre-wrap;word-break:break-all">${escapeHtml(a.raw_log)}</pre>` : ''}
+          <pre class="alert-log-block">${escapeHtml(a.raw_log)}</pre>` : ''}
 
           ${iocs.length > 0 ? `<div class="alert-section-title">Indicators of Compromise</div>
           <div class="mb-1">${iocs.map(i => `<span class="ioc-tag">${escapeHtml(i)}</span>`).join('')}</div>` : ''}
@@ -4652,7 +4761,7 @@ const SocDash = {
           </div>` : ''}
 
           ${a.network_flow ? `<div class="alert-section-title">Network Flow</div>
-          <pre style="background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:11px;color:var(--muted);overflow-x:auto;white-space:pre-wrap">${escapeHtml(typeof a.network_flow === 'string' ? a.network_flow : JSON.stringify(a.network_flow, null, 2))}</pre>` : ''}
+          <pre class="alert-log-block">${escapeHtml(typeof a.network_flow === 'string' ? a.network_flow : JSON.stringify(a.network_flow, null, 2))}</pre>` : ''}
         </div>
         <div class="alert-actions-bar">
           <span style="font-size:11.5px;color:var(--dim)">Alert ID: ${escapeHtml(a.id)}</span>
@@ -4793,7 +4902,7 @@ const AchPopup = {
       ${pool[h % pool.length]}
       ${nodes}
       <rect x="20" y="40" width="20" height="11" rx="5.5" fill="rgba(0,0,0,0.48)" stroke="${p.primary}" stroke-width="1"/>
-      <text x="30" y="48" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7.3" font-weight="900" fill="#FFFFFF">${code}</text>
+      <text x="30" y="48" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="7.3" font-weight="900" fill="#FFFFFF">${code}</text>
     </svg>`;
   },
 
@@ -5148,386 +5257,6 @@ html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:cen
 </html>`;
 }
 
-// ─── Analyst report card HTML builder ─────────────────────────────────────
-function buildAnalystReportHTML(d) {
-  const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const pct = (a,b) => b>0 ? Math.round(a/b*100) : 0;
-  const mono = (v) => `<span class="mono">${v}</span>`;
-  const u    = d.user  || {};
-  const perf = d.perf  || {};
-  const raw  = perf.raw       || {};
-  const bd   = perf.breakdown || {};
-  const grad = d.grad   || {};
-  const str  = d.streak || {};
-  const cats = d.category_breakdown || [];
-  const now  = new Date();
-  const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
-  const genDate = now.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
-  const reportId = d.report_id || ('DRPT' + now.getFullYear() + '???');
-
-  // ── Lab grouping ──────────────────────────────────────────────────────────
-  const stackOrder = ['Stack 1','Stack 2','Stack 3','Advanced','Final Assessment','Graduation'];
-  const labsByStack = {};
-  (d.labs || []).forEach(lab => {
-    const tag = lab.session_tag || 'Other';
-    if (!labsByStack[tag]) labsByStack[tag] = [];
-    labsByStack[tag].push(lab);
-  });
-  const allTags = [...new Set([...stackOrder, ...Object.keys(labsByStack)])].filter(k=>labsByStack[k]);
-
-
-  // ── Verdict ───────────────────────────────────────────────────────────────
-  const verdictLabel = grad.verdict || '';
-  const verdictHint  = {'Distinction':'≥ 85%','Merit':'≥ 70%','Pass':'≥ 55%','Refer':'< 55%'}[verdictLabel] || '';
-
-  // ── Alert stats ───────────────────────────────────────────────────────────
-  const ah     = d.alert_history || [];
-  const aCorr  = ah.filter(a=>a.is_correct).length;
-  const aAcc   = pct(aCorr, ah.length);
-  const avgIR  = ah.length>0 ? Math.round(ah.reduce((s,a)=>s+(a.investigation_score||0),0)/ah.length) : 0;
-
-  // ── Lab tables ────────────────────────────────────────────────────────────
-  let labSection = '';
-  allTags.forEach(tag => {
-    const labs = labsByStack[tag] || [];
-    if (!labs.length) return;
-    const done     = labs.filter(l=>l.status==='completed').length;
-    const maxPts   = labs.reduce((s,l)=>s+(l.max_score||0),0);
-    const earnPts  = labs.reduce((s,l)=>s+(l.score_earned||0),0);
-    const rowsHTML = labs.map((lab, i) => {
-      const sc    = lab.score_earned || 0;
-      const mx    = lab.max_score    || 0;
-      const sp    = pct(sc, mx);
-      const qacc  = pct(lab.questions_correct||0, Math.max(1, lab.questions_total||0));
-      const diff  = (lab.difficulty||'').toLowerCase();
-      const isGrad = (lab.slug||'').includes('graduation') || tag.toLowerCase().includes('graduation') || tag.toLowerCase().includes('final');
-      const status = lab.status || 'not_started';
-      const statusStr = status==='completed' ? 'Complete' : status==='in_progress' ? 'In Progress' : 'Not Started';
-      const bg = i%2===0 ? '#FFFFFF' : '#F2F2F2';
-      return `<tr style="background:${bg}">
-        <td class="c tc dim">${i+1}</td>
-        <td class="lab-name-cell">${esc(lab.title||lab.slug)}${isGrad?` <span class="grad-tag">FINAL</span>`:''}</td>
-        <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
-        <td class="tc mono">${mx||'—'}</td>
-        <td class="tc mono ${status==='completed'?'earned':''}">${status==='completed'?sc:'—'}</td>
-        <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':sp>0?'lo':''}">${status==='completed'?sp+'%':'—'}</td>
-        <td class="tc mono">${status!=='not_started'?qacc+'%':'—'}</td>
-        <td class="tc"><span class="st st-${status.replace('_','-')}">${statusStr}</span></td>
-        <td class="tr dim">${fmtDate(lab.completed_at)}</td>
-      </tr>`;
-    }).join('');
-    labSection += `
-    <div class="stack-block">
-      <div class="stack-row">
-        <span class="stack-name">${esc(tag)}</span>
-        <span class="stack-summary">${done} / ${labs.length} completed &nbsp;·&nbsp; ${earnPts} / ${maxPts} pts &nbsp;·&nbsp; ${pct(earnPts,maxPts)}%</span>
-      </div>
-      <table class="data-table">
-        <thead><tr>
-          <th class="tc" style="width:28px">#</th>
-          <th>Lab Name</th>
-          <th class="tc" style="width:72px">Level</th>
-          <th class="tc" style="width:44px">Max</th>
-          <th class="tc" style="width:44px">Scored</th>
-          <th class="tc" style="width:46px">Score%</th>
-          <th class="tc" style="width:46px">Q Acc</th>
-          <th class="tc" style="width:88px">Status</th>
-          <th class="tr" style="width:84px">Completed</th>
-        </tr></thead>
-        <tbody>${rowsHTML}</tbody>
-        <tfoot><tr class="subtotal">
-          <td colspan="3">Stack Subtotal</td>
-          <td class="tc mono">${maxPts}</td>
-          <td class="tc mono earned">${earnPts}</td>
-          <td class="tc mono">${pct(earnPts,maxPts)}%</td>
-          <td></td>
-          <td colspan="2" class="tr dim">${done} of ${labs.length} labs</td>
-        </tr></tfoot>
-      </table>
-    </div>`;
-  });
-
-  // ── Category rows ─────────────────────────────────────────────────────────
-  const catRows = cats.map(cat => `<tr>
-    <td>${esc(cat.category)}</td>
-    <td class="tc mono">${cat.labs_done||0} / ${cat.lab_count||0}</td>
-    <td class="tc mono">${cat.score||0}</td>
-    <td class="tc mono">${pct(cat.score||0,cat.max_possible||1)}%</td>
-  </tr>`).join('');
-
-  // ── HTML output ───────────────────────────────────────────────────────────
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Training Report · ${esc(u.display_name||u.username)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* ── Reset ─────────────────────────────────────────────── */
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#000000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-a{color:inherit;text-decoration:none}
-
-/* ── Print bar ─────────────────────────────────────────── */
-.printbar{background:#000000;color:#FFFFFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
-.printbar .lbl{flex:1;opacity:.75;letter-spacing:.2px}
-.printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px/1 'Inter',Arial,sans-serif;letter-spacing:.3px}
-.btn-p{background:#FF8C00;color:#FFFFFF}
-.btn-p:hover{background:#FF8C00}
-.btn-c{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12)!important}
-
-/* ── Page ──────────────────────────────────────────────── */
-.page{width:210mm;min-height:297mm;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
-
-/* ── Document header ───────────────────────────────────── */
-.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #000000}
-.doc-hdr-l h1{font-size:17px;font-weight:600;letter-spacing:0;line-height:1.1;color:#000000}
-.doc-hdr-l p{font-size:10px;color:#808080;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
-.doc-hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.doc-hdr-r img{height:30px;object-fit:contain;max-width:120px}
-.logo-text-fb{font-size:17px;font-weight:700;letter-spacing:1px;color:#000000}
-.logo-text-fb span{color:#FF8C00}
-.doc-hdr-r .site{font-size:9.5px;color:#808080;letter-spacing:.5px}
-
-/* ── Candidate block ────────────────────────────────────── */
-.cand{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #F2F2F2;margin-bottom:13px}
-.cand-cell{padding:7px 11px;border-right:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2}
-.cand-cell:nth-child(3n){border-right:none}
-.cand-cell:nth-last-child(-n+3){border-bottom:none}
-.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#808080;margin-bottom:2px}
-.cand-cell .val{font-size:11.5px;font-weight:500;color:#000000}
-
-/* ── Section headers ────────────────────────────────────── */
-.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#FF8C00;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
-
-/* ── Performance summary ────────────────────────────────── */
-.perf-row{display:flex;gap:0;border:1px solid #F2F2F2;margin-bottom:13px}
-.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #F2F2F2;text-align:center}
-.perf-cell:last-child{border-right:none}
-.perf-cell .big{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:#000000;line-height:1.05}
-.perf-cell .sup{font-size:13px;font-weight:400;color:#808080}
-.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-top:3px}
-
-
-/* ── Pillar bars ────────────────────────────────────────── */
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #F2F2F2;margin-bottom:13px}
-.pillar .top{display:flex;justify-content:space-between;margin-bottom:3px}
-.pillar .name{font-size:10.5px;color:#808080;font-weight:500}
-.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600;color:#000000}
-.pillar .wt{font-size:9.5px;color:#F2F2F2;font-weight:400}
-.track{height:3px;background:#F2F2F2;margin-top:0}
-.fill{height:100%;background:#000000}
-
-/* ── Stack blocks ───────────────────────────────────────── */
-.stack-block{margin-bottom:16px;break-inside:avoid}
-.stack-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #000000;margin-bottom:0}
-.stack-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#000000}
-.stack-summary{font-size:9.5px;color:#808080;font-family:'IBM Plex Mono',monospace}
-
-/* ── Data tables ─────────────────────────────────────────── */
-.data-table{width:100%;border-collapse:collapse;font-size:10.5px}
-.data-table thead tr{background:#000000}
-.data-table th{padding:4px 7px;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;text-align:left}
-.data-table th.tc{text-align:center}
-.data-table th.tr{text-align:right}
-.data-table td{padding:4px 7px;border-bottom:.5px solid #F2F2F2;color:#808080;vertical-align:middle}
-.subtotal td{padding:5px 7px;font-weight:600;background:#F2F2F2;border-top:1px solid #F2F2F2;font-size:10.5px}
-.lab-name-cell{color:#000000;font-weight:500}
-.mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
-.tc{text-align:center}.tr{text-align:right}.dim{color:#808080}
-.earned{font-weight:600}
-.hi{color:#254482;font-weight:600}.mid{color:#000000}.lo{color:#808080}
-.c{font-size:10px}
-
-/* ── Status badges ───────────────────────────────────────── */
-.st{font-size:9.5px;font-weight:600;letter-spacing:.2px}
-.st-complete{color:#254482}
-.st-in-progress{color:#254482}
-.st-not-started{color:#F2F2F2}
-
-/* ── Difficulty ──────────────────────────────────────────── */
-.diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}
-
-/* ── Grad tag ────────────────────────────────────────────── */
-.grad-tag{font-size:8.5px;font-weight:700;letter-spacing:.8px;background:#000000;color:#FFFFFF;padding:1px 5px;margin-left:5px;vertical-align:middle}
-
-/* ── Summary grid ────────────────────────────────────────── */
-.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
-.sum-box{border:1px solid #F2F2F2}
-.sum-box table{width:100%;border-collapse:collapse;font-size:10.5px}
-.sum-box th{padding:4px 8px;background:#000000;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;text-align:left}
-.sum-box td{padding:4px 8px;border-bottom:.5px solid #F2F2F2;color:#808080}
-.sum-box tr:last-child td{border-bottom:none}
-
-/* ── Graduation box ──────────────────────────────────────── */
-.grad-box{border:1.5px solid #000000;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
-.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #000000;padding:7px 14px;white-space:nowrap}
-.grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
-.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-bottom:2px}
-.grad-grid .val{font-size:12px;font-weight:600;color:#000000}
-.no-grad{border:1px solid #F2F2F2;padding:10px 12px;font-size:10.5px;color:#808080;font-style:italic;margin-bottom:13px}
-
-/* ── Footer ──────────────────────────────────────────────── */
-.doc-foot{padding-top:7px;border-top:1px solid #000000;display:flex;justify-content:space-between;font-size:9px;color:#808080;margin-top:16px}
-.doc-foot span:first-child{color:#FF8C00;font-weight:600}
-
-/* ── Print ───────────────────────────────────────────────── */
-@media print{
-  @page{size:A4 portrait;margin:0}
-  html,body{background:#FFFFFF}
-  .printbar{display:none!important}
-  .page{padding:8mm 10mm;width:100%;min-height:0}
-  .stack-block{break-inside:avoid}
-}
-</style>
-</head>
-<body>
-
-<!-- Print toolbar (hidden on print) -->
-<div class="printbar">
-  <span class="lbl">DIAAS-SEC &nbsp;·&nbsp; Analyst Training Report &nbsp;·&nbsp; ${esc(u.display_name||u.username)}</span>
-  <button class="btn-p" onclick="window.print()">Print / Save as PDF</button>
-  <button class="btn-c" onclick="window.close()">Close</button>
-</div>
-
-<div class="page">
-
-  <!-- Document header -->
-  <div class="doc-hdr">
-    <div class="doc-hdr-l">
-      <h1>Analyst Training Report</h1>
-      <p>DIAAS-SEC Security Operations Training &nbsp;·&nbsp; Diaas Learning &amp; Development</p>
-    </div>
-    <div class="doc-hdr-r">
-      <img src="/assets/diaas-logo.png" alt="Diaas"
-           onerror="this.style.display='none';document.getElementById('logo-fb').style.display='block'">
-      <div id="logo-fb" class="logo-text-fb" style="display:none">DI<span>AA</span>S</div>
-      <span class="site">diaas.in</span>
-    </div>
-  </div>
-
-  <!-- Candidate information (no PII — no email, no DOB) -->
-  <div class="cand">
-    <div class="cand-cell"><div class="lbl">Name</div><div class="val">${esc(u.display_name||u.username)}</div></div>
-    <div class="cand-cell"><div class="lbl">Username</div><div class="val mono" style="font-size:11px">${esc(u.username)}</div></div>
-    <div class="cand-cell"><div class="lbl">Institution</div><div class="val">${esc(u.institution||'—')}</div></div>
-    <div class="cand-cell"><div class="lbl">Programme</div><div class="val">DIAAS-SEC SOC Analyst</div></div>
-    <div class="cand-cell"><div class="lbl">Report Date</div><div class="val">${genDate}</div></div>
-    <div class="cand-cell"><div class="lbl">Report ID</div><div class="val mono" style="font-size:10px">${reportId}</div></div>
-  </div>
-
-  <!-- Performance summary -->
-  <p class="sec">Overall Performance Summary</p>
-  <div class="perf-row">
-    <div class="perf-cell">
-      <div class="big">${perf.dps||0}</div>
-      <div class="sub">DPS Score / 100</div>
-    </div>
-    <div class="perf-cell">
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.labs_completed||0}<span class="sup"> / ${raw.total_labs||0}</span></div>
-      <div class="sub">Labs Completed</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.pts_earned||0}</div>
-      <div class="sub">Points Earned</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${raw.questions_correct||0}<span class="sup"> / ${raw.questions_attempted||0}</span></div>
-      <div class="sub">Questions Correct</div>
-    </div>
-    <div class="perf-cell">
-      <div class="big">${str.current_streak||0}</div>
-      <div class="sub">Day Streak (Best: ${str.longest_streak||0})</div>
-    </div>
-  </div>
-
-  <!-- DPS pillars -->
-  <div class="pillars">
-    ${Object.values(bd).map(b => {
-      const w = Math.min(100, b.score);
-      return `<div class="pillar">
-        <div class="top">
-          <span class="name">${b.label} <span class="wt">× ${b.weight}%</span></span>
-          <span class="val">${b.score}%</span>
-        </div>
-        <div class="track"><div class="fill" style="width:${w}%"></div></div>
-      </div>`;
-    }).join('')}
-  </div>
-
-  <!-- Lab completion record -->
-  <p class="sec">Lab Completion Record &nbsp;<span style="font-weight:500;letter-spacing:.3px;text-transform:none;color:#808080">${raw.labs_completed||0} of ${raw.total_labs||0} labs completed</span></p>
-  ${labSection}
-
-  <!-- Category + alerts side by side -->
-  <div class="sum-grid">
-    ${catRows ? `<div>
-      <p class="sec" class="mb-3">Performance by Category</p>
-      <div class="sum-box">
-        <table>
-          <thead><tr><th>Category</th><th class="tc">Done / Total</th><th class="tc">Points</th><th class="tc">Avg Score</th></tr></thead>
-          <tbody>${catRows}</tbody>
-        </table>
-      </div>
-    </div>` : `<div></div>`}
-    <div>
-      <p class="sec" class="mb-3">SOC Alert Triage</p>
-      <div class="sum-box">
-        <table>
-          <thead><tr><th>Metric</th><th class="tc">Value</th></tr></thead>
-          <tbody>
-            <tr><td>Alerts Triaged</td><td class="tc mono">${ah.length} / 219</td></tr>
-            <tr><td>Correct Classifications</td><td class="tc mono">${aCorr}</td></tr>
-            <tr><td>Classification Accuracy</td><td class="tc mono ${aAcc>=70?'hi':aAcc>=50?'mid':'lo'}">${aAcc}%</td></tr>
-            <tr><td>Avg IR Report Score</td><td class="tc mono">${avgIR}%</td></tr>
-            <tr><td>Day Streak / Best</td><td class="tc mono">${str.current_streak||0} / ${str.longest_streak||0}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- Graduation / Final Assessment -->
-  <p class="sec">Final Assessment &amp; Graduation Status</p>
-  ${grad && grad.verdict ? `
-  <div class="grad-box">
-    <div class="verdict-stamp">${esc(grad.verdict)}</div>
-    <div class="grad-grid">
-      <div>
-        <div class="lbl">Final Score</div>
-        <div class="val" style="font-size:16px;font-family:'IBM Plex Mono',monospace">${grad.overall_score||0}%</div>
-        <div style="font-size:9px;color:#808080;margin-top:1px">${verdictHint}</div>
-      </div>
-      <div>
-        <div class="lbl">Prerequisites</div>
-        <div class="val" style="color:#254482">All Complete</div>
-      </div>
-      <div>
-        <div class="lbl">Completion Date</div>
-        <div class="val">${fmtDate(grad.completed_at)}</div>
-      </div>
-    </div>
-  </div>` : `
-  <div class="no-grad">Final assessment not yet attempted. The student must complete all Stack&nbsp;2 and Stack&nbsp;3 labs to unlock the graduation capstone lab.</div>`}
-
-  <!-- Document footer -->
-  <div class="doc-foot">
-    <span>Diaas Learning &amp; Development &nbsp;·&nbsp; diaas.in</span>
-    <span>Report ID: ${reportId}</span>
-    <span>For internal assessment purposes only</span>
-  </div>
-
-</div>
-</body>
-</html>`;
-}
-
 window.addEventListener('popstate', (e) => {
   const page = e.state?.page || (location.hash ? location.hash.slice(1) : 'dashboard');
   const valid = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
@@ -5781,7 +5510,7 @@ window.irUpdateStatusBadge = function(newStatus) {
   <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:32px;width:100%;max-width:460px;margin:auto">
     <!-- Header -->
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-      <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,140,0,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🛡️</div>
+      <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,140,0,.12);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:var(--mono);color:var(--brand-orange);flex-shrink:0">SEC</div>
       <div>
         <div style="font-size:16px;font-weight:700;color:var(--text)">Welcome to DIAAS-SEC</div>
         <div style="font-size:12px;color:var(--dim);margin-top:1px">Complete your profile to get started</div>

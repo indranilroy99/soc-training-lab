@@ -6,7 +6,8 @@
 <title>DIAAS-SEC — Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/css/components.css">
 <style>
@@ -36,8 +37,8 @@
   --text:        var(--brand-light);
   --muted:       rgba(242,242,242,0.72);
   --dim:         var(--brand-dark);
-  --font:        'Space Grotesk', system-ui, sans-serif;
-  --mono:        'JetBrains Mono', 'Fira Code', monospace;
+  --font:        'IBM Plex Sans', system-ui, sans-serif;
+  --mono:        'IBM Plex Mono', 'Fira Code', monospace;
   --radius:      4px;
   --sidebar-w:   220px;
   --sidebar-collapsed-w: 72px;
@@ -60,16 +61,14 @@ input, select, textarea { font-family: var(--font); }
   height: 72px; display: flex; align-items: center; justify-content: center;
   padding: 0 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
-.brand-lockup { width: 100%; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-ascii-mark {
-  flex-shrink: 0; display: inline-flex; align-items: baseline;
-  font-family: var(--mono); font-weight: 900; font-size: 17px;
-  color: var(--brand-white); letter-spacing: 0; line-height: 1;
-  padding: 3px 0; text-shadow: 0 0 18px rgba(37,68,130,0.72);
+.brand-lockup { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+.brand-wordmark {
+  flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px;
+  color: var(--brand-white); line-height: 1;
+  filter: drop-shadow(0 0 16px rgba(37,68,130,0.55));
 }
-.brand-ascii-mark .ascii-bracket { color: rgba(242,242,242,0.54); font-weight: 600; }
-.brand-ascii-mark .ascii-core { color: var(--brand-white); }
-.brand-ascii-mark .ascii-slash { color: var(--brand-orange); font-weight: 900; padding: 0 1px; }
+.brand-wordmark .brand-diaas { font-size: 20px; font-weight: 500; color: var(--brand-white); }
+.brand-wordmark .brand-sec { font-size: 20px; font-weight: 750; color: var(--brand-light); }
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
   font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
@@ -390,11 +389,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <!-- SIDEBAR -->
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <div class="brand-lockup" title="DIAAS-SEC">
-        <div class="brand-ascii-mark" aria-hidden="true"><span class="ascii-bracket">[</span><span class="ascii-core">D</span><span class="ascii-slash">/</span><span class="ascii-bracket">]</span></div>
+      <div class="brand-lockup" title="Diaas Sec">
+        <div class="brand-wordmark" aria-label="Diaas Sec"><span class="brand-diaas">Diaas</span><span class="brand-sec">Sec</span></div>
         <div class="brand-copy">
-          <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.2</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.3</span>
         </div>
       </div>
     </div>
@@ -1062,7 +1060,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="form-group">
         <label class="form-label">Paste JSON below</label>
         <div class="form-hint" style="margin-bottom:10px">Paste a JSON array of question objects. Each question needs: question, answer_type (mcq/text), correct_answer, options (array, for mcq), hint, explanation, points, difficulty, alert_ref (optional).</div>
-        <textarea class="form-textarea" id="bulk-json" placeholder='[\n  {\n    &quot;question&quot;: &quot;What does CVE-2023-34362 affect?&quot;,\n    &quot;answer_type&quot;: &quot;mcq&quot;,\n    &quot;options&quot;: [&quot;Option A&quot;, &quot;Option B&quot;, &quot;Option C&quot;, &quot;Option D&quot;],\n    &quot;correct_answer&quot;: &quot;Option A&quot;,\n    &quot;hint&quot;: &quot;Think MOVEit Transfer&quot;,\n    &quot;explanation&quot;: &quot;CVE-2023-34362 is a SQLi in MOVEit Transfer&quot;,\n    &quot;points&quot;: 20,\n    &quot;difficulty&quot;: &quot;medium&quot;,\n    &quot;alert_ref&quot;: &quot;ALT-204&quot;\n  }\n]' rows="14" style="font-family: JetBrains Mono, monospace; font-size: 12px;"></textarea>
+        <textarea class="form-textarea" id="bulk-json" placeholder='[\n  {\n    &quot;question&quot;: &quot;What does CVE-2023-34362 affect?&quot;,\n    &quot;answer_type&quot;: &quot;mcq&quot;,\n    &quot;options&quot;: [&quot;Option A&quot;, &quot;Option B&quot;, &quot;Option C&quot;, &quot;Option D&quot;],\n    &quot;correct_answer&quot;: &quot;Option A&quot;,\n    &quot;hint&quot;: &quot;Think MOVEit Transfer&quot;,\n    &quot;explanation&quot;: &quot;CVE-2023-34362 is a SQLi in MOVEit Transfer&quot;,\n    &quot;points&quot;: 20,\n    &quot;difficulty&quot;: &quot;medium&quot;,\n    &quot;alert_ref&quot;: &quot;ALT-204&quot;\n  }\n]' rows="14" style="font-family: var(--mono); font-size: 12px;"></textarea>
       </div>
       <div id="bulk-parse-result" style="margin-top:8px;font-size:12px;color:var(--dim)"></div>
     </div>
@@ -1526,7 +1524,7 @@ const Pages = {
       // API returns array directly (unwrapped by _unwrap); handle both cases
       const rows = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : []);
       if (!rows.length) {
-        wrap.innerHTML = '<div class="state-empty"><div class="state-icon">📊</div><div class="state-title">No student data yet</div><div class="state-sub">Performance data appears once analysts complete labs or close alerts.</div></div>';
+        wrap.innerHTML = '<div class="state-empty"><div class="state-icon">DATA</div><div class="state-title">No student data yet</div><div class="state-sub">Performance data appears once analysts complete labs or close alerts.</div></div>';
         return;
       }
       const bar = (pct, color) => `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
@@ -1554,10 +1552,6 @@ const Pages = {
             <td class="td"><span class="mono-bold">${r.breakdown.coverage.score}%</span>${bar(r.breakdown.coverage.score,'var(--muted)')}</td>
             <td class="td-muted">${r.raw.questions_correct}/${r.raw.questions_attempted}</td>
             <td class="td-muted">${r.raw.labs_completed}/${r.raw.total_labs}</td>
-            <td style="padding:10px 14px;white-space:nowrap">
-              <button class="btn btn-outline btn-xs" data-uid="${r.id}" data-uname="${r.username}" onclick="ReportCard.view(this.dataset.uid, this.dataset.uname)">View</button>
-              <button class="btn btn-outline btn-xs" data-uid="${r.id}" data-uname="${r.username}" style="margin-left:4px" onclick="ReportCard.print(this.dataset.uid, this.dataset.uname)">PDF</button>
-            </td>
           </tr>`).join('')}
         </tbody>
       </table>`;
@@ -3029,267 +3023,6 @@ window.LabModals = LabModals;
 window.LabBuilder = LabBuilder;
 
 
-// ── REPORT CARD ─────────────────────────────────────────────────────────
-const ReportCard = {
-  async generate(userId, username) {
-    const win = window.open('', '_blank', 'width=900,height=1100');
-    if (!win) { toast('Allow pop-ups to open the report', 'error'); return; }
-    win.document.write('<html><head><title>Loading report…</title></head><body style="font-family:Arial,sans-serif;padding:40px;color:#808080"><p>Loading report for ' + escapeHtml(username || '') + '…</p></body></html>');
-    win.document.close();
-    try {
-      const d = await API.get('/api/admin/report/' + userId);
-      const html = buildReportHTML(d);
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-    } catch(e) {
-      win.document.open();
-      win.document.write('<html><body style="font-family:Arial;padding:40px;color:#FF8C00"><h2>Failed to load report</h2><p>' + escapeHtml(String(e.message||'Unknown error')) + '</p></body></html>');
-      win.document.close();
-    }
-  },
-
-  // Legacy modal kept for quick inline view from Performance tab
-  async view(userId, username) { return this.generate(userId, username); },
-  async print(userId, username) { return this.generate(userId, username); },
-  printCurrent() { window.print(); },
-  close() { document.getElementById('rc-modal').style.display = 'none'; },
-};
-
-// ── Report card HTML builder ────────────────────────────────────────────────
-function buildReportHTML(d) {
-  const esc = (s) => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const pct = (a,b) => b>0 ? Math.round(a/b*100) : 0;
-  const u    = d.user  || {};
-  const perf = d.perf  || {};
-  const raw  = perf.raw       || {};
-  const bd   = perf.breakdown || {};
-  const grad = d.grad   || {};
-  const str  = d.streak || {};
-  const now  = new Date();
-  const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
-  const genDate = now.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
-  const reportId = d.report_id || ('DRPT' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0'));
-
-  // Alert stats — only show if analyst has actually triaged alerts
-  const ah    = d.alert_history || [];
-  const aCorr = ah.filter(a=>a.is_correct).length;
-  const aAcc  = pct(aCorr, ah.length);
-  const avgIR = ah.length>0 ? Math.round(ah.reduce((s,a)=>s+(a.investigation_score||0),0)/ah.length) : 0;
-
-  // Completed labs only, sorted by date
-  const completedLabs = (d.labs || []).filter(l => l.status === 'completed')
-    .sort((a,b) => new Date(a.completed_at) - new Date(b.completed_at));
-  const inProgressLabs = (d.labs || []).filter(l => l.status === 'in_progress');
-  const totalEarned = completedLabs.reduce((s,l) => s+(l.score_earned||0), 0);
-  const totalMax    = completedLabs.reduce((s,l) => s+(l.max_score||0), 0);
-
-  const labRows = completedLabs.map((lab,i) => {
-    const sc   = lab.score_earned || 0;
-    const mx   = lab.max_score || 0;
-    const sp   = pct(sc,mx);
-    const qacc = pct(lab.questions_correct||0, Math.max(1,lab.questions_answered||0));
-    const diff = (lab.difficulty||'').toLowerCase();
-    const bg   = i%2===0?'#FFFFFF':'#F2F2F2';
-    return `<tr style="background:${bg}">
-      <td class="dim tc" style="width:24px;font-size:10px">${i+1}</td>
-      <td style="font-weight:500;color:#000000">${esc(lab.title||lab.slug)}</td>
-      <td class="tc"><span class="diff diff-${diff}">${diff||'—'}</span></td>
-      <td class="tc mono">${mx||'—'}</td>
-      <td class="tc mono" style="font-weight:600;color:#254482">${sc}</td>
-      <td class="tc mono ${sp>=80?'hi':sp>=55?'mid':'lo'}">${sp}%</td>
-      <td class="tc mono">${qacc}%</td>
-      <td class="tr dim">${fmtDate(lab.completed_at)}</td>
-    </tr>`;
-  }).join('');
-
-  const labSection = completedLabs.length === 0
-    ? '<p style="color:#808080;font-style:italic;padding:10px 0;font-size:10.5px">No labs completed yet.</p>'
-    : `<table class="data-table" style="margin-bottom:13px">
-        <thead><tr>
-          <th class="tc">#</th><th>Lab</th><th class="tc">Level</th>
-          <th class="tc">Max</th><th class="tc">Scored</th>
-          <th class="tc">Score%</th><th class="tc">Q Acc</th><th class="tr">Completed</th>
-        </tr></thead>
-        <tbody>${labRows}</tbody>
-        <tfoot><tr class="subtotal">
-          <td colspan="3">${completedLabs.length} lab${completedLabs.length!==1?'s':''} completed</td>
-          <td class="tc mono">${totalMax}</td>
-          <td class="tc mono" style="color:#254482">${totalEarned}</td>
-          <td class="tc mono">${pct(totalEarned,totalMax)}%</td>
-          <td colspan="2"></td>
-        </tr></tfoot>
-      </table>`;
-
-  // In-progress labs — brief list
-  const inProgSection = inProgressLabs.length === 0 ? '' :
-    `<p class="sec" style="margin-top:16px">In Progress</p>
-     <table class="data-table" style="margin-bottom:13px">
-       <thead><tr><th>#</th><th>Lab</th><th class="tc">Level</th><th class="tc">Questions Done</th></tr></thead>
-       <tbody>${inProgressLabs.map((lab,i) => `<tr style="background:${i%2===0?'#FFFFFF':'#F2F2F2'}">
-         <td class="dim tc" style="font-size:10px">${i+1}</td>
-         <td style="font-weight:500">${esc(lab.title||lab.slug)}</td>
-         <td class="tc"><span class="diff diff-${(lab.difficulty||'').toLowerCase()}">${(lab.difficulty||'').toLowerCase()||'—'}</span></td>
-         <td class="tc mono">${lab.questions_done||0} / ${lab.questions_total||0}</td>
-       </tr>`).join('')}
-       </tbody>
-     </table>`;
-
-  // Graduation section — only show if actually completed
-  const gradSection = (grad && grad.verdict && grad.completed_at)
-    ? `<p class="sec">Graduation Status</p>
-       <div class="grad-box">
-         <div class="verdict-stamp">${esc(grad.verdict)}</div>
-         <div class="grad-grid">
-           <div><div class="lbl">Final Score</div><div class="val" style="font-size:16px;font-family:'IBM Plex Mono',monospace">${grad.overall_score||0}%</div></div>
-           <div><div class="lbl">Labs Completed</div><div class="val">${grad.labs ? grad.labs.completed+' / '+grad.labs.total : '—'}</div></div>
-           <div><div class="lbl">Completion Date</div><div class="val">${fmtDate(grad.completed_at)}</div></div>
-         </div>
-       </div>`
-    : '';
-
-  // Alert triage — only show if analyst has triaged at least 1 alert
-  const alertSection = ah.length === 0 ? '' :
-    `<p class="sec" style="margin-top:16px">SOC Alert Triage</p>
-     <div class="perf-row" style="margin-bottom:13px">
-       <div class="perf-cell"><div class="big">${ah.length}</div><div class="sub">Alerts Triaged</div></div>
-       <div class="perf-cell"><div class="big">${aAcc}%</div><div class="sub">Classification Accuracy</div></div>
-       <div class="perf-cell"><div class="big">${avgIR}%</div><div class="sub">Avg IR Report Score</div></div>
-       <div class="perf-cell"><div class="big">${aCorr}</div><div class="sub">Correct Classifications</div></div>
-     </div>`;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Training Report · ${esc(u.display_name||u.username)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{background:#F2F2F2;font-family:'Inter',system-ui,Arial,sans-serif;font-size:11.5px;color:#000000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.printbar{background:#000000;color:#FFFFFF;padding:9px 20px;display:flex;align-items:center;gap:10px;font-size:12px;position:sticky;top:0;z-index:100}
-.printbar .lbl{flex:1;opacity:.75}
-.printbar button{border:none;padding:6px 18px;border-radius:2px;cursor:pointer;font:600 11.5px 'Inter',Arial,sans-serif}
-.btn-p{background:#FF8C00;color:#FFFFFF}.btn-c{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15)!important}
-.page{width:210mm;min-height:auto;margin:0 auto;background:#FFFFFF;padding:13mm 13mm 10mm}
-.doc-hdr{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:9px;margin-bottom:13px;border-bottom:2px solid #000000}
-.doc-hdr-l h1{font-size:17px;font-weight:600;line-height:1.1}
-.doc-hdr-l p{font-size:10px;color:#808080;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
-.doc-hdr-r{text-align:right}.doc-hdr-r .logo{font-size:17px;font-weight:700;letter-spacing:1px}.doc-hdr-r .logo span{color:#FF8C00}
-.doc-hdr-r .site{font-size:9.5px;color:#808080;display:block;margin-top:2px}
-.cand{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #F2F2F2;margin-bottom:13px}
-.cand-cell{padding:7px 11px;border-right:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2}
-.cand-cell:nth-child(3n){border-right:none}.cand-cell:nth-last-child(-n+3){border-bottom:none}
-.cand-cell .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;color:#808080;margin-bottom:2px}
-.cand-cell .val{font-size:11.5px;font-weight:500}
-.sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#FF8C00;padding-bottom:5px;border-bottom:1px solid #000000;margin-bottom:10px}
-.perf-row{display:flex;border:1px solid #F2F2F2}
-.perf-cell{flex:1;padding:9px 10px;border-right:1px solid #F2F2F2;text-align:center}
-.perf-cell:last-child{border-right:none}
-.perf-cell .big{font-size:22px;font-weight:600;color:#000000;line-height:1.1}
-.perf-cell .sub{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-top:3px}
-.pillars{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;padding:10px 12px;border:1px solid #F2F2F2;margin-bottom:13px}
-.pillar .top{display:flex;justify-content:space-between;margin-bottom:3px}
-.pillar .name{font-size:10.5px;color:#808080;font-weight:500}
-.pillar .val{font-size:10.5px;font-family:'IBM Plex Mono',monospace;font-weight:600}
-.pillar .wt{font-size:9.5px;color:#F2F2F2}
-.track{height:3px;background:#F2F2F2}.fill{height:100%;background:#000000}
-.data-table{width:100%;border-collapse:collapse;font-size:10.5px}
-.data-table thead tr{background:#000000}
-.data-table th{padding:4px 7px;color:#FFFFFF;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
-.data-table th.tc{text-align:center}.data-table th.tr{text-align:right}
-.data-table td{padding:4px 7px;border-bottom:.5px solid #F2F2F2;color:#808080;vertical-align:middle}
-.subtotal td{padding:5px 7px;font-weight:600;background:#F2F2F2;border-top:1px solid #F2F2F2}
-.mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px}
-.tc{text-align:center}.tr{text-align:right}.dim{color:#808080}
-.hi{color:#254482;font-weight:600}.mid{color:#000000}.lo{color:#808080}
-.diff{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.diff-beginner{color:#254482}.diff-intermediate{color:#254482}.diff-advanced{color:#254482}.diff-hard,.diff-expert{color:#FF8C00}
-.grad-box{border:1.5px solid #000000;padding:10px 12px;display:flex;align-items:center;gap:16px;margin-bottom:13px}
-.verdict-stamp{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;border:2px solid #000000;padding:7px 14px;white-space:nowrap}
-.grad-grid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px}
-.grad-grid .lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#808080;margin-bottom:2px}
-.grad-grid .val{font-size:12px;font-weight:600}
-.doc-foot{padding-top:7px;border-top:1px solid #F2F2F2;display:flex;justify-content:space-between;font-size:9px;color:#808080;margin-top:20px}
-.doc-foot span:first-child{color:#FF8C00;font-weight:600}
-@media print{
-  @page{size:A4 portrait;margin:0}
-  html,body{background:#FFFFFF}
-  .printbar{display:none!important}
-  .page{padding:8mm 10mm}
-}
-</style>
-</head>
-<body>
-
-<div class="printbar">
-  <span class="lbl">DIAAS-SEC &nbsp;·&nbsp; Analyst Training Report &nbsp;·&nbsp; ${esc(u.display_name||u.username)}</span>
-  <button class="btn-p" onclick="window.print()">Print / Save PDF</button>
-  <button class="btn-c" onclick="window.close()">Close</button>
-</div>
-
-<div class="page">
-
-  <div class="doc-hdr">
-    <div class="doc-hdr-l">
-      <h1>Analyst Training Report</h1>
-      <p>DIAAS-SEC Security Operations Training &nbsp;·&nbsp; Diaas Learning &amp; Development</p>
-    </div>
-    <div class="doc-hdr-r">
-      <div class="logo">DI<span>AA</span>S<span style="color:#000000">-SEC</span></div>
-      <span class="site">diaas.in</span>
-    </div>
-  </div>
-
-  <div class="cand">
-    <div class="cand-cell"><div class="lbl">Name</div><div class="val">${esc(u.display_name||u.username)}</div></div>
-    <div class="cand-cell"><div class="lbl">Username</div><div class="val mono" style="font-size:11px">${esc(u.username)}</div></div>
-    <div class="cand-cell"><div class="lbl">Institution</div><div class="val">${esc(u.institution||'—')}</div></div>
-    <div class="cand-cell"><div class="lbl">Programme</div><div class="val">DIAAS-SEC SOC Analyst</div></div>
-    <div class="cand-cell"><div class="lbl">Report Date</div><div class="val">${genDate}</div></div>
-    <div class="cand-cell"><div class="lbl">Report ID</div><div class="val mono" style="font-size:10px">${reportId}</div></div>
-  </div>
-
-  <p class="sec">Performance Summary</p>
-  <div class="perf-row" style="margin-bottom:10px">
-    <div class="perf-cell"><div class="big">${perf.dps||0}</div><div class="sub">DPS Score / 100</div></div>
-    <div class="perf-cell"><div class="big">${raw.labs_completed||0}<span style="font-size:13px;color:#808080"> / ${raw.total_labs||0}</span></div><div class="sub">Labs Completed</div></div>
-    <div class="perf-cell"><div class="big">${raw.pts_earned||0}</div><div class="sub">Points Earned</div></div>
-    <div class="perf-cell"><div class="big">${raw.questions_correct||0}<span style="font-size:13px;color:#808080"> / ${raw.questions_attempted||0}</span></div><div class="sub">Questions Correct</div></div>
-    <div class="perf-cell"><div class="big">${str.current_streak||0}</div><div class="sub">Day Streak</div></div>
-  </div>
-  <div class="pillars">
-    ${Object.values(bd).map(b => `<div class="pillar">
-      <div class="top">
-        <span class="name">${b.label} <span class="wt">× ${b.weight}%</span></span>
-        <span class="val">${b.score}%</span>
-      </div>
-      <div class="track"><div class="fill" style="width:${Math.min(100,b.score)}%"></div></div>
-    </div>`).join('')}
-  </div>
-
-  ${gradSection}
-
-  <p class="sec">Completed Labs <span style="font-weight:500;text-transform:none;letter-spacing:0;color:#808080">${completedLabs.length} of ${raw.total_labs||0}</span></p>
-  ${labSection}
-
-  ${inProgSection}
-
-  ${alertSection}
-
-  <div class="doc-foot">
-    <span>Diaas Learning &amp; Development &nbsp;·&nbsp; diaas.in</span>
-    <span>Report ID: ${reportId}</span>
-    <span>For internal assessment purposes only</span>
-  </div>
-
-</div>
-</body>
-</html>`;
-}
-
-
-// ── CSV IMPORT / EXPORT ─────────────────────────────────────────────────
 const AdminCSV = {
   _rows: [],
 
@@ -3489,7 +3222,6 @@ const AdminBatch = {
   },
 };
 
-window.ReportCard  = ReportCard;
 window.AdminCSV    = AdminCSV;
 window.AdminBatch  = AdminBatch;
 
@@ -3827,26 +3559,6 @@ const AdminExam = {
 };
 
 </script>
-
-<!-- ── REPORT CARD MODAL ─────────────────────────────────────── -->
-<div id="rc-modal" style="display:none" class="rc-overlay" onclick="if(event.target===this)ReportCard.close()">
-  <div class="rc-modal">
-    <div class="rc-header">
-      <div>
-        <div id="rc-verdict-badge" class="rc-verdict">–</div>
-        <div class="rc-dps" id="rc-dps">–</div>
-        <div class="rc-name" id="rc-name">–</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:flex-start">
-        <button class="btn btn-outline btn-sm" onclick="ReportCard.printCurrent()">Print / PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="ReportCard.close()">Close</button>
-      </div>
-    </div>
-    <div class="rc-body" id="rc-body">
-      <div class="loading-state"><div class="spinner"></div></div>
-    </div>
-  </div>
-</div>
 
 <!-- ── CSV IMPORT MODAL ─────────────────────────────────────── -->
 <div id="csv-modal" style="display:none" class="rc-overlay" onclick="if(event.target===this)AdminCSV.closeImport()">

@@ -11,17 +11,17 @@
 const { db } = require('../db');
 
 // ── Default prerequisites ─────────────────────────────────────────────────
-// Any lab with these session_tags (Stack 2 + Stack 3 core) must be completed.
+// Any lab with clean Stack 2 / Stack 3 curriculum IDs must be completed.
 // A lab is "completed" when status = 'completed' in user_progress.
 const GRADUATION_LAB_SLUG = 'graduation-capstone';
 const MIN_LABS_REQUIRED   = 10;  // minimum count even if session_tag filtering fails
-const REQUIRED_STACKS     = ['Stack 2', 'Stack 3']; // session_tag values
+const REQUIRED_STACKS     = ['S2', 'S3']; // lab_id prefixes
 
 function getPrerequisiteStatus(userId) {
   // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
   const requiredLabs = db.prepare(`
     SELECT id, slug, title FROM labs
-    WHERE (session_tag LIKE 'Stack 2%' OR session_tag LIKE 'Stack 3%')
+    WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
       AND (is_visible = 1 OR is_visible IS NULL) AND slug != ?
   `).all(GRADUATION_LAB_SLUG);
 

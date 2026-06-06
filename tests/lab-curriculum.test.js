@@ -7,6 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const bcrypt = require('bcryptjs');
 const { syncLabContent } = require('../sync-lab-content');
+const { CORE_CURRICULUM, ADDITIONAL_ORDER, ADDITIONAL_SESSION_TAG } = require('../database/curriculum-map');
 
 const DB_FILE = path.join(__dirname, '..', 'database', 'diaas.db');
 const BACKUP_FILE = path.join(__dirname, '..', 'database', 'diaas.db.test-backup');
@@ -115,58 +116,49 @@ test.after(async () => {
   }
 });
 
-test('labs API exposes mapped lab IDs, session tags, and all 19 curriculum additions', async () => {
+test('labs API exposes canonical short curriculum IDs and supplemental lab tags', async () => {
   const token = await login('analyst_01', 'Analyst@2024');
   const res = await api('/api/labs', { token });
   assert.equal(res.status, 200, JSON.stringify(res.data));
   assert.ok(Array.isArray(res.data));
-  assert.equal(res.data.length, 141, `expected 141 visible labs in the current curriculum, got ${res.data.length}`);
+  assert.equal(res.data.length, CORE_CURRICULUM.length + ADDITIONAL_ORDER.length, `expected 141 visible labs in the current curriculum, got ${res.data.length}`);
+
+  const ids = res.data.map(l => l.lab_id);
+  assert.equal(new Set(ids).size, ids.length, 'visible lab IDs must be unique');
+  for (const lab of res.data) {
+    assert.match(lab.lab_id, /^(?:S[23]-D\d+-L\d+|ADD-LAB-\d{3})$/, `${lab.slug} should use a canonical short lab ID`);
+    assert.doesNotMatch(String(lab.session_tag || ''), /Stack\s+\d+\s*[·-]\s*Day/i, `${lab.slug} should not expose verbose Stack/Day session titles`);
+  }
 
   const mappedExpectations = [
-    ['Network Traffic Analysis', 'S2-D1-L10', 'Stack 2 · Day 1 · Networking Fundamentals'],
-    ['SOC Fundamentals & Alert Workflow', 'S3-D1-L1', 'Stack 3 · Day 6 · SOC Foundations'],
-    ['Alert Triage Fundamentals', 'S3-D1-L5', 'Stack 3 · Day 6 · SOC Foundations'],
-    ['Supply Chain Attacks — SolarWinds, 3CX, XZ Utils', 'ADV-33', 'Additional Labs · Real-World CVEs'],
-    ['CVE Exploitation in the Wild — MOVEit, Citrix Bleed, PaperCut', 'ADV-34', 'Additional Labs · Real-World CVEs'],
-    ['Graduation Capstone — Operation Nightfall', 'S3-D5-L6', 'Stack 3 · Day 10 · Capstone']
+    ['network-traffic-analysis', 'Network Traffic Analysis', 'S2-D1-L10', 'S2-D1'],
+    ['soc-fundamentals', 'SOC Fundamentals & Alert Workflow', 'S3-D1-L1', 'S3-D1'],
+    ['alert-triage-basics', 'Alert Triage Fundamentals', 'S3-D1-L5', 'S3-D1'],
+    ['supply-chain-attacks', 'Supply Chain Attacks — SolarWinds, 3CX, XZ Utils', 'ADD-LAB-030', ADDITIONAL_SESSION_TAG],
+    ['cve-exploitation', 'CVE Exploitation in the Wild — MOVEit, Citrix Bleed, PaperCut', 'ADD-LAB-031', ADDITIONAL_SESSION_TAG],
+    ['graduation-capstone', 'Graduation Capstone — Operation Nightfall', 'S3-D5-L15', 'S3-D5']
   ];
 
-  for (const [title, labId, sessionTag] of mappedExpectations) {
-    const lab = res.data.find(l => l.title === title);
-    assert.ok(lab, `${title} lab missing`);
+  for (const [slug, title, labId, sessionTag] of mappedExpectations) {
+    const lab = res.data.find(l => l.slug === slug);
+    assert.ok(lab, `${slug} lab missing`);
+    assert.equal(lab.title, title, `${slug} title mismatch`);
     assert.equal(lab.lab_id, labId, `${title} lab_id mismatch`);
     assert.equal(lab.session_tag, sessionTag, `${title} session_tag mismatch`);
   }
 
-  const expectedNewLabs = [
-    ['S2-D1-L2', 'Network Concepts — OSI and TCP/IP Layer Classification', 'Network Security'],
-    ['S2-D1-L3', 'IP Addressing — Subnet Calculation and NAT Analysis', 'Network Security'],
-    ['S2-D1-L4', 'Port and Protocol Speed Round — 20 Ports Every Analyst Must Know', 'Network Security'],
-    ['S2-D1-L6', 'HTTP Request Analysis — Methods, Status Codes, Anomaly Detection', 'Network Security'],
-    ['S2-D1-L7', 'Firewall Rule Analysis — Permitted vs Blocked Traffic', 'Network Security'],
-    ['S2-D2-L1', 'Windows Architecture — Kernel vs Userland Process Classification', 'Windows Security'],
-    ['S2-D2-L5', 'Autoruns Persistence — Before and After Snapshot Diff', 'Windows Security'],
-    ['S2-D2-L6', 'Netstat Analysis — Identifying the Attacker C2 Session', 'Windows Security'],
-    ['S2-D2-L7', 'PowerShell Analyst Challenge — Suspicious Process Identification', 'Windows Security'],
-    ['S2-D3-L2', 'Linux Filesystem Forensics — Suspicious /tmp Artefacts', 'Linux Security'],
-    ['S2-D3-L4', 'Linux Process Tree — Reverse Shell Detection', 'Linux Security'],
-    ['S2-D3-L5', 'Linux Log Anatomy — Multi-Source Field Extraction', 'Linux Security'],
-    ['S2-D3-L7', 'Linux Command Challenge — grep, awk, sort, uniq Pipelines', 'Linux Security'],
-    ['S2-D4-L1', 'AWS Service Identification — CloudTrail EventSource Mapping', 'Cloud Security'],
-    ['S2-D4-L2', 'IAM Policy Review — Over-Privileged Permission Detection', 'Cloud Security'],
-    ['S2-D4-L3', 'CloudTrail JSON Anatomy — Field Extraction and Event Analysis', 'Cloud Security'],
-    ['S2-D5-L1', 'Python Script Reading — IOC Extraction Script Comprehension', 'Log Analysis'],
-    ['S2-D5-L2', 'Bash Pipeline Builder — Analyst Command Construction', 'Log Analysis'],
-    ['S2-D5-L3', 'Log Format Recognition — Syslog, JSON, CEF, XML, CSV', 'Log Analysis']
-  ];
+  for (const [slug, labId, sessionTag] of CORE_CURRICULUM) {
+    const lab = res.data.find(l => l.slug === slug);
+    assert.ok(lab, `${slug} missing from core curriculum`);
+    assert.equal(lab.lab_id, labId, `${slug} lab_id mismatch`);
+    assert.equal(lab.session_tag, sessionTag, `${slug} session_tag mismatch`);
+  }
 
-  for (const [labId, title, category] of expectedNewLabs) {
-    const lab = res.data.find(l => l.lab_id === labId);
-    assert.ok(lab, `${labId} missing`);
-    assert.equal(lab.title, title, `${labId} title mismatch`);
-    assert.equal(lab.category, category, `${labId} category mismatch`);
-    assert.equal(lab.difficulty, 'beginner', `${labId} difficulty mismatch`);
-    assert.equal(lab.points, 100, `${labId} points mismatch`);
+  for (const [index, slug] of ADDITIONAL_ORDER.entries()) {
+    const lab = res.data.find(l => l.slug === slug);
+    assert.ok(lab, `${slug} missing from additional labs`);
+    assert.equal(lab.lab_id, `ADD-LAB-${String(index + 1).padStart(3, '0')}`, `${slug} additional lab_id mismatch`);
+    assert.equal(lab.session_tag, ADDITIONAL_SESSION_TAG, `${slug} additional session_tag mismatch`);
   }
 });
 
@@ -318,18 +310,21 @@ test('reported labs accept their seeded correct answers through the scoring API'
   }
 });
 
-test('analyst labs page renders lab ID above title and session tag below badges', async () => {
+test('analyst labs page renders compact lab IDs without verbose session labels', async () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const seedSource = fs.readFileSync(path.join(__dirname, '..', 'database', 'seed.js'), 'utf8');
   assert.match(html, /class="lab-card-labid"/, 'expected lab id block in lab card');
-  assert.match(html, /class="lab-card-session-tag"/, 'expected session tag block in lab card');
+  assert.doesNotMatch(html, /class="lab-card-session-tag"/, 'lab cards should not display verbose session tags');
   assert.match(html, /\$\{l\.lab_id \? `<span class="lab-card-labid">\$\{escapeHtml\(l\.lab_id\)\}<\/span>` : ''\}/, 'expected lab id renderer inside badges');
-  assert.match(html, /\$\{l\.session_tag \? `<div class="lab-card-session-tag">\$\{escapeHtml\(l\.session_tag\)\}<\/div>` : ''\}/, 'expected session tag renderer');
+  assert.doesNotMatch(html, /\$\{l\.session_tag \? `<div class="lab-card-session-tag">/, 'expected session tag renderer to be removed');
+  assert.doesNotMatch(seedSource, /Stack\s+\d+\s*[·-]\s*Day/i, 'seed source should not carry stale verbose Stack/Day session labels');
 });
 
-test('analyst lab search preserves input and searches session metadata', () => {
+test('analyst lab search preserves input and searches rich metadata', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /_searchDebounce\(val\)\s*\{[\s\S]*Pages\.filterLabSearch\(val\)/, 'expected debounced lab search');
-  assert.match(html, /filterLabSearch\(query\)\s*\{[\s\S]*l\.session_tag/, 'expected search to include session tags');
+  assert.match(html, /type="search" placeholder="Search labs, tags, evidence, alerts…"/, 'expected advanced search input');
+  assert.match(html, /recordMatchesSearch\(q, \[[\s\S]*l\.session_tag[\s\S]*l\.tools[\s\S]*evidence[\s\S]*alertRefs/, 'expected search to include tags, tools, evidence files, and alert references');
   assert.match(html, /Pages\.renderLabsGrid\('all', true\)/, 'expected filtered render to preserve search input');
   assert.match(html, /renderLabsGrid\(cat, keepSearch = false\)/, 'expected keepSearch argument on grid renderer');
   assert.match(html, /if \(!keepSearch\)\s*\{[\s\S]*searchEl\.value = ''/, 'expected search clear only on category switches');
@@ -392,10 +387,16 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
-  assert.match(analystHtml, /class="brand-ascii-mark"/, 'analyst sidebar should use the ASCII DIAAS mark');
-  assert.match(adminHtml, /class="brand-ascii-mark"/, 'admin sidebar should use the ASCII DIAAS mark');
-  assert.match(loginHtml, /class="login-brand-ascii-mark"/, 'login should use the ASCII DIAAS mark');
+  assert.match(analystHtml, /class="brand-wordmark"/, 'analyst sidebar should use the Diaas Sec wordmark');
+  assert.match(adminHtml, /class="brand-wordmark"/, 'admin sidebar should use the Diaas Sec wordmark');
+  assert.match(loginHtml, /class="official-logo-chip"/, 'login should use the official Diaas logo treatment');
+  assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Sans/, 'frontends should load the professional IBM Plex Sans font');
+  assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Mono/, 'frontends should load the professional IBM Plex Mono font');
+  assert.match(loginHtml, /\/assets\/diaas-logo\.png/, 'login should load the official Diaas logo asset');
+  assert.match(analystHtml + adminHtml + loginHtml, /\/favicon\.png/, 'frontends should use the official favicon asset');
+  assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /brand-ascii-mark|login-brand-ascii-mark/, 'ASCII marks should not render');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /class="(?:login-)?brand-mark"/, 'old boxed logo mark should not render');
+  assert.doesNotMatch(analystHtml + adminHtml, /Training Report|ReportCard|api\/admin\/report/, 'training report UI should be removed');
   assert.match(analystHtml, /id="sidebar-toggle"/, 'analyst shell should expose sidebar toggle');
   assert.match(analystHtml, /diaas_sidebar_collapsed/, 'analyst sidebar collapsed state should persist');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
@@ -408,6 +409,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
   assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');
   assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'alert rows should remain readable on dark backgrounds');
+
+  const indexRoutes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'index.js'), 'utf8');
+  const adminRoutes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'admin.js'), 'utf8');
+  assert.doesNotMatch(indexRoutes + adminRoutes, /api\/admin\/report|getReportCard/, 'admin report API should not be exposed');
 });
 
 test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
@@ -416,7 +421,7 @@ test('Alerts workspace filters canonical states and searches analyst evidence fi
   assert.match(html, /<option value="false_positive">False Positive<\/option>/, 'expected false positive status filter');
   assert.doesNotMatch(html, /value="resolved"/, 'resolved is not a backend alert status');
   assert.match(html, /\/api\/alerts\?limit=500/, 'expected Alerts workspace to preload the full seeded alert catalogue');
-  assert.match(html, /autocomplete="off" spellcheck="false"/, 'expected Alerts search to avoid browser autofill overlays');
+  assert.match(html, /id="soc-search"[\s\S]*autocomplete="off"[\s\S]*spellcheck="false"/, 'expected Alerts search to avoid browser autofill overlays');
   assert.match(html, /a\.dst_ip/, 'expected Alerts search to include destination IP');
   assert.match(html, /a\.username/, 'expected Alerts search to include username');
   assert.match(html, /a\.process/, 'expected Alerts search to include process');

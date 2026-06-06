@@ -7,8 +7,6 @@ const { parseBody }    = require('../middleware/security');
 const { ok, created, notFound, badRequest } = require('../middleware/response');
 const { requireString, validateNewPassword, sanitize } = require('../middleware/validate');
 const { getAnalystProfile } = require('../services/analyst_profile');
-const { getStudentPerformance }    = require('../services/scoring_weighted');
-const { generateGraduationReport } = require('../services/graduation');
 const { invalidateLeaderboardCache } = require('./leaderboard');
 
 // ── GET /api/admin/stats ─────────────────────────────────────────────────
@@ -500,35 +498,6 @@ function batchHistory(req, res) {
 }
 
 
-// GET /api/admin/report/:userId — full report card data bundle
-async function getReportCard(req, res, userId) {
-  const admin = requireAdmin(req, res); if (!admin) return;
-  const uid = parseInt(userId, 10);
-
-  const user = db.prepare(`SELECT id, username, display_name, email, institution, created_at FROM users WHERE id=?`).get(uid);
-  if (!user) return notFound(res, 'User not found');
-
-  const perf    = getStudentPerformance(uid);
-  const profile = getAnalystProfile(uid);
-  let grad = null;
-  try { grad = generateGraduationReport(uid); } catch {}
-
-  // Streak
-  const streak = db.prepare(`SELECT current_streak, longest_streak FROM streaks WHERE user_id=?`).get(uid);
-
-  return ok(res, {
-    user,
-    perf,
-    labs: profile.lab_activity || [],
-    category_breakdown: profile.category_performance || [],
-    alert_history: profile.alert_history || [],
-    grad,
-    streak: streak || { current_streak: 0, longest_streak: 0 },
-    generated_at: new Date().toISOString(),
-    report_id: getNextReportId(),
-  });
-}
-
 // ── POST /api/admin/analysts/:id/reset — wipe ONE analyst's progress ────────
 function resetAnalyst(req, res, userId) {
   const admin = requireAdmin(req, res); if (!admin) return;
@@ -710,7 +679,7 @@ function getFinalScores(req, res) {
 
 module.exports = {
   getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
-  batchReset, resetAnalyst, exportUsers, importUsers, batchHistory, getReportCard,
+  batchReset, resetAnalyst, exportUsers, importUsers, batchHistory,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
   getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores,
