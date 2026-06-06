@@ -32,13 +32,13 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 | SOC Alerts | 229 simulated SIEM alerts for live triage |
 | Evidence Files | 37 artefacts — PCAPs, phishing EML, malware samples |
 | Achievements | 40 badges across 7 categories |
-| Admin Panel | Real-time scores, progress matrix, graduation results, CSV import |
+| Admin Console | Live classroom visibility, account security, progress matrix, alert triage, CSV import |
 
 Trainees connect from any browser. No cloud accounts, no per-seat licences, no VMs per trainee.
 
 The analyst dashboard is live data, not a static landing page: current training, recommended next labs, completed labs, in-progress labs, triage completions, accuracy, level progress, rank, and evidence counts all hydrate from authenticated APIs. The Alerts workspace remains a dedicated practice area with canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
 
-UI release `v2.4.2` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. This release keeps the Gemini-style collapsible analyst rail and Alerts rename, then tightens the learning dashboard into a minimal training cockpit with fewer redundant cards, numeric leaderboard ranks, completed-lab tracking, responsive scrolling fixes, and richer animated collectible achievement badge art.
+UI release `v2.4.3` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. The current release adds dark/light theme switching, a responsive analyst learning console, readable alert triage modals, first-login onboarding, professional error handling, lockout protection, and a classroom admin console with activity, streak, lockout, and triage visibility.
 
 ---
 
@@ -86,12 +86,33 @@ Analysts cannot self-register. The admin must create every analyst account.
 
 1. Log in to the admin panel at `http://<server-ip>/admin`
 2. Go to **Manage Users**
-3. Click **Add User** — set a username, password, and role of `analyst`
-4. Share the credentials with the trainee
+3. Click **Add User**
+4. Enter first name, last name, email, institution, username, temporary password, and role
+5. Use the username format `firstname.lastname`
+6. Share the credentials with the trainee
+
+Analysts must change the temporary password and complete required profile details on first login. They cannot continue using the admin-issued temporary password.
 
 To create multiple accounts at once, use the CSV import in Manage Users.
 
+CSV imports use this header:
+
+```csv
+first_name,last_name,email,password,role,institution,username
+John,Smith,john.smith@example.com,Welcome@123,analyst,DIAAS Institute,john.smith
+```
+
+`first_name`, `email`, and `password` are required. If `username` is blank, the platform generates `firstname.lastname`; if no last name is available, it creates a safe generated suffix so account creation does not break.
+
 Analysts log in at `http://<server-ip>/analyst` (or the root URL `http://<server-ip>`).
+
+### Classroom security controls
+
+- Failed login attempts are recorded.
+- Accounts lock automatically after repeated failed sign-ins in a short window.
+- Admins can unlock accounts from **Manage Users**.
+- The admin console shows online/offline state, active hours, streak, labs completed, alerts triaged, failed login count, lockout state, escalations, and recent alert closure notes.
+- Login errors are intentionally professional and limited; password resets must go through the training administrator.
 
 ---
 
@@ -247,6 +268,7 @@ bash update.sh
 | Update blocked by `package-lock.json` | `git stash push -m pre-update-package-lock package-lock.json && bash update.sh` |
 | Update blocked by other local changes | `git stash push --include-untracked -m pre-update-local-changes && bash update.sh` |
 | Login fails after update | `bash update.sh && sudo systemctl restart diaas-sec` |
+| Account locked after failed logins | Admin → Manage Users → Unlock |
 | No labs or admin account on a fresh install | `cd /var/www/diaas-sec && node database/seed.js` |
 | Labs missing after an update | `bash update.sh && sudo systemctl restart diaas-sec` |
 | Lab title and questions do not match | `bash update.sh && sudo systemctl restart diaas-sec` |
@@ -284,5 +306,5 @@ sudo rm -rf /var/www/diaas-sec
 ---
 
 <div align="center">
-DIAAS-SEC &nbsp;&middot;&nbsp; MIT Licence
+© 2026 Diaas. All rights reserved.
 </div>

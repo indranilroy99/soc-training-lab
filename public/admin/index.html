@@ -21,10 +21,10 @@
   --brand-dark:   #808080;
   --bg:          var(--brand-black);
   --sidebar:     var(--brand-black);
-  --card:        rgba(255,255,255,0.045);
-  --card2:       rgba(242,242,242,0.075);
+  --card:        rgba(255,255,255,0.065);
+  --card2:       rgba(242,242,242,0.095);
   --input-bg:    rgba(0,0,0,0.64);
-  --border:      rgba(128,128,128,0.28);
+  --border:      rgba(128,128,128,0.38);
   --blue:        var(--brand-navy);
   --blue-dim:    rgba(37,68,130,0.12);
   --blue-muted:  rgba(37,68,130,0.08);
@@ -35,8 +35,8 @@
   --orange:      var(--brand-orange);
   --orange-dim:  rgba(255,140,0,0.1);
   --text:        var(--brand-light);
-  --muted:       rgba(242,242,242,0.72);
-  --dim:         var(--brand-dark);
+  --muted:       rgba(242,242,242,0.86);
+  --dim:         rgba(242,242,242,0.62);
   --font:        'IBM Plex Sans', system-ui, sans-serif;
   --mono:        'IBM Plex Mono', 'Fira Code', monospace;
   --radius:      4px;
@@ -63,12 +63,19 @@ input, select, textarea { font-family: var(--font); }
 }
 .brand-lockup { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .brand-wordmark {
-  flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 4px;
-  color: var(--brand-white); line-height: 1;
-  filter: drop-shadow(0 0 16px rgba(37,68,130,0.55));
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+  line-height: 1; padding: 5px 8px; border-radius: 7px;
+  background: var(--brand-white);
+  border: 1px solid rgba(242,242,242,0.32);
+  box-shadow: 0 12px 34px rgba(0,0,0,0.34), 0 0 0 1px rgba(37,68,130,0.10);
 }
-.brand-wordmark .brand-diaas { font-size: 20px; font-weight: 500; color: var(--brand-white); }
-.brand-wordmark .brand-sec { font-size: 20px; font-weight: 750; color: var(--brand-light); }
+.brand-wordmark img { width: 82px; height: auto; display: block; }
+.brand-wordmark .brand-sec {
+  display: inline-flex; align-items: center; height: 22px; padding-left: 8px;
+  border-left: 1px solid rgba(37,68,130,0.20);
+  color: var(--brand-navy); font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.7px;
+}
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
   font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
@@ -104,7 +111,7 @@ input, select, textarea { font-family: var(--font); }
 }
 .admin-avatar {
   width: 24px; height: 24px; border-radius: var(--radius);
-  background: var(--blue); color: #FFFFFF;
+  background: var(--blue); color: var(--brand-white);
   font-size: 10px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
@@ -148,27 +155,39 @@ input, select, textarea { font-family: var(--font); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── PAGE HEADER ── */
-.page-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
-.page-hdr-left .page-title { font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.page-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+.page-hdr-left .page-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
 .page-hdr-left .page-sub { font-size: 13px; color: var(--muted); }
 
 /* ── STATS ── */
 .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 24px; width: 100%; }
 .stat-card {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 18px 16px;
+  background:
+    linear-gradient(145deg, rgba(37,68,130,0.10), rgba(0,0,0,0.08)),
+    var(--card);
+  border: 1px solid var(--border);
+  border-top: 2px solid rgba(37,68,130,0.72);
+  border-radius: 8px; padding: 18px 16px;
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.05);
 }
-.stat-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 10px; }
+.stat-card.warn { border-top-color: var(--brand-orange); }
+.stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
 .stat-val { font-size: 28px; font-weight: 600; font-family: var(--mono); color: var(--text); line-height: 1; margin-bottom: 6px; }
-.stat-sub { font-size: 11.5px; color: var(--dim); }
+.stat-sub { font-size: 11.5px; color: var(--muted); }
 
 /* ── CARD ── */
-.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.card {
+  background:
+    linear-gradient(145deg, rgba(37,68,130,0.08), rgba(0,0,0,0.04)),
+    var(--card);
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.04);
+}
 .card-hdr {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px; border-bottom: 1px solid var(--border);
 }
-.card-title { font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.card-title { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
 /* ── BUTTONS ── */
 .btn {
@@ -199,6 +218,7 @@ thead th {
   text-transform: uppercase; letter-spacing: 0.08em; color: #808080;
   background: transparent; border-bottom: 1px solid var(--border); white-space: nowrap;
 }
+.th-note { display: block; margin-top: 3px; font-size: 9px; font-weight: 500; color: var(--dim); letter-spacing: 0.04em; text-transform: none; }
 tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
 tbody tr:last-child { border-bottom: none; }
 tbody tr:hover { background: var(--card2); }
@@ -229,6 +249,30 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .chip-red::before    { background: var(--red); }
 .chip-dim    { color: var(--dim); }
 .chip-dim::before    { background: var(--dim); }
+.chip-locked { color: var(--orange); }
+.chip-locked::before { background: var(--orange); }
+.chip-online { color: var(--blue); }
+.chip-online::before { background: var(--blue); }
+
+.admin-overview-grid { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(360px,0.9fr); gap: 14px; margin-bottom: 16px; }
+.admin-activity-list { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.live-row, .security-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center;
+  padding: 10px 12px; border: 1px solid rgba(128,128,128,0.22); border-radius: 7px;
+  background: rgba(0,0,0,0.20);
+}
+.live-row:hover, .security-row:hover { background: var(--card2); }
+.live-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.live-metrics { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.security-row.escalation { border-left: 2px solid var(--orange); }
+.security-row.closed { border-left: 2px solid var(--blue); }
+.user-name-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.user-name-stack strong { color: var(--text); font-family: var(--font); font-size: 13px; }
+.user-name-stack span { color: var(--dim); font-size: 11px; font-family: var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.status-stack { display: flex; flex-direction: column; gap: 4px; }
+.mini-metric { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; font-family: var(--mono); }
 
 /* ── SEARCH BAR ── */
 .search-wrap { position: relative; }
@@ -306,8 +350,8 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.08); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-state { display: flex; align-items: center; justify-content: center; padding: 48px; gap: 12px; color: var(--muted); font-size: 13px; }
-.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px; text-align: center; color: var(--dim); }
-.empty-title { font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px; text-align: center; color: var(--muted); }
+.empty-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
@@ -346,7 +390,8 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .form-row-2 { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
 
 @media (max-width: 560px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
-/* ── Report Card (print-optimised) ────────────────────────────────────── */
+@media (max-width: 980px) { .admin-overview-grid { grid-template-columns: 1fr; } }
+/* ── Graduation Review Surface ────────────────────────────────────────── */
 .rc-overlay { position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px; }
 .rc-modal   { background:var(--card);border:1px solid var(--border);border-radius:8px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto; }
 .rc-header  { padding:24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
@@ -390,7 +435,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <aside id="sidebar">
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
-        <div class="brand-wordmark" aria-label="Diaas Sec"><span class="brand-diaas">Diaas</span><span class="brand-sec">Sec</span></div>
+        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v2.4.3</span>
         </div>
@@ -413,6 +458,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="nav-item" data-page="performance">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         <span class="nav-label">Performance</span>
+      </div>
+      <div class="nav-item" data-page="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6"/><path d="M3 13h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 16h4"/></svg>
+        <span class="nav-label">Alert Triage</span>
       </div>
       <div class="nav-item" data-page="labs">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -481,9 +530,21 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         </div>
         <div class="stats-row" id="overview-stats">
           <div class="stat-card"><div class="stat-label">Total Analysts</div><div class="stat-val" id="st-users">–</div><div class="stat-sub">registered</div></div>
-          <div class="stat-card"><div class="stat-label">Active Analysts</div><div class="stat-val" id="st-active">–</div><div class="stat-sub">enabled accounts</div></div>
+          <div class="stat-card"><div class="stat-label">Online Now</div><div class="stat-val" id="st-active">–</div><div class="stat-sub">active in last 5 min</div></div>
+          <div class="stat-card warn"><div class="stat-label">Locked Accounts</div><div class="stat-val" id="st-locked">–</div><div class="stat-sub">need admin action</div></div>
           <div class="stat-card"><div class="stat-label">Labs Completed</div><div class="stat-val" id="st-labs">–</div><div class="stat-sub">across all analysts</div></div>
+          <div class="stat-card"><div class="stat-label">Alerts Triaged</div><div class="stat-val" id="st-triage">–</div><div class="stat-sub">closed or classified</div></div>
           <div class="stat-card"><div class="stat-label">Avg Score</div><div class="stat-val" id="st-score">–</div><div class="stat-sub">pts per analyst</div></div>
+        </div>
+        <div class="admin-overview-grid">
+          <div class="card live-analyst-monitor" aria-label="Live Analyst Monitor active hours streak lockout classroom visibility">
+            <div class="card-hdr"><span class="card-title">Live Analyst Monitor</span><span class="card-title" id="overview-live-count">0 online</span></div>
+            <div id="overview-live-users" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading analyst activity...</div></div>
+          </div>
+          <div class="card alert-operations-panel" aria-label="Alert Operations recent escalations recent closures triage visibility">
+            <div class="card-hdr"><span class="card-title">Alert Operations</span><button class="btn btn-outline btn-sm" onclick="App.navigate('alerts')">Open Board</button></div>
+            <div id="overview-alert-ops" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading alert activity...</div></div>
+          </div>
         </div>
         <div class="grid-2col">
           <div class="card">
@@ -493,6 +554,33 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <div class="card">
             <div class="card-hdr"><span class="card-title">Lab Completion Rates</span></div>
             <div class="p-6" id="overview-labs"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERT TRIAGE ACTIVITY -->
+      <div class="page" id="page-alerts">
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">Alert Triage Activity</h1>
+            <p class="page-sub">Instructor visibility into closures, false positives, escalations, and analyst notes.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="Pages.loadAlertOps()">↺ Refresh</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Closures</div><div class="stat-val" id="alert-op-closures">–</div><div class="stat-sub">submitted decisions</div></div>
+          <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-val" id="alert-op-correct">–</div><div class="stat-sub">matched expected outcome</div></div>
+          <div class="stat-card"><div class="stat-label">False Positives</div><div class="stat-val" id="alert-op-fp">–</div><div class="stat-sub">documented as FP</div></div>
+          <div class="stat-card warn"><div class="stat-label">Escalations</div><div class="stat-val" id="alert-op-esc">–</div><div class="stat-sub">sent to senior review</div></div>
+        </div>
+        <div class="admin-overview-grid">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Recent Escalations</span></div>
+            <div id="alert-op-escalations" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Recent Closures</span></div>
+            <div id="alert-op-closures-list" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
           </div>
         </div>
       </div>
@@ -837,15 +925,33 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     </div>
     <div class="modal-body">
       <div class="info-banner info">Credentials will be provided manually to the user. Passwords are stored hashed and cannot be recovered — use reset if forgotten.</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" id="new-first-name" placeholder="First name" oninput="Modals.syncUsername()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" id="new-last-name" placeholder="Last name" oninput="Modals.syncUsername()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="new-email" placeholder="student@example.com" oninput="Modals.syncUsername()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Institution / Organisation</label>
+        <input type="text" class="form-input" id="new-institution" placeholder="e.g. DIAAS Academy">
+      </div>
       <div class="form-group">
         <label class="form-label">Username</label>
-        <input type="text" class="form-input" id="new-username" placeholder="e.g. analyst_11">
-        <div class="form-hint">Lowercase, letters and underscores only. Cannot be changed later.</div>
+        <input type="text" class="form-input" id="new-username" placeholder="firstname.lastname" autocomplete="off">
+        <div class="form-hint">Required format: firstname.lastname. If last name is missing, a safe suffix will be generated.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Password</label>
         <input type="text" class="form-input" id="new-password" placeholder="e.g. TempPass@2024">
-        <div class="form-hint">Share this with the user. They can change it after login.</div>
+        <div class="form-hint">Temporary password. Analysts must change it at first login and cannot reuse it.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Role</label>
@@ -1173,14 +1279,42 @@ function escapeHtml(value) {
 const Modals = {
   open(id)  { const el = document.getElementById(id); if (el) el.classList.add('open'); },
   close(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); },
+  _namePart(value) {
+    return String(value || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 32);
+  },
+  syncUsername() {
+    const first = Modals._namePart(document.getElementById('new-first-name')?.value);
+    let last = Modals._namePart(document.getElementById('new-last-name')?.value);
+    const emailLocal = String(document.getElementById('new-email')?.value || '').split('@')[0] || '';
+    if (!last && emailLocal) {
+      last = emailLocal.split(/[._-]+/).map(Modals._namePart).filter(p => p && p !== first)[0] || '';
+    }
+    if (!last) last = 'u' + Math.random().toString(16).slice(2, 6);
+    const generated = first ? `${first}.${last}` : '';
+    const username = document.getElementById('new-username');
+    if (username && !username.dataset.touched) username.value = generated;
+  },
   createUser() {
+    document.getElementById('new-first-name').value = '';
+    document.getElementById('new-last-name').value = '';
+    document.getElementById('new-email').value = '';
+    document.getElementById('new-institution').value = '';
     document.getElementById('new-username').value = '';
+    document.getElementById('new-username').dataset.touched = '';
     document.getElementById('new-password').value = '';
     document.getElementById('new-role').value = 'analyst';
     Modals.open('modal-create-user');
-    setTimeout(() => document.getElementById('new-username').focus(), 100);
+    setTimeout(() => document.getElementById('new-first-name').focus(), 100);
   }
 };
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'new-username') e.target.dataset.touched = '1';
+});
 // Close modal on overlay click
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
@@ -1243,7 +1377,7 @@ const App = {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
     // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
+    const validAdminPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
     let startPage = 'overview';
     if (initialPage) {
       // Handle #analyst/123 — open analyst profile directly on refresh
@@ -1277,6 +1411,7 @@ const App = {
     if (page === 'users')       Pages.loadUsers();
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
+    if (page === 'alerts')      Pages.loadAlertOps();
     if (page === 'leaderboard')  Pages.loadLeaderboard();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
@@ -1306,15 +1441,22 @@ const Pages = {
 
   async loadOverview() {
     try {
-      const [stats, board, progress] = await Promise.all([
+      const [stats, board, progress, users, alertActivity] = await Promise.all([
         API.get('/api/admin/stats'),
         API.get('/api/leaderboard'),
-        API.get('/api/admin/progress')
+        API.get('/api/admin/progress'),
+        API.get('/api/admin/users'),
+        API.get('/api/admin/alerts/activity')
       ]);
       document.getElementById('st-users').textContent  = stats.total_users;
-      document.getElementById('st-active').textContent = stats.active_users;
+      const online = (users || []).filter(u => Number(u.is_online) === 1).length;
+      document.getElementById('st-active').textContent = online;
+      document.getElementById('st-locked').textContent = stats.locked_accounts || 0;
       document.getElementById('st-labs').textContent   = stats.labs_completed;
+      document.getElementById('st-triage').textContent = stats.alerts_triaged || 0;
       document.getElementById('st-score').textContent  = stats.avg_score;
+      Pages.renderLiveMonitor(users || []);
+      Pages.renderAlertOpsOverview(alertActivity || {});
 
       // Top performers table
       const topEl = document.getElementById('overview-top');
@@ -1350,6 +1492,125 @@ const Pages = {
     } catch(e) { console.error(e); toast('Failed to load overview', 'error'); }
   },
 
+  _displayName(u) {
+    return u.display_name || u.username || 'Analyst';
+  },
+
+  _relativeTime(ts) {
+    if (!ts) return 'Never';
+    const t = Date.parse(ts);
+    if (!Number.isFinite(t)) return 'Unknown';
+    const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.round(hrs / 24) + 'd ago';
+  },
+
+  renderLiveMonitor(users) {
+    const el = document.getElementById('overview-live-users');
+    const count = document.getElementById('overview-live-count');
+    if (!el) return;
+    const analysts = users.filter(u => u.role !== 'admin');
+    const sorted = analysts.slice().sort((a, b) =>
+      Number(b.is_online || 0) - Number(a.is_online || 0) ||
+      Number(b.is_locked || 0) - Number(a.is_locked || 0) ||
+      Number(b.score || 0) - Number(a.score || 0)
+    ).slice(0, 10);
+    const online = analysts.filter(u => Number(u.is_online) === 1).length;
+    if (count) count.textContent = online + ' online';
+    if (!sorted.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No analysts enrolled yet</div><div>Import a CSV or create users to start the cohort.</div></div>';
+      return;
+    }
+    el.innerHTML = sorted.map(u => {
+      const statusChip = Number(u.is_locked) === 1
+        ? '<span class="chip chip-locked">Locked</span>'
+        : Number(u.is_online) === 1
+          ? '<span class="chip chip-online">Online</span>'
+          : Number(u.is_active) === 1
+            ? '<span class="chip chip-dim">Offline</span>'
+            : '<span class="chip chip-red">Disabled</span>';
+      return `<div class="live-row">
+        <div>
+          <div class="live-title">${escapeHtml(Pages._displayName(u))} <span style="color:var(--dim);font-weight:500">(${escapeHtml(u.username)})</span></div>
+          <div class="live-meta">${statusChip} · ${escapeHtml(u.email || 'No email')} · last seen ${Pages._relativeTime(u.last_seen)}</div>
+        </div>
+        <div class="live-metrics">
+          <span>${Number(u.score || 0)} pts</span>
+          <span>${Number(u.labs_done || 0)} labs</span>
+          <span>${Number(u.streak || 0)}d streak</span>
+          <span>${Number(u.active_hours || 0)}h</span>
+        </div>
+      </div>`;
+    }).join('');
+  },
+
+  renderAlertOpsOverview(activity) {
+    const el = document.getElementById('overview-alert-ops');
+    if (!el) return;
+    const closures = activity.recent_closures || [];
+    const esc = activity.recent_escalations || [];
+    const items = [
+      ...esc.slice(0, 3).map(r => ({ ...r, kind: 'escalation' })),
+      ...closures.slice(0, 3).map(r => ({ ...r, kind: 'closed' }))
+    ].sort((a, b) => Date.parse(b.created_at || b.closed_at || 0) - Date.parse(a.created_at || a.closed_at || 0)).slice(0, 6);
+    if (!items.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No alert activity yet</div><div>Closures and escalations will appear here during triage exercises.</div></div>';
+      return;
+    }
+    el.innerHTML = items.map(r => {
+      const when = Pages._relativeTime(r.created_at || r.closed_at);
+      const title = r.kind === 'escalation' ? `Escalated ${r.alert_id}` : `Closed ${r.alert_id}`;
+      const note = r.justification || r.note || r.fp_reason || r.triage_reason || '';
+      return `<div class="security-row ${r.kind}">
+        <div>
+          <div class="live-title">${escapeHtml(title)} · ${escapeHtml(r.analyst || r.username || 'Analyst')}</div>
+          <div class="live-meta">${escapeHtml(r.alert_title || 'Alert')} · ${escapeHtml(when)}</div>
+          ${note ? `<div class="live-meta">${escapeHtml(String(note).slice(0, 150))}</div>` : ''}
+        </div>
+        <div class="live-metrics"><span>${escapeHtml(r.kind === 'escalation' ? (r.level || 'L2') : (r.classification || 'closed'))}</span></div>
+      </div>`;
+    }).join('');
+  },
+
+  async loadAlertOps() {
+    try {
+      const data = await API.get('/api/admin/alerts/activity');
+      const totals = data.totals || {};
+      const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value ?? 0; };
+      set('alert-op-closures', totals.closures || 0);
+      set('alert-op-correct', totals.correct || 0);
+      set('alert-op-fp', totals.false_positives || 0);
+      set('alert-op-esc', totals.escalations || 0);
+      const escEl = document.getElementById('alert-op-escalations');
+      const clsEl = document.getElementById('alert-op-closures-list');
+      const escalations = data.recent_escalations || [];
+      const closures = data.recent_closures || [];
+      escEl.innerHTML = escalations.length ? escalations.map(r => `
+        <div class="security-row escalation">
+          <div>
+            <div class="live-title">${escapeHtml(r.alert_id)} · ${escapeHtml(r.alert_title || 'Alert escalated')}</div>
+            <div class="live-meta">${escapeHtml(r.analyst || r.username)} escalated to ${escapeHtml(r.level || 'L2')} · ${Pages._relativeTime(r.created_at)}</div>
+            <div class="live-meta">${escapeHtml(String(r.justification || '').slice(0, 220))}</div>
+          </div>
+          <div class="live-metrics"><span>${escapeHtml(r.status || 'open')}</span></div>
+        </div>`).join('') : '<div class="empty-state"><div class="empty-title">No escalations yet</div></div>';
+      clsEl.innerHTML = closures.length ? closures.map(r => `
+        <div class="security-row closed">
+          <div>
+            <div class="live-title">${escapeHtml(r.alert_id)} · ${escapeHtml(r.alert_title || 'Alert closed')}</div>
+            <div class="live-meta">${escapeHtml(r.analyst || r.username)} marked ${escapeHtml(r.classification || 'closed')} · ${Pages._relativeTime(r.closed_at)} · ${r.is_correct ? 'correct' : 'incorrect'}</div>
+            <div class="live-meta">${escapeHtml(String(r.note || '').slice(0, 220))}</div>
+          </div>
+          <div class="live-metrics"><span>${Number(r.points_awarded || 0)} pts</span></div>
+        </div>`).join('') : '<div class="empty-state"><div class="empty-title">No closures yet</div></div>';
+    } catch(e) {
+      toast('Failed to load alert activity', 'error');
+    }
+  },
+
   async loadUsers() {
     document.getElementById('users-table-wrap').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading users...</div>';
     try {
@@ -1362,7 +1623,11 @@ const Pages = {
   filterUsers() {
     const q = document.getElementById('user-search').value.toLowerCase();
     const filtered = Pages._usersRaw.filter(u =>
-      u.username.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)
+      String(u.username || '').toLowerCase().includes(q) ||
+      String(u.display_name || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.institution || '').toLowerCase().includes(q) ||
+      String(u.role || '').toLowerCase().includes(q)
     );
     Pages.renderUsersTable(filtered);
   },
@@ -1375,30 +1640,64 @@ const Pages = {
     }
     wrap.innerHTML = `<table>
       <thead><tr>
-        <th>Analyst</th><th>Role</th><th>Status</th><th>Score</th>
-        <th>Labs Done</th><th>Last Active</th><th>Actions</th>
+        <th>Analyst</th><th>Access</th><th>Progress</th>
+        <th>Activity<br><span class="th-note">Active hours · streak</span></th>
+        <th>Security<br><span class="th-note">Lockout · failed logins</span></th>
+        <th>Actions</th>
       </tr></thead>
       <tbody>${users.map(u => {
         // Use last_seen (actual last activity) not expires_at (7 days in future)
         const lastSeen = (u.last_seen && !u.last_seen.startsWith('Never'))
-          ? new Date(u.last_seen).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+          ? Pages._relativeTime(u.last_seen)
           : 'Never';
         const isOnline = u.is_online === 1;
+        const isLocked = Number(u.is_locked) === 1;
+        const accessChip = isLocked
+          ? '<span class="chip chip-locked">Locked</span>'
+          : u.is_active
+            ? '<span class="chip chip-blue">Active</span>'
+            : '<span class="chip chip-red">Disabled</span>';
         return `<tr>
-          <td class="td-main" class="row gap-3">
-            <span style="width:8px;height:8px;border-radius:50%;background:${isOnline?'var(--green)':'var(--border)'};flex-shrink:0" title="${isOnline?'Online now':'Offline'}"></span>
-            <span style="cursor:pointer;color:var(--blue)" onclick="Pages.showAnalyst(${u.id})">${escapeHtml(u.username)}</span>
-            ${u.display_name ? `<span class="text-sm text-dim">(${escapeHtml(u.display_name)})</span>` : ''}
+          <td class="td-main">
+            <div class="user-name-stack">
+              <strong onclick="Pages.showAnalyst(${u.id})" style="cursor:pointer">${escapeHtml(Pages._displayName(u))}</strong>
+              <span>${escapeHtml(u.username)} · ${escapeHtml(u.email || 'No email')}</span>
+              ${u.institution ? `<span>${escapeHtml(u.institution)}</span>` : ''}
+            </div>
           </td>
-          <td><span class="chip ${u.role==='admin'?'chip-orange':'chip-blue'}">${escapeHtml(u.role)}</span></td>
-          <td><span class="chip ${u.is_active?'chip-blue':'chip-red'}">${u.is_active?'Active':'Disabled'}</span></td>
-          <td class="td-mono" class="text-blue">${u.score}</td>
-          <td>${u.labs_done}</td>
-          <td style="color:var(--dim);font-size:11.5px">${lastSeen}</td>
           <td>
-            <div style="display:flex;gap:6px;align-items:center">
+            <div class="status-stack">
+              <span class="chip ${u.role==='admin'?'chip-orange':'chip-blue'}">${escapeHtml(u.role)}</span>
+              ${accessChip}
+              ${u.force_pw_change ? '<span class="chip chip-orange">Temp password</span>' : ''}
+            </div>
+          </td>
+          <td>
+            <div class="status-stack">
+              <span class="mini-metric">${Number(u.score || 0)} pts</span>
+              <span class="mini-metric">${Number(u.labs_done || 0)} labs · ${Number(u.alerts_triaged || 0)} triaged</span>
+            </div>
+          </td>
+          <td>
+            <div class="status-stack">
+              <span class="${isOnline ? 'chip chip-online' : 'chip chip-dim'}">${isOnline ? 'Online now' : 'Offline'}</span>
+              <span class="mini-metric">Last seen: ${lastSeen}</span>
+              <span class="mini-metric">Active Hours: ${Number(u.active_hours || 0)}h · Streak: ${Number(u.streak || 0)}d</span>
+            </div>
+          </td>
+          <td>
+            <div class="status-stack">
+              <span class="mini-metric">Failed Login Attempts: ${Number(u.failed_login_count || 0)}</span>
+              <span class="mini-metric">Escalations: ${Number(u.escalations || 0)}</span>
+              <span class="mini-metric">Lockout: ${isLocked ? 'Active' : 'Clear'}</span>
+              ${u.locked_reason ? `<span class="mini-metric">Reason: ${escapeHtml(u.locked_reason)}</span>` : ''}
+            </div>
+          </td>
+          <td>
+            <div class="user-actions">
               <button class="btn btn-outline btn-xs" onclick="Pages.showAnalyst(${u.id})">Profile</button>
               ${u.role !== 'admin' ? `
+              ${isLocked ? `<button class="btn btn-orange btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.unlockUser(this.dataset.uid, this.dataset.uname)">Unlock</button>` : ''}
               <button class="btn btn-outline btn-xs" onclick="Pages.toggleUser(${u.id}, ${u.is_active})">${u.is_active?'Disable':'Enable'}</button>
               <button class="btn btn-outline btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.resetPw(this.dataset.uid, this.dataset.uname)">Reset PW</button>
               <button class="btn btn-warn btn-xs" data-uid="${u.id}" data-uname="${escapeHtml(String(u.username||''))}" onclick="Pages.confirmResetProgress(this.dataset.uid, this.dataset.uname)">Reset Progress</button>
@@ -1412,16 +1711,27 @@ const Pages = {
   },
 
   async createUser() {
-    const username = document.getElementById('new-username').value.trim();
+    const first_name = document.getElementById('new-first-name').value.trim();
+    const last_name = document.getElementById('new-last-name').value.trim();
+    const email = document.getElementById('new-email').value.trim().toLowerCase();
+    const institution = document.getElementById('new-institution').value.trim();
+    const username = document.getElementById('new-username').value.trim().toLowerCase();
     const password = document.getElementById('new-password').value.trim();
     const role     = document.getElementById('new-role').value;
-    if (!username || !password) { toast('Username and password required', 'error'); return; }
+    if (!first_name || !email || !username || !password) {
+      toast('First name, email, username, and password are required', 'error');
+      return;
+    }
+    if (!/^[a-z0-9]+\.[a-z0-9]+$/.test(username)) {
+      toast('Username must use firstname.lastname format', 'error');
+      return;
+    }
     const btn = document.getElementById('btn-create-user');
     btn.disabled = true; btn.textContent = 'Creating...';
-    const res = await API.post('/api/admin/users', { username, password, role });
+    const res = await API.post('/api/admin/users', { first_name, last_name, email, institution, username, password, role });
     btn.disabled = false; btn.textContent = 'Create User';
     if (res.ok) {
-      toast(`User "${username}" created successfully`, 'success');
+      toast(`User "${res.data.username || username}" created successfully`, 'success');
       Modals.close('modal-create-user');
       Pages.loadUsers();
     } else {
@@ -1460,8 +1770,19 @@ const Pages = {
     btn.disabled = true; btn.textContent = 'Resetting...';
     const res = await API.put(`/api/admin/users/${App._resetPwTarget}`, { password: pw });
     btn.disabled = false; btn.textContent = 'Reset Password';
-    if (res.ok) { toast('Password reset successfully', 'success'); Modals.close('modal-reset-pw'); }
+    if (res.ok) { toast('Password reset successfully. User must change it at next login.', 'success'); Modals.close('modal-reset-pw'); Pages.loadUsers(); }
     else toast(res.data.error || 'Failed to reset password', 'error');
+  },
+
+  async unlockUser(userId, username) {
+    const res = await API.post(`/api/admin/users/${userId}/unlock`, {});
+    if (res.ok) {
+      toast('Account unlocked for ' + username, 'success');
+      Pages.loadUsers();
+      Pages.loadOverview();
+    } else {
+      toast(res.data?.error || 'Failed to unlock account', 'error');
+    }
   },
 
   deleteUser(userId, username) {
@@ -3027,9 +3348,9 @@ const AdminCSV = {
   _rows: [],
 
   downloadTemplate() {
-    const csv = 'username,password,role,display_name,email,institution\n' +
-      'analyst_01,SecurePass@123,analyst,Alice Smith,alice@example.com,DIAAS Institute\n' +
-      'analyst_02,SecurePass@456,analyst,Bob Jones,bob@example.com,DIAAS Institute';
+    const csv = 'first_name,last_name,email,password,role,institution,username\n' +
+      'Alice,Smith,alice.smith@example.com,SecurePass@123,analyst,DIAAS Institute,\n' +
+      'Bob,Jones,bob.jones@example.com,SecurePass@456,analyst,DIAAS Institute,';
     const a = document.createElement('a');
     a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
     a.download = 'diaas-import-template.csv';
@@ -3081,22 +3402,29 @@ const AdminCSV = {
     if (lines.length < 2) { toast('CSV must have a header row and at least one data row', 'warn'); return; }
 
     const header = lines[0].toLowerCase().replace(/\s/g,'').split(',');
-    const cols   = { username: header.indexOf('username'), password: header.indexOf('password'),
-                     role: header.indexOf('role'), display_name: header.indexOf('display_name'),
-                     email: header.indexOf('email'), institution: header.indexOf('institution') };
+    const cols   = { first_name: header.indexOf('first_name'), last_name: header.indexOf('last_name'),
+                     email: header.indexOf('email'), password: header.indexOf('password'),
+                     role: header.indexOf('role'), institution: header.indexOf('institution'),
+                     username: header.indexOf('username') };
 
-    if (cols.username < 0 || cols.password < 0) {
-      toast('CSV must have username and password columns', 'error'); return;
+    if (cols.first_name < 0 || cols.email < 0 || cols.password < 0) {
+      toast('CSV must include first_name, email, and password columns', 'error'); return;
     }
 
     this._rows = lines.slice(1).map((line, i) => {
       const vals = this._parseCSVLine(line);
       const get  = col => cols[col] >= 0 ? (vals[cols[col]] || '').trim() : '';
-      const row  = { username: get('username'), password: get('password'), role: get('role') || 'analyst',
-                     display_name: get('display_name'), email: get('email'), institution: get('institution') };
-      row._valid = row.username.length >= 3 && row.password.length >= 8;
-      row._error = !row.username ? 'Missing username' : row.username.length < 3 ? 'Username too short' :
-                  !row.password ? 'Missing password' : row.password.length < 8 ? 'Password too short' : '';
+      const row  = { first_name: get('first_name'), last_name: get('last_name'), email: get('email').toLowerCase(),
+                     password: get('password'), role: get('role') || 'analyst', institution: get('institution'),
+                     username: get('username') };
+      row.username = row.username || AdminCSV._guessUsername(row);
+      row._valid = !!row.first_name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) && /^[a-z0-9]+\.[a-z0-9]+$/.test(row.username) && row.password.length >= 8;
+      row._error = !row.first_name ? 'Missing first name'
+        : !row.email ? 'Missing email'
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email) ? 'Invalid email'
+        : !/^[a-z0-9]+\.[a-z0-9]+$/.test(row.username) ? 'Bad username format'
+        : !row.password ? 'Missing password'
+        : row.password.length < 8 ? 'Password too short' : '';
       return row;
     });
 
@@ -3107,14 +3435,14 @@ const AdminCSV = {
       (invalid ? ` · <span class="text-red">${invalid} invalid (will be skipped)</span>` : '');
 
     const tableHTML = '<table class="csv-preview-table"><thead><tr>' +
-      ['Row','Username','Role','Display Name','Email','Status'].map(h => `<th>${h}</th>`).join('') +
+      ['Row','Name','Username','Email','Role','Status'].map(h => `<th>${h}</th>`).join('') +
       '</tr></thead><tbody>' +
       this._rows.map((r, i) => `<tr>
         <td>${i+1}</td>
+        <td>${escapeHtml((r.first_name + ' ' + r.last_name).trim())}</td>
         <td class="${r._valid?'csv-row-ok':'csv-row-err'}">${escapeHtml(r.username)}</td>
-        <td>${escapeHtml(r.role)}</td>
-        <td>${escapeHtml(r.display_name)}</td>
         <td>${escapeHtml(r.email)}</td>
+        <td>${escapeHtml(r.role)}</td>
         <td class="${r._valid?'csv-row-ok':'csv-row-err'}">${r._valid ? 'OK' : r._error}</td>
       </tr>`).join('') + '</tbody></table>';
 
@@ -3136,6 +3464,26 @@ const AdminCSV = {
     return result;
   },
 
+  _cleanPart(value) {
+    return String(value || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 32);
+  },
+
+  _guessUsername(row) {
+    const first = AdminCSV._cleanPart(row.first_name);
+    let last = AdminCSV._cleanPart(row.last_name);
+    if (!last && row.email) {
+      const local = String(row.email).split('@')[0] || '';
+      last = local.split(/[._-]+/).map(AdminCSV._cleanPart).filter(p => p && p !== first)[0] || '';
+    }
+    if (!last) last = 'user';
+    return first ? `${first}.${last}` : '';
+  },
+
   clearPreview() {
     this._rows = [];
     document.getElementById('csv-preview').style.display = 'none';
@@ -3144,8 +3492,8 @@ const AdminCSV = {
 
   async doImport() {
     const validRows = this._rows.filter(r => r._valid).map(r => ({
-      username: r.username, password: r.password, role: r.role,
-      display_name: r.display_name || null, email: r.email || null, institution: r.institution || null,
+      first_name: r.first_name, last_name: r.last_name || null, email: r.email,
+      username: r.username, password: r.password, role: r.role, institution: r.institution || null,
     }));
     if (!validRows.length) { toast('No valid rows to import', 'warn'); return; }
 
@@ -3231,7 +3579,7 @@ window.Modals = Modals;
 // Handle browser back/forward buttons
 window.addEventListener('popstate', (e) => {
   const page = e.state?.page || (location.hash ? location.hash.slice(1) : 'overview');
-  const validPages = ['overview','users','progress','performance','leaderboard','labs','analyst-profile','settings'];
+  const validPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analyst-profile','settings','exam-results','analyst-scores'];
   if (page && validPages.includes(page)) {
     // Update _navHistory to match browser state (don't push — browser already updated history)
     if (App._navHistory[App._navHistory.length - 1] !== page) {
@@ -3251,8 +3599,11 @@ window.addEventListener('popstate', (e) => {
     if (page === 'users')       Pages.loadUsers();
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
+    if (page === 'alerts')      Pages.loadAlertOps();
     if (page === 'leaderboard') Pages.loadLeaderboard();
     if (page === 'labs')        LabPages.load();
+    if (page === 'exam-results') AdminExam.load();
+    if (page === 'analyst-scores') AnalystScores.load();
   }
 });
 
@@ -3274,7 +3625,7 @@ window.addEventListener('popstate', (e) => {
     const uid = parseInt(hash.slice(8));
     if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
   }
-  const validAdminPages = ['overview','users','progress','performance','leaderboard','labs','analytics','settings'];
+  const validAdminPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analytics','settings','exam-results','analyst-scores'];
   if (validAdminPages.includes(hash)) App.navigate(hash);
   else App.navigate('overview');
 });
@@ -3384,8 +3735,10 @@ const AnalystScores = {
 
   async _loadFinalGrades() {
     try {
-      const res  = await fetch('/api/admin/final-scores', { credentials:'include' });
-      const data = await res.json();
+      const res  = await fetch('/api/admin/final-scores', { headers: API.headers() });
+      if (!res.ok) throw new Error('Final score unavailable');
+      const json = await res.json();
+      const data = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
       // Merge into _data for CSV export
       data.forEach(f => {
         const row = AnalystScores._data.find(r => r.user_id === f.user_id);
@@ -3399,7 +3752,14 @@ const AnalystScores = {
           ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#254482;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
           ${pending ? '<br><span style="font-size:10px;color:#FF8C00">IR pending</span>' : ''}`;
       });
-    } catch(e) { /* silent — final scores are supplementary */ }
+      document.querySelectorAll('[id^="final-grade-"]').forEach(el => {
+        if (el.textContent.includes('Loading')) el.innerHTML = '<span style="font-size:10px;color:var(--dim)">No final score yet</span>';
+      });
+    } catch(e) {
+      document.querySelectorAll('[id^="final-grade-"]').forEach(el => {
+        el.innerHTML = '<span style="font-size:10px;color:var(--dim)">Unavailable</span>';
+      });
+    }
   },
 
   toggleRow(uid, trEl) {
@@ -3575,13 +3935,13 @@ const AdminExam = {
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:12px 14px;margin-bottom:14px">
         <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:8px">Required CSV Format</div>
         <code style="font-family:var(--mono);font-size:12px;color:var(--text);display:block;line-height:1.8">
-          username,password,role,display_name,email,institution<br>
-          analyst_01,SecurePass@123,analyst,Alice Smith,alice@school.edu,DIAAS Institute<br>
-          analyst_02,SecurePass@456,analyst,Bob Jones,bob@school.edu,DIAAS Institute
+          first_name,last_name,email,password,role,institution,username<br>
+          Alice,Smith,alice.smith@school.edu,SecurePass@123,analyst,DIAAS Institute,<br>
+          Bob,Jones,bob.jones@school.edu,SecurePass@456,analyst,DIAAS Institute,
         </code>
         <div style="font-size:11px;color:var(--dim);margin-top:8px">
-          Required: <strong>username</strong>, <strong>password</strong> (8+ chars). Optional: role (default: analyst), display_name, email, institution.<br>
-          All imported accounts are set to <strong>force password change on first login</strong>.
+          Required: <strong>first_name</strong>, <strong>email</strong>, <strong>password</strong> (8+ chars). Optional: last_name, role, institution, username.<br>
+          Usernames are generated as <strong>firstname.lastname</strong> when blank. All analyst accounts must change the temporary password at first login.
         </div>
         <button class="btn btn-outline btn-xs" class="mt-2" onclick="AdminCSV.downloadTemplate()">Download Template</button>
       </div>

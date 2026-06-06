@@ -44,9 +44,8 @@
     height: 100%;
     font-family: var(--font);
     background:
-      radial-gradient(circle at 50% 58%, rgba(37,68,130,0.28), rgba(0,0,0,0) 34%),
-      radial-gradient(circle at 18% 18%, rgba(37,68,130,0.18), rgba(0,0,0,0) 30%),
-      linear-gradient(145deg, rgba(37,68,130,0.18), rgba(0,0,0,0) 48%),
+      radial-gradient(circle at 50% 58%, rgba(37,68,130,0.34), rgba(0,0,0,0) 42%),
+      radial-gradient(circle at 22% 24%, rgba(37,68,130,0.16), rgba(0,0,0,0) 34%),
       var(--bg);
     color: var(--text);
     display: flex;
@@ -62,6 +61,16 @@
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
+  }
+
+  #login-bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.72;
   }
 
   .login-bg-particles span {
@@ -97,7 +106,7 @@
     background:
       radial-gradient(circle at 50% 0%, rgba(37,68,130,0.22), rgba(0,0,0,0) 46%),
       linear-gradient(180deg, rgba(242,242,242,0.06), rgba(0,0,0,0.70));
-    border: 1px solid rgba(37,68,130,0.32);
+    border: 1px solid rgba(37,68,130,0.48);
     border-radius: 12px;
     padding: 36px;
     box-shadow: 0 30px 90px rgba(0,0,0,0.62), 0 0 0 1px rgba(0,0,0,0.24), inset 0 1px 0 rgba(242,242,242,0.10);
@@ -138,7 +147,7 @@
     padding: 0 0 0 10px;
     border-left: 1px solid rgba(37,68,130,0.18);
     color: var(--brand-navy);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.8px;
@@ -196,8 +205,28 @@
   }
   .form-input:focus {
     border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,68,130,0.18);
   }
   .form-input::placeholder { color: #808080; }
+
+  .password-wrap { position: relative; }
+  .password-wrap .form-input { padding-right: 78px; }
+  .password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 4px;
+    border: 1px solid rgba(128,128,128,0.28);
+    background: rgba(0,0,0,0.48);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .password-toggle:hover { border-color: rgba(37,68,130,0.56); color: var(--text); }
 
   .btn-login {
     width: 100%;
@@ -248,6 +277,14 @@
   }
   .error-banner.visible { display: block; }
 
+  .access-note {
+    margin-top: 14px;
+    font-size: 11.5px;
+    color: var(--dim);
+    text-align: center;
+    line-height: 1.5;
+  }
+
   .footer-text {
     text-align: center;
     font-size: 11px;
@@ -278,6 +315,7 @@
 </style>
 </head>
 <body>
+<canvas id="login-bg-canvas" aria-hidden="true"></canvas>
 <div class="login-bg-particles" aria-hidden="true">
   <span style="--x:12%;--y:84%;--s:4px;--d:11s;--delay:-2s"></span>
   <span style="--x:20%;--y:62%;--s:3px;--d:13s;--delay:-7s"></span>
@@ -297,7 +335,7 @@
     <div class="logo">
       <div class="official-logo-chip" aria-label="Diaas Sec">
         <img src="/assets/diaas-logo.png" alt="Diaas">
-        <span class="sec-word">Sec</span>
+        <span class="sec-word">SEC</span>
       </div>
     </div>
     <div class="tagline">Security Operations Training Platform</div>
@@ -311,20 +349,18 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="password">Password</label>
-        <input class="form-input" type="password" id="password" name="password"
-               placeholder="Enter your password" autocomplete="current-password" required>
-      </div>
-      <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:-4px">
-        <input type="checkbox" id="remember-me" style="width:16px;height:16px;cursor:pointer">
-        <label for="remember-me" style="font-size:13px;color:var(--muted);cursor:pointer">
-          Remember me (90 days)
-        </label>
+        <div class="password-wrap">
+          <input class="form-input" type="password" id="password" name="password"
+                 placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="password-toggle" id="password-toggle">Show</button>
+        </div>
       </div>
       <button class="btn-login" type="submit" id="login-btn">
         <span class="btn-text">Sign In</span>
         <div class="spinner"></div>
       </button>
-      <div class="error-banner" id="error-banner"></div>
+      <div class="error-banner" id="login-error" aria-live="polite"></div>
+      <div class="access-note">Need access or a password reset? Contact your training administrator.</div>
     </form>
   </div>
 
@@ -350,7 +386,15 @@
 
   const form    = document.getElementById('login-form');
   const btn     = document.getElementById('login-btn');
-  const errBanner = document.getElementById('error-banner');
+  const errBanner = document.getElementById('login-error');
+  const passwordInput = document.getElementById('password');
+  const passwordToggle = document.getElementById('password-toggle');
+
+  passwordToggle.addEventListener('click', () => {
+    const shown = passwordInput.type === 'text';
+    passwordInput.type = shown ? 'password' : 'text';
+    passwordToggle.textContent = shown ? 'Show' : 'Hide';
+  });
 
   function showError(msg) {
     errBanner.textContent = msg;
@@ -358,12 +402,18 @@
   }
   function hideError() { errBanner.classList.remove('visible'); }
 
+  function loginErrorMessage(status, data) {
+    if (status === 423) return data.error || 'This account is temporarily locked. Contact your training administrator to unlock it.';
+    if (status === 429) return 'Too many sign-in attempts. Please wait 15 minutes or contact your training administrator.';
+    if (status === 401 || status === 400) return data.error || 'Invalid username or password. If you need access, contact your training administrator.';
+    return data.error || 'Sign-in failed. Please contact your training administrator if this continues.';
+  }
+
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
     hideError();
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
-    const rememberMe = document.getElementById('remember-me').checked;
     if (!username || !password) { showError('Please enter username and password.'); return; }
 
     btn.classList.add('loading');
@@ -373,15 +423,15 @@
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, remember_me: rememberMe })
+        body: JSON.stringify({ username, password })
       });
       const data = await res.json();
-      if (!res.ok) { showError(data.error || 'Login failed. Check your credentials.'); return; }
+      if (!res.ok) { showError(loginErrorMessage(res.status, data)); return; }
       localStorage.setItem('diaas_token', data.token);
       localStorage.setItem('diaas_user',  JSON.stringify(data.user));
-      
-      // Save session info for display
-      localStorage.setItem('diaas_session_days', data.session_days);
+      if (Array.isArray(data.new_achievements) && data.new_achievements.length) {
+        localStorage.setItem('diaas_pending_achievements', JSON.stringify(data.new_achievements));
+      }
       
       // Store last position for resuming
       if (data.user.last_lab_slug) {
@@ -397,6 +447,71 @@
       btn.disabled = false;
     }
   });
+
+  (function initLivingBackground() {
+    const canvas = document.getElementById('login-bg-canvas');
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, particles = [], mouse = { x: -9999, y: -9999 };
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.max(42, Math.min(110, Math.floor((w * h) / 18000)));
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: (i * 97) % Math.max(1, w),
+        y: (i * 53) % Math.max(1, h),
+        vx: ((i % 7) - 3) * 0.05,
+        vy: (((i + 3) % 9) - 4) * 0.045,
+        r: 1 + (i % 3) * 0.35,
+      }));
+    }
+    function step() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(37,68,130,0.34)';
+      ctx.strokeStyle = 'rgba(37,68,130,0.18)';
+      ctx.lineWidth = 1;
+      particles.forEach((p, idx) => {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          const force = (130 - dist) / 130;
+          p.x += (dx / Math.max(dist, 1)) * force * 1.4;
+          p.y += (dy / Math.max(dist, 1)) * force * 1.4;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        for (let j = idx + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const lx = p.x - q.x, ly = p.y - q.y;
+          const ld = Math.sqrt(lx * lx + ly * ly);
+          if (ld < 86) {
+            ctx.globalAlpha = (86 - ld) / 260;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+      });
+      if (!prefersReduced) requestAnimationFrame(step);
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', e => { mouse = { x: e.clientX, y: e.clientY }; });
+    resize();
+    step();
+  })();
 </script>
 </body>
 </html>

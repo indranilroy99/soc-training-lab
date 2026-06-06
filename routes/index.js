@@ -203,9 +203,13 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/admin/stats')    return adminRoutes.getStats(req, res);
   if (method === 'GET'  && url === '/api/admin/users')    return adminRoutes.listUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users')    return adminRoutes.createUser(req, res);
+  if (method === 'GET'  && url === '/api/admin/alerts/activity') return adminRoutes.getAlertActivity(req, res);
   if (method === 'GET'  && url === '/api/admin/progress') return adminRoutes.getProgress(req, res);
   if (method === 'GET'  && url === '/api/admin/labs')     return adminRoutes.listAdminLabs(req, res);
   if (method === 'POST' && url === '/api/admin/labs')     return adminRoutes.createLab(req, res);
+
+  const userUnlockMatch = url.match(/^\/api\/admin\/users\/(\d+)\/unlock$/);
+  if (method === 'POST' && userUnlockMatch) return adminRoutes.unlockUser(req, res, userUnlockMatch[1]);
 
   const userAdminMatch = url.match(/^\/api\/admin\/users\/(\d+)$/);
   if (method === 'PUT'    && userAdminMatch) return adminRoutes.updateUser(req, res, userAdminMatch[1]);

@@ -21,7 +21,13 @@ CREATE TABLE IF NOT EXISTS users (
   profile_image    TEXT,
   email            TEXT,
   force_pw_change  INTEGER DEFAULT 1,
-  extra_labs_bonus INTEGER DEFAULT 0
+  extra_labs_bonus INTEGER DEFAULT 0,
+  failed_login_count INTEGER DEFAULT 0,
+  locked_until TEXT,
+  locked_reason TEXT,
+  last_failed_login_at TEXT,
+  active_seconds INTEGER DEFAULT 0,
+  last_activity_tick TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -32,6 +38,18 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at    TEXT DEFAULT (datetime('now')),
   last_seen_at  TEXT DEFAULT (datetime('now')),
   FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS login_events (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER,
+  username   TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  ip         TEXT,
+  user_agent TEXT,
+  details    TEXT,
+  created_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS labs (
@@ -154,6 +172,8 @@ CREATE INDEX IF NOT EXISTS idx_answers_user_lab ON user_answers(user_id, lab_id)
 CREATE INDEX IF NOT EXISTS idx_alerts_severity  ON soc_alerts(severity);
 CREATE INDEX IF NOT EXISTS idx_alerts_category  ON soc_alerts(category);
 CREATE INDEX IF NOT EXISTS idx_alerts_status    ON soc_alerts(status);
+CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_login_events_name ON login_events(username, created_at);
 
 CREATE TABLE IF NOT EXISTS escalations (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

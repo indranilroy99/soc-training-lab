@@ -563,7 +563,7 @@
 .row-clickable:hover td { color: var(--text) !important; }
 
 /* ── Score Display ───────────────────────────────────────────────────────────
-   The big DPS number in the profile and report card
+   The big DPS number in the profile and progress surfaces
    ─────────────────────────────────────────────────────────────────────────── */
 .score-big {
   font-family: var(--mono);

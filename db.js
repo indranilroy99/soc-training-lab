@@ -55,10 +55,28 @@ function runMigrations() {
     `ALTER TABLE users ADD COLUMN force_pw_change INTEGER DEFAULT 1`,
     `ALTER TABLE users ADD COLUMN email           TEXT`,
     `ALTER TABLE users ADD COLUMN extra_labs_bonus INTEGER DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN failed_login_count INTEGER DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN locked_until TEXT`,
+    `ALTER TABLE users ADD COLUMN locked_reason TEXT`,
+    `ALTER TABLE users ADD COLUMN last_failed_login_at TEXT`,
+    `ALTER TABLE users ADD COLUMN active_seconds INTEGER DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN last_activity_tick TEXT`,
   ];
   for (const sql of profileCols) {
     try { db.prepare(sql).run(); } catch { /* already exists */ }
   }
+
+  db.prepare(`CREATE TABLE IF NOT EXISTS login_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    username TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    ip TEXT,
+    user_agent TEXT,
+    details TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+  )`).run();
 
   // Batch management
   db.prepare(`CREATE TABLE IF NOT EXISTS batch_resets (
@@ -250,6 +268,9 @@ function ensureIndexes() {
     `CREATE INDEX IF NOT EXISTS idx_lab_notes_user       ON lab_notes(user_id)`,
     // streaks
     `CREATE INDEX IF NOT EXISTS idx_streaks_user         ON streaks(user_id)`,
+    // login security telemetry
+    `CREATE INDEX IF NOT EXISTS idx_login_events_user    ON login_events(user_id, created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_login_events_name    ON login_events(username, created_at)`,
   ];
   for (const sql of indexes) db.prepare(sql).run();
   console.log(`[db:indexes] ${indexes.length} indexes ensured`);

@@ -44,6 +44,25 @@ function requireAuth(req, res) {
     // Fallback: last_seen_at column may not exist in older installs
     try { db.prepare(`UPDATE sessions SET expires_at=? WHERE token=?`).run(nextExpiry, token); } catch {}
   }
+  try {
+    db.prepare(
+      `UPDATE users
+          SET active_seconds = COALESCE(active_seconds,0) + CASE
+                WHEN last_activity_tick IS NOT NULL
+                 AND ((julianday(?) - julianday(last_activity_tick)) * 86400) BETWEEN 1 AND 900
+                THEN CASE
+                  WHEN CAST((julianday(?) - julianday(last_activity_tick)) * 86400 AS INTEGER) > 60 THEN 60
+                  ELSE CAST((julianday(?) - julianday(last_activity_tick)) * 86400 AS INTEGER)
+                END
+                ELSE 0
+              END,
+              last_activity_tick = ?,
+              last_active_at = ?
+        WHERE id=?`
+    ).run(nowTs, nowTs, nowTs, nowTs, nowTs, row.id);
+  } catch {
+    try { db.prepare(`UPDATE users SET last_active_at=? WHERE id=?`).run(nowTs, row.id); } catch {}
+  }
 
   // Attach user ID to request for logging
   req._userId = row.id;

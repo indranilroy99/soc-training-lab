@@ -46,7 +46,7 @@ diaas-sec/
 │   ├── labs.js                 ← getLabsWithProgress() — 4 batch queries
 │   ├── users.js                ← Scores, ranks, hint helpers, alert state
 │   ├── achievements.js         ← 40 achievement definitions
-│   ├── graduation.js           ← Graduation report card generation
+│   ├── graduation.js           ← Graduation scoring and certificate helpers
 │   └── streaks.js              ← Daily streak tracking + attendance bonus
 │
 ├── database/

@@ -78,12 +78,14 @@ All routes below require `role = admin`.
 
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/api/admin/stats` | Platform-wide stats |
-| GET | `/api/admin/users` | All analysts with score, labs, last session |
-| POST | `/api/admin/users` | Create analyst account |
+| GET | `/api/admin/stats` | Platform-wide stats, including locked accounts and triaged alerts |
+| GET | `/api/admin/users` | All analysts with score, labs, sessions, active hours, streak, failed logins, lockout state, and triage counts |
+| POST | `/api/admin/users` | Create analyst account. Requires first name, email, `firstname.lastname` username, and temporary password |
 | PUT | `/api/admin/users/:id` | Update account (active status, password reset) |
+| POST | `/api/admin/users/:id/unlock` | Clear lockout and failed login count for one analyst |
 | DELETE | `/api/admin/users/:id` | Delete account + all progress |
-| POST | `/api/admin/users/import` | Bulk import analysts from CSV |
+| POST | `/api/admin/users/import` | Bulk import analysts from CSV (`first_name,last_name,email,password,role,institution,username`) |
+| GET | `/api/admin/alerts/activity` | Instructor view of alert triage totals, recent closures, false positives, and escalations |
 | GET | `/api/admin/progress` | Lab completion matrix — all users × all labs |
 | GET | `/api/admin/performance/all` | DPS scores for all students |
 | GET | `/api/admin/labs` | All labs with question count + completion stats |
@@ -99,7 +101,6 @@ All routes below require `role = admin`.
 | GET | `/api/admin/analysts/:id/capstone-submissions` | Capstone submissions for one analyst |
 | GET | `/api/admin/capstone-files/:id/download` | Download a submitted capstone file |
 | PUT | `/api/admin/capstone-submissions/:id/review` | Review and grade a capstone submission |
-| GET | `/api/admin/report/:id` | Analyst report card |
 
 ---
 

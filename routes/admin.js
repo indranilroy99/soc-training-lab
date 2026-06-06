@@ -1,13 +1,59 @@
 'use strict';
 
 const bcrypt         = require('bcryptjs');
+const crypto         = require('crypto');
 const { db }         = require('../db');
 const { requireAdmin } = require('../middleware/auth');
 const { parseBody }    = require('../middleware/security');
 const { ok, created, notFound, badRequest } = require('../middleware/response');
-const { requireString, validateNewPassword, sanitize } = require('../middleware/validate');
+const { validateNewPassword, sanitize } = require('../middleware/validate');
 const { getAnalystProfile } = require('../services/analyst_profile');
 const { invalidateLeaderboardCache } = require('./leaderboard');
+
+function cleanNamePart(value) {
+  return sanitize(String(value || ''))
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 32);
+}
+
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function generateUsername({ firstName, lastName, email, explicit }) {
+  if (explicit) {
+    return sanitize(String(explicit || ''))
+      .toLowerCase()
+      .replace(/[^a-z0-9.]+/g, '.')
+      .replace(/\.+/g, '.')
+      .replace(/^\.|\.$/g, '')
+      .slice(0, 64);
+  }
+  const first = cleanNamePart(firstName);
+  let last = cleanNamePart(lastName);
+  if (!last && email) {
+    const local = String(email).split('@')[0] || '';
+    const candidate = local.split(/[._-]+/).map(cleanNamePart).filter(Boolean).find(p => p !== first);
+    last = candidate || '';
+  }
+  if (!last) last = 'u' + crypto.randomBytes(2).toString('hex');
+  return `${first}.${last}`.slice(0, 64);
+}
+
+function validateGeneratedUsername(username) {
+  if (!/^[a-z0-9]+\.[a-z0-9]+$/.test(username)) {
+    return 'Username must use firstname.lastname format';
+  }
+  return null;
+}
+
+function lockedNow(user) {
+  const ts = user?.locked_until ? Date.parse(user.locked_until) : 0;
+  return Number.isFinite(ts) && ts > Date.now();
+}
 
 // ── GET /api/admin/stats ─────────────────────────────────────────────────
 function getStats(req, res) {
@@ -17,11 +63,15 @@ function getStats(req, res) {
   const labs_completed = db.prepare(`SELECT COUNT(*) as c FROM user_progress WHERE status='completed'`).get().c;
   const total_labs     = db.prepare(`SELECT COUNT(*) as c FROM labs`).get().c;
   const total_alerts   = db.prepare(`SELECT COUNT(*) as c FROM soc_alerts`).get().c;
+  const locked_accounts = db.prepare(
+    `SELECT COUNT(*) as c FROM users WHERE role='analyst' AND locked_until IS NOT NULL AND julianday(locked_until) > julianday('now')`
+  ).get().c;
+  const alerts_triaged = db.prepare(`SELECT COUNT(*) as c FROM alert_closures`).get().c;
   const avg_row = db.prepare(
     `SELECT COALESCE(AVG(s),0) as avg FROM (SELECT SUM(pts_awarded) as s FROM user_answers WHERE is_correct=1 GROUP BY user_id)`
   ).get();
   const total_answers = db.prepare(`SELECT COUNT(*) as c FROM user_answers`).get().c;
-  return ok(res, { total_users, active_users, labs_completed, total_labs, total_alerts, avg_score: Math.round(avg_row.avg), total_answers });
+  return ok(res, { total_users, active_users, locked_accounts, labs_completed, total_labs, total_alerts, alerts_triaged, avg_score: Math.round(avg_row.avg), total_answers });
 }
 
 // ── GET /api/admin/users ─────────────────────────────────────────────────
@@ -33,10 +83,17 @@ function listUsers(req, res) {
   try {
     users = db.prepare(`
       SELECT u.id, u.username, u.role, u.is_active, u.created_at,
-        u.display_name, u.email, u.force_pw_change,
-        COALESCE(lab.score,0) + COALESCE(cls.score,0) AS score,
+	        u.display_name, u.email, u.institution, u.force_pw_change,
+	        u.failed_login_count, u.locked_until, u.locked_reason, u.last_failed_login_at,
+	        COALESCE(u.active_seconds,0) AS active_seconds,
+	        COALESCE(lab.score,0) + COALESCE(cls.score,0) AS score,
         COALESCE(prog.labs_done,0) AS labs_done,
+        COALESCE(st.current_streak,0) AS streak,
+        COALESCE(cln.alerts_triaged,0) AS alerts_triaged,
+        COALESCE(esc.escalations,0) AS escalations,
+        COALESCE(le.failed_events,0) AS failed_events,
         sess.last_seen, sess.expires_at,
+        COALESCE(sess.active_minutes,0) AS active_minutes,
         CASE
           WHEN sess.last_seen IS NOT NULL AND sess.last_seen > datetime('now','-5 minutes') THEN 1
           ELSE 0
@@ -44,8 +101,21 @@ function listUsers(req, res) {
       FROM users u
       LEFT JOIN (SELECT user_id, SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) s FROM user_answers GROUP BY user_id) lab ON lab.user_id=u.id
       LEFT JOIN (SELECT user_id, SUM(points_awarded) s FROM alert_closures WHERE is_correct=1 GROUP BY user_id) cls ON cls.user_id=u.id
+      LEFT JOIN (SELECT user_id, COUNT(*) AS alerts_triaged FROM alert_closures GROUP BY user_id) cln ON cln.user_id=u.id
       LEFT JOIN (SELECT user_id, COUNT(DISTINCT lab_id) AS labs_done FROM user_progress WHERE status='completed' GROUP BY user_id) prog ON prog.user_id=u.id
-      LEFT JOIN (SELECT user_id, MAX(last_seen_at) AS last_seen, MAX(expires_at) AS expires_at FROM sessions GROUP BY user_id) sess ON sess.user_id=u.id
+      LEFT JOIN streaks st ON st.user_id=u.id
+      LEFT JOIN (SELECT user_id, COUNT(*) AS escalations FROM escalations GROUP BY user_id) esc ON esc.user_id=u.id
+      LEFT JOIN (SELECT user_id, COUNT(*) AS failed_events FROM login_events WHERE event_type IN ('login_failed','locked_login_blocked') GROUP BY user_id) le ON le.user_id=u.id
+      LEFT JOIN (
+        SELECT user_id,
+               MAX(last_seen_at) AS last_seen,
+               MAX(expires_at) AS expires_at,
+               ROUND(SUM(CASE
+                 WHEN last_seen_at IS NOT NULL AND created_at IS NOT NULL
+                 THEN MAX(0, (julianday(last_seen_at) - julianday(created_at)) * 24 * 60)
+                 ELSE 0 END), 0) AS active_minutes
+        FROM sessions GROUP BY user_id
+      ) sess ON sess.user_id=u.id
       ORDER BY is_online DESC, u.username ASC
     `).all();
   } catch (e1) {
@@ -53,9 +123,12 @@ function listUsers(req, res) {
     try {
       users = db.prepare(`
         SELECT u.id, u.username, u.role, u.is_active, u.created_at,
-          NULL AS display_name, NULL AS email, NULL AS force_pw_change,
-          COALESCE(lab.score,0) AS score, COALESCE(prog.labs_done,0) AS labs_done,
-          NULL AS last_seen, NULL AS expires_at, 0 AS is_online
+	          NULL AS display_name, NULL AS email, NULL AS force_pw_change,
+	          0 AS failed_login_count, NULL AS locked_until, NULL AS locked_reason, NULL AS last_failed_login_at,
+	          0 AS active_seconds,
+	          COALESCE(lab.score,0) AS score, COALESCE(prog.labs_done,0) AS labs_done,
+          0 AS streak, 0 AS alerts_triaged, 0 AS escalations, 0 AS failed_events,
+          NULL AS last_seen, NULL AS expires_at, 0 AS active_minutes, 0 AS is_online
         FROM users u
         LEFT JOIN (SELECT user_id, SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) AS score FROM user_answers GROUP BY user_id) lab ON lab.user_id=u.id
         LEFT JOIN (SELECT user_id, COUNT(DISTINCT lab_id) AS labs_done FROM user_progress WHERE status='completed' GROUP BY user_id) prog ON prog.user_id=u.id
@@ -64,40 +137,58 @@ function listUsers(req, res) {
     } catch (e2) {
       // Nuclear fallback: just return users with no score data
       try {
-        users = db.prepare(`SELECT id, username, role, is_active, created_at FROM users ORDER BY username ASC`).all()
-          .map(u => ({ ...u, display_name: null, email: null, force_pw_change: 1, score: 0, labs_done: 0, last_seen: null, expires_at: null, is_online: 0 }));
+	        users = db.prepare(`SELECT id, username, role, is_active, created_at FROM users ORDER BY username ASC`).all()
+	          .map(u => ({ ...u, display_name: null, email: null, force_pw_change: 1, score: 0, labs_done: 0, streak: 0, alerts_triaged: 0, escalations: 0, failed_events: 0, last_seen: null, expires_at: null, active_minutes: 0, active_seconds: 0, is_online: 0, failed_login_count: 0, locked_until: null, locked_reason: null }));
       } catch (e3) {
         users = [];
       }
     }
   }
-  return ok(res, users);
+  return ok(res, users.map(u => ({
+	    ...u,
+	    is_locked: lockedNow(u) ? 1 : 0,
+	    active_hours: Math.round((((Number(u.active_seconds) || 0) / 3600) || ((Number(u.active_minutes) || 0) / 60)) * 10) / 10,
+	  })));
 }
 
 // ── POST /api/admin/users ────────────────────────────────────────────────
 async function createUser(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
-  const { username, password, role } = await parseBody(req);
-  const uErr = requireString(username, 'username', { max: 64 });
-  if (uErr) return badRequest(res, uErr);
+  const body = await parseBody(req);
+  const { username, password, role } = body;
+  const firstName = sanitize(body.first_name || body.firstName || '').slice(0, 64);
+  const lastName  = sanitize(body.last_name  || body.lastName  || '').slice(0, 64);
+  const email     = sanitize(body.email || '').toLowerCase().slice(0, 160);
+  const institution = sanitize(body.institution || '').slice(0, 160) || null;
+  if (!firstName) return badRequest(res, 'First name is required');
+  if (!email || !validEmail(email)) return badRequest(res, 'A valid email address is required');
+  if (!username) return badRequest(res, 'Username is required and must use firstname.lastname format');
   const pErr = validateNewPassword(password);
   if (pErr) return badRequest(res, pErr);
   const validRole  = ['analyst','admin'].includes(role) ? role : 'analyst';
-  const cleanName  = sanitize(username);
+  const cleanName  = generateUsername({ firstName, lastName, email, explicit: username });
+  const nErr = validateGeneratedUsername(cleanName);
+  if (nErr) return badRequest(res, nErr);
   const existing   = db.prepare(`SELECT id FROM users WHERE username=?`).get(cleanName);
   if (existing) return badRequest(res, 'Username already exists');
+  const existingEmail = db.prepare(`SELECT id FROM users WHERE LOWER(email)=LOWER(?)`).get(email);
+  if (existingEmail) return badRequest(res, 'Email already exists');
   const hash = bcrypt.hashSync(password, 10);
   const forcePw = validRole === 'admin' ? 0 : 1;
+  const displayName = sanitize(body.display_name || `${firstName} ${lastName}`.trim() || cleanName).slice(0, 120);
   let info;
   try {
-    info = db.prepare(`INSERT INTO users (username, password_hash, role, force_pw_change) VALUES (?,?,?,?)`).run(cleanName, hash, validRole, forcePw);
+    info = db.prepare(
+      `INSERT INTO users (username, password_hash, role, display_name, email, institution, force_pw_change)
+       VALUES (?,?,?,?,?,?,?)`
+    ).run(cleanName, hash, validRole, displayName || null, email, institution, forcePw);
   } catch (e) {
     if (e.code === 'SQLITE_CONSTRAINT_UNIQUE' || (e.message && e.message.includes('UNIQUE'))) {
       return badRequest(res, `Username '${cleanName}' already exists.`);
     }
     throw e;
   }
-  return created(res, { id: info.lastInsertRowid, username: cleanName, role: validRole });
+  return created(res, { id: info.lastInsertRowid, username: cleanName, role: validRole, email });
 }
 
 // ── PUT /api/admin/users/:id ─────────────────────────────────────────────
@@ -120,10 +211,47 @@ async function updateUser(req, res, userId) {
   if (body.password) {
     const err = validateNewPassword(body.password);
     if (err) return badRequest(res, err);
-    db.prepare(`UPDATE users SET password_hash=? WHERE id=?`).run(bcrypt.hashSync(body.password, 10), uid);
-    db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(uid);
+    db.transaction(() => {
+      db.prepare(
+        `UPDATE users
+            SET password_hash=?,
+                force_pw_change=?,
+                failed_login_count=0,
+                locked_until=NULL,
+                locked_reason=NULL,
+                last_failed_login_at=NULL
+          WHERE id=?`
+      ).run(bcrypt.hashSync(body.password, 10), target.role === 'admin' ? 0 : 1, uid);
+      db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(uid);
+    })();
   }
   return ok(res);
+}
+
+// ── POST /api/admin/users/:id/unlock ─────────────────────────────────────
+function unlockUser(req, res, userId) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const uid = parseInt(userId, 10);
+  const target = db.prepare(`SELECT id, username, role FROM users WHERE id=?`).get(uid);
+  if (!target) return notFound(res, 'User not found');
+  if (target.role === 'admin' && target.id !== admin.id) {
+    return require('../middleware/response').forbidden(res, 'Cannot unlock another administrator account');
+  }
+  db.prepare(
+    `UPDATE users
+        SET failed_login_count=0,
+            locked_until=NULL,
+            locked_reason=NULL,
+            last_failed_login_at=NULL
+      WHERE id=?`
+  ).run(uid);
+  try {
+    db.prepare(
+      `INSERT INTO login_events (user_id, username, event_type, details)
+       VALUES (?,?,?,?)`
+    ).run(uid, target.username, 'account_unlocked_by_admin', JSON.stringify({ admin_id: admin.id, admin_username: admin.username }));
+  } catch {}
+  return ok(res, { unlocked: true, user_id: uid, username: target.username });
 }
 
 // ── DELETE /api/admin/users/:id ──────────────────────────────────────────
@@ -421,9 +549,17 @@ function exportUsers(req, res) {
     users = db.prepare(`SELECT username, role, is_active, created_at FROM users WHERE role='analyst' ORDER BY username`).all();
   }
 
-  const header = 'username,password,role,display_name,email,institution';
+  const header = 'first_name,last_name,email,password,role,institution,username';
   const rows = users.map(u =>
-    [u.username, '', u.role, u.display_name || '', u.email || '', u.institution || '']
+    [
+      String(u.display_name || '').trim().split(/\s+/)[0] || '',
+      String(u.display_name || '').trim().split(/\s+/).slice(1).join(' ') || '',
+      u.email || '',
+      '',
+      u.role,
+      u.institution || '',
+      u.username,
+    ]
       .map(v => `"${String(v).replace(/"/g, '""')}"`)
       .join(',')
   );
@@ -443,48 +579,64 @@ function exportUsers(req, res) {
 async function importUsers(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const body  = await parseBody(req);
-  const { rows } = body; // [{ username, password, role?, display_name?, email?, institution? }]
+  const { rows } = body; // [{ first_name, last_name?, email, password, role?, institution?, username? }]
 
   if (!Array.isArray(rows) || !rows.length) return badRequest(res, 'rows array required');
   if (rows.length > 200) return badRequest(res, 'Maximum 200 users per import');
 
-  const created = []; const errors = [];
+  const createdUsers = []; const errors = [];
 
   // Pre-validate all rows first (fast — no hashing yet)
   const toHash = [];
+  const seenUsernames = new Set();
+  const seenEmails = new Set();
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (!r.username || !r.password) { errors.push({ row: i+1, error: 'username and password required' }); continue; }
-    const uname = sanitize(r.username).toLowerCase().replace(/[^a-z0-9_]/g, '_');
-    if (uname.length < 3) { errors.push({ row: i+1, error: 'username too short' }); continue; }
-    if (r.password.length < 8) { errors.push({ row: i+1, error: 'password must be 8+ characters' }); continue; }
+    const firstName = sanitize(r.first_name || r.firstName || '').slice(0, 64);
+    const lastName  = sanitize(r.last_name  || r.lastName  || '').slice(0, 64);
+    const email     = sanitize(r.email || '').toLowerCase().slice(0, 160);
+    if (!firstName && !r.username) { errors.push({ row: i+1, error: 'first_name is required' }); continue; }
+    if (!email || !validEmail(email)) { errors.push({ row: i+1, error: 'valid email is required' }); continue; }
+    const uname = generateUsername({ firstName, lastName, email, explicit: r.username });
+    const uErr = validateGeneratedUsername(uname);
+    if (uErr) { errors.push({ row: i+1, error: uErr }); continue; }
+    if (seenUsernames.has(uname)) { errors.push({ row: i+1, error: `duplicate username '${uname}' in CSV` }); continue; }
+    if (seenEmails.has(email)) { errors.push({ row: i+1, error: `duplicate email '${email}' in CSV` }); continue; }
+    seenUsernames.add(uname);
+    seenEmails.add(email);
+    const pErr = validateNewPassword(r.password);
+    if (pErr) { errors.push({ row: i+1, error: pErr }); continue; }
     const role = r.role === 'admin' ? 'admin' : 'analyst';
-    toHash.push({ row: i+1, uname, role, r });
+    const displayName = sanitize(r.display_name || `${firstName} ${lastName}`.trim() || uname).slice(0, 120);
+    const institution = sanitize(r.institution || '').slice(0, 160);
+    toHash.push({ row: i+1, uname, role, email, displayName, institution, r });
   }
 
   // Hash passwords async (non-blocking) — allows other requests to be served during this
-  const validated = await Promise.all(toHash.map(async ({ row, uname, role, r }) => {
+  const validated = await Promise.all(toHash.map(async ({ row, uname, role, email, displayName, institution, r }) => {
     const hash = await new Promise((res, rej) =>
       require('bcryptjs').hash(r.password, 10, (err, h) => err ? rej(err) : res(h))
     );
-    return { row, uname, hash, role, r };
+    return { row, uname, hash, role, email, displayName, institution };
   }));
 
   // Now insert all valid rows inside a single fast transaction (no hashing inside)
   db.transaction(() => {
-    for (const { row, uname, hash, role, r } of validated) {
+    for (const { row, uname, hash, role, email, displayName, institution } of validated) {
       if (db.prepare(`SELECT id FROM users WHERE username=?`).get(uname)) {
         errors.push({ row, error: `username '${uname}' already exists` }); continue;
       }
-      const dn = (r.display_name && r.display_name !== 'undefined') ? r.display_name.trim() : null;
+      if (db.prepare(`SELECT id FROM users WHERE LOWER(email)=LOWER(?)`).get(email)) {
+        errors.push({ row, error: `email '${email}' already exists` }); continue;
+      }
       const info = db.prepare(
         `INSERT INTO users (username, password_hash, role, display_name, email, institution, force_pw_change) VALUES (?,?,?,?,?,?,?)`
-      ).run(uname, hash, role, dn, r.email || null, r.institution || null, role === 'admin' ? 0 : 1);
-      created.push({ id: info.lastInsertRowid, username: uname, role });
+      ).run(uname, hash, role, displayName || null, email, institution || null, role === 'admin' ? 0 : 1);
+      createdUsers.push({ id: info.lastInsertRowid, username: uname, role, email });
     }
   })();
 
-  return ok(res, { created: created.length, errors, users: created });
+  return ok(res, { created: createdUsers.length, errors, users: createdUsers });
 }
 
 // ── GET /api/admin/batch/history ─────────────────────────────────────────
@@ -677,10 +829,53 @@ function getFinalScores(req, res) {
   return ok(res, results);
 }
 
+// ── GET /api/admin/alerts/activity ─────────────────────────────────────────
+function getAlertActivity(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const totals = {
+    closures: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures`).get().c,
+    escalations: db.prepare(`SELECT COUNT(*) AS c FROM escalations`).get().c,
+    false_positives: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE classification='false_positive'`).get().c,
+    correct: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE is_correct=1`).get().c,
+  };
+  const recentClosures = db.prepare(
+    `SELECT ac.alert_id, ac.classification, ac.is_correct, ac.points_awarded, ac.closed_at,
+            ac.triage_reason, ac.fp_reason,
+            u.id AS user_id, u.username, u.display_name,
+            sa.title AS alert_title, sa.severity, sa.category
+       FROM alert_closures ac
+       JOIN users u ON u.id=ac.user_id
+       LEFT JOIN soc_alerts sa ON sa.id=ac.alert_id
+      ORDER BY ac.closed_at DESC LIMIT 30`
+  ).all();
+  const recentEscalations = db.prepare(
+    `SELECT e.id, e.alert_id, e.level, e.status, e.justification, e.created_at,
+            u.id AS user_id, u.username, u.display_name,
+            sa.title AS alert_title, sa.severity, sa.category
+       FROM escalations e
+       JOIN users u ON u.id=e.user_id
+       LEFT JOIN soc_alerts sa ON sa.id=e.alert_id
+      ORDER BY e.created_at DESC LIMIT 30`
+  ).all();
+  return ok(res, {
+    totals,
+    recent_closures: recentClosures.map(r => ({
+      ...r,
+      is_correct: !!r.is_correct,
+      analyst: r.display_name || r.username,
+      note: r.classification === 'false_positive' ? r.fp_reason : r.triage_reason,
+    })),
+    recent_escalations: recentEscalations.map(r => ({
+      ...r,
+      analyst: r.display_name || r.username,
+    })),
+  });
+}
+
 module.exports = {
-  getStats, listUsers, createUser, updateUser, deleteUser, getProfile,
+  getStats, listUsers, createUser, updateUser, unlockUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, batchHistory,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
-  getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores,
+  getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores, getAlertActivity,
 };

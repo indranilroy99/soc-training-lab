@@ -12,21 +12,29 @@ Change the password immediately: Admin Panel → top-right menu → Change Passw
 
 ### Via Admin Panel
 
-Admin → Manage Users → Add Analyst. Fill username, password, display name, and institution. The analyst must change their password on first login.
+Admin → Manage Users → Add User. Fill first name, last name, email, institution, username, password, and role.
+
+- `username` must use `firstname.lastname`
+- `email` is required
+- the temporary password must meet the platform complexity rule
+- analysts must change the temporary password and complete onboarding on first login
 
 ### Via CSV Import
 
 Admin → Manage Users → Import CSV.
 
 CSV format:
-```
-username,password,display_name,institution
-jsmith,Welcome@123,John Smith,DIAAS Institute
+```csv
+first_name,last_name,email,password,role,institution,username
+John,Smith,john.smith@example.com,Welcome@123,analyst,DIAAS Institute,john.smith
 ```
 
-- `username`: required, alphanumeric + underscores, 3–32 chars
+- `first_name`: required
+- `last_name`: optional; a safe generated suffix is used if no last name is available
+- `email`: required and must be valid
+- `username`: optional in CSV; when present it must use `firstname.lastname`
 - `password`: required, min 8 chars with uppercase + number + symbol
-- `display_name`: optional, shown on leaderboard
+- `role`: optional, defaults to `analyst`
 - `institution`: optional
 
 ### Via seed.js
@@ -39,7 +47,7 @@ const db = require('better-sqlite3')('database/diaas.db');
 const bcrypt = require('bcryptjs');
 const hash = bcrypt.hashSync('Password@123', 10);
 db.prepare('INSERT INTO users (username, password_hash, role, is_active, force_pw_change) VALUES (?,?,?,1,1)')
-  .run('analyst_name', hash, 'analyst');
+  .run('analyst.name', hash, 'analyst');
 console.log('Done');
 "
 ```
@@ -49,6 +57,10 @@ console.log('Done');
 ## Resetting a Student Password
 
 Admin → Manage Users → click the student → Reset Password. They will be prompted to set a new password on next login.
+
+## Account Lockout
+
+Analyst accounts lock automatically after repeated failed login attempts. Admins can unlock them from Manage Users. The user table exposes failed login attempts, lockout state, active hours, streak, alerts triaged, and escalations so the instructor can spot brute-force attempts or inactive trainees quickly.
 
 ---
 
@@ -61,7 +73,11 @@ Admin → Manage Users → Batch Reset. Deletes all analyst accounts and their p
 ## Viewing Student Progress
 
 - **Progress matrix**: Admin → Progress — completion status for every analyst × every lab
-- **Performance table**: Admin → Performance — DPS scores with 4-pillar breakdown
+- **Overview**: Admin → Overview — online state, active hours, streaks, lockouts, top performers, and alert operations
+- **Manage Users**: account status, failed login counts, active hours, streaks, labs, triage count, unlock/reset actions
+- **Progress matrix**: Admin → Progress — completion status for every analyst × every lab
+- **Performance table**: Admin → Performance — DPS scores with pillar breakdown
+- **Alert Triage**: Admin → Alert Triage — recent closures, false positives, escalations, notes, and correctness
 - **Full profile**: Admin → click any analyst name — tabs for labs, alert triage, activity feed, weak areas
 
 ---
@@ -74,6 +90,6 @@ The admin lab builder supports progressive `hint_levels` and per-question `alert
 
 ---
 
-## Accessing Report Cards
+## Reports
 
-Admin → click analyst → Report Card tab. Generates a sequentially numbered report (format: `DRPT{YEAR}{NNNN}`). Can be printed or saved as PDF from the browser.
+The old standalone report surface is intentionally removed from the live product surface. Use Overview, Progress, Performance, Alert Triage, and analyst profiles for operational visibility during training.

@@ -12,6 +12,10 @@ const { authActionLimiter }              = require('../middleware/rateLimit');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
 
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
 // GET /api/me
 function getMe(req, res) {
   const user = requireAuth(req, res); if (!user) return;
@@ -99,6 +103,9 @@ async function updateProfile(req, res) {
   for (const field of allowed) {
     if (body[field] !== undefined) {
       const v = body[field] ? sanitize(String(body[field])).slice(0, 256) : null;
+      if (field === 'email' && v && !validEmail(v)) {
+        return badRequest(res, 'A valid email address is required');
+      }
       setClauses.push(`${field}=?`);
       vals.push(v);
     }
@@ -147,14 +154,24 @@ async function changePassword(req, res) {
 
   const err = validateNewPassword(new_password);
   if (err) return badRequest(res, err);
+  if (bcrypt.compareSync(new_password, profile.password_hash)) {
+    return badRequest(res, 'New password cannot match the temporary or current password.');
+  }
 
   const hash = bcrypt.hashSync(new_password, 10);
   db.transaction(() => {
     db.prepare(`UPDATE users SET password_hash=?, force_pw_change=0 WHERE id=?`).run(hash, user.id);
-    db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(user.id);
+    if (!isForced) {
+      db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(user.id);
+    }
   })();
 
-  return ok(res, { message: 'Password updated successfully. Please log in again.' });
+  return ok(res, {
+    message: isForced
+      ? 'Password updated successfully. Your session is active.'
+      : 'Password updated successfully. Please log in again.',
+    session_active: isForced,
+  });
 }
 
 // POST /api/me/draft — save an answer draft for a question
