@@ -226,7 +226,7 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-title { font-size: 29px; font-weight: 800; color: var(--text); line-height: 1.12; letter-spacing: 0; }
 .dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
 .dashboard-stats {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px; flex-shrink: 0;
 }
 .dashboard-stat {
@@ -238,11 +238,7 @@ input, textarea, select { font-family: var(--font); }
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
   background: var(--border-strong);
 }
-.dashboard-stat[data-tone="score"]::before,
-.dashboard-stat[data-tone="progress"]::before { background: var(--brand-navy); }
-.dashboard-stat[data-tone="rank"]::before,
-.dashboard-stat[data-tone="alert"]::before,
-.dashboard-stat[data-tone="accuracy"]::before { background: var(--brand-orange); }
+.dashboard-stat[data-tone]::before { background: var(--brand-navy); }
 .dashboard-stat-label {
   font-size: 9.5px; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.9px; color: var(--dim); margin-bottom: 8px;
@@ -251,15 +247,11 @@ input, textarea, select { font-family: var(--font); }
   font-size: 29px; font-weight: 800; font-family: var(--mono);
   color: var(--text); line-height: 1; white-space: nowrap;
 }
-.dashboard-stat[data-tone="score"] .dashboard-stat-value,
-.dashboard-stat[data-tone="progress"] .dashboard-stat-value { color: var(--blue); }
-.dashboard-stat[data-tone="rank"] .dashboard-stat-value,
-.dashboard-stat[data-tone="alert"] .dashboard-stat-value,
-.dashboard-stat[data-tone="accuracy"] .dashboard-stat-value { color: var(--brand-orange); }
+.dashboard-stat[data-tone] .dashboard-stat-value { color: var(--text); }
 .dashboard-stat-sub { font-size: 10px; color: var(--dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-grid {
-  display: grid; grid-template-columns: minmax(330px, 0.95fr) minmax(390px, 1.05fr) minmax(330px, 0.86fr);
-  gap: 12px; flex: 1 1 0; min-height: 320px;
+  display: grid; grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.04fr) minmax(285px, 0.76fr);
+  gap: 12px; flex: 1 1 0; min-height: 300px;
 }
 .dash-panel {
   min-width: 0; background: rgba(255,255,255,0.045); border: 1px solid var(--border);
@@ -332,23 +324,18 @@ input, textarea, select { font-family: var(--font); }
 .status-investigating { color: var(--yellow); border-color: rgba(251,191,36,0.36); background: rgba(251,191,36,0.10); }
 .status-closed { color: var(--green); border-color: rgba(34,197,94,0.40); background: rgba(34,197,94,0.12); }
 .status-false_positive { color: var(--muted); border-color: var(--border); background: var(--input-bg); }
-.dashboard-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; flex: 0 0 176px; min-height: 176px; }
-.coverage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.coverage-item { min-width: 0; }
-.coverage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
-.coverage-name { font-size: 10.5px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.coverage-count { font-size: 10px; font-family: var(--mono); color: var(--dim); white-space: nowrap; }
-.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dashboard-bottom { flex: 0 0 auto; min-height: 0; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .quick-tile {
   min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
   background: rgba(255,255,255,0.045); border: 1px solid var(--border); border-radius: 8px;
-  padding: 8px 10px; color: var(--text); transition: border-color 0.12s, background 0.12s;
+  padding: 9px 11px; color: var(--text); transition: border-color 0.12s, background 0.12s;
 }
 .quick-tile:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.14); }
 .quick-tile svg { flex-shrink: 0; }
 .quick-title { font-size: 10.5px; font-weight: 650; color: var(--text); line-height: 1.15; }
 .quick-sub { font-size: 9px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dashboard-learning-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; height: 100%; }
+.dashboard-learning-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .dash-section-label {
   font-size: 9px; font-weight: 800; color: var(--dim); letter-spacing: 0.85px;
   text-transform: uppercase; margin: 2px 0 6px;
@@ -361,25 +348,6 @@ input, textarea, select { font-family: var(--font); }
 }
 .dash-completed-row:hover { border-color: rgba(34,197,94,0.42); background: rgba(34,197,94,0.10); }
 .dash-completed-check { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 800; }
-.learning-matrix {
-  display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; align-items: center;
-  height: 100%;
-}
-.skill-radar {
-  min-height: 178px; display: grid; place-items: center;
-  border: 1px solid rgba(37,68,130,0.26); border-radius: 8px;
-  background: rgba(37,68,130,0.10);
-}
-.skill-radar svg { width: 100%; max-width: 178px; height: auto; overflow: visible; }
-.radar-grid-line { stroke: rgba(242,242,242,0.18); fill: none; }
-.radar-axis { stroke: rgba(242,242,242,0.16); }
-.radar-shape { fill: rgba(37,68,130,0.42); stroke: var(--brand-orange); stroke-width: 2; }
-.radar-dot { fill: var(--brand-orange); stroke: var(--brand-black); stroke-width: 1.5; }
-.skill-list {
-  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 10px;
-  max-height: 150px; overflow: auto; padding-right: 4px;
-}
-.skill-list .coverage-item { border-bottom: 1px solid rgba(128,128,128,0.18); padding-bottom: 6px; }
 .dash-empty {
   display: flex; align-items: center; justify-content: center; min-height: 110px;
   color: var(--dim); font-size: 12px; text-align: center; padding: 16px;
@@ -702,10 +670,7 @@ input, textarea, select { font-family: var(--font); }
 }
 @media (max-width: 1050px) {
   #page-dashboard.active { height: auto; min-height: calc(100vh - var(--topbar-h)); overflow-y: auto; }
-  .dashboard-grid, .dashboard-bottom { grid-template-columns: 1fr; }
-  .coverage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .learning-matrix { grid-template-columns: 1fr; }
-  .skill-list { max-height: none; }
+  .dashboard-grid { grid-template-columns: 1fr; }
   .quick-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
@@ -758,10 +723,9 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-context { white-space: normal; }
   .dashboard-stat { padding: 10px; }
   .dashboard-stat-value { font-size: 24px; }
-  .dashboard-grid, .dashboard-bottom { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: auto; min-height: auto; }
   .dash-panel-body { max-height: none; overflow: visible; }
-  .coverage-grid { grid-template-columns: 1fr; }
   .alerts-toolbar input[type=text] { width: 100%; }
   .alerts-toolbar select { flex: 1 1 150px; min-width: 0; }
   .alert-kv-grid { grid-template-columns: 1fr; }
@@ -1024,7 +988,17 @@ input, textarea, select { font-family: var(--font); }
   z-index: 1;
   justify-self: center;
 }
+.ach-card.earned .ach-badge-art { animation: badge-float 5.6s ease-in-out infinite; }
+.ach-card.earned:hover .ach-badge-art { animation-duration: 2.8s; }
 .ach-card:not(.earned) .ach-badge-art { filter: grayscale(1) opacity(0.50); }
+@keyframes badge-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ach-card.earned .ach-badge-art,
+  .ach-card.earned::before { animation: none; }
+}
 .ach-earned-ribbon {
   position: absolute;
   top: 8px;
@@ -1336,7 +1310,7 @@ input, textarea, select { font-family: var(--font); }
         <div class="brand-copy">
           <span class="sidebar-logo-name"><span class="diaas-word">Diaas</span><span class="diaas-sec">-Sec</span></span>
           <span class="brand-underline" aria-hidden="true"></span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.2</span>
         </div>
       </div>
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
@@ -1475,24 +1449,19 @@ input, textarea, select { font-family: var(--font); }
             <div class="dashboard-stat-value" id="ds-accuracy">–</div>
             <div class="dashboard-stat-sub">answered correctly</div>
           </div>
-          <div class="dashboard-stat" data-tone="rank">
-            <div class="dashboard-stat-label">Your Rank</div>
-            <div class="dashboard-stat-value" id="ds-rank">#–</div>
-            <div class="dashboard-stat-sub">among analysts</div>
-          </div>
         </div>
 
         <div class="dashboard-grid">
 
           <div class="dash-panel">
             <div class="dash-panel-header">
-              <span class="dash-panel-title">Training Queue</span>
+              <span class="dash-panel-title">In Progress</span>
               <button class="btn btn-outline btn-sm" onclick="App.navigate('labs')">All Labs</button>
             </div>
             <div class="dash-panel-body">
               <div class="dashboard-learning-shell">
                 <div>
-                  <div class="dash-section-label">Active Work</div>
+                  <div class="dash-section-label">Current Lab</div>
                   <div id="dash-inprogress"><div class="dash-empty"><div class="spinner"></div></div></div>
                 </div>
                 <div>
@@ -1532,14 +1501,6 @@ input, textarea, select { font-family: var(--font); }
         </div>
 
         <div class="dashboard-bottom">
-          <div class="dash-panel">
-            <div class="dash-panel-header">
-              <span class="dash-panel-title">Learning Matrix</span>
-              <span class="dash-panel-meta" id="dash-labs-count">–</span>
-            </div>
-            <div class="dash-panel-body" id="dash-skill-coverage" style="padding:10px 12px"><div class="dash-empty"><div class="spinner"></div></div></div>
-          </div>
-
           <div class="quick-grid">
             <button class="quick-tile" onclick="App.navigate('soc')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
@@ -1551,7 +1512,7 @@ input, textarea, select { font-family: var(--font); }
             </button>
             <button class="quick-tile" onclick="App.navigate('leaderboard')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-orange)" stroke-width="1.7" stroke-linecap="round"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
-              <div><div class="quick-title">Ranks</div><div class="quick-sub" id="quick-rank-count">Global</div></div>
+              <div><div class="quick-title">Leaderboard</div><div class="quick-sub" id="quick-rank-count">Global</div></div>
             </button>
             <button class="quick-tile" onclick="App.navigate('artefacts')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
@@ -2210,7 +2171,8 @@ const App = {
         const ds = document.getElementById('ds-score');
         if (ds) {
           document.getElementById('ds-score').textContent = d.score ?? 0;
-          document.getElementById('ds-rank').textContent  = d.rank > 0 ? '#' + d.rank : '–';
+          const dashRank = document.getElementById('ds-rank');
+          if (dashRank) dashRank.textContent  = d.rank > 0 ? '#' + d.rank : '–';
           const dashAccuracy = document.getElementById('ds-accuracy');
           if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(d.accuracy)) ? d.accuracy + '%' : '–';
         }
@@ -2243,7 +2205,8 @@ const App = {
       document.getElementById('ds-progress').textContent    = me.labs_in_progress ?? 0;
       const dashAccuracy = document.getElementById('ds-accuracy');
       if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(me.accuracy)) ? me.accuracy + '%' : '–';
-      document.getElementById('ds-rank').textContent        = me.rank > 0 ? '#' + me.rank : '–';
+      const dashRank = document.getElementById('ds-rank');
+      if (dashRank) dashRank.textContent = me.rank > 0 ? '#' + me.rank : '–';
       document.getElementById('prof-score').textContent     = me.score;
       document.getElementById('prof-rank').textContent      = me.rank > 0 ? '#' + me.rank : '–';
       document.getElementById('prof-done').textContent  = me.labs_done;
@@ -2666,7 +2629,6 @@ const Pages = {
 	    Pages.renderDashboardAlerts();
 	    Pages.renderDashboardRecommendations(labs);
 	    Pages.renderDashboardCompleted(labs);
-	    Pages.renderDashboardCoverage(labs);
 	  },
 
   renderDashboardRecommendations(labs = App.labsData || []) {
@@ -2753,60 +2715,6 @@ const Pages = {
 	        ...data,
 	        pct: data.total ? Math.round((data.done / data.total) * 100) : 0
 	      }));
-	  },
-
-	  _radarSvg(rows) {
-	    const points = rows.slice(0, 6);
-	    if (!points.length) return '<div class="dash-empty">No skill data yet</div>';
-	    const cx = 90, cy = 90, radius = 62;
-	    const angleFor = i => (-90 + (360 / points.length) * i) * Math.PI / 180;
-	    const ring = scale => points.map((_, i) => {
-	      const a = angleFor(i);
-	      return `${(cx + Math.cos(a) * radius * scale).toFixed(1)},${(cy + Math.sin(a) * radius * scale).toFixed(1)}`;
-	    }).join(' ');
-	    const shape = points.map((p, i) => {
-	      const a = angleFor(i);
-	      const scale = Math.max(0.06, Math.min(1, p.pct / 100));
-	      return `${(cx + Math.cos(a) * radius * scale).toFixed(1)},${(cy + Math.sin(a) * radius * scale).toFixed(1)}`;
-	    }).join(' ');
-	    const axes = points.map((_, i) => {
-	      const a = angleFor(i);
-	      return `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * radius).toFixed(1)}" y2="${(cy + Math.sin(a) * radius).toFixed(1)}"/>`;
-	    }).join('');
-	    const dots = points.map((p, i) => {
-	      const a = angleFor(i);
-	      const scale = Math.max(0.06, Math.min(1, p.pct / 100));
-	      return `<circle class="radar-dot" cx="${(cx + Math.cos(a) * radius * scale).toFixed(1)}" cy="${(cy + Math.sin(a) * radius * scale).toFixed(1)}" r="3"/>`;
-	    }).join('');
-	    return `<svg viewBox="0 0 180 180" role="img" aria-label="Skill matrix radar">
-	      ${[0.25,0.5,0.75,1].map(scale => `<polygon class="radar-grid-line" points="${ring(scale)}"/>`).join('')}
-	      ${axes}
-	      <polygon class="radar-shape" points="${shape}"/>
-	      ${dots}
-	    </svg>`;
-	  },
-
-	  renderDashboardCoverage(labs = App.labsData || []) {
-	    const coverageEl = document.getElementById('dash-skill-coverage');
-	    if (!coverageEl) return;
-	    if (!labs.length) {
-	      coverageEl.innerHTML = '<div class="dash-empty">Loading curriculum coverage...</div>';
-	      return;
-	    }
-	    const rows = Pages._skillRows(labs);
-	    coverageEl.innerHTML = `<div class="learning-matrix">
-	      <div class="skill-radar" id="dash-skill-radar">${Pages._radarSvg(rows)}</div>
-	      <div class="skill-list" id="dash-skill-list">${rows.map(data => {
-	        const activeLabel = data.active ? ` · ${data.active} active` : '';
-	        return `<div class="coverage-item">
-	        <div class="coverage-top">
-	          <span class="coverage-name">${escapeHtml(data.cat)}</span>
-	          <span class="coverage-count">${data.done}/${data.total}${activeLabel}</span>
-	        </div>
-	        <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${data.pct}%"></div></div>
-	      </div>`;
-	      }).join('')}</div>
-	    </div>`;
 	  },
 
   renderDashboardAlerts() {
@@ -4052,13 +3960,12 @@ const Pages = {
     try {
       const board = await API.get('/api/leaderboard');
       if (board.length === 0) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No data yet</div></div>'; return; }
-      const rankIcons = ['🥇', '🥈', '🥉'];
       wrap.innerHTML = `<table class="lb-table">
         <thead><tr>
           <th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th><th>Accuracy</th>
         </tr></thead>
         <tbody>${board.map(r => `<tr class="${r.is_me ? 'me' : ''}">
-          <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${r.rank === 0 ? '–' : (rankIcons[r.rank-1] || '#'+r.rank)}</td>
+          <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${r.rank === 0 ? '–' : '#' + r.rank}</td>
           <td class="td-main">${escapeHtml(r.username)}${r.is_me ? ' <span style="color:var(--blue);font-size:10px">(you)</span>' : ''}</td>
           <td class="td-mono" style="color:var(--blue);font-weight:700">${r.score}</td>
           <td>${r.labs_done}</td>
@@ -4273,48 +4180,76 @@ const Pages = {
         const h = badgeHash(source);
         const code = badgeCode(a, h);
         const rotation = h % 360;
-        const ringA = 11 + (h % 5);
-        const ringB = 17 + ((h >> 5) % 5);
-        const spokeCount = 4 + (h % 4);
-        const nodes = Array.from({ length: spokeCount }, (_, i) => {
-          const angle = ((rotation + (360 / spokeCount) * i) * Math.PI) / 180;
-          const r = i % 2 === 0 ? ringB : ringA;
-          const x = (35 + Math.cos(angle) * r).toFixed(1);
-          const y = (38 + Math.sin(angle) * r).toFixed(1);
-          const size = 1.7 + ((h >> (i + 2)) % 3) * 0.55;
-          return `<circle cx="${x}" cy="${y}" r="${size.toFixed(1)}" fill="#FFFFFF" opacity="${i % 2 === 0 ? '0.86' : '0.54'}"/>`;
+        const pulse = 1 + (h % 3) * 0.25;
+        const iconPools = {
+          general: [
+            `<path d="M24 39l8 8 17-25" fill="none" stroke="#FFFFFF" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="M35 18l7 7 9 1-6 7 2 10-12-5-12 5 2-10-6-7 9-1z" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
+            `<path d="M35 18c8 4 13 5 13 5v11c0 9-7 15-13 18-6-3-13-9-13-18V23s5-1 13-5z" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>`
+          ],
+          labs: [
+            `<path d="M30 18v10l-8 15c-2 4 1 8 6 8h14c5 0 8-4 6-8l-8-15V18" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 18h16M28 42h16" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>`,
+            `<path d="M22 24h14c4 0 7 3 7 7v19H29c-4 0-7-3-7-7zM43 24h7v26h-7" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/><path d="M28 32h9M28 39h9" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>`,
+            `<path d="M23 23h27v26H23z" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/><path d="M29 30l5 5-5 5M38 41h7" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`
+          ],
+          score: [
+            `<path d="M25 20h20v8c0 8-5 13-10 13s-10-5-10-13zM25 25h-6c0 7 3 11 8 11M45 25h6c0 7-3 11-8 11M35 41v8M28 50h16" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="M35 17l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="rgba(255,255,255,0.14)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
+            `<path d="M23 49h26M27 49V35h7v14M37 49V25h7v24" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`
+          ],
+          skill: [
+            `<circle cx="35" cy="35" r="16" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1"/><circle cx="35" cy="35" r="8" fill="none" stroke="#FFFFFF" stroke-width="2.1"/><path d="M35 17v6M35 47v6M17 35h6M47 35h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>`,
+            `<path d="M35 18l4 7 8 1-5 6 1 8-8-3-8 3 1-8-5-6 8-1zM35 40v10" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="M23 42l9-9 6 6 13-17M23 51h28" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+          ],
+          soc: [
+            `<path d="M22 22h34v22H22zM29 51h20M35 44v7" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 32h4M37 32h10M29 38h15" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>`,
+            `<path d="M35 17c8 4 13 5 13 5v10c0 10-7 16-13 19-6-3-13-9-13-19V22s5-1 13-5z" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 35l4 4 9-12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="M35 18l17 32H18z" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/><path d="M35 29v11M35 46h.1" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`
+          ],
+          specialist: [
+            `<path d="M24 40c-6-1-7-12 1-14 3-8 15-8 18 0 8 1 9 13 1 14z" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/><path d="M28 46h16M32 51h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>`,
+            `<path d="M23 24h14v14H23zM44 22h7v7h-7zM44 43h7v7h-7zM37 31h7M37 45h7" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
+            `<path d="M23 24h28v22H23zM29 51h16M35 46v5" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 33l4 4-4 4M37 41h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+          ],
+          streak: [
+            `<path d="M35 51c-8-4-11-11-7-18 2-4 5-6 6-12 4 5 6 9 5 14 4-2 6-5 6-8 7 10 2 20-10 24z" fill="rgba(255,255,255,0.14)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
+            `<circle cx="35" cy="35" r="16" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2.1"/><path d="M35 24v12l8 5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+            `<path d="M39 17L23 38h11l-4 15 17-24H36z" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`
+          ]
+        };
+        const pool = iconPools[cat] || iconPools.general;
+        const icon = pool[h % pool.length];
+        const accents = Array.from({ length: 5 }, (_, i) => {
+          const x = 18 + ((h >> (i + 3)) % 33);
+          const y = 16 + ((h >> (i + 9)) % 42);
+          const r = 1.2 + ((h >> (i + 15)) % 3) * 0.35;
+          return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="#FFFFFF" opacity="${i % 2 ? '0.34' : '0.58'}"/>`;
         }).join('');
-        const rails = Array.from({ length: 3 }, (_, i) => {
-          const offset = -10 + i * 10 + ((h >> (i + 8)) % 5);
-          return `<path d="M${22 + i * 3} ${38 + offset / 4}h${22 - i * 2}" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="${0.22 + i * 0.16}"/>`;
-        }).join('');
-        const shapes = [
-          `<path d="M35 18l11 21H24z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>`,
-          `<rect x="24" y="24" width="22" height="22" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2.3"/>`,
-          `<circle cx="35" cy="35" r="13" fill="none" stroke="#FFFFFF" stroke-width="2.3"/>`,
-          `<path d="M23 37l9 9 16-22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
-          `<path d="M35 18l4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
-          `<path d="M24 27h22M24 35h22M24 43h16" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`,
-          `<path d="M35 20c9 5 13 11 13 18 0 8-7 13-13 16-6-3-13-8-13-16 0-7 4-13 13-18z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>`,
-          `<path d="M22 40h26M27 40V26h20M31 30h12M31 35h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-        ];
-        const shape = shapes[h % shapes.length];
-        const ribbon = Number(a.points || 0) >= 200
-          ? `<path d="M19 53l7-10M51 53l-7-10" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/>`
+        const band = h % 2
+          ? `<path d="M13 51c11-4 24-5 42-1" stroke="${p.secondary}" stroke-width="3.1" stroke-linecap="round" opacity="0.75"/>`
+          : `<path d="M16 20c9 6 24 7 39 4" stroke="${p.secondary}" stroke-width="3.1" stroke-linecap="round" opacity="0.72"/>`;
+        const prize = Number(a.points || 0) >= 100
+          ? `<path d="M19 57l8-12M51 57l-8-12" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="58" r="6" fill="${p.secondary}" stroke="#FFFFFF" stroke-width="1.2"/>`
           : '';
         return `
-          <g transform="rotate(${rotation} 35 38)" opacity="0.18">
-            <circle cx="35" cy="38" r="${ringB + 5}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
-            <path d="M35 ${16 - (h % 3)}v8M35 ${58 + (h % 3)}v-8M13 38h8M57 38h-8" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+          <g transform="rotate(${rotation} 35 38)" opacity="0.16">
+            <path d="M35 13v8M35 57v-8M13 38h8M57 38h-8" stroke="#FFFFFF" stroke-width="${pulse}" stroke-linecap="round"/>
+            <circle cx="35" cy="38" r="24" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
           </g>
-          ${rails}
-          <g>${shape}</g>
-          ${nodes}
-          ${ribbon}
-          <rect x="24" y="31" width="22" height="12" rx="6" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.36)" stroke-width="1"/>
-          <text x="35" y="39.3" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7.7" font-weight="900" fill="#FFFFFF">${code}</text>
-          <rect x="25" y="48" width="20" height="9" rx="4.5" fill="rgba(0,0,0,0.36)" stroke="${p.primary}" stroke-width="1"/>
-          <text x="35" y="55" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="6.7" font-weight="800" fill="#FFFFFF">${code}</text>
+          ${band}
+          <path d="M17 21c8-8 22-10 33-3 7 4 10 12 9 20-1 14-13 24-27 22-12-2-21-12-20-25 .4-6 2-10 5-14z" fill="rgba(0,0,0,0.20)" stroke="rgba(255,255,255,0.34)" stroke-width="1.4"/>
+          <g>${icon}</g>
+          ${accents}
+          <g>
+            <rect x="24" y="43" width="22" height="13" rx="6.5" fill="rgba(0,0,0,0.44)" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
+            <circle cx="31" cy="49" r="1.6" fill="#FFFFFF"/>
+            <circle cx="39" cy="49" r="1.6" fill="#FFFFFF"/>
+            <path d="M31 53c3 2 7 2 10 0" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+          </g>
+          ${prize}
+          <rect x="23" y="59" width="24" height="10" rx="5" fill="rgba(0,0,0,0.54)" stroke="${p.primary}" stroke-width="1"/>
+          <text x="35" y="66.4" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7" font-weight="900" fill="#FFFFFF">${code}</text>
         `;
       };
 
@@ -4812,33 +4747,53 @@ const AchPopup = {
     const code = (raw.slice(0, 1).toUpperCase() || 'B') + (h % 1296).toString(36).toUpperCase().padStart(2, '0');
     const uid = ('popup-badge-' + raw).replace(/[^a-z0-9_-]/gi, '').slice(0, 34) || 'popup-badge';
     const rotation = h % 360;
-    const ring = 13 + (h % 7);
-    const spokes = 4 + (h % 4);
-    const nodes = Array.from({ length: spokes }, (_, i) => {
-      const angle = ((rotation + (360 / spokes) * i) * Math.PI) / 180;
-      const r = ring + (i % 2) * 6;
-      const x = (30 + Math.cos(angle) * r).toFixed(1);
-      const y = (31 + Math.sin(angle) * r).toFixed(1);
-      return `<circle cx="${x}" cy="${y}" r="${(2 + ((h >> i) % 3) * 0.45).toFixed(1)}" fill="#FFFFFF" opacity="${i % 2 ? '0.55' : '0.86'}"/>`;
+    const stickerIcons = {
+      general: [
+        `<path d="M20 33l7 7 14-21" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+        `<path d="M30 14l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1z" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`
+      ],
+      labs: [
+        `<path d="M26 15v9l-7 13c-2 4 1 7 5 7h12c4 0 7-3 5-7l-7-13v-9" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/><path d="M24 15h12M24 36h12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>`,
+        `<path d="M18 22h25v20H18z" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2"/><path d="M24 30l4 4-4 4M33 38h6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+      ],
+      score: [
+        `<path d="M22 17h16v7c0 7-4 11-8 11s-8-4-8-11zM22 21h-5c0 6 3 10 7 10M38 21h5c0 6-3 10-7 10M30 35v8M24 44h12" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+        `<path d="M21 45h24M25 45V32h6v13M35 45V23h6v22" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`
+      ],
+      skill: [
+        `<circle cx="30" cy="31" r="15" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2"/><circle cx="30" cy="31" r="7" fill="none" stroke="#FFFFFF" stroke-width="2"/><path d="M30 15v6M30 41v6M14 31h6M40 31h6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>`,
+        `<path d="M20 42l8-8 6 6 12-18" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+      ],
+      soc: [
+        `<path d="M17 19h28v19H17zM23 44h16M30 38v6" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 28h4M31 28h9M23 33h13" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>`,
+        `<path d="M30 15c7 3 12 4 12 4v10c0 8-6 13-12 16-6-3-12-8-12-16V19s5-1 12-4z" fill="rgba(255,255,255,0.08)" stroke="#FFFFFF" stroke-width="2"/><path d="M24 31l4 4 8-11" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+      ],
+      specialist: [
+        `<path d="M20 35c-6-1-6-11 1-12 3-7 14-7 17 0 7 1 8 11 1 12z" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2"/><path d="M23 41h14M27 46h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>`,
+        `<path d="M19 21h12v12H19zM38 19h7v7h-7zM38 39h7v7h-7zM31 27h7M31 42h7" fill="rgba(255,255,255,0.10)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`
+      ],
+      streak: [
+        `<path d="M30 46c-8-4-10-11-6-17 2-4 5-6 6-11 4 5 5 8 4 13 4-2 6-5 6-8 7 10 2 18-10 23z" fill="rgba(255,255,255,0.14)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`,
+        `<path d="M34 15L20 36h10l-4 14 16-23H32z" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`
+      ]
+    };
+    const pool = stickerIcons[cat] || stickerIcons.general;
+    const nodes = Array.from({ length: 4 }, (_, i) => {
+      const x = 15 + ((h >> (i + 4)) % 32);
+      const y = 15 + ((h >> (i + 9)) % 34);
+      return `<circle cx="${x}" cy="${y}" r="${(1.2 + ((h >> i) % 2) * 0.5).toFixed(1)}" fill="#FFFFFF" opacity="${i % 2 ? '0.34' : '0.58'}"/>`;
     }).join('');
-    const motifs = [
-      `<path d="M30 15l11 21H19z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>`,
-      `<rect x="20" y="20" width="20" height="20" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2.3"/>`,
-      `<circle cx="30" cy="30" r="13" fill="none" stroke="#FFFFFF" stroke-width="2.3"/>`,
-      `<path d="M20 32l8 8 16-22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
-      `<path d="M30 14l4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>`,
-      `<path d="M20 24h24M20 31h24M20 38h16" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`,
-    ];
     return `<svg viewBox="0 0 60 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs><linearGradient id="${uid}" x1="6" y1="6" x2="54" y2="58"><stop offset="0%" stop-color="${p.primary}"/><stop offset="55%" stop-color="${p.secondary}"/><stop offset="100%" stop-color="#254482"/></linearGradient></defs>
       <path d="M30 2l25 14v28L30 62 5 44V16z" fill="#000000" opacity="0.62"/>
       <path d="M30 4l24 14v26L30 60 6 44V18z" fill="url(#${uid})" stroke="${p.primary}" stroke-width="2"/>
       <path d="M30 9l19 11v22L30 55 11 42V20z" fill="rgba(0,0,0,0.24)" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
-      <g transform="rotate(${rotation} 30 31)" opacity="0.18"><circle cx="30" cy="31" r="${ring + 6}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/></g>
-      ${motifs[h % motifs.length]}
+      <g transform="rotate(${rotation} 30 31)" opacity="0.18"><circle cx="30" cy="31" r="24" fill="none" stroke="#FFFFFF" stroke-width="1.2"/></g>
+      <path d="M10 43c12-4 25-4 40 0" stroke="${p.secondary}" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
+      ${pool[h % pool.length]}
       ${nodes}
-      <rect x="20" y="27" width="20" height="11" rx="5.5" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.36)" stroke-width="1"/>
-      <text x="30" y="35" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7.3" font-weight="900" fill="#FFFFFF">${code}</text>
+      <rect x="20" y="40" width="20" height="11" rx="5.5" fill="rgba(0,0,0,0.48)" stroke="${p.primary}" stroke-width="1"/>
+      <text x="30" y="48" text-anchor="middle" font-family="'JetBrains Mono','Courier New',monospace" font-size="7.3" font-weight="900" fill="#FFFFFF">${code}</text>
     </svg>`;
   },
 

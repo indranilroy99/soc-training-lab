@@ -27,7 +27,7 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 
 | | |
 |---|---|
-| Labs | 135 visible hands-on investigation labs, 136 seeded total |
+| Labs | 141 visible hands-on investigation labs, 142 seeded total |
 | Questions | 761 auto-scored questions with progressive hints and retry penalties |
 | SOC Alerts | 229 simulated SIEM alerts for live triage |
 | Evidence Files | 37 artefacts — PCAPs, phishing EML, malware samples |
@@ -36,9 +36,9 @@ A self-hosted SOC analyst training environment — labs, live alert triage, scor
 
 Trainees connect from any browser. No cloud accounts, no per-seat licences, no VMs per trainee.
 
-The analyst dashboard is live data, not a static landing page: current training, recommended next labs, completed labs, in-progress labs, triage completions, accuracy, level progress, learning matrix, rank, and evidence counts all hydrate from authenticated APIs. The Alerts workspace remains a dedicated practice area with canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
+The analyst dashboard is live data, not a static landing page: current training, recommended next labs, completed labs, in-progress labs, triage completions, accuracy, level progress, rank, and evidence counts all hydrate from authenticated APIs. The Alerts workspace remains a dedicated practice area with canonical alert states `open`, `investigating`, `closed`, and `false_positive`, and searches alert IDs, titles, entities, IPs, process names, MITRE fields, and raw log content.
 
-UI release `v2.4.1` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. This release adds the DIAAS wordmark, ASCII-style product mark, a denser Gemini-style collapsible analyst rail, the Alerts rename, completed-lab tracking, a radar-style learning matrix, richer profile progress, responsive scrolling fixes, and unique collectible achievement badge art.
+UI release `v2.4.2` uses the DIAAS palette with Dutch orange `#FF8C00`, navy `#254482`, white, black, light gray, and dark gray, plus semantic alert colors for critical/high/medium/low severity. This release keeps the Gemini-style collapsible analyst rail and Alerts rename, then tightens the learning dashboard into a minimal training cockpit with fewer redundant cards, numeric leaderboard ranks, completed-lab tracking, responsive scrolling fixes, and richer animated collectible achievement badge art.
 
 ---
 

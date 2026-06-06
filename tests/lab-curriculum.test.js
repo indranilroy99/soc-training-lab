@@ -120,15 +120,15 @@ test('labs API exposes mapped lab IDs, session tags, and all 19 curriculum addit
   const res = await api('/api/labs', { token });
   assert.equal(res.status, 200, JSON.stringify(res.data));
   assert.ok(Array.isArray(res.data));
-  assert.equal(res.data.length, 135, `expected 135 visible labs in the current curriculum, got ${res.data.length}`);
+  assert.equal(res.data.length, 141, `expected 141 visible labs in the current curriculum, got ${res.data.length}`);
 
   const mappedExpectations = [
-    ['Network Traffic Analysis', 'S2-D1-L7', 'Stack 2 · Day 1 · Networking Fundamentals'],
+    ['Network Traffic Analysis', 'S2-D1-L10', 'Stack 2 · Day 1 · Networking Fundamentals'],
     ['SOC Fundamentals & Alert Workflow', 'S3-D1-L1', 'Stack 3 · Day 6 · SOC Foundations'],
-    ['Alert Triage Fundamentals', 'S3-D1-L4', 'Stack 3 · Day 6 · SOC Foundations'],
+    ['Alert Triage Fundamentals', 'S3-D1-L5', 'Stack 3 · Day 6 · SOC Foundations'],
     ['Supply Chain Attacks — SolarWinds, 3CX, XZ Utils', 'ADV-33', 'Additional Labs · Real-World CVEs'],
     ['CVE Exploitation in the Wild — MOVEit, Citrix Bleed, PaperCut', 'ADV-34', 'Additional Labs · Real-World CVEs'],
-    ['Graduation Capstone — Operation Nightfall', 'S3-D5-L15', 'Stack 3 · Day 10 · Capstone']
+    ['Graduation Capstone — Operation Nightfall', 'S3-D5-L6', 'Stack 3 · Day 10 · Capstone']
   ];
 
   for (const [title, labId, sessionTag] of mappedExpectations) {
@@ -139,18 +139,18 @@ test('labs API exposes mapped lab IDs, session tags, and all 19 curriculum addit
   }
 
   const expectedNewLabs = [
-    ['S2-D1-L1', 'Network Concepts — OSI and TCP/IP Layer Classification', 'Network Security'],
-    ['S2-D1-L2', 'IP Addressing — Subnet Calculation and NAT Analysis', 'Network Security'],
-    ['S2-D1-L3', 'Port and Protocol Speed Round — 20 Ports Every Analyst Must Know', 'Network Security'],
-    ['S2-D1-L5', 'HTTP Request Analysis — Methods, Status Codes, Anomaly Detection', 'Network Security'],
-    ['S2-D1-L6', 'Firewall Rule Analysis — Permitted vs Blocked Traffic', 'Network Security'],
+    ['S2-D1-L2', 'Network Concepts — OSI and TCP/IP Layer Classification', 'Network Security'],
+    ['S2-D1-L3', 'IP Addressing — Subnet Calculation and NAT Analysis', 'Network Security'],
+    ['S2-D1-L4', 'Port and Protocol Speed Round — 20 Ports Every Analyst Must Know', 'Network Security'],
+    ['S2-D1-L6', 'HTTP Request Analysis — Methods, Status Codes, Anomaly Detection', 'Network Security'],
+    ['S2-D1-L7', 'Firewall Rule Analysis — Permitted vs Blocked Traffic', 'Network Security'],
     ['S2-D2-L1', 'Windows Architecture — Kernel vs Userland Process Classification', 'Windows Security'],
-    ['S2-D2-L8', 'Autoruns Persistence — Before and After Snapshot Diff', 'Windows Security'],
-    ['S2-D2-L9', 'Netstat Analysis — Identifying the Attacker C2 Session', 'Windows Security'],
-    ['S2-D2-L10', 'PowerShell Analyst Challenge — Suspicious Process Identification', 'Windows Security'],
-    ['S2-D3-L1', 'Linux Filesystem Forensics — Suspicious /tmp Artefacts', 'Linux Security'],
-    ['S2-D3-L3', 'Linux Process Tree — Reverse Shell Detection', 'Linux Security'],
-    ['S2-D3-L4', 'Linux Log Anatomy — Multi-Source Field Extraction', 'Linux Security'],
+    ['S2-D2-L5', 'Autoruns Persistence — Before and After Snapshot Diff', 'Windows Security'],
+    ['S2-D2-L6', 'Netstat Analysis — Identifying the Attacker C2 Session', 'Windows Security'],
+    ['S2-D2-L7', 'PowerShell Analyst Challenge — Suspicious Process Identification', 'Windows Security'],
+    ['S2-D3-L2', 'Linux Filesystem Forensics — Suspicious /tmp Artefacts', 'Linux Security'],
+    ['S2-D3-L4', 'Linux Process Tree — Reverse Shell Detection', 'Linux Security'],
+    ['S2-D3-L5', 'Linux Log Anatomy — Multi-Source Field Extraction', 'Linux Security'],
     ['S2-D3-L7', 'Linux Command Challenge — grep, awk, sort, uniq Pipelines', 'Linux Security'],
     ['S2-D4-L1', 'AWS Service Identification — CloudTrail EventSource Mapping', 'Cloud Security'],
     ['S2-D4-L2', 'IAM Policy Review — Over-Privileged Permission Detection', 'Cloud Security'],
@@ -339,10 +339,8 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /id="ds-alerts-triaged"/, 'expected live triage training stat');
   assert.match(html, /id="dash-recommended"/, 'expected live recommended-labs panel');
-  assert.match(html, /id="dash-skill-coverage"/, 'expected live skill coverage panel');
   assert.match(html, /id="dash-completed"/, 'expected completed-labs panel on the training dashboard');
-  assert.match(html, /id="dash-skill-radar"/, 'expected skill-matrix radar on the training dashboard');
-  assert.match(html, /Learning Matrix/, 'expected learning dashboard to expose the skill matrix');
+  assert.match(html, /<span class="dash-panel-title">In Progress<\/span>/, 'expected dashboard work panel to be named In Progress');
   assert.match(html, /loadDashboardAlerts\(\)/, 'expected dashboard alert API loader');
   assert.match(html, /renderDashboardAlerts\(\)/, 'expected dashboard alert renderer');
   assert.match(html, /\/api\/me\/closures/, 'dashboard triage stat should use authenticated closure records');
@@ -350,6 +348,9 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.match(html, /renderDashboardRecommendations\s*\(/, 'expected recommendation renderer');
   assert.doesNotMatch(html, /Priority Alert Queue/, 'home dashboard should not be a SOC queue');
   assert.doesNotMatch(html, /id="dash-alerts"/, 'home dashboard should not render the alert queue panel');
+  assert.doesNotMatch(html, /Learning Matrix/, 'home dashboard should not render the old learning matrix panel');
+  assert.doesNotMatch(html, /id="dash-skill-radar"/, 'home dashboard should not render the old radar matrix');
+  assert.doesNotMatch(html, /Active Work/, 'home dashboard should use In Progress language');
   assert.doesNotMatch(html, /How Training Works/, 'dashboard should not render static instructional copy');
   assert.doesNotMatch(html, /125 labs/, 'dashboard should not contain stale hardcoded lab counts');
   assert.doesNotMatch(html, /SOC Dashboard/, 'visible navigation should use Alerts naming');
@@ -400,6 +401,9 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /badgeMotif/, 'achievement badges should render unique deterministic motifs');
   assert.match(analystHtml, /achievementBadgeSvg/, 'achievement page should render collectible SVG badge art');
+  assert.match(analystHtml, /badge-float/, 'earned achievement badges should have a subtle motion treatment');
+  assert.doesNotMatch(analystHtml + adminHtml, /rankIcons/, 'leaderboards should render scalable numeric ranks');
+  assert.doesNotMatch(analystHtml + adminHtml, /🥇|🥈|🥉/, 'leaderboards should not use medal emoji ranks');
   assert.doesNotMatch(analystHtml, /repeating-linear-gradient\(90deg/, 'dashboard background should not use grid lines');
   assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
   assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');

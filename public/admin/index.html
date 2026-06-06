@@ -394,7 +394,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <div class="brand-ascii-mark" aria-hidden="true"><span class="ascii-bracket">[</span><span class="ascii-core">D</span><span class="ascii-slash">/</span><span class="ascii-bracket">]</span></div>
         <div class="brand-copy">
           <span class="sidebar-logo-name">DIAAS-SEC</span>
-          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v2.4.2</span>
         </div>
       </div>
     </div>
@@ -1321,11 +1321,10 @@ const Pages = {
       // Top performers table
       const topEl = document.getElementById('overview-top');
       const top5 = board.slice(0, 5);
-      const rankIcons = ['🥇','🥈','🥉'];
       topEl.innerHTML = `<table class="lb-table">
         <thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th></tr></thead>
         <tbody>${top5.map(r => `<tr>
-          <td class="lb-rank ${r.rank<=3?'r'+r.rank:''}">${rankIcons[r.rank-1]||'#'+r.rank}</td>
+          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${r.rank > 0 ? '#'+r.rank : '–'}</td>
           <td class="text-text font-medium">${r.username}</td>
           <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
@@ -1576,14 +1575,13 @@ const Pages = {
     document.getElementById('lb-wrap').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading...</div>';
     try {
       const board = await API.get('/api/leaderboard');
-      const rankIcons = ['🥇','🥈','🥉'];
       document.getElementById('lb-wrap').innerHTML = `<table class="lb-table">
         <thead><tr>
           <th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th>
           <th>Correct Answers</th><th>Accuracy</th>
         </tr></thead>
         <tbody>${board.map(r => `<tr>
-          <td class="lb-rank ${r.rank<=3?'r'+r.rank:''}">${rankIcons[r.rank-1]||'#'+r.rank}</td>
+          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${r.rank > 0 ? '#'+r.rank : '–'}</td>
           <td class="text-text font-medium">${r.username}</td>
           <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
