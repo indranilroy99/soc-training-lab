@@ -9,8 +9,8 @@
 | Advanced Track | AD Attacks, Cloud IR, CVE Exploitation, Supply Chain, Forensics | — |
 | Graduation | Final Assessment + Operation Nightfall Investigation | — |
 
-**Total: 141 visible labs · 791 questions · 229 SOC alerts**
-The seed contains 142 labs total; one lab is hidden/reserved and not shown to analysts.
+**Total: 135 visible labs · 761 questions · 229 SOC alerts**
+The seed contains 136 labs total; one lab is hidden/reserved and not shown to analysts.
 
 ---
 
@@ -18,10 +18,10 @@ The seed contains 142 labs total; one lab is hidden/reserved and not shown to an
 
 | Day | Topic | Labs |
 |---|---|---|
-| Day 1 | Networking Fundamentals | S2-D1-L1 → L10 |
-| Day 2 | Windows Operating System | S2-D2-L1 → L9 |
-| Day 3 | Linux Operating System | S2-D3-L1 → L9 |
-| Day 4 | Cloud Fundamentals + Virtualisation | S2-D4-L1 → L9 |
+| Day 1 | Networking Fundamentals | S2-D1-L1 → L8 |
+| Day 2 | Windows Operating System | S2-D2-L1 → L10 |
+| Day 3 | Linux Operating System | S2-D3-L1 → L8 |
+| Day 4 | Cloud Fundamentals + Virtualisation | S2-D4-L1 → L7 |
 | Day 5 | Scripting + Log Formats + Technology Assessment | S2-D5-L1 → L4 |
 
 **Day 5 assessment (S2-D5-L4):** Tech Assessment — Reading the Evidence. 150-minute solo assessment across 5 evidence sources (PCAP, Windows event log, Linux auth.log, CloudTrail JSON). Pure technology reading — no SOC knowledge required.
@@ -32,9 +32,9 @@ The seed contains 142 labs total; one lab is hidden/reserved and not shown to an
 
 | Day | Topic | Labs |
 |---|---|---|
-| Day 6 | SOC Foundations + IR Frameworks + SOC Metrics + First Live Triage | S3-D1-L1 → L7 |
+| Day 6 | SOC Foundations + IR Frameworks + SOC Metrics + First Live Triage | S3-D1-L1 → L6 |
 | Day 7 | Network Security Monitoring (Suricata, Zeek, Wireshark) | S3-D2-L1 → L9 |
-| Day 8 | Endpoint Security + EDR (Sysmon, LOLBAS, Lateral Movement, Evasion) | S3-D3-L1 → L13 |
+| Day 8 | Endpoint Security + EDR (Sysmon, LOLBAS, Lateral Movement, Evasion) | S3-D3-L1 → L12 |
 | Day 9 | Phishing Analysis + Threat Intelligence (MISP, OTX, VirusTotal) | S3-D4-L1 → L21 |
 | Day 10 | SIEM Mastery + Malware Forensics + Threat Hunting + Capstone | S3-D5-L1 → L15 |
 
@@ -53,9 +53,7 @@ Every curriculum lab carries a session tag:
 | `S3-D2-L7` | Stack 3 · Day 7 · Lab 7 (Network Security Monitoring) |
 | `S3-D4-L14` | Stack 3 · Day 9 · Lab 14 (Phishing + Threat Intelligence) |
 
-Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence. Supplemental, specialized, CVE, and advanced practice scenarios are grouped under `Additional Labs` using the `ADD-LAB-*` sequence.
-
-For the full session-by-session mapping with exact lab titles, IDs, evidence references, question counts, and supplemental labs, use `docs/DIAAS-SEC_Curriculum_Lab_Mapping_v2.4.3.xlsx`.
+Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence; advanced, specialized, CVE, and capstone scenarios use their own prefixes such as `ADV-*`, `SP-*`, `CVE-*`, and `OB-*`.
 
 ---
 
