@@ -38,6 +38,26 @@ function cleanNamePart(value) {
     .slice(0, 32);
 }
 
+function cleanText(value, max = 2000) {
+  return sanitize(String(value || '')).slice(0, max);
+}
+
+function labHasTraineeWork(labId) {
+  return !!(
+    db.prepare(`SELECT 1 FROM user_progress WHERE lab_id=? LIMIT 1`).get(labId) ||
+    db.prepare(`SELECT 1 FROM user_answers WHERE lab_id=? LIMIT 1`).get(labId) ||
+    db.prepare(`SELECT 1 FROM draft_answers WHERE lab_id=? LIMIT 1`).get(labId)
+  );
+}
+
+function guardLabContentEdit(res, labId) {
+  if (!labHasTraineeWork(labId)) return false;
+  return badRequest(
+    res,
+    'This lab already has trainee progress. Create a new lab/version instead of editing published content in place.'
+  );
+}
+
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
 }
@@ -104,8 +124,9 @@ function listUsers(req, res) {
       SELECT u.id, u.username, u.role, u.is_active, u.created_at,
 	        u.display_name, u.email, u.institution, u.force_pw_change,
 	        u.failed_login_count, u.locked_until, u.locked_reason, u.last_failed_login_at,
+	        u.last_lab_slug, u.last_active_at,
 	        COALESCE(u.active_seconds,0) AS active_seconds,
-	        COALESCE(lab.score,0) + COALESCE(cls.score,0) AS score,
+	        COALESCE(lab.s,0) + COALESCE(cls.s,0) AS score,
         COALESCE(prog.labs_done,0) AS labs_done,
         COALESCE(st.current_streak,0) AS streak,
         COALESCE(cln.alerts_triaged,0) AS alerts_triaged,
@@ -144,7 +165,7 @@ function listUsers(req, res) {
         SELECT u.id, u.username, u.role, u.is_active, u.created_at,
 	          NULL AS display_name, NULL AS email, NULL AS force_pw_change,
 	          0 AS failed_login_count, NULL AS locked_until, NULL AS locked_reason, NULL AS last_failed_login_at,
-	          0 AS active_seconds,
+	          NULL AS last_lab_slug, NULL AS last_active_at, 0 AS active_seconds,
 	          COALESCE(lab.score,0) AS score, COALESCE(prog.labs_done,0) AS labs_done,
           0 AS streak, 0 AS alerts_triaged, 0 AS escalations, 0 AS failed_events,
           NULL AS last_seen, NULL AS expires_at, 0 AS active_minutes, 0 AS is_online
@@ -156,8 +177,8 @@ function listUsers(req, res) {
     } catch (e2) {
       // Nuclear fallback: just return users with no score data
       try {
-	        users = db.prepare(`SELECT id, username, role, is_active, created_at FROM users ORDER BY username ASC`).all()
-	          .map(u => ({ ...u, display_name: null, email: null, force_pw_change: 1, score: 0, labs_done: 0, streak: 0, alerts_triaged: 0, escalations: 0, failed_events: 0, last_seen: null, expires_at: null, active_minutes: 0, active_seconds: 0, is_online: 0, failed_login_count: 0, locked_until: null, locked_reason: null }));
+		        users = db.prepare(`SELECT id, username, role, is_active, created_at FROM users ORDER BY username ASC`).all()
+		          .map(u => ({ ...u, display_name: null, email: null, force_pw_change: 1, score: 0, labs_done: 0, streak: 0, alerts_triaged: 0, escalations: 0, failed_events: 0, last_seen: null, expires_at: null, active_minutes: 0, active_seconds: 0, is_online: 0, failed_login_count: 0, locked_until: null, locked_reason: null, last_lab_slug: null, last_active_at: null }));
       } catch (e3) {
         users = [];
       }
@@ -317,6 +338,7 @@ function getProgress(req, res) {
   const users = db.prepare(`SELECT id, username FROM users WHERE role='analyst' ORDER BY username`).all();
   const labs  = db.prepare(`SELECT id, slug, title, points FROM labs ORDER BY order_index`).all();
   const allProg = db.prepare(`SELECT user_id, lab_id, status, score, completed_at FROM user_progress`).all();
+  const progressByUserLab = new Map(allProg.map(p => [`${p.user_id}:${p.lab_id}`, p]));
   // Batch-load scores to avoid N+1 queries (2 queries vs 2×N)
   const labScores = db.prepare(
     `SELECT user_id, COALESCE(SUM(pts_awarded),0) AS s FROM user_answers WHERE is_correct=1 GROUP BY user_id`
@@ -328,7 +350,7 @@ function getProgress(req, res) {
   const matrix = users.map(u => {
     const row = { user_id: u.id, username: u.username, labs: {} };
     labs.forEach(l => {
-      const p = allProg.find(x => x.user_id === u.id && x.lab_id === l.id);
+      const p = progressByUserLab.get(`${u.id}:${l.id}`);
       row.labs[l.slug] = p ? { status: p.status, score: p.score, completed_at: p.completed_at } : { status: 'not_started', score: 0 };
     });
     row.total_score = (labScores[u.id] || 0) + (alertScores[u.id] || 0);
@@ -359,14 +381,16 @@ async function createLab(req, res) {
   const body = await parseBody(req);
   const { title, description, category, difficulty, points, is_visible, alert_refs, evidence, questions: qs } = body;
   if (!title) return badRequest(res, 'title is required');
-  const slug = sanitize(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const safeTitle = cleanText(title, 200);
+  const slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!slug) return badRequest(res, 'title must contain letters or numbers');
   const existing = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(slug);
   if (existing) return badRequest(res, 'A lab with this title already exists');
   const maxOrder = db.prepare(`SELECT COALESCE(MAX(order_index),0) as m FROM labs`).get().m;
   const info = db.prepare(
     `INSERT INTO labs (slug, title, description, category, difficulty, points, is_visible, alert_refs, evidence, order_index)
      VALUES (?,?,?,?,?,?,?,?,?,?)`
-  ).run(slug, title, description || '', category || 'SOC Operations', difficulty || 'intermediate',
+  ).run(slug, safeTitle, cleanText(description, 5000), cleanText(category || 'SOC Operations', 100), cleanText(difficulty || 'intermediate', 50),
     parseInt(points) || 100, is_visible !== false ? 1 : 0,
     JSON.stringify(alert_refs || []), JSON.stringify(evidence || []), maxOrder + 1);
   const labId = info.lastInsertRowid;
@@ -377,8 +401,8 @@ async function createLab(req, res) {
        VALUES (?,?,?,?,?,?,?,?,?,?)`
     );
     db.transaction(() => {
-      qs.forEach((q, i) => qInsert.run(labId, q.question, q.answer_type || 'text', q.correct_answer || '',
-        q.options ? JSON.stringify(q.options) : null, parseInt(q.points) || 10, q.hint || null,
+      qs.forEach((q, i) => qInsert.run(labId, cleanText(q.question, 4000), cleanText(q.answer_type || 'text', 40), cleanText(q.correct_answer || '', 4000),
+        q.options ? JSON.stringify(q.options) : null, parseInt(q.points) || 10, cleanText(q.hint, 2000) || null,
         q.hint_levels ? JSON.stringify(q.hint_levels) : null, q.alert_ref || null, i + 1));
     })();
   }
@@ -391,10 +415,14 @@ async function updateLab(req, res, labId) {
   const id = parseInt(labId, 10);
   if (!db.prepare(`SELECT id FROM labs WHERE id=?`).get(id)) return notFound(res, 'Lab not found');
   const body = await parseBody(req);
+  if (Object.keys(body || {}).length && guardLabContentEdit(res, id)) return;
   const fields = ['title','description','category','difficulty','points','is_visible'];
   const setClauses = []; const vals = [];
   fields.forEach(f => {
-    if (body[f] !== undefined) { setClauses.push(`${f}=?`); vals.push(body[f]); }
+    if (body[f] !== undefined) {
+      setClauses.push(`${f}=?`);
+      vals.push(typeof body[f] === 'string' ? cleanText(body[f], f === 'description' ? 5000 : 200) : body[f]);
+    }
   });
   if (body.alert_refs !== undefined) { setClauses.push('alert_refs=?'); vals.push(JSON.stringify(body.alert_refs)); }
   if (body.evidence   !== undefined) { setClauses.push('evidence=?');   vals.push(JSON.stringify(body.evidence));   }
@@ -405,7 +433,9 @@ async function updateLab(req, res, labId) {
 // ── DELETE /api/admin/labs/:id ───────────────────────────────────────────
 function deleteLab(req, res, labId) {
   const admin = requireAdmin(req, res); if (!admin) return;
-  db.prepare(`DELETE FROM labs WHERE id=?`).run(parseInt(labId, 10));
+  const id = parseInt(labId, 10);
+  if (guardLabContentEdit(res, id)) return;
+  db.prepare(`DELETE FROM labs WHERE id=?`).run(id);
   return ok(res);
 }
 
@@ -428,6 +458,7 @@ async function addQuestion(req, res, labId) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const id = parseInt(labId, 10);
   if (!db.prepare(`SELECT id FROM labs WHERE id=?`).get(id)) return notFound(res, 'Lab not found');
+  if (guardLabContentEdit(res, id)) return;
   const { question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref } = await parseBody(req);
   if (!question) return badRequest(res, 'question is required');
   if (!correct_answer) return badRequest(res, 'correct_answer is required');
@@ -435,9 +466,9 @@ async function addQuestion(req, res, labId) {
   const info = db.prepare(
     `INSERT INTO questions (lab_id, question, answer_type, correct_answer, options, points, hint, hint_levels, alert_ref, order_index)
      VALUES (?,?,?,?,?,?,?,?,?,?)`
-  ).run(id, question, answer_type || 'text', correct_answer,
-    options ? JSON.stringify(options) : null, parseInt(points) || 10, hint || null,
-    hint_levels ? JSON.stringify(hint_levels) : null, alert_ref || null, maxOrder + 1);
+  ).run(id, cleanText(question, 4000), cleanText(answer_type || 'text', 40), cleanText(correct_answer, 4000),
+    options ? JSON.stringify(options) : null, parseInt(points) || 10, cleanText(hint, 2000) || null,
+    hint_levels ? JSON.stringify(hint_levels) : null, cleanText(alert_ref, 40) || null, maxOrder + 1);
   return created(res, { id: info.lastInsertRowid });
 }
 
@@ -445,11 +476,18 @@ async function addQuestion(req, res, labId) {
 async function updateQuestion(req, res, qId) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const id = parseInt(qId, 10);
-  if (!db.prepare(`SELECT id FROM questions WHERE id=?`).get(id)) return notFound(res, 'Question not found');
+  const questionRow = db.prepare(`SELECT id, lab_id FROM questions WHERE id=?`).get(id);
+  if (!questionRow) return notFound(res, 'Question not found');
+  if (guardLabContentEdit(res, questionRow.lab_id)) return;
   const body = await parseBody(req);
   const fields = ['question','answer_type','correct_answer','points','hint','alert_ref'];
   const setClauses = []; const vals = [];
-  fields.forEach(f => { if (body[f] !== undefined) { setClauses.push(`${f}=?`); vals.push(body[f]); } });
+  fields.forEach(f => {
+    if (body[f] !== undefined) {
+      setClauses.push(`${f}=?`);
+      vals.push(typeof body[f] === 'string' ? cleanText(body[f], f === 'question' || f === 'correct_answer' ? 4000 : 2000) : body[f]);
+    }
+  });
   if (body.options !== undefined) { setClauses.push('options=?'); vals.push(JSON.stringify(body.options)); }
   if (body.hint_levels !== undefined) { setClauses.push('hint_levels=?'); vals.push(JSON.stringify(body.hint_levels)); }
   if (setClauses.length > 0) { vals.push(id); db.prepare(`UPDATE questions SET ${setClauses.join(',')} WHERE id=?`).run(...vals); }
@@ -459,7 +497,11 @@ async function updateQuestion(req, res, qId) {
 // ── DELETE /api/admin/questions/:id ─────────────────────────────────────
 function deleteQuestion(req, res, qId) {
   const admin = requireAdmin(req, res); if (!admin) return;
-  db.prepare(`DELETE FROM questions WHERE id=?`).run(parseInt(qId, 10));
+  const id = parseInt(qId, 10);
+  const questionRow = db.prepare(`SELECT id, lab_id FROM questions WHERE id=?`).get(id);
+  if (!questionRow) return notFound(res, 'Question not found');
+  if (guardLabContentEdit(res, questionRow.lab_id)) return;
+  db.prepare(`DELETE FROM questions WHERE id=?`).run(id);
   return ok(res);
 }
 
@@ -912,10 +954,76 @@ function getAlertActivity(req, res) {
   });
 }
 
+function ratingDistribution(rows, field) {
+  const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  rows.forEach(r => {
+    const n = Number(r[field]);
+    if (n >= 1 && n <= 5) dist[n] += 1;
+  });
+  return dist;
+}
+
+function getFeedback(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const rows = db.prepare(`
+    SELECT pf.*, u.username, u.display_name, u.email, u.institution
+      FROM platform_feedback pf
+      JOIN users u ON u.id=pf.user_id
+     ORDER BY pf.created_at DESC
+     LIMIT 250
+  `).all();
+
+  const count = rows.length || 0;
+  const avg = (field) => count
+    ? Number((rows.reduce((sum, r) => sum + Number(r[field] || 0), 0) / count).toFixed(2))
+    : 0;
+  const sentiments = rows.reduce((acc, r) => {
+    const key = r.sentiment || 'neutral';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, { positive: 0, neutral: 0, frustrated: 0 });
+
+  return ok(res, {
+    summary: {
+      count,
+      averages: {
+        overall: avg('rating_overall'),
+        labs: avg('rating_labs'),
+        alerts: avg('rating_alerts'),
+        usability: avg('rating_usability'),
+      },
+      distributions: {
+        overall: ratingDistribution(rows, 'rating_overall'),
+        labs: ratingDistribution(rows, 'rating_labs'),
+        alerts: ratingDistribution(rows, 'rating_alerts'),
+        usability: ratingDistribution(rows, 'rating_usability'),
+      },
+      sentiments,
+    },
+    recent: rows.slice(0, 60).map(r => ({
+      id: r.id,
+      user_id: r.user_id,
+      analyst: r.display_name || r.username,
+      username: r.username,
+      email: r.email,
+      institution: r.institution,
+      rating_overall: r.rating_overall,
+      rating_labs: r.rating_labs,
+      rating_alerts: r.rating_alerts,
+      rating_usability: r.rating_usability,
+      sentiment: r.sentiment,
+      comments: r.comments,
+      blockers: r.blockers,
+      requested_features: r.requested_features,
+      created_at: r.created_at,
+    })),
+  });
+}
+
 module.exports = {
   getStats, listUsers, createUser, updateUser, unlockUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, parseInventory, batchHistory,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
-  getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores, getAlertActivity,
+  getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores, getAlertActivity, getFeedback,
 };

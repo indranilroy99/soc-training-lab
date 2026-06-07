@@ -167,12 +167,37 @@ CREATE TABLE IF NOT EXISTS soc_alerts (
   recommendations TEXT
 );
 
+CREATE TABLE IF NOT EXISTS user_alert_state (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL,
+  alert_id   TEXT NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'open',
+  updated_at TEXT DEFAULT (datetime('now')),
+  UNIQUE(user_id, alert_id),
+  FOREIGN KEY(user_id)  REFERENCES users(id)      ON DELETE CASCADE,
+  FOREIGN KEY(alert_id) REFERENCES soc_alerts(id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_token   ON sessions(token);
+CREATE INDEX IF NOT EXISTS idx_sessions_user    ON sessions(user_id, expires_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_seen ON sessions(user_id, last_seen_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_seen    ON sessions(last_seen_at);
+CREATE INDEX IF NOT EXISTS idx_users_active_seen ON users(is_active, last_active_at);
+CREATE INDEX IF NOT EXISTS idx_questions_lab ON questions(lab_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_progress_user    ON user_progress(user_id);
+CREATE INDEX IF NOT EXISTS idx_progress_user_lab ON user_progress(user_id, lab_id);
+CREATE INDEX IF NOT EXISTS idx_progress_status_user ON user_progress(status, user_id);
+CREATE INDEX IF NOT EXISTS idx_progress_lab_status ON user_progress(lab_id, status);
 CREATE INDEX IF NOT EXISTS idx_answers_user_lab ON user_answers(user_id, lab_id);
+CREATE INDEX IF NOT EXISTS idx_answers_user_lab_correct ON user_answers(user_id, lab_id, is_correct);
+CREATE INDEX IF NOT EXISTS idx_answers_user_correct ON user_answers(user_id, is_correct);
+CREATE INDEX IF NOT EXISTS idx_answers_question ON user_answers(question_id);
+CREATE INDEX IF NOT EXISTS idx_answers_user_question_submitted ON user_answers(user_id, question_id, submitted_at);
+CREATE INDEX IF NOT EXISTS idx_answers_question_submitted ON user_answers(question_id, submitted_at);
 CREATE INDEX IF NOT EXISTS idx_alerts_severity  ON soc_alerts(severity);
 CREATE INDEX IF NOT EXISTS idx_alerts_category  ON soc_alerts(category);
 CREATE INDEX IF NOT EXISTS idx_alerts_status    ON soc_alerts(status);
+CREATE INDEX IF NOT EXISTS idx_alert_state_user_alert ON user_alert_state(user_id, alert_id);
 CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_login_events_name ON login_events(username, created_at);
 
@@ -231,6 +256,8 @@ CREATE TABLE IF NOT EXISTS alert_closures (
 );
 CREATE INDEX IF NOT EXISTS idx_closures_user  ON alert_closures(user_id);
 CREATE INDEX IF NOT EXISTS idx_closures_alert ON alert_closures(alert_id);
+CREATE INDEX IF NOT EXISTS idx_closures_user_alert_created ON alert_closures(user_id, alert_id, closed_at);
+CREATE INDEX IF NOT EXISTS idx_closures_alert_created ON alert_closures(alert_id, closed_at);
 
 -- ── Alert Rubrics (per-alert, per-step scoring rubrics) ──────────
 CREATE TABLE IF NOT EXISTS alert_rubrics (
@@ -241,6 +268,24 @@ CREATE TABLE IF NOT EXISTS alert_rubrics (
   FOREIGN KEY(alert_id) REFERENCES soc_alerts(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_rubrics_alert ON alert_rubrics(alert_id);
+
+-- ── Platform Feedback (trainee product feedback and UX scoring) ─────────────
+CREATE TABLE IF NOT EXISTS platform_feedback (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id             INTEGER NOT NULL,
+  rating_overall      INTEGER NOT NULL CHECK(rating_overall BETWEEN 1 AND 5),
+  rating_labs         INTEGER NOT NULL CHECK(rating_labs BETWEEN 1 AND 5),
+  rating_alerts       INTEGER NOT NULL CHECK(rating_alerts BETWEEN 1 AND 5),
+  rating_usability    INTEGER NOT NULL CHECK(rating_usability BETWEEN 1 AND 5),
+  sentiment           TEXT NOT NULL DEFAULT 'neutral',
+  comments            TEXT,
+  blockers            TEXT,
+  requested_features  TEXT,
+  created_at          TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_user    ON platform_feedback(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_feedback_created ON platform_feedback(created_at);
 
 -- ── Deleted Users Archive (for restoring progress if needed) ──────────────────────
 CREATE TABLE IF NOT EXISTS deleted_users_archive (
@@ -287,3 +332,6 @@ CREATE TABLE IF NOT EXISTS capstone_files (
   file_size       INTEGER NOT NULL,
   uploaded_at     TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at);
+CREATE INDEX IF NOT EXISTS idx_capstone_status_created ON capstone_submissions(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_capstone_files_submission ON capstone_files(submission_id, uploaded_at);

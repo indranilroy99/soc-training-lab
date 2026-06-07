@@ -703,16 +703,6 @@
 /* Smooth scroll for the content area */
 /* scroll-behavior removed from #content */
 
-/* Font display swap — prevent invisible text during font load */
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-display: swap;
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-display: swap;
-}
-
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

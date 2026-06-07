@@ -7,7 +7,7 @@
 const http = require('http');
 const cfg  = require('./config');
 const { router }        = require('./routes/index');
-const { securityHeaders, cors, requestId } = require('./middleware/security');
+const { securityHeaders, cors, requestId, enforceHttps, validateHostHeader } = require('./middleware/security');
 const { requestLogger, logError }          = require('./middleware/logger');
 const { jsonRes }                          = require('./middleware/response');
 const { startSessionCleanup }              = require('./db');
@@ -31,6 +31,8 @@ async function handleRequest(req, res) {
   await new Promise(resolve => {
     applyMiddleware(req, res, [
       requestId,        // attach X-Request-ID
+      validateHostHeader,
+      enforceHttps,
       securityHeaders,  // 8 security headers on every response
       cors,             // CORS — LAN + localhost only
       requestLogger,    // log method + path + status + duration + user

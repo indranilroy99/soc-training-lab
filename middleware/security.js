@@ -6,11 +6,42 @@
 
 const cfg = require('../config');
 
+function isSecureRequest(req) {
+  return !!(
+    req.socket?.encrypted ||
+    String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https'
+  );
+}
+
+function enforceHttps(req, res, next) {
+  if (!cfg.ENFORCE_HTTPS || isSecureRequest(req)) return next();
+  const host = req.headers.host;
+  const base = cfg.APP_BASE_URL || (host ? `https://${host}` : '');
+  if (!base) {
+    res.writeHead(403, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: 'HTTPS is required' }));
+    return;
+  }
+  res.writeHead(308, { Location: base.replace(/\/+$/, '') + (req.url || '/') });
+  res.end();
+}
+
+function validateHostHeader(req, res, next) {
+  if (!cfg.TRUSTED_HOSTNAMES.length) return next();
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+  if (cfg.TRUSTED_HOSTNAMES.includes(host)) return next();
+  res.writeHead(421, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ ok: false, error: 'Host not allowed' }));
+}
+
 // ── Security headers ──────────────────────────────────────────────────────
 // Applied to all responses regardless of route.
 function securityHeaders(req, res, next) {
   for (const [k, v] of Object.entries(cfg.SECURITY_HEADERS)) {
     res.setHeader(k, v);
+  }
+  if (cfg.ENFORCE_HTTPS && isSecureRequest(req)) {
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
   }
   // API routes: never cache responses
   if (req.url.startsWith('/api/')) {
@@ -103,4 +134,4 @@ function requestId(req, res, next) {
   next();
 }
 
-module.exports = { securityHeaders, cors, parseBody, requestId };
+module.exports = { securityHeaders, cors, parseBody, requestId, enforceHttps, validateHostHeader, isSecureRequest };

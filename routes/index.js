@@ -20,6 +20,35 @@ const pathRoutes   = require('./paths');
 const noteRoutes   = require('./notes');
 const capstoneRoutes = require('./capstone');
 
+const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ALERT_ID_RE = /^ALT-\d{3,6}$/;
+const NUMERIC_ID_RE = /^[1-9]\d{0,8}$/;
+
+function decodePathPart(part) {
+  try { return decodeURIComponent(part); }
+  catch { return null; }
+}
+
+function validSlug(part) {
+  const decoded = decodePathPart(part);
+  return decoded && LAB_SLUG_RE.test(decoded) ? decoded : null;
+}
+
+function validAlertId(part) {
+  const decoded = decodePathPart(part);
+  return decoded && ALERT_ID_RE.test(decoded) ? decoded : null;
+}
+
+function validNumericId(part) {
+  const decoded = decodePathPart(part);
+  if (!decoded || !NUMERIC_ID_RE.test(decoded)) return null;
+  return Number(decoded);
+}
+
+function invalidParam(res) {
+  return jsonRes(res, 400, { ok: false, error: 'Invalid route parameter' });
+}
+
 // ── MIME types ────────────────────────────────────────────────────────────
 const MIME = {
   '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8',
@@ -33,23 +62,67 @@ const MIME = {
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
-function serveFile(res, filePath) {
+const BLOCKED_STATIC_EXT = new Set([
+  '.db', '.sqlite', '.sqlite3', '.env', '.map', '.bak', '.backup', '.tmp', '.old',
+]);
+
+function isBlockedStaticPath(resolved) {
+  const parts = resolved.split(path.sep);
+  const name = path.basename(resolved);
+  const ext = path.extname(name).toLowerCase();
+  if (parts.some(p => p.startsWith('.') && p !== '.well-known')) return true;
+  if (BLOCKED_STATIC_EXT.has(ext) || name.endsWith('~')) return true;
+  if (/^(package-lock|package|server|config|db)\./i.test(name)) return true;
+  return false;
+}
+
+function cacheHeaderFor(resolved, ext) {
+  const normalised = resolved.split(path.sep).join('/');
+  if (ext === '.html') return 'no-store';
+  if (normalised.includes('/badges/') || normalised.includes('/assets/')) {
+    return 'public, max-age=604800, stale-while-revalidate=86400';
+  }
+  if (normalised.includes('/evidence/')) return 'public, max-age=86400';
+  return 'public, max-age=3600';
+}
+
+function serveFile(res, filePath, opts = {}) {
   const resolved  = path.resolve(filePath);
   const publicDir = path.resolve(cfg.PUBLIC);
   if (!resolved.startsWith(publicDir + path.sep) && resolved !== publicDir) {
     res.writeHead(403); res.end('Forbidden'); return;
   }
+  if (isBlockedStaticPath(resolved)) {
+    res.writeHead(404); res.end('Not found'); return;
+  }
   const ext  = path.extname(resolved).toLowerCase();
   const mime = MIME[ext] || 'application/octet-stream';
-  fs.readFile(resolved, (err, data) => {
-    if (err) { res.writeHead(404); res.end('Not found'); return; }
+  fs.stat(resolved, (err, stat) => {
+    if (err || !stat.isFile()) { res.writeHead(404); res.end('Not found'); return; }
     const isEvidence = resolved.includes(path.sep + 'evidence' + path.sep);
     const disposition = isEvidence ? `attachment; filename="${path.basename(resolved)}"` : undefined;
-    const headers = { 'Content-Type': mime, 'Cache-Control': ext==='.html' ? 'no-store' : 'public, max-age=3600' };
+    const headers = {
+      'Content-Type': mime,
+      'Cache-Control': cacheHeaderFor(resolved, ext),
+      'Content-Length': stat.size,
+      'Last-Modified': stat.mtime.toUTCString(),
+    };
     if (disposition) headers['Content-Disposition'] = disposition;
     res.writeHead(200, headers);
-    res.end(data);
+    if (opts.headOnly) {
+      res.end();
+      return;
+    }
+    fs.createReadStream(resolved).pipe(res);
   });
+}
+
+function serveAnalystApp(res, opts = {}) {
+  return serveFile(res, path.join(cfg.PUBLIC, 'analyst', 'index.html'), opts);
+}
+
+function serveAdminApp(res, opts = {}) {
+  return serveFile(res, path.join(cfg.PUBLIC, 'admin', 'index.html'), opts);
 }
 
 async function router(req, res) {
@@ -99,21 +172,36 @@ async function router(req, res) {
   // Capstone submission routes
   const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
   if (csMatch) {
-    const [,cSlug, cAction] = csMatch;
+    const [,rawSlug, cAction] = csMatch;
+    const cSlug = validSlug(rawSlug);
+    if (!cSlug) return invalidParam(res);
     if (method === 'POST' && cAction === 'submit')     return capstoneRoutes.submitCapstone(req, res, cSlug);
     if (method === 'GET'  && cAction === 'submission') return capstoneRoutes.getMySubmission(req, res, cSlug);
   }
   const adminSubMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/capstone-submissions$/);
-  if (method === 'GET'  && adminSubMatch) return capstoneRoutes.adminGetSubmissions(req, res, parseInt(adminSubMatch[1]));
+  if (method === 'GET'  && adminSubMatch) {
+    const id = validNumericId(adminSubMatch[1]);
+    if (!id) return invalidParam(res);
+    return capstoneRoutes.adminGetSubmissions(req, res, id);
+  }
   const adminFileMatch = url.match(/^\/api\/admin\/capstone-files\/(\d+)\/download$/);
-  if (method === 'GET'  && adminFileMatch) return capstoneRoutes.adminDownloadFile(req, res, parseInt(adminFileMatch[1]));
+  if (method === 'GET'  && adminFileMatch) {
+    const id = validNumericId(adminFileMatch[1]);
+    if (!id) return invalidParam(res);
+    return capstoneRoutes.adminDownloadFile(req, res, id);
+  }
   const adminReviewMatch = url.match(/^\/api\/admin\/capstone-submissions\/(\d+)\/review$/);
-  if (method === 'PUT'  && adminReviewMatch) return capstoneRoutes.adminReviewSubmission(req, res, parseInt(adminReviewMatch[1]));
+  if (method === 'PUT'  && adminReviewMatch) {
+    const id = validNumericId(adminReviewMatch[1]);
+    if (!id) return invalidParam(res);
+    return capstoneRoutes.adminReviewSubmission(req, res, id);
+  }
   if (method === 'GET'  && url === '/api/me/closures')   return userRoutes.getMyClosures(req, res);
   if (method === 'POST' && url === '/api/user/password') return userRoutes.changePassword(req, res);
   if (method === 'PUT'  && url === '/api/me/profile')       return userRoutes.updateProfile(req, res);
   if (method === 'POST' && url === '/api/me/draft')         return userRoutes.saveDraft(req, res);
   if (method === 'POST' && url === '/api/me/position')      return userRoutes.savePosition(req, res);
+  if (method === 'POST' && url === '/api/feedback')         return userRoutes.submitFeedback(req, res);
   if (method === 'GET'  && url === '/api/me/performance') return perfRoutes.myPerformance(req, res);
   if (method === 'GET'  && url === '/api/admin/performance/all') return perfRoutes.allPerformance(req, res);
 
@@ -130,15 +218,24 @@ async function router(req, res) {
 
   // Per-analyst reset
   const analystResetMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/reset$/);
-  if (method === 'POST' && analystResetMatch) return adminRoutes.resetAnalyst(req, res, analystResetMatch[1]);
+  if (method === 'POST' && analystResetMatch) {
+    const id = validNumericId(analystResetMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.resetAnalyst(req, res, id);
+  }
 
   const gradReportMatch = url.match(/^\/api\/admin\/graduation\/report\/(\d+)$/);
-  if (method === 'GET' && gradReportMatch) return gradRoutes.getStudentReport(req, res, gradReportMatch[1]);
+  if (method === 'GET' && gradReportMatch) {
+    const id = validNumericId(gradReportMatch[1]);
+    if (!id) return invalidParam(res);
+    return gradRoutes.getStudentReport(req, res, id);
+  }
   // Drafts — return per-question drafts for a lab slug
   if (method === 'GET' && url.startsWith('/api/me/drafts/')) {
     const user = require('../middleware/auth').requireAuth(req, res);
     if (!user) return;
-    const slug = url.replace('/api/me/drafts/', '');
+    const slug = validSlug(url.replace('/api/me/drafts/', ''));
+    if (!slug) return invalidParam(res);
     const { db } = require('../db');
     const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(slug);
     if (!lab) return jsonRes(res, 200, { ok: true, drafts: {} });
@@ -158,120 +255,213 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/paths')        return pathRoutes.listPaths(req, res);
 
   const notesMatch = url.match(/^\/api\/labs\/([^/]+)\/notes$/);
-  if (method === 'GET' && notesMatch)  return noteRoutes.getNotes(req, res, notesMatch[1]);
-  if (method === 'PUT' && notesMatch)  return noteRoutes.saveNotes(req, res, notesMatch[1]);
+  if (method === 'GET' && notesMatch) {
+    const slug = validSlug(notesMatch[1]);
+    if (!slug) return invalidParam(res);
+    return noteRoutes.getNotes(req, res, slug);
+  }
+  if (method === 'PUT' && notesMatch) {
+    const slug = validSlug(notesMatch[1]);
+    if (!slug) return invalidParam(res);
+    return noteRoutes.saveNotes(req, res, slug);
+  }
 
   // ── Labs ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/labs') return labRoutes.listLabs(req, res);
 
   const labSlugMatch = url.match(/^\/api\/labs\/([^/]+)$/);
-  if (method === 'GET'  && labSlugMatch) return labRoutes.getLab(req, res, labSlugMatch[1]);
+  if (method === 'GET'  && labSlugMatch) {
+    const slug = validSlug(labSlugMatch[1]);
+    if (!slug) return invalidParam(res);
+    return labRoutes.getLab(req, res, slug);
+  }
 
   const submitMatch = url.match(/^\/api\/labs\/([^/]+)\/submit$/);
   if (method === 'POST' && submitMatch) {
+    const slug = validSlug(submitMatch[1]);
+    if (!slug) return invalidParam(res);
     let done = false;
     submitLimiter(req, res, () => { done = true; });
     if (!done) return;
-    return labRoutes.submitAnswer(req, res, submitMatch[1]);
+    return labRoutes.submitAnswer(req, res, slug);
   }
 
   const hintMatch  = url.match(/^\/api\/labs\/([^/]+)\/hint$/);
-  if (method === 'POST' && hintMatch)  return labRoutes.requestHint(req, res, hintMatch[1]);
+  if (method === 'POST' && hintMatch) {
+    const slug = validSlug(hintMatch[1]);
+    if (!slug) return invalidParam(res);
+    return labRoutes.requestHint(req, res, slug);
+  }
 
   const resetMatch = url.match(/^\/api\/labs\/([^/]+)\/reset$/);
-  if (method === 'POST' && resetMatch) return labRoutes.resetLab(req, res, resetMatch[1]);
+  if (method === 'POST' && resetMatch) {
+    const slug = validSlug(resetMatch[1]);
+    if (!slug) return invalidParam(res);
+    return labRoutes.resetLab(req, res, slug);
+  }
 
   // ── Alerts ────────────────────────────────────────────────────────────
   if (method === 'GET' && url.startsWith('/api/alerts') && url === '/api/alerts') return alertRoutes.listAlerts(req, res);
 
-  const alertIdMatch     = url.match(/^\/api\/alerts\/([A-Z0-9-]+)$/);
-  if (method === 'GET'  && alertIdMatch)  return alertRoutes.getAlert(req, res, alertIdMatch[1]);
+  const alertIdMatch     = url.match(/^\/api\/alerts\/([^/]+)$/);
+  if (method === 'GET'  && alertIdMatch) {
+    const id = validAlertId(alertIdMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.getAlert(req, res, id);
+  }
 
-  const alertStatusMatch = url.match(/^\/api\/alerts\/([A-Z0-9-]+)\/status$/);
-  if (method === 'POST' && alertStatusMatch) return alertRoutes.updateAlertStatus(req, res, alertStatusMatch[1]);
+  const alertStatusMatch = url.match(/^\/api\/alerts\/([^/]+)\/status$/);
+  if (method === 'POST' && alertStatusMatch) {
+    const id = validAlertId(alertStatusMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.updateAlertStatus(req, res, id);
+  }
 
-  const incidentMatch    = url.match(/^\/api\/alerts\/([A-Z0-9-]+)\/incident$/);
-  if (method === 'GET'  && incidentMatch) return alertRoutes.getIncident(req, res, incidentMatch[1]);
-  if (method === 'POST' && incidentMatch) return alertRoutes.upsertIncident(req, res, incidentMatch[1]);
+  const incidentMatch    = url.match(/^\/api\/alerts\/([^/]+)\/incident$/);
+  if (method === 'GET'  && incidentMatch) {
+    const id = validAlertId(incidentMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.getIncident(req, res, id);
+  }
+  if (method === 'POST' && incidentMatch) {
+    const id = validAlertId(incidentMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.upsertIncident(req, res, id);
+  }
 
-  const escalateMatch    = url.match(/^\/api\/alerts\/([A-Z0-9-]+)\/escalate$/);
-  if (method === 'POST' && escalateMatch) return alertRoutes.escalateAlert(req, res, escalateMatch[1]);
+  const escalateMatch    = url.match(/^\/api\/alerts\/([^/]+)\/escalate$/);
+  if (method === 'POST' && escalateMatch) {
+    const id = validAlertId(escalateMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.escalateAlert(req, res, id);
+  }
 
-  const escalationsMatch = url.match(/^\/api\/alerts\/([A-Z0-9-]+)\/escalations$/);
-  if (method === 'GET'  && escalationsMatch) return alertRoutes.getEscalations(req, res, escalationsMatch[1]);
+  const escalationsMatch = url.match(/^\/api\/alerts\/([^/]+)\/escalations$/);
+  if (method === 'GET'  && escalationsMatch) {
+    const id = validAlertId(escalationsMatch[1]);
+    if (!id) return invalidParam(res);
+    return alertRoutes.getEscalations(req, res, id);
+  }
 
   // ── Admin ─────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/admin/stats')    return adminRoutes.getStats(req, res);
   if (method === 'GET'  && url === '/api/admin/users')    return adminRoutes.listUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users')    return adminRoutes.createUser(req, res);
   if (method === 'GET'  && url === '/api/admin/alerts/activity') return adminRoutes.getAlertActivity(req, res);
+  if (method === 'GET'  && url === '/api/admin/feedback') return adminRoutes.getFeedback(req, res);
   if (method === 'GET'  && url === '/api/admin/progress') return adminRoutes.getProgress(req, res);
   if (method === 'GET'  && url === '/api/admin/labs')     return adminRoutes.listAdminLabs(req, res);
   if (method === 'POST' && url === '/api/admin/labs')     return adminRoutes.createLab(req, res);
 
   const userUnlockMatch = url.match(/^\/api\/admin\/users\/(\d+)\/unlock$/);
-  if (method === 'POST' && userUnlockMatch) return adminRoutes.unlockUser(req, res, userUnlockMatch[1]);
+  if (method === 'POST' && userUnlockMatch) {
+    const id = validNumericId(userUnlockMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.unlockUser(req, res, id);
+  }
 
   const userAdminMatch = url.match(/^\/api\/admin\/users\/(\d+)$/);
-  if (method === 'PUT'    && userAdminMatch) return adminRoutes.updateUser(req, res, userAdminMatch[1]);
-  if (method === 'DELETE' && userAdminMatch) return adminRoutes.deleteUser(req, res, userAdminMatch[1]);
+  if (method === 'PUT'    && userAdminMatch) {
+    const id = validNumericId(userAdminMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.updateUser(req, res, id);
+  }
+  if (method === 'DELETE' && userAdminMatch) {
+    const id = validNumericId(userAdminMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.deleteUser(req, res, id);
+  }
 
   const adminLabIdMatch = url.match(/^\/api\/admin\/labs\/(\d+)$/);
-  if (method === 'PUT'    && adminLabIdMatch) return adminRoutes.updateLab(req, res, adminLabIdMatch[1]);
-  if (method === 'DELETE' && adminLabIdMatch) return adminRoutes.deleteLab(req, res, adminLabIdMatch[1]);
+  if (method === 'PUT'    && adminLabIdMatch) {
+    const id = validNumericId(adminLabIdMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.updateLab(req, res, id);
+  }
+  if (method === 'DELETE' && adminLabIdMatch) {
+    const id = validNumericId(adminLabIdMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.deleteLab(req, res, id);
+  }
 
   const adminLabQsMatch = url.match(/^\/api\/admin\/labs\/(\d+)\/questions$/);
-  if (method === 'GET'  && adminLabQsMatch) return adminRoutes.getLabQuestions(req, res, adminLabQsMatch[1]);
-  if (method === 'POST' && adminLabQsMatch) return adminRoutes.addQuestion(req, res, adminLabQsMatch[1]);
+  if (method === 'GET'  && adminLabQsMatch) {
+    const id = validNumericId(adminLabQsMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.getLabQuestions(req, res, id);
+  }
+  if (method === 'POST' && adminLabQsMatch) {
+    const id = validNumericId(adminLabQsMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.addQuestion(req, res, id);
+  }
 
   const adminQMatch = url.match(/^\/api\/admin\/questions\/(\d+)$/);
-  if (method === 'PUT'    && adminQMatch) return adminRoutes.updateQuestion(req, res, adminQMatch[1]);
-  if (method === 'DELETE' && adminQMatch) return adminRoutes.deleteQuestion(req, res, adminQMatch[1]);
+  if (method === 'PUT'    && adminQMatch) {
+    const id = validNumericId(adminQMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.updateQuestion(req, res, id);
+  }
+  if (method === 'DELETE' && adminQMatch) {
+    const id = validNumericId(adminQMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.deleteQuestion(req, res, id);
+  }
 
   const analystActMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/activity$/);
-  if (method === 'GET' && analystActMatch) return adminRoutes.getAnalystActivity(req, res, analystActMatch[1]);
+  if (method === 'GET' && analystActMatch) {
+    const id = validNumericId(analystActMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.getAnalystActivity(req, res, id);
+  }
 
   if (method === 'GET' && url === '/api/admin/graduation-exam') return adminRoutes.getGraduationExamResults(req, res);
   if (method === 'GET' && url === '/api/admin/analyst-scores') return adminRoutes.getAnalystScores(req, res);
   if (method === 'GET' && url === '/api/admin/final-scores') return adminRoutes.getFinalScores(req, res);
 
   const analystProfileMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/profile$/);
-  if (method === 'GET' && analystProfileMatch) return adminRoutes.getProfile(req, res, analystProfileMatch[1]);
+  if (method === 'GET' && analystProfileMatch) {
+    const id = validNumericId(analystProfileMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.getProfile(req, res, id);
+  }
 
   // ── Static files ──────────────────────────────────────────────────────
-  if (method === 'GET') {
+  if (method === 'GET' || method === 'HEAD') {
+    const headOnly = method === 'HEAD';
     if (url === '/' || url === '/login' || url === '/login.html')
-      return serveFile(res, path.join(cfg.PUBLIC, 'login.html'));
+      return serveFile(res, path.join(cfg.PUBLIC, 'login.html'), { headOnly });
     if (url === '/analyst' || url === '/analyst/')
-      return serveFile(res, path.join(cfg.PUBLIC, 'analyst', 'index.html'));
+      return serveAnalystApp(res, { headOnly });
     if (url === '/admin' || url === '/admin/')
-      return serveFile(res, path.join(cfg.PUBLIC, 'admin', 'index.html'));
+      return serveAdminApp(res, { headOnly });
 
-    // Logo proxy — fetch from diaas.in once and cache locally
-    if (url === '/assets/diaas-logo.png') {
-      const logoPath = path.join(cfg.PUBLIC, 'assets', 'diaas-logo.png');
-      if (fs.existsSync(logoPath) && fs.statSync(logoPath).size > 1000) {
-        return serveFile(res, logoPath);
+    const analystPathMatch = url.match(/^\/analyst\/(.+)$/);
+    if (analystPathMatch) {
+      const subPath = analystPathMatch[1].replace(/\/+$/, '');
+      if (/^(dashboard|alerts|soc|labs|artefacts|achievements|leaderboard|profile|help)$/.test(subPath)) {
+        return serveAnalystApp(res, { headOnly });
       }
-      // Fetch and cache
-      const https = require('https');
-      const http  = require('http');
-      const logoUrl = 'https://diaas.in/assets/images/Diaas_Logo.png';
-      const proto = logoUrl.startsWith('https') ? https : http;
-      proto.get(logoUrl, (r) => {
-        if (r.statusCode === 200) {
-          const chunks = [];
-          r.on('data', c => chunks.push(c));
-          r.on('end', () => {
-            const buf = Buffer.concat(chunks);
-            fs.mkdirSync(path.dirname(logoPath), { recursive: true });
-            fs.writeFileSync(logoPath, buf);
-            res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public,max-age=86400' });
-            res.end(buf);
-          });
-        } else { jsonRes(res, 404, { ok:false, error:'Logo not found' }); }
-      }).on('error', () => jsonRes(res, 502, { ok:false, error:'Logo fetch failed' }));
-      return;
+      const labPathMatch = subPath.match(/^labs\/([^/]+)$/);
+      if (labPathMatch) {
+        const slug = validSlug(labPathMatch[1]);
+        if (!slug) return invalidParam(res);
+        return serveAnalystApp(res, { headOnly });
+      }
+    }
+
+    const adminPathMatch = url.match(/^\/admin\/(.+)$/);
+    if (adminPathMatch) {
+      const subPath = adminPathMatch[1].replace(/\/+$/, '');
+      if (/^(overview|live-classroom|students|users|progress|alerts|grading|content|reports|settings|help|performance|leaderboard|exam-results|analyst-scores|labs|inventory)$/.test(subPath)) {
+        return serveAdminApp(res, { headOnly });
+      }
+      const analystProfilePath = subPath.match(/^analyst-profile\/(\d+)$/);
+      if (analystProfilePath) {
+        const id = validNumericId(analystProfilePath[1]);
+        if (!id) return invalidParam(res);
+        return serveAdminApp(res, { headOnly });
+      }
     }
 
     let normalised;
@@ -280,7 +470,7 @@ async function router(req, res) {
 
     const filePath = path.join(cfg.PUBLIC, normalised);
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-      return serveFile(res, filePath);
+      return serveFile(res, filePath, { headOnly });
     }
   }
 

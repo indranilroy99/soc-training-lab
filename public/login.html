@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diaas Sec — Login</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>DIAAS-SEC Training Platform — Login</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
+  @font-face { font-family: "IBM Plex Sans"; src: local("IBM Plex Sans"), local("IBMPlexSans"); font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: local("IBM Plex Mono"), local("IBMPlexMono"); font-display: swap; }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
@@ -33,32 +32,67 @@
     --text:        var(--brand-light);
     --muted:       rgba(242,242,242,0.72);
     --dim:         var(--brand-dark);
-    --font:        'IBM Plex Sans', system-ui, sans-serif;
-    --mono:        'IBM Plex Mono', 'Fira Code', monospace;
+    --font:        "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:        "IBM Plex Mono", "SFMono-Regular", "Roboto Mono", Consolas, "Liberation Mono", monospace;
     --green:      var(--brand-navy);
     --green-dim:  rgba(37,68,130,0.1);
-    --radius:      4px;
+    --radius:      10px;
   }
 
-  html, body {
-    height: 100%;
+  html {
+    min-height: 100%;
+    background: var(--brand-black);
+  }
+
+  body {
+    min-height: 100svh;
+    width: 100%;
     font-family: var(--font);
     background:
-      radial-gradient(circle at 50% 58%, rgba(37,68,130,0.34), rgba(0,0,0,0) 42%),
-      radial-gradient(circle at 22% 24%, rgba(37,68,130,0.16), rgba(0,0,0,0) 34%),
-      var(--bg);
+      radial-gradient(circle at 50% 42%, rgba(37,68,130,0.30), rgba(0,0,0,0) 31rem),
+      radial-gradient(circle at 72% 60%, rgba(56,189,248,0.12), rgba(0,0,0,0) 24rem),
+      linear-gradient(145deg, #000000 0%, #254482 42%, #000000 100%);
     color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    padding: 32px 16px;
     overflow: hidden;
     isolation: isolate;
+    position: relative;
+  }
+
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    z-index: 0;
+    background:
+      linear-gradient(rgba(37,68,130,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,68,130,0.045) 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, rgba(56,189,248,0.14), transparent 1px);
+    background-size: 54px 54px, 54px 54px, 12px 12px;
+    mask-image: radial-gradient(circle at 50% 48%, #000000 0%, rgba(0,0,0,0.82) 44%, transparent 78%);
+    opacity: 0.58;
+  }
+
+  body::after {
+    z-index: 1;
+    background:
+      radial-gradient(circle at 50% 47%, rgba(37,68,130,0.18), transparent 20rem),
+      conic-gradient(from 35deg at 50% 50%, transparent 0deg, rgba(56,189,248,0.12) 26deg, transparent 52deg, transparent 360deg);
+    opacity: 0.64;
+    filter: blur(0.3px);
   }
 
   .login-bg-particles {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     pointer-events: none;
     overflow: hidden;
   }
@@ -66,11 +100,11 @@
   #login-bg-canvas {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 0.72;
+    opacity: 0.58;
   }
 
   .login-bg-particles span {
@@ -95,47 +129,65 @@
 
   .login-wrap {
     position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 460px;
-    padding: 20px;
+    z-index: 2;
+    width: min(456px, calc(100vw - 32px));
+    max-width: 456px;
+    padding: 0;
   }
 
   .login-card {
     position: relative;
     background:
-      radial-gradient(circle at 50% 0%, rgba(37,68,130,0.22), rgba(0,0,0,0) 46%),
-      linear-gradient(180deg, rgba(242,242,242,0.06), rgba(0,0,0,0.70));
-    border: 1px solid rgba(37,68,130,0.48);
-    border-radius: 12px;
-    padding: 36px;
-    box-shadow: 0 30px 90px rgba(0,0,0,0.62), 0 0 0 1px rgba(0,0,0,0.24), inset 0 1px 0 rgba(242,242,242,0.10);
+      radial-gradient(circle at 50% 0%, rgba(37,68,130,0.18), rgba(0,0,0,0) 42%),
+      linear-gradient(180deg, rgba(37,68,130,0.20), rgba(0,0,0,0.96));
+    border: 1px solid rgba(37,68,130,0.28);
+    border-radius: 18px;
+    padding: 34px 36px 32px;
+    box-shadow:
+      0 24px 80px rgba(0,0,0,0.55),
+      0 0 60px rgba(37,68,130,0.10),
+      inset 0 1px 0 rgba(255,255,255,0.06);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(120deg, rgba(255,255,255,0.08), transparent 25%, transparent 70%, rgba(56,189,248,0.05)),
+      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.10), transparent 32%);
+    opacity: 0.72;
   }
 
   .logo {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .official-logo-chip {
-    height: 58px;
+    min-height: 58px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 11px 8px 12px;
-    border-radius: 9px;
-    background: var(--brand-white);
-    border: 1px solid rgba(242,242,242,0.42);
-    box-shadow: 0 18px 48px rgba(0,0,0,0.46), 0 0 0 1px rgba(37,68,130,0.10);
+    gap: 10px;
+    padding: 8px 12px 8px 13px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(242,242,242,0.94));
+    border: 1px solid rgba(255,255,255,0.72);
+    box-shadow:
+      0 16px 40px rgba(0,0,0,0.36),
+      0 0 26px rgba(37,68,130,0.18);
   }
 
   .official-logo-chip img {
-    width: 102px;
+    width: 116px;
     height: auto;
     display: block;
   }
@@ -143,11 +195,15 @@
   .official-logo-chip .sec-word {
     display: inline-flex;
     align-items: center;
-    height: 34px;
-    padding: 0 0 0 10px;
-    border-left: 1px solid rgba(37,68,130,0.18);
-    color: var(--brand-navy);
-    font-size: 11px;
+    justify-content: center;
+    min-width: 42px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(37,68,130,0.10);
+    border: 1px solid rgba(37,68,130,0.18);
+    color: #254482;
+    font-size: 10.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.8px;
@@ -164,91 +220,113 @@
   }
 
   .tagline {
+    position: relative;
+    z-index: 1;
     text-align: center;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
-    color: var(--muted);
-    margin-bottom: 26px;
-    margin-top: 6px;
+    color: rgba(242,242,242,0.78);
+    margin: 8px 0 26px;
   }
 
   .divider {
+    position: relative;
+    z-index: 1;
     height: 1px;
-    background: var(--border);
+    background: linear-gradient(90deg, transparent, rgba(37,68,130,0.34), transparent);
     margin-bottom: 28px;
   }
+
+  form { position: relative; z-index: 1; }
 
   .form-group { margin-bottom: 18px; }
 
   .form-label {
     display: block;
     font-size: 11px;
-    font-weight: 500;
-    color: var(--dim);
+    font-weight: 700;
+    color: rgba(242,242,242,0.72);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 7px;
+    letter-spacing: 0.9px;
+    margin-bottom: 8px;
   }
 
   .form-input {
     width: 100%;
-    height: 40px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    height: 44px;
+    background: rgba(0,0,0,0.46);
+    border: 1px solid rgba(128,128,128,0.34);
+    border-radius: 10px;
     padding: 0 14px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text);
     font-family: var(--font);
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
   }
   .form-input:focus {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(37,68,130,0.18);
+    border-color: rgba(56,189,248,0.86);
+    background: rgba(0,0,0,0.82);
+    box-shadow: 0 0 0 3px rgba(37,68,130,0.28), 0 0 24px rgba(56,189,248,0.14);
   }
-  .form-input::placeholder { color: #808080; }
+  .form-input::placeholder { color: rgba(242,242,242,0.42); }
 
   .password-wrap { position: relative; }
   .password-wrap .form-input { padding-right: 78px; }
   .password-toggle {
     position: absolute;
-    right: 8px;
+    right: 7px;
     top: 50%;
     transform: translateY(-50%);
-    height: 26px;
-    padding: 0 9px;
-    border-radius: 4px;
-    border: 1px solid rgba(128,128,128,0.28);
-    background: rgba(0,0,0,0.48);
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(37,68,130,0.28);
+    background: rgba(37,68,130,0.18);
     color: var(--muted);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    transition: border-color .16s, color .16s, background .16s;
   }
-  .password-toggle:hover { border-color: rgba(37,68,130,0.56); color: var(--text); }
+  .password-toggle:hover,
+  .password-toggle:focus-visible {
+    border-color: rgba(56,189,248,0.82);
+    color: var(--text);
+    background: rgba(37,68,130,0.30);
+    outline: none;
+  }
 
   .btn-login {
     width: 100%;
-    height: 40px;
+    height: 44px;
     padding: 0 14px;
-    background: var(--blue);
+    background: linear-gradient(135deg, #254482, #38BDF8 52%, #254482);
     color: #FFFFFF;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 800;
     border: none;
-    border-radius: 4px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: background 0.15s;
-    margin-top: 6px;
+    transition: transform 0.16s, box-shadow 0.16s, filter 0.16s;
+    margin-top: 8px;
     font-family: var(--font);
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 14px 32px rgba(37,68,130,0.34), inset 0 1px 0 rgba(255,255,255,0.16);
   }
-  .btn-login:hover { background: #254482; }
-  .btn-login:active { background: #254482; }
-  .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-login:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 18px 38px rgba(37,68,130,0.42), 0 0 26px rgba(56,189,248,0.18), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .btn-login:active { transform: translateY(0); }
+  .btn-login:focus-visible {
+    outline: 2px solid rgba(56,189,248,0.90);
+    outline-offset: 3px;
+  }
+  .btn-login:disabled { opacity: 0.66; cursor: not-allowed; transform: none; }
 
   .btn-login .spinner {
     display: none;
@@ -266,21 +344,22 @@
 
   .error-banner {
     display: none;
-    background: rgba(255,140,0,0.08);
-    border: 1px solid rgba(255,140,0,0.25);
-    border-radius: 4px;
-    padding: 10px 14px;
+    background: rgba(255,140,0,0.11);
+    border: 1px solid rgba(255,140,0,0.32);
+    border-radius: 10px;
+    padding: 11px 14px;
     font-size: 13px;
-    color: var(--red);
+    color: #FF8C00;
     margin-top: 14px;
-    text-align: center;
+    text-align: left;
+    line-height: 1.45;
   }
   .error-banner.visible { display: block; }
 
   .access-note {
-    margin-top: 14px;
-    font-size: 11.5px;
-    color: var(--dim);
+    margin-top: 16px;
+    font-size: 12px;
+    color: rgba(242,242,242,0.58);
     text-align: center;
     line-height: 1.5;
   }
@@ -288,7 +367,7 @@
   .footer-text {
     text-align: center;
     font-size: 11px;
-    color: #808080;
+    color: rgba(242,242,242,0.48);
     margin-top: 18px;
     line-height: 1.6;
   }
@@ -297,20 +376,64 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    margin-top: 20px;
-    font-size: 11px;
-    color: #808080;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: rgba(242,242,242,0.62);
   }
   .status-dot {
-    width: 6px; height: 6px;
+    width: 7px; height: 7px;
     border-radius: 50%;
-    background: var(--blue);
+    background: #22C55E;
+    box-shadow: 0 0 16px rgba(34,197,94,0.72);
     animation: pulse 2s infinite;
+  }
+  .status-separator {
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(242,242,242,0.34);
   }
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
+  }
+
+  @media (max-width: 560px) {
+    body {
+      padding: 18px 16px;
+      overflow-y: auto;
+    }
+    .login-wrap {
+      width: calc(100vw - 32px);
+    }
+    .login-card {
+      padding: 24px 22px 22px;
+      border-radius: 16px;
+    }
+    .official-logo-chip {
+      min-height: 52px;
+      padding: 7px 10px;
+    }
+    .official-logo-chip img { width: 104px; }
+    .official-logo-chip .sec-word {
+      min-width: 36px;
+      height: 26px;
+      padding: 0 8px;
+    }
+    .tagline { font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.001ms !important;
+    }
+    #login-bg-canvas,
+    .login-bg-particles { opacity: 0.24; }
   }
 </style>
 </head>
@@ -364,9 +487,11 @@
     </form>
   </div>
 
-  <div class="status-bar">
+  <div class="status-bar" aria-label="Platform status">
     <div class="status-dot"></div>
-    Platform Online
+    <span>Platform Online</span>
+    <span class="status-separator"></span>
+    <span>Secure Training Environment</span>
   </div>
 
   <div class="footer-text">

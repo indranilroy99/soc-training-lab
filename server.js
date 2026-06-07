@@ -30,7 +30,7 @@ if (cluster.isPrimary) {
   console.log(`\n  DIAAS-SEC Training Platform`);
   console.log(`  Workers : ${numWorkers} (of ${os.cpus().length} CPU cores)`);
   console.log(`  Port    : ${cfg.PORT}`);
-  console.log(`  URL     : http://0.0.0.0:${cfg.PORT}\n`);
+  console.log(`  URL     : ${cfg.APP_BASE_URL || `http://${cfg.HOST}:${cfg.PORT}`}\n`);
 
   for (let i = 0; i < numWorkers; i++) cluster.fork();
 

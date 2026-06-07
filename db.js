@@ -1,5 +1,6 @@
 'use strict';
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 // ── Database layer ────────────────────────────────────────────────────────
 // Single source of truth for the DB connection, all migrations, and indexes.
@@ -8,7 +9,84 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const cfg      = require('./config');
 
-const db = new Database(cfg.DB_PATH);
+function isDuplicateIndexSchemaError(error) {
+  return /malformed database schema .*index .* already exists/i.test(error?.message || '');
+}
+
+function repairDuplicateSchemaIndexes(dbPath, cause) {
+  console.warn(`[db:repair] Duplicate index entries detected (${cause.message}); repairing sqlite_master`);
+  const sql = `
+    PRAGMA writable_schema = ON;
+    DELETE FROM sqlite_master
+    WHERE type = 'index'
+      AND sql IS NOT NULL
+      AND tbl_name NOT IN (
+        SELECT name
+        FROM sqlite_master
+        WHERE type IN ('table', 'view')
+      );
+    DELETE FROM sqlite_master
+    WHERE type = 'index'
+      AND sql IS NOT NULL
+      AND name NOT LIKE 'sqlite_autoindex_%'
+      AND name IN (
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'index'
+          AND sql IS NOT NULL
+          AND name NOT LIKE 'sqlite_autoindex_%'
+        GROUP BY name
+        HAVING COUNT(*) > 1
+      )
+      AND rowid NOT IN (
+        SELECT MIN(rowid)
+        FROM sqlite_master
+        WHERE type = 'index'
+          AND sql IS NOT NULL
+          AND name NOT LIKE 'sqlite_autoindex_%'
+        GROUP BY name
+      );
+    PRAGMA writable_schema = OFF;
+    REINDEX;
+    PRAGMA integrity_check;
+  `;
+  const result = spawnSync('sqlite3', [dbPath, sql], { encoding: 'utf8' });
+  if (result.error) {
+    throw new Error(`Unable to repair duplicate SQLite indexes: ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`Unable to repair duplicate SQLite indexes: ${result.stderr || result.stdout}`);
+  }
+  const output = (result.stdout || '').trim();
+  if (output && output !== 'ok') {
+    throw new Error(`Database integrity check failed after schema repair: ${output}`);
+  }
+  console.warn('[db:repair] Duplicate index definitions removed');
+}
+
+function openDatabase() {
+  const handle = new Database(cfg.DB_PATH);
+  try {
+    handle.pragma('quick_check', { simple: true });
+  } catch (error) {
+    if (!isDuplicateIndexSchemaError(error)) {
+      handle.close();
+      throw error;
+    }
+    handle.close();
+    repairDuplicateSchemaIndexes(cfg.DB_PATH, error);
+    const repairedHandle = new Database(cfg.DB_PATH);
+    const check = repairedHandle.pragma('integrity_check', { simple: true });
+    if (check !== 'ok') {
+      repairedHandle.close();
+      throw new Error(`Database integrity check failed after schema repair: ${check}`);
+    }
+    return repairedHandle;
+  }
+  return handle;
+}
+
+const db = openDatabase();
 db.pragma('journal_mode = WAL');    // concurrent readers, fast writes
 db.pragma('foreign_keys = ON');     // enforce referential integrity
 db.pragma('synchronous = NORMAL');  // safe + fast (WAL makes full sync unnecessary)
@@ -237,6 +315,21 @@ function runMigrations() {
     lab_slugs        TEXT NOT NULL DEFAULT '[]',
     order_index      INTEGER DEFAULT 0
   )`).run();
+
+  db.prepare(`CREATE TABLE IF NOT EXISTS platform_feedback (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id             INTEGER NOT NULL,
+    rating_overall      INTEGER NOT NULL CHECK(rating_overall BETWEEN 1 AND 5),
+    rating_labs         INTEGER NOT NULL CHECK(rating_labs BETWEEN 1 AND 5),
+    rating_alerts       INTEGER NOT NULL CHECK(rating_alerts BETWEEN 1 AND 5),
+    rating_usability    INTEGER NOT NULL CHECK(rating_usability BETWEEN 1 AND 5),
+    sentiment           TEXT NOT NULL DEFAULT 'neutral',
+    comments            TEXT,
+    blockers            TEXT,
+    requested_features  TEXT,
+    created_at          TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+  )`).run();
 }
 
 // ── Performance indexes (CREATE IF NOT EXISTS — idempotent) ───────────────
@@ -245,23 +338,34 @@ function ensureIndexes() {
     // sessions: looked up on every authenticated request
     `CREATE INDEX IF NOT EXISTS idx_sessions_token       ON sessions(token)`,
     `CREATE INDEX IF NOT EXISTS idx_sessions_user        ON sessions(user_id, expires_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_sessions_user_seen   ON sessions(user_id, last_seen_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_sessions_seen        ON sessions(last_seen_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_users_active_seen    ON users(is_active, last_active_at)`,
     // user_answers: hot path for progress loading, leaderboard, scoring
     `CREATE INDEX IF NOT EXISTS idx_answers_user_correct ON user_answers(user_id, is_correct)`,
-    `CREATE INDEX IF NOT EXISTS idx_answers_user_lab     ON user_answers(user_id, lab_id, is_correct)`,
+    `CREATE INDEX IF NOT EXISTS idx_answers_user_lab     ON user_answers(user_id, lab_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_answers_user_lab_correct ON user_answers(user_id, lab_id, is_correct)`,
     `CREATE INDEX IF NOT EXISTS idx_answers_question     ON user_answers(question_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_answers_user_question_submitted ON user_answers(user_id, question_id, submitted_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_answers_question_submitted      ON user_answers(question_id, submitted_at)`,
     // user_progress: batch-loaded in labs service
     `CREATE INDEX IF NOT EXISTS idx_progress_user        ON user_progress(user_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_progress_user_lab    ON user_progress(user_id, lab_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_progress_status_user ON user_progress(status, user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_progress_lab_status  ON user_progress(lab_id, status)`,
     // questions: batch-counted in labs service
     `CREATE INDEX IF NOT EXISTS idx_questions_lab        ON questions(lab_id, order_index)`,
     // alert_closures: leaderboard and admin activity
     `CREATE INDEX IF NOT EXISTS idx_closures_user        ON alert_closures(user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_closures_correct     ON alert_closures(user_id, is_correct)`,
+    `CREATE INDEX IF NOT EXISTS idx_closures_user_alert_created ON alert_closures(user_id, alert_id, closed_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_closures_alert_created      ON alert_closures(alert_id, closed_at)`,
     // soc_alerts: filter by severity/category
     `CREATE INDEX IF NOT EXISTS idx_alerts_severity      ON soc_alerts(severity)`,
     `CREATE INDEX IF NOT EXISTS idx_alerts_category      ON soc_alerts(category)`,
     // user_alert_state: per-user alert status lookups
     `CREATE INDEX IF NOT EXISTS idx_alert_state_user     ON user_alert_state(user_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_alert_state_user_alert ON user_alert_state(user_id, alert_id)`,
     // achievements
     `CREATE INDEX IF NOT EXISTS idx_user_achievements    ON user_achievements(user_id)`,
     // lab notes
@@ -271,6 +375,13 @@ function ensureIndexes() {
     // login security telemetry
     `CREATE INDEX IF NOT EXISTS idx_login_events_user    ON login_events(user_id, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_login_events_name    ON login_events(username, created_at)`,
+    // platform feedback: instructor dashboard aggregation
+    `CREATE INDEX IF NOT EXISTS idx_feedback_user        ON platform_feedback(user_id, created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_feedback_created     ON platform_feedback(created_at)`,
+    // capstone evidence uploads and review queues
+    `CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_capstone_status_created      ON capstone_submissions(status, created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_capstone_files_submission    ON capstone_files(submission_id, uploaded_at)`,
   ];
   for (const sql of indexes) db.prepare(sql).run();
   console.log(`[db:indexes] ${indexes.length} indexes ensured`);

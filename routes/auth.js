@@ -6,6 +6,7 @@ const cfg      = require('../config');
 const { db }   = require('../db');
 const { ok, badRequest, unauthorized, jsonRes } = require('../middleware/response');
 const { parseBody }  = require('../middleware/security');
+const { setSessionCookie, clearSessionCookie, getRequestToken } = require('../middleware/auth');
 const { isLoginThrottled, recordLoginFailure, clearLoginFailures, getClientIp } = require('../middleware/rateLimit');
 const { validateCredentials } = require('../middleware/validate');
 const { logger }     = require('../middleware/logger');
@@ -146,8 +147,9 @@ async function login(req, res) {
   let newAchievements = [];
   try {
     const ach = award(user.id, 'first_login');
-    if (ach) newAchievements.push(ach);
+  if (ach) newAchievements.push(ach);
   } catch {}
+  setSessionCookie(req, res, token);
   return ok(res, {
     token,
     new_achievements: newAchievements,
@@ -163,9 +165,9 @@ async function login(req, res) {
 
 // POST /api/auth/logout
 async function logout(req, res) {
-  const auth  = (req.headers['authorization'] || '').trim();
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const token = getRequestToken(req);
   if (token) db.prepare(`DELETE FROM sessions WHERE token=?`).run(token);
+  clearSessionCookie(req, res);
   return ok(res, { message: 'Logged out successfully' });
 }
 

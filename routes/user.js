@@ -5,15 +5,26 @@ const { db }   = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { ok, badRequest, unauthorized, notFound } = require('../middleware/response');
 const { parseBody } = require('../middleware/security');
-const { validateNewPassword, sanitize } = require('../middleware/validate');
+const { validateNewPassword, sanitize, requireInt } = require('../middleware/validate');
 const { getUserTotalScore, getUserRank } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
 const { authActionLimiter }              = require('../middleware/rateLimit');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
+const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function clampRating(value) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > 5) return null;
+  return n;
+}
+
+function cleanFeedbackText(value, max = 1200) {
+  return sanitize(String(value || '')).trim().slice(0, max);
 }
 
 // GET /api/me
@@ -180,14 +191,23 @@ async function saveDraft(req, res) {
   const { lab_slug, question_id, answer } = await parseBody(req);
   if (!lab_slug || !question_id) return badRequest(res, 'lab_slug and question_id required');
 
-  const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(lab_slug);
+  const safeSlug = sanitize(String(lab_slug)).toLowerCase();
+  if (!LAB_SLUG_RE.test(safeSlug)) return badRequest(res, 'Invalid lab slug');
+
+  const qid = Number(question_id);
+  const qErr = requireInt(qid, 'question_id', { min: 1, max: 1_000_000_000 });
+  if (qErr) return badRequest(res, qErr);
+
+  const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(safeSlug);
   if (!lab) return notFound(res, 'Lab not found');
+  const question = db.prepare(`SELECT id FROM questions WHERE id=? AND lab_id=?`).get(qid, lab.id);
+  if (!question) return notFound(res, 'Question not found');
 
   db.prepare(`
     INSERT INTO draft_answers (user_id, lab_id, question_id, draft_answer)
     VALUES (?,?,?,?)
     ON CONFLICT(user_id, lab_id, question_id) DO UPDATE SET draft_answer=excluded.draft_answer, saved_at=datetime('now')
-  `).run(user.id, lab.id, question_id, String(answer || ''));
+  `).run(user.id, lab.id, qid, String(answer || '').slice(0, 2000));
 
   return ok(res, { saved: true });
 }
@@ -197,15 +217,50 @@ async function savePosition(req, res) {
   const user = requireAuth(req, res); if (!user) return;
   const { lab_slug, question_id } = await parseBody(req);
   if (!lab_slug) return ok(res, { ok: true }); // silent no-op if missing
+  const safeSlug = sanitize(String(lab_slug)).toLowerCase();
+  if (!LAB_SLUG_RE.test(safeSlug)) return badRequest(res, 'Invalid lab slug');
 
   // Update last_lab_slug in users table (add column if needed)
   try {
     db.prepare(`UPDATE users SET last_lab_slug=?, last_active_at=datetime('now') WHERE id=?`)
-      .run(lab_slug, user.id);
+      .run(safeSlug, user.id);
   } catch {
     // Column may not exist yet - silently ignore
   }
   return ok(res, { saved: true });
 }
 
-module.exports = { getMe, getMyClosures, updateProfile, changePassword, saveDraft, savePosition };
+async function submitFeedback(req, res) {
+  const user = requireAuth(req, res); if (!user) return;
+  const body = await parseBody(req);
+
+  const overall = clampRating(body.overall ?? body.rating_overall);
+  const labs = clampRating(body.labs ?? body.rating_labs);
+  const alerts = clampRating(body.alerts ?? body.rating_alerts);
+  const usability = clampRating(body.usability ?? body.rating_usability);
+  if (!overall || !labs || !alerts || !usability) {
+    return badRequest(res, 'Ratings must be whole numbers from 1 to 5');
+  }
+
+  const allowedSentiments = new Set(['positive', 'neutral', 'frustrated']);
+  const sentiment = allowedSentiments.has(String(body.sentiment || '').toLowerCase())
+    ? String(body.sentiment).toLowerCase()
+    : 'neutral';
+
+  const comments = cleanFeedbackText(body.comments);
+  const blockers = cleanFeedbackText(body.blockers);
+  const requested = cleanFeedbackText(body.requested_features ?? body.features);
+  if (!comments && !blockers && !requested) {
+    return badRequest(res, 'Please add at least one feedback note');
+  }
+
+  const row = db.prepare(`
+    INSERT INTO platform_feedback
+      (user_id, rating_overall, rating_labs, rating_alerts, rating_usability, sentiment, comments, blockers, requested_features)
+    VALUES (?,?,?,?,?,?,?,?,?)
+  `).run(user.id, overall, labs, alerts, usability, sentiment, comments, blockers, requested);
+
+  return ok(res, { submitted: true, id: row.lastInsertRowid });
+}
+
+module.exports = { getMe, getMyClosures, updateProfile, changePassword, saveDraft, savePosition, submitFeedback };

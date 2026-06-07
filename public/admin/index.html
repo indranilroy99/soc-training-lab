@@ -3,14 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DIAAS-SEC — Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>DIAAS-SEC Admin Console</title>
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/css/components.css">
 <style>
+@font-face { font-family: "IBM Plex Sans"; src: local("IBM Plex Sans"), local("IBMPlexSans"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: local("IBM Plex Mono"), local("IBMPlexMono"); font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --brand-orange: #FF8C00;
@@ -37,8 +35,8 @@
   --text:        var(--brand-light);
   --muted:       rgba(242,242,242,0.86);
   --dim:         rgba(242,242,242,0.62);
-  --font:        'IBM Plex Sans', system-ui, sans-serif;
-  --mono:        'IBM Plex Mono', 'Fira Code', monospace;
+  --font:        "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:        "IBM Plex Mono", "SFMono-Regular", "Roboto Mono", Consolas, "Liberation Mono", monospace;
   --radius:      4px;
   --sidebar-w:   220px;
   --sidebar-collapsed-w: 72px;
@@ -483,6 +481,507 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .csv-row-ok   { color:var(--green) !important; }
 .csv-row-err  { color:var(--red)   !important; }
 
+/* ── Instructor Command Center polish ─────────────────────────────────── */
+:root {
+  --admin-bg: #000000;
+  --admin-surface: #000000;
+  --admin-surface-2: #254482;
+  --admin-surface-3: #254482;
+  --admin-border: rgba(128,128,128, 0.18);
+  --admin-border-strong: rgba(128,128,128, 0.32);
+  --admin-text: #FFFFFF;
+  --admin-muted: #F2F2F2;
+  --admin-subtle: #808080;
+  --admin-blue: #254482;
+  --admin-cyan: #38BDF8;
+  --admin-green: #22C55E;
+  --admin-amber: #FBBF24;
+  --admin-red: #F43F5E;
+  --admin-purple: #A855F7;
+  --admin-panel:
+    linear-gradient(180deg, rgba(37,68,130, 0.96), rgba(0,0,0, 0.96));
+}
+
+html, body { background: var(--admin-bg); color: var(--admin-text); }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 58% 14%, rgba(37,68,130,0.18), transparent 34%),
+    radial-gradient(circle at 24% 72%, rgba(56,189,248,0.08), transparent 36%),
+    linear-gradient(135deg, rgba(37,68,130,0.12), transparent 40%, rgba(0,0,0,0.22));
+  opacity: 0.95;
+}
+#sidebar {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.98), rgba(0,0,0,0.98));
+  border-right-color: var(--admin-border);
+}
+.sidebar-nav { overflow-y: auto; }
+.nav-subsection {
+  padding: 14px 10px 7px;
+  color: var(--admin-subtle);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.nav-divider {
+  height: 1px;
+  background: var(--admin-border);
+  margin: 10px 8px;
+}
+.nav-item {
+  border-radius: 10px;
+  margin: 2px 6px;
+  padding: 9px 11px;
+  border-left: 0;
+}
+.nav-item.active {
+  background:
+    linear-gradient(90deg, rgba(37,68,130,0.22), rgba(37,68,130,0.06));
+  border: 1px solid rgba(37,68,130,0.28);
+  box-shadow: inset 3px 0 0 var(--admin-blue);
+}
+.sidebar-footer { border-top-color: var(--admin-border); }
+.sidebar-account-actions { display: grid; gap: 6px; margin-bottom: 10px; }
+.sidebar-account-actions .nav-item { margin: 0; }
+#topbar {
+  height: 60px;
+  background: rgba(0,0,0,0.74);
+  backdrop-filter: blur(16px);
+  border-bottom-color: var(--admin-border);
+}
+.topbar-breadcrumb { gap: 10px; }
+.bc-cur { font-size: 13px; letter-spacing: 0.01em; }
+.topbar-center {
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-control,
+.session-select {
+  height: 34px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: rgba(37,68,130,0.82);
+  color: var(--admin-text);
+  padding: 0 11px;
+  font-size: 12px;
+  outline: none;
+}
+.session-select { min-width: 174px; }
+.admin-control:focus,
+.session-select:focus {
+  border-color: rgba(37,68,130,0.7);
+  box-shadow: 0 0 0 3px rgba(37,68,130,0.16);
+}
+.topbar-action {
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--admin-border);
+  background: rgba(37,68,130,0.66);
+  color: var(--admin-muted);
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.topbar-action:hover { color: var(--admin-text); border-color: var(--admin-border-strong); }
+#content {
+  background: transparent;
+  scrollbar-gutter: stable;
+}
+.page { padding: 26px clamp(18px, 2.5vw, 34px) 42px; }
+.page-hdr.command-header {
+  align-items: center;
+  padding: 0 0 4px;
+  margin-bottom: 18px;
+}
+.page-kicker {
+  color: var(--admin-cyan);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+.page-title,
+.page-hdr-left .page-title {
+  color: var(--admin-text);
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+}
+.page-sub,
+.page-hdr-left .page-sub,
+.page-subtitle {
+  color: var(--admin-muted);
+  font-size: 14px;
+}
+.command-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 18px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(37,68,130,0.18), transparent 34%),
+    linear-gradient(135deg, rgba(37,68,130,0.98), rgba(0,0,0,0.98));
+  box-shadow: 0 24px 70px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.command-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(90deg, transparent, black 18%, black 82%, transparent);
+  opacity: 0.28;
+  pointer-events: none;
+}
+.command-hero-content { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+.command-hero-title { font-size: clamp(25px, 3vw, 40px); font-weight: 800; line-height: 1.05; margin: 4px 0 8px; }
+.command-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--admin-green);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.command-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--admin-green);
+  box-shadow: 0 0 18px rgba(34,197,94,0.72);
+}
+.command-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.command-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.metric-card,
+.panel,
+.mini-card {
+  background: var(--admin-panel);
+  border: 1px solid var(--admin-border);
+  border-radius: 15px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.metric-card {
+  min-height: 120px;
+  padding: 17px;
+  border-top: 2px solid rgba(37,68,130,0.72);
+}
+.metric-card.is-warn { border-top-color: var(--admin-amber); }
+.metric-card.is-danger { border-top-color: var(--admin-red); }
+.metric-card.is-good { border-top-color: var(--admin-green); }
+.metric-label {
+  color: var(--admin-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.metric-value {
+  font-family: var(--mono);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--admin-text);
+  font-weight: 800;
+}
+.metric-caption { color: var(--admin-muted); font-size: 12px; margin-top: 8px; }
+.command-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.7fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.panel { overflow: hidden; }
+.panel-head {
+  min-height: 50px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panel-title {
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.panel-meta {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+.panel-body { padding: 16px; }
+.panel-body.flush { padding: 0; }
+.admin-table-wrap { width: 100%; overflow: auto; }
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 780px;
+}
+.admin-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(0,0,0,0.96);
+  color: var(--admin-muted);
+  padding: 11px 14px;
+  font-size: 11px;
+}
+.admin-table tbody td {
+  padding: 12px 14px;
+  color: var(--admin-muted);
+  font-family: var(--font);
+}
+.admin-table tbody tr:hover { background: rgba(37,68,130,0.07); }
+.student-name { color: var(--admin-text); font-weight: 750; }
+.student-sub { color: var(--admin-subtle); font-size: 12px; margin-top: 2px; }
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border);
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--admin-muted);
+  background: rgba(255,255,255,0.035);
+}
+.status-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-chip.online { color: var(--admin-green); background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.28); }
+.status-chip.idle { color: var(--admin-amber); background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.28); }
+.status-chip.locked,
+.status-chip.risk { color: var(--admin-red); background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.28); }
+.status-chip.completed { color: var(--admin-blue); background: rgba(37,68,130,0.10); border-color: rgba(37,68,130,0.30); }
+.progress-line {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(128,128,128,0.16);
+  overflow: hidden;
+}
+.progress-line > span {
+  display: block;
+  height: 100%;
+  width: var(--pct, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--admin-blue), var(--admin-cyan));
+}
+.attention-list,
+.timeline-list {
+  display: grid;
+  gap: 10px;
+}
+.attention-item,
+.timeline-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: rgba(0,0,0,0.18);
+}
+.attention-item:hover,
+.timeline-item:hover { border-color: var(--admin-border-strong); background: rgba(37,68,130,0.06); }
+.item-title { color: var(--admin-text); font-weight: 750; font-size: 13px; }
+.item-meta { color: var(--admin-muted); font-size: 12px; margin-top: 3px; }
+.page-action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.mini-card {
+  padding: 16px;
+  min-height: 140px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+.mini-card:hover {
+  border-color: rgba(37,68,130,0.48);
+  transform: translateY(-1px);
+  background:
+    radial-gradient(circle at 85% 0%, rgba(37,68,130,0.16), transparent 38%),
+    var(--admin-panel);
+}
+.mini-card-title { color: var(--admin-text); font-size: 15px; font-weight: 800; margin-bottom: 7px; }
+.mini-card-copy { color: var(--admin-muted); font-size: 13px; line-height: 1.5; }
+.mini-card-link { color: var(--admin-cyan); font-size: 12px; font-weight: 800; margin-top: 14px; }
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.admin-tab {
+  border: 1px solid var(--admin-border);
+  background: rgba(37,68,130,0.68);
+  color: var(--admin-muted);
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-tab.active {
+  color: var(--admin-text);
+  border-color: rgba(37,68,130,0.55);
+  background: rgba(37,68,130,0.16);
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.heatmap-cell {
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  padding: 11px;
+  background: rgba(0,0,0,0.18);
+}
+.heatmap-cell-title {
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.heatmap-cell-meta { color: var(--admin-muted); font-size: 11px; margin-top: 4px; }
+.feedback-bars { display: grid; gap: 11px; }
+.feedback-bar-row { display: grid; grid-template-columns: 110px 1fr 42px; gap: 10px; align-items: center; color: var(--admin-muted); font-size: 12px; }
+.mini-bar { height: 8px; border-radius: 999px; background: rgba(128,128,128,0.18); overflow: hidden; border: 1px solid var(--admin-border); }
+.mini-bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--orange)); box-shadow: 0 0 18px rgba(37,68,130,0.28); }
+.feedback-recent-list { display: grid; gap: 10px; margin-top: 14px; }
+.feedback-note-card { border: 1px solid var(--admin-border); border-radius: 12px; padding: 12px; background: rgba(0,0,0,0.14); }
+.feedback-note-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--admin-muted); font-size: 11px; margin-bottom: 7px; }
+.feedback-note-copy { color: var(--admin-text); font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+.status-chip.warn { color: var(--orange); border-color: rgba(255,140,0,.35); background: rgba(255,140,0,.10); }
+.empty-state.compact { padding: 24px; min-height: 120px; }
+.command-page-stack { display: grid; gap: 16px; }
+.compact-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.session-summary-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; color: var(--admin-muted); font-size: 12px; }
+.session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: rgba(37,68,130,0.68);
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+.session-pill strong { color: var(--admin-text); }
+.command-section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+  gap: 16px;
+}
+.live-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.admin-filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.content-health-list { display: grid; gap: 10px; }
+.content-health-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: rgba(0,0,0,0.18);
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.report-card {
+  min-height: 156px;
+  padding: 17px;
+  border: 1px solid var(--admin-border);
+  border-radius: 15px;
+  background: var(--admin-panel);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.report-card-title { color: var(--admin-text); font-size: 15px; font-weight: 800; margin-bottom: 7px; }
+.report-card-copy { color: var(--admin-muted); font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--admin-blue);
+  box-shadow: 0 0 16px rgba(37,68,130,0.45);
+  flex: 0 0 auto;
+}
+.activity-dot.warn { background: var(--admin-amber); box-shadow: 0 0 16px rgba(251,191,36,0.45); }
+.activity-dot.good { background: var(--admin-green); box-shadow: 0 0 16px rgba(34,197,94,0.45); }
+.btn-warn { background: rgba(251,191,36,0.10); color: var(--admin-amber); border: 1px solid rgba(251,191,36,0.32); }
+.btn-warn:hover { background: rgba(251,191,36,0.16); color: var(--admin-amber); }
+.btn-green { background: rgba(34,197,94,0.12); color: var(--admin-green); border: 1px solid rgba(34,197,94,0.34); }
+.btn-green:hover { background: rgba(34,197,94,0.18); color: var(--admin-green); }
+.command-hidden-page { display: none !important; }
+@media (max-width: 1240px) {
+  .command-main-grid { grid-template-columns: 1fr; }
+  .command-section-grid { grid-template-columns: 1fr; }
+  .command-hero-content { align-items: flex-start; flex-direction: column; }
+  .command-actions { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  #topbar { padding: 0 14px; }
+  .topbar-center { display: none; }
+  .page { padding: 18px 14px 34px; }
+  .command-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .metric-card { min-height: 104px; padding: 14px; }
+  .metric-value { font-size: 28px; }
+}
+@media (max-width: 640px) {
+  #sidebar { position: fixed; inset: 0 auto 0 0; transform: translateX(-100%); }
+  #app:not(.sidebar-collapsed) #sidebar { transform: translateX(0); }
+  #app.sidebar-collapsed { --sidebar-w: 0px; }
+  .sidebar-rail-toggle { top: 16px; left: 12px; }
+  #topbar { padding-left: 58px; }
+  .command-grid { grid-template-columns: 1fr 1fr; }
+  .page-action-grid { grid-template-columns: 1fr; }
+  .attention-item, .timeline-item { grid-template-columns: 1fr; }
+  .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -499,58 +998,57 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       </div>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-section-label">Admin Controls</div>
+      <div class="nav-subsection">Command</div>
       <div class="nav-item active" data-page="overview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        <span class="nav-label">Overview</span>
+        <span class="nav-label">Command Center</span>
+      </div>
+      <div class="nav-item" data-page="live-classroom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3z"/><path d="M7 20h10"/><path d="M10 16l-1 4M14 16l1 4"/><path d="M8 9h3M13 9h3M8 12h8"/></svg>
+        <span class="nav-label">Live Classroom</span>
       </div>
       <div class="nav-item" data-page="users">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-label">Manage Users</span>
+        <span class="nav-label">Students</span>
       </div>
       <div class="nav-item" data-page="progress">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <span class="nav-label">Progress Matrix</span>
+        <span class="nav-label">Lab Progress</span>
       </div>
-      <div class="nav-item" data-page="performance">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span class="nav-label">Performance</span>
-      </div>
+      <div class="nav-subsection">Operations</div>
       <div class="nav-item" data-page="alerts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6"/><path d="M3 13h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 16h4"/></svg>
-        <span class="nav-label">Alert Triage</span>
+        <span class="nav-label">Alerts &amp; Triage</span>
       </div>
-      <div class="nav-item" data-page="inventory">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M5 7v14h14V7M8 3h8v4M8 12h8M8 16h5"/></svg>
-        <span class="nav-label">Inventory</span>
+      <div class="nav-item" data-page="grading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span class="nav-label">Grading</span>
       </div>
-      <div class="nav-item" data-page="labs">
+      <div class="nav-item" data-page="content">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span class="nav-label">Labs & Questions</span>
+        <span class="nav-label">Content Management</span>
       </div>
-      <div class="nav-item" data-page="analyst-scores">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-label">Analyst Scores</span>
-      </div>
-      <div class="nav-item" data-page="exam-results">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span class="nav-label">Graduation Exam</span>
-      </div>
-      <div class="nav-item" data-page="leaderboard">
+      <div class="nav-item" data-page="reports">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
-        <span class="nav-label">Leaderboard</span>
+        <span class="nav-label">Reports</span>
       </div>
       <div class="nav-item" data-page="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9.91 3H10a2 2 0 1 1 4 0h.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="nav-label">My Profile</span>
-      </div>
-      <div class="nav-item" data-page="help">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
-        <span class="nav-label">Help</span>
+        <span class="nav-label">Settings</span>
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div class="admin-chip" onclick="App.navigate('settings')" class="pointer" title="Account settings">
+      <div class="sidebar-account-actions">
+        <div class="nav-item" data-page="settings" title="Admin profile and password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label">My Profile</span>
+        </div>
+        <div class="nav-item" data-page="help" title="Documentation and support">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
+          <span class="nav-label">Help</span>
+        </div>
+      </div>
+      <div class="admin-chip" onclick="App.navigate('settings')" title="Account settings">
         <div class="admin-avatar" id="sidebar-avatar">A</div>
         <div class="admin-info">
           <div class="a-name" id="sidebar-username">Admin</div>
@@ -571,9 +1069,23 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   <div id="main">
     <header id="topbar">
       <div class="topbar-breadcrumb">
-        <span class="bc-cur" id="bc-cur">Admin Console</span>
+        <span class="bc-cur" id="bc-cur">Command Center</span>
+      </div>
+      <div class="topbar-center">
+        <label class="sr-only" for="session-selector">Session scope</label>
+        <select id="session-selector" class="session-select" onchange="App.refreshAll()" title="Session scope">
+          <option value="live">Current live session</option>
+          <option value="today">Today</option>
+          <option value="week">This week</option>
+          <option value="cohort">Current cohort</option>
+          <option value="stack">Current stack/module</option>
+          <option value="all">All students</option>
+        </select>
+        <button class="topbar-action" onclick="App.navigate('live-classroom')">Live Classroom</button>
+        <button class="topbar-action" onclick="App.navigate('reports')">Reports</button>
       </div>
       <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="App.navigate('help')">Help</button>
         <span class="admin-badge-label">Admin</span>
         <button class="btn btn-outline btn-sm" onclick="App.refreshAll()">↺ Refresh</button>
       </div>
@@ -583,39 +1095,196 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
       <!-- OVERVIEW -->
       <div class="page active" id="page-overview">
-        <div class="page-hdr">
+        <section class="command-hero" aria-label="Instructor Command Center">
+          <div class="command-hero-content">
+            <div>
+              <div class="command-status">Instructor Command Center</div>
+              <h1 class="command-hero-title">Live SOC training visibility</h1>
+              <p class="page-sub">Monitor classroom readiness, student progress, stuck signals, triage decisions, grading queues, and content health from one operational view.</p>
+              <div class="session-summary-row">
+                <span class="session-pill">Scope <strong id="session-scope-label">Current live session</strong></span>
+                <span class="session-pill">Students <strong id="session-student-count">0</strong></span>
+                <span class="session-pill">Online <strong id="session-online-count">0</strong></span>
+              </div>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn-primary" onclick="App.navigate('live-classroom')">Open Live Classroom</button>
+              <button class="btn btn-outline" onclick="App.navigate('content')">Manage Content</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="command-grid" id="overview-stats">
+          <div class="metric-card"><div class="metric-label">Enrolled Students</div><div class="metric-value" id="st-users">–</div><div class="metric-caption">analyst accounts</div></div>
+          <div class="metric-card is-good"><div class="metric-label">Online Now</div><div class="metric-value" id="st-active">–</div><div class="metric-caption">active in last 5 minutes</div></div>
+          <div class="metric-card"><div class="metric-label">Active in Labs</div><div class="metric-value" id="st-in-labs">–</div><div class="metric-caption">students with current work</div></div>
+          <div class="metric-card is-warn"><div class="metric-label">Idle Students</div><div class="metric-value" id="st-idle">–</div><div class="metric-caption">online but quiet</div></div>
+          <div class="metric-card is-danger"><div class="metric-label">At Risk</div><div class="metric-value" id="st-risk">–</div><div class="metric-caption">stuck, locked, or low progress</div></div>
+          <div class="metric-card is-danger"><div class="metric-label">Locked Accounts</div><div class="metric-value" id="st-locked">–</div><div class="metric-caption">need admin action</div></div>
+          <div class="metric-card"><div class="metric-label">Labs Completed</div><div class="metric-value" id="st-labs">–</div><div class="metric-caption">across all analysts</div></div>
+          <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value" id="st-triage">–</div><div class="metric-caption">student SOC decisions</div></div>
+          <div class="metric-card"><div class="metric-label">Pending Reviews</div><div class="metric-value" id="st-pending">–</div><div class="metric-caption">escalations or manual checks</div></div>
+          <div class="metric-card"><div class="metric-label">Average Score</div><div class="metric-value" id="st-score">–</div><div class="metric-caption">points per analyst</div></div>
+        </div>
+
+        <div class="command-main-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Live Classroom Snapshot</span>
+              <span class="panel-meta" id="overview-live-count">0 online</span>
+            </div>
+            <div class="panel-body flush" id="overview-live-users"><div class="loading-state"><div class="spinner"></div>Loading analyst activity...</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Needs Attention</span>
+              <button class="btn btn-outline btn-sm" onclick="App.navigate('live-classroom')">Review</button>
+            </div>
+            <div class="panel-body" id="overview-attention"><div class="loading-state"><div class="spinner"></div>Detecting stuck signals...</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Recent Activity</span><span class="panel-meta">latest classroom signals</span></div>
+            <div class="panel-body" id="overview-activity-feed"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Pending Grading Queue</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Open Grading</button></div>
+            <div class="panel-body" id="overview-alert-ops"><div class="loading-state"><div class="spinner"></div>Loading alert activity...</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Top Performers / At-Risk</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Gradebook</button></div>
+            <div class="panel-body flush" id="overview-top"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><span class="panel-title">Class Progress by Lab</span><button class="btn btn-outline btn-sm" onclick="App.navigate('progress')">Heatmap</button></div>
+            <div class="panel-body" id="overview-labs"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Content Health</span><button class="btn btn-outline btn-sm" onclick="App.navigate('content')">Open Content Management</button></div>
+          <div class="panel-body" id="overview-content-health"><div class="loading-state"><div class="spinner"></div>Loading content health...</div></div>
+        </div>
+      </div>
+
+      <!-- LIVE CLASSROOM -->
+      <div class="page" id="page-live-classroom">
+        <div class="page-hdr command-header">
           <div class="page-hdr-left">
-            <h1 class="page-title">Platform Overview</h1>
-            <p class="page-sub">Live statistics across all analysts and labs.</p>
+            <div class="page-kicker">Session-aware monitoring</div>
+            <h1 class="page-title">Live Classroom</h1>
+            <p class="page-sub">Track online state, current lab, idle time, stuck signals, lockouts, and instructor actions across the selected session.</p>
           </div>
         </div>
-        <div class="stats-row" id="overview-stats">
-          <div class="stat-card"><div class="stat-label">Total Analysts</div><div class="stat-val" id="st-users">–</div><div class="stat-sub">registered</div></div>
-          <div class="stat-card"><div class="stat-label">Online Now</div><div class="stat-val" id="st-active">–</div><div class="stat-sub">active in last 5 min</div></div>
-          <div class="stat-card warn"><div class="stat-label">Locked Accounts</div><div class="stat-val" id="st-locked">–</div><div class="stat-sub">need admin action</div></div>
-          <div class="stat-card"><div class="stat-label">Labs Completed</div><div class="stat-val" id="st-labs">–</div><div class="stat-sub">across all analysts</div></div>
-          <div class="stat-card"><div class="stat-label">Alerts Triaged</div><div class="stat-val" id="st-triage">–</div><div class="stat-sub">resolved, escalated, or classified</div></div>
-          <div class="stat-card"><div class="stat-label">Avg Score</div><div class="stat-val" id="st-score">–</div><div class="stat-sub">pts per analyst</div></div>
+        <div class="command-grid">
+          <div class="metric-card is-good"><div class="metric-label">Online</div><div class="metric-value" id="live-online">–</div><div class="metric-caption">connected students</div></div>
+          <div class="metric-card"><div class="metric-label">Active in Labs</div><div class="metric-value" id="live-active">–</div><div class="metric-caption">working now</div></div>
+          <div class="metric-card is-warn"><div class="metric-label">Idle</div><div class="metric-value" id="live-idle">–</div><div class="metric-caption">needs instructor scan</div></div>
+          <div class="metric-card is-danger"><div class="metric-label">Stuck</div><div class="metric-value" id="live-stuck">–</div><div class="metric-caption">detected risk signals</div></div>
+          <div class="metric-card is-danger"><div class="metric-label">Locked</div><div class="metric-value" id="live-locked">–</div><div class="metric-caption">account action needed</div></div>
         </div>
-        <div class="admin-overview-grid">
-          <div class="card live-analyst-monitor" aria-label="Live Analyst Monitor active hours streak lockout classroom visibility">
-            <div class="card-hdr"><span class="card-title">Live Analyst Monitor</span><span class="card-title" id="overview-live-count">0 online</span></div>
-            <div id="overview-live-users" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading analyst activity...</div></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-title">Student Activity</span>
+              <div class="panel-meta">Search by student, email, username, current lab, or status.</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="Pages.loadLiveClassroom()">↺ Refresh</button>
           </div>
-          <div class="card alert-operations-panel" aria-label="Alert Operations recent escalations recent closures triage visibility">
-            <div class="card-hdr"><span class="card-title">Alert Operations</span><button class="btn btn-outline btn-sm" onclick="App.navigate('alerts')">Open Board</button></div>
-            <div id="overview-alert-ops" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading alert activity...</div></div>
+          <div class="panel-body">
+            <div class="live-filter-bar">
+              <div class="search-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="search-input" type="search" id="live-search" placeholder="Search students, labs, status..." oninput="Pages.renderLiveClassroom()">
+              </div>
+              <div class="admin-filter-group">
+                <button class="admin-tab active" data-live-filter="all" onclick="Pages.filterLiveClassroom('all', this)">All</button>
+                <button class="admin-tab" data-live-filter="online" onclick="Pages.filterLiveClassroom('online', this)">Online</button>
+                <button class="admin-tab" data-live-filter="active" onclick="Pages.filterLiveClassroom('active', this)">Active</button>
+                <button class="admin-tab" data-live-filter="idle" onclick="Pages.filterLiveClassroom('idle', this)">Idle</button>
+                <button class="admin-tab" data-live-filter="stuck" onclick="Pages.filterLiveClassroom('stuck', this)">Stuck</button>
+                <button class="admin-tab" data-live-filter="locked" onclick="Pages.filterLiveClassroom('locked', this)">Locked</button>
+                <button class="admin-tab" data-live-filter="completed" onclick="Pages.filterLiveClassroom('completed', this)">Completed</button>
+                <button class="admin-tab" data-live-filter="not-started" onclick="Pages.filterLiveClassroom('not-started', this)">Not Started</button>
+              </div>
+            </div>
+            <div id="live-table-wrap" class="admin-table-wrap"><div class="loading-state"><div class="spinner"></div>Loading live classroom...</div></div>
           </div>
+        </div>
+      </div>
+
+      <!-- GRADING -->
+      <div class="page" id="page-grading">
+        <div class="page-hdr command-header">
+          <div class="page-hdr-left">
+            <div class="page-kicker">Gradebook and assessment</div>
+            <h1 class="page-title">Grading</h1>
+            <p class="page-sub">Centralize gradebook, practical performance, final assessment, alert triage, and leaderboard review.</p>
+          </div>
+        </div>
+        <div class="command-grid" id="grading-summary">
+          <div class="metric-card"><div class="metric-label">Analysts</div><div class="metric-value">–</div><div class="metric-caption">loading</div></div>
+        </div>
+        <div class="page-action-grid" style="margin-bottom:16px">
+          <div class="mini-card" onclick="App.navigate('analyst-scores')"><div class="mini-card-title">Gradebook</div><div class="mini-card-copy">Theory, practical, capstone, and final score export.</div><div class="mini-card-link">Open Analyst Scores →</div></div>
+          <div class="mini-card" onclick="App.navigate('performance')"><div class="mini-card-title">Rubric Breakdown</div><div class="mini-card-copy">DPS, lab accuracy, alert quality, efficiency, and coverage.</div><div class="mini-card-link">Open Performance →</div></div>
+          <div class="mini-card" onclick="App.navigate('exam-results')"><div class="mini-card-title">Final Assessment</div><div class="mini-card-copy">Theory assessment answers and practical review by student.</div><div class="mini-card-link">Open Graduation Exam →</div></div>
+          <div class="mini-card" onclick="App.navigate('leaderboard')"><div class="mini-card-title">Leaderboard</div><div class="mini-card-copy">Rankings, top performers, accuracy, and labs completed.</div><div class="mini-card-link">Open Leaderboard →</div></div>
         </div>
         <div class="grid-2col">
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Top Performers</span></div>
-            <div class="scroll-x" id="overview-top"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Snapshot</span></div><div class="panel-body flush" id="grading-leaders"><div class="loading-state"><div class="spinner"></div>Loading...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Manual Review Signals</span></div><div class="panel-body" id="grading-alert-summary"><div class="loading-state"><div class="spinner"></div>Loading...</div></div></div>
+        </div>
+      </div>
+
+      <!-- CONTENT MANAGEMENT -->
+      <div class="page" id="page-content">
+        <div class="page-hdr command-header">
+          <div class="page-hdr-left">
+            <div class="page-kicker">Lab authoring and evidence resources</div>
+            <h1 class="page-title">Content Management</h1>
+            <p class="page-sub">Manage the existing lab schema, questions, artifacts, seeded alerts, inventory context, templates, and publish readiness.</p>
           </div>
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Lab Completion Rates</span></div>
-            <div class="p-6" id="overview-labs"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+        </div>
+        <div class="page-action-grid" style="margin-bottom:16px">
+          <div class="mini-card" onclick="App.navigate('labs')"><div class="mini-card-title">Lab Builder</div><div class="mini-card-copy">Create, edit, preview, and validate labs and questions using the current format.</div><div class="mini-card-link">Open Labs & Questions →</div></div>
+          <div class="mini-card" onclick="App.navigate('inventory')"><div class="mini-card-title">Inventory / Assets</div><div class="mini-card-copy">Import Excel/CSV asset context, owners, environments, and agent coverage.</div><div class="mini-card-link">Open Inventory →</div></div>
+          <div class="mini-card" onclick="App.navigate('alerts')"><div class="mini-card-title">Seeded Alert Review</div><div class="mini-card-copy">Review alert activity and validate triage exercises tied to SOC alerts.</div><div class="mini-card-link">Open Alerts →</div></div>
+          <div class="mini-card" onclick="App.navigate('help')"><div class="mini-card-title">Templates & Runbook</div><div class="mini-card-copy">Question, evidence, alert triage, and classroom operation guidance.</div><div class="mini-card-link">Open Help →</div></div>
+        </div>
+        <div class="command-section-grid">
+          <div class="panel"><div class="panel-head"><span class="panel-title">Content Health</span><span class="panel-meta">publish readiness</span></div><div class="panel-body" id="content-health-wrap"><div class="loading-state"><div class="spinner"></div>Loading content health...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Schema Compatibility</span></div><div class="panel-body"><div class="attention-list">
+            <div class="attention-item"><div><div class="item-title">Existing lab format preserved</div><div class="item-meta">Labs, questions, answers, hints, alert references, and evidence fields continue to use the current platform schema.</div></div><span class="status-chip online">Ready</span></div>
+            <div class="attention-item"><div><div class="item-title">Optional extensions only</div><div class="item-meta">Draft/publish, templates, and evidence rubrics can be added without forcing legacy lab rewrites.</div></div><span class="status-chip completed">Compatible</span></div>
+            <div class="attention-item"><div><div class="item-title">Publish validation</div><div class="item-meta">Use content health to catch missing answers, zero-question labs, missing alert refs, or incomplete evidence packages.</div></div><span class="status-chip idle">Review</span></div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="page-hdr command-header">
+          <div class="page-hdr-left">
+            <div class="page-kicker">Exports and feedback</div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-sub">Export users, grades, leaderboard snapshots, classroom inventory, and review student feedback patterns.</p>
           </div>
+        </div>
+        <div class="report-grid">
+          <div class="report-card"><div class="report-card-title">User Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Users</button></div>
+          <div class="report-card"><div class="report-card-title">Gradebook CSV</div><div class="report-card-copy">Export final assessment, theory/practical, and analyst score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
+          <div class="report-card"><div class="report-card-title">Inventory Template</div><div class="report-card-copy">Download the expected classroom asset import structure.</div><button class="btn btn-outline btn-sm" onclick="AdminInventory.downloadTemplate()">Download Template</button></div>
+          <div class="report-card"><div class="report-card-title">Feedback Review</div><div class="report-card-copy">Understand learner friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
+        </div>
+        <div class="grid-2col" style="margin-top:16px">
+          <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading feedback...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Signals</span></div><div class="panel-body" id="reports-feedback-bars"><div class="loading-state"><div class="spinner"></div>Loading feedback charts...</div></div></div>
         </div>
       </div>
 
@@ -623,7 +1292,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="page" id="page-alerts">
         <div class="page-hdr">
           <div class="page-hdr-left">
-            <h1 class="page-title">Alert Triage Activity</h1>
+            <h1 class="page-title">Alerts &amp; Triage</h1>
             <p class="page-sub">Instructor visibility into closures, false positives, escalations, and analyst notes.</p>
           </div>
           <button class="btn btn-outline btn-sm" onclick="Pages.loadAlertOps()">↺ Refresh</button>
@@ -722,8 +1391,8 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="page" id="page-users">
         <div class="page-hdr">
           <div class="page-hdr-left">
-            <h1 class="page-title">Manage Users</h1>
-            <p class="page-sub">Create, enable, disable, and reset analyst accounts.</p>
+            <h1 class="page-title">Students</h1>
+            <p class="page-sub">Directory, account security, lockouts, progress snapshots, and student drill-down actions.</p>
           </div>
           <div class="row gap-3">
             <div class="search-wrap">
@@ -750,13 +1419,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       <div class="page" id="page-progress">
         <div class="page-hdr">
           <div class="page-hdr-left">
-            <h1 class="page-title">Progress Matrix</h1>
-            <p class="page-sub">Every analyst's completion status across all labs.</p>
+            <h1 class="page-title">Lab Progress</h1>
+            <p class="page-sub">Class-wide lab completion heatmap across the selected cohort or session.</p>
           </div>
         </div>
         <div class="card">
           <div class="card-hdr">
-            <span class="card-title">Analyst × Lab Matrix</span>
+            <span class="card-title">Student × Lab Heatmap</span>
             <div class="row gap-4 text-sm text-dim">
               <span class="row-gap-1"><span class="chip chip-blue" class="pill pill-dim">Done</span> Completed</span>
               <span class="row-gap-1"><span class="chip chip-orange" class="pill pill-dim">WIP</span> In Progress</span>
@@ -1458,6 +2127,108 @@ const App = {
   usersData: [],
   _deleteTarget: null,
   _navHistory: [],   // SPA navigation history stack
+  _currentPage: 'overview',
+  _userIdRe: /^[1-9]\d{0,8}$/,
+  _validPages: [
+    'overview','live-classroom','users','progress','alerts','grading','content','reports','settings','help',
+    'performance','leaderboard','labs','inventory','analyst-profile','exam-results','analyst-scores'
+  ],
+  _navAlias: {
+    performance: 'grading',
+    leaderboard: 'grading',
+    'exam-results': 'grading',
+    'analyst-scores': 'grading',
+    labs: 'content',
+    inventory: 'content'
+  },
+  _pageLabels: {
+    overview: 'Command Center',
+    'live-classroom': 'Live Classroom',
+    users: 'Students',
+    progress: 'Lab Progress',
+    alerts: 'Alerts & Triage',
+    grading: 'Grading',
+    content: 'Content Management',
+    reports: 'Reports',
+    settings: 'Settings',
+    help: 'Help',
+    performance: 'Grading · Performance',
+    leaderboard: 'Grading · Leaderboard',
+    labs: 'Content Management · Labs',
+    inventory: 'Content Management · Inventory',
+    'analyst-profile': 'Student 360',
+    'exam-results': 'Grading · Final Assessment',
+    'analyst-scores': 'Grading · Gradebook'
+  },
+
+  cleanUrlForPage(page, subId = null) {
+    if (page === 'analyst-profile' && subId) return '/admin/analyst-profile/' + encodeURIComponent(String(subId));
+    const map = {
+      overview: '/admin',
+      'live-classroom': '/admin/live-classroom',
+      users: '/admin/students',
+      progress: '/admin/progress',
+      alerts: '/admin/alerts',
+      grading: '/admin/grading',
+      content: '/admin/content',
+      reports: '/admin/reports',
+      settings: '/admin/settings',
+      help: '/admin/help',
+      performance: '/admin/performance',
+      leaderboard: '/admin/leaderboard',
+      labs: '/admin/labs',
+      inventory: '/admin/inventory',
+      'exam-results': '/admin/exam-results',
+      'analyst-scores': '/admin/analyst-scores'
+    };
+    return map[page] || '/admin';
+  },
+
+  routeFromLocation(initialPage = null) {
+    const hash = initialPage || (location.hash ? location.hash.slice(1) : '');
+    if (hash.startsWith('analyst/')) {
+      const id = hash.slice(8);
+      return App._userIdRe.test(id) ? { page: 'analyst-profile', subId: id } : { page: 'users' };
+    }
+    if (App._validPages.includes(hash)) return { page: hash };
+
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const profilePrefix = '/admin/analyst-profile/';
+    if (path.startsWith(profilePrefix)) {
+      const id = decodeURIComponent(path.slice(profilePrefix.length) || '').trim();
+      return App._userIdRe.test(id) ? { page: 'analyst-profile', subId: id } : { page: 'users' };
+    }
+    const map = {
+      '/admin': 'overview',
+      '/admin/overview': 'overview',
+      '/admin/live-classroom': 'live-classroom',
+      '/admin/students': 'users',
+      '/admin/users': 'users',
+      '/admin/progress': 'progress',
+      '/admin/alerts': 'alerts',
+      '/admin/grading': 'grading',
+      '/admin/content': 'content',
+      '/admin/reports': 'reports',
+      '/admin/settings': 'settings',
+      '/admin/help': 'help',
+      '/admin/performance': 'performance',
+      '/admin/leaderboard': 'leaderboard',
+      '/admin/labs': 'labs',
+      '/admin/inventory': 'inventory',
+      '/admin/exam-results': 'exam-results',
+      '/admin/analyst-scores': 'analyst-scores'
+    };
+    return { page: map[path] || null };
+  },
+
+  handleBrowserRoute() {
+    const route = App.routeFromLocation();
+    if (route.page === 'analyst-profile' && route.subId) {
+      App.navigate('analyst-profile', route.subId, false);
+      return;
+    }
+    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
+  },
 
   navigateBack() {
     if (this._navHistory.length > 1) {
@@ -1509,51 +2280,54 @@ const App = {
     document.querySelectorAll('.nav-item[data-page]').forEach(el => {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
-    // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
-    let startPage = 'overview';
-    if (initialPage) {
-      // Handle #analyst/123 — open analyst profile directly on refresh
-      if (initialPage.startsWith('analyst/')) {
-        const uid = parseInt(initialPage.slice(8));
-        if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
-      } else if (validAdminPages.includes(initialPage)) {
-        startPage = initialPage;
-      }
+    const route = App.routeFromLocation(initialPage);
+    if (route.page === 'analyst-profile' && route.subId) {
+      App.navigate('analyst-profile', route.subId, false);
+      return;
     }
-    App.navigate(startPage);
+    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
   },
 
-  navigate(page, subId = null) {
+  navigate(page, subId = null, pushUrl = true) {
+    if (!App._validPages.includes(page)) page = 'overview';
+    App._currentPage = page;
     // Push to navigation history and sync browser URL hash
     App._navHistory.push(page);
     if (App._navHistory.length > 50) App._navHistory.shift();
-    const hashVal = (page === 'analyst-profile' && subId) ? 'analyst/' + subId : page;
-    if (window.location.hash !== '#' + hashVal) {
-      history.pushState({ page, subId }, '', '#' + hashVal);
+    const nextUrl = App.cleanUrlForPage(page, subId);
+    if (pushUrl && window.location.pathname !== nextUrl) {
+      history.pushState({ page, subId }, '', nextUrl);
+    } else if (!pushUrl && window.location.pathname !== nextUrl && window.location.hash) {
+      history.replaceState({ page, subId }, '', nextUrl);
     }
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     const pageEl = document.getElementById('page-' + page);
-    const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
+    const navPage = App._navAlias[page] || page;
+    const navEl  = document.querySelector(`.nav-item[data-page="${navPage}"]`);
     if (pageEl) pageEl.classList.add('active');
     if (navEl)  navEl.classList.add('active');
     const bcCur = document.getElementById('bc-cur');
-    if (bcCur) bcCur.textContent = 'Admin Console';
-    if (page === 'overview')    Pages.loadOverview();
-    if (page === 'users')       Pages.loadUsers();
-    if (page === 'progress')    Pages.loadProgress();
-    if (page === 'performance') Pages.loadPerformance();
-    if (page === 'alerts')      Pages.loadAlertOps();
-    if (page === 'inventory')   AdminInventory.load();
-    if (page === 'leaderboard')  Pages.loadLeaderboard();
+    if (bcCur) bcCur.textContent = App._pageLabels[page] || 'Admin Console';
+    if (page === 'overview')    Pages.loadOverview?.();
+    if (page === 'live-classroom') Pages.loadLiveClassroom?.();
+    if (page === 'users')       Pages.loadUsers?.();
+    if (page === 'progress')    Pages.loadProgress?.();
+    if (page === 'performance') Pages.loadPerformance?.();
+    if (page === 'alerts')      Pages.loadAlertOps?.();
+    if (page === 'grading')     Pages.loadGrading?.();
+    if (page === 'content')     Pages.loadContent?.();
+    if (page === 'reports')     Pages.loadReports?.();
+    if (page === 'inventory')   AdminInventory.load?.();
+    if (page === 'leaderboard')  Pages.loadLeaderboard?.();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
     if (page === 'labs')        LabPages.load();
+    if (page === 'analyst-profile' && subId) Pages.showAnalyst?.(subId, false);
   },
 
   refreshAll() {
-    const cur = document.querySelector('.nav-item.active')?.dataset.page || 'overview';
+    const cur = App._currentPage || document.querySelector('.nav-item.active')?.dataset.page || 'overview';
     App.navigate(cur);
     toast('Refreshed', 'info', 1500);
   },
@@ -1680,6 +2454,177 @@ const Pages = {
         </div>
       </div>`;
     }).join('');
+  },
+
+  async loadLiveClassroom() {
+    try {
+      const users = await API.get('/api/admin/users');
+      Pages._liveRows = Array.isArray(users) ? users.filter(u => u.role !== 'admin') : [];
+      Pages.renderLiveClassroom();
+    } catch(e) {
+      const el = document.getElementById('live-table-wrap');
+      if (el) el.innerHTML = '<div class="empty-state"><div class="empty-title">Live classroom unavailable</div><div>Refresh once the server is reachable.</div></div>';
+    }
+  },
+
+  filterLiveClassroom(filter, btn) {
+    Pages._liveFilter = filter || 'all';
+    document.querySelectorAll('[data-live-filter]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    Pages.renderLiveClassroom();
+  },
+
+  renderLiveClassroom() {
+    const rows = Array.isArray(Pages._liveRows) ? Pages._liveRows : [];
+    const q = String(document.getElementById('live-search')?.value || '').toLowerCase().trim();
+    const filter = Pages._liveFilter || 'all';
+    const isOnline = u => Number(u.is_online || 0) === 1;
+    const isLocked = u => Number(u.is_locked || 0) === 1;
+    const isIdle = u => isOnline(u) && !String(u.current_lab || '').trim() && Number(u.labs_in_progress || 0) === 0;
+    const isStuck = u => Number(u.stuck_status || 0) === 1 || Number(u.failed_attempts || 0) >= 5;
+    const isActive = u => isOnline(u) && (String(u.current_lab || '').trim() || Number(u.labs_in_progress || 0) > 0);
+    const filtered = rows.filter(u => {
+      const hay = [u.username,u.display_name,u.email,u.current_lab,u.institution,u.role].join(' ').toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      if (filter === 'online') return isOnline(u);
+      if (filter === 'active') return isActive(u);
+      if (filter === 'idle') return isIdle(u);
+      if (filter === 'stuck') return isStuck(u);
+      if (filter === 'locked') return isLocked(u);
+      if (filter === 'completed') return Number(u.labs_done || 0) > 0;
+      if (filter === 'not-started') return Number(u.labs_done || 0) === 0 && Number(u.labs_in_progress || 0) === 0;
+      return true;
+    });
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('live-online', rows.filter(isOnline).length);
+    set('live-active', rows.filter(isActive).length);
+    set('live-idle', rows.filter(isIdle).length);
+    set('live-stuck', rows.filter(isStuck).length);
+    set('live-locked', rows.filter(isLocked).length);
+    const wrap = document.getElementById('live-table-wrap');
+    if (!wrap) return;
+    if (!filtered.length) {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No students match this view</div><div>Try another filter or search term.</div></div>';
+      return;
+    }
+    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
+      <th>Student</th><th>Status</th><th>Current Lab</th><th>Progress</th><th>Streak</th><th>Active Time</th><th>Action</th>
+    </tr></thead><tbody>${filtered.map(u => {
+      const status = isLocked(u) ? 'Locked' : isStuck(u) ? 'Stuck' : isActive(u) ? 'Active' : isOnline(u) ? 'Online' : 'Offline';
+      const cls = isLocked(u) || isStuck(u) ? 'chip-red' : isActive(u) || isOnline(u) ? 'chip-online' : 'chip-dim';
+      return `<tr>
+        <td class="td-main"><div>${escapeHtml(Pages._displayName(u))}</div><div class="th-note">${escapeHtml(u.username || '')} · ${escapeHtml(u.email || 'no email')}</div></td>
+        <td><span class="chip ${cls}">${status}</span></td>
+        <td>${escapeHtml(u.current_lab || '—')}</td>
+        <td>${Number(u.labs_done || 0)} done · ${Number(u.labs_in_progress || 0)} active</td>
+        <td>${Number(u.streak || 0)}d</td>
+        <td>${Number(u.active_hours || 0)}h</td>
+        <td><button class="btn btn-outline btn-xs" onclick="Pages.showAnalyst(${Number(u.id)})">Open</button></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+  },
+
+  async loadGrading() {
+    const summary = document.getElementById('grading-summary');
+    const leaders = document.getElementById('grading-leaders');
+    const alerts = document.getElementById('grading-alert-summary');
+    try {
+      const [stats, board, activity] = await Promise.all([
+        API.get('/api/admin/stats').catch(() => ({})),
+        API.get('/api/leaderboard').catch(() => []),
+        API.get('/api/admin/alerts/activity').catch(() => ({}))
+      ]);
+      if (summary) {
+        summary.innerHTML = `
+          <div class="metric-card"><div class="metric-label">Analysts</div><div class="metric-value">${Number(stats.total_users || 0)}</div><div class="metric-caption">enrolled accounts</div></div>
+          <div class="metric-card"><div class="metric-label">Labs Complete</div><div class="metric-value">${Number(stats.labs_completed || 0)}</div><div class="metric-caption">cohort total</div></div>
+          <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value">${Number(stats.alerts_triaged || 0)}</div><div class="metric-caption">submitted decisions</div></div>
+          <div class="metric-card"><div class="metric-label">Average Score</div><div class="metric-value">${Number(stats.avg_score || 0)}</div><div class="metric-caption">points</div></div>`;
+      }
+      if (leaders) {
+        leaders.innerHTML = `<table class="data-tbl"><thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs</th></tr></thead><tbody>${(board || []).slice(0, 8).map(r => `<tr><td>${r.rank > 0 ? '#' + r.rank : '–'}</td><td>${escapeHtml(r.username)}</td><td>${Number(r.score || 0)}</td><td>${Number(r.labs_done || 0)}</td></tr>`).join('')}</tbody></table>`;
+      }
+      if (alerts) Pages.renderAlertOpsOverview(activity || {});
+    } catch(e) { toast('Failed to load grading dashboard', 'error'); }
+  },
+
+  async loadContent() {
+    const health = document.getElementById('content-health-wrap');
+    if (!health) return;
+    try {
+      const labs = await API.get('/api/labs');
+      const all = Array.isArray(labs) ? labs : [];
+      const noQuestions = all.filter(l => Number(l.questions || l.question_count || 0) === 0).length;
+      const evidenceLabs = all.filter(l => /evidence|artifact|pcap|log|alert/i.test([l.title,l.description,l.category,l.tags].join(' '))).length;
+      health.innerHTML = `
+        <div class="attention-list">
+          <div class="attention-item"><div><div class="item-title">${all.length} published labs indexed</div><div class="item-meta">Counts come from the live API, not a hardcoded number.</div></div><span class="status-chip online">Synced</span></div>
+          <div class="attention-item"><div><div class="item-title">${evidenceLabs} evidence-led labs detected</div><div class="item-meta">Artifacts and alert-linked exercises remain available on demand.</div></div><span class="status-chip completed">Mapped</span></div>
+          <div class="attention-item"><div><div class="item-title">${noQuestions} labs with no visible questions</div><div class="item-meta">Review drafts before publishing any new lab version.</div></div><span class="status-chip ${noQuestions ? 'warn' : 'online'}">${noQuestions ? 'Review' : 'Clean'}</span></div>
+        </div>`;
+    } catch(e) {
+      health.innerHTML = '<div class="empty-state"><div class="empty-title">Content health unavailable</div><div>Try again after the API is reachable.</div></div>';
+    }
+  },
+
+  async loadReports() {
+    const wrap = document.getElementById('reports-feedback-wrap');
+    const bars = document.getElementById('reports-feedback-bars');
+    const renderAvg = ([label, value]) => {
+      const n = Number(value || 0);
+      return `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round(Math.max(0, Math.min(5, n)) / 5 * 100)}%"></div></div><strong>${n ? n.toFixed(1) : '-'}</strong></div>`;
+    };
+    const renderDist = (label, dist = {}) => {
+      const total = Object.values(dist).reduce((sum, v) => sum + Number(v || 0), 0) || 1;
+      return `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round((Number(dist[5] || 0) + Number(dist[4] || 0)) / total * 100)}%"></div></div><strong>${Number(dist[5] || 0) + Number(dist[4] || 0)}</strong></div>`;
+    };
+    try {
+      const feedback = await API.get('/api/admin/feedback');
+      const summary = feedback.summary || {};
+      const averages = summary.averages || {};
+      const distributions = summary.distributions || {};
+      const sentiments = summary.sentiments || {};
+      const recent = Array.isArray(feedback.recent) ? feedback.recent : [];
+      const count = Number(summary.count || recent.length || 0);
+      if (wrap) {
+        wrap.innerHTML = count ? `<div class="attention-list">
+          <div class="attention-item"><div><div class="item-title">${count} feedback submissions</div><div class="item-meta">Collected from the trainee Help page and loaded only when this report is opened.</div></div><span class="status-chip online">Live</span></div>
+          <div class="attention-item"><div><div class="item-title">${Number(sentiments.positive || 0)} positive · ${Number(sentiments.neutral || 0)} neutral · ${Number(sentiments.frustrated || 0)} frustrated</div><div class="item-meta">Use this to prioritize classroom UX changes after each batch.</div></div><span class="status-chip ${Number(sentiments.frustrated || 0) ? 'warn' : 'completed'}">${Number(sentiments.frustrated || 0) ? 'Review' : 'Healthy'}</span></div>
+        </div>
+        <div class="feedback-recent-list">
+          ${recent.slice(0, 6).map(r => {
+            const note = [r.comments, r.blockers, r.requested_features].filter(Boolean).join('\n');
+            return `<div class="feedback-note-card">
+              <div class="feedback-note-meta"><span>${escapeHtml(r.analyst || r.username || 'Analyst')} · ${escapeHtml(r.sentiment || 'neutral')}</span><span>${escapeHtml(r.created_at || '')}</span></div>
+              <div class="feedback-note-copy">${escapeHtml(note || 'No written note submitted.')}</div>
+            </div>`;
+          }).join('')}
+        </div>` : `<div class="attention-list">
+          <div class="attention-item"><div><div class="item-title">No feedback submitted yet</div><div class="item-meta">Trainees can submit structured product feedback from Help. This report stays idle until opened.</div></div><span class="status-chip warn">Waiting</span></div>
+          <div class="attention-item"><div><div class="item-title">Reports are on demand</div><div class="item-meta">Exports and feedback aggregation do not run during normal lab usage.</div></div><span class="status-chip completed">Safe</span></div>
+        </div>`;
+      }
+      if (bars) {
+        bars.innerHTML = `<div class="feedback-bars">
+          ${[
+            ['Overall', averages.overall],
+            ['Lab quality', averages.labs],
+            ['Alert realism', averages.alerts],
+            ['Ease of use', averages.usability],
+          ].map(renderAvg).join('')}
+          <div style="height:1px;background:var(--admin-border);margin:2px 0"></div>
+          ${[
+            ['Top overall', distributions.overall],
+            ['Top labs', distributions.labs],
+            ['Top alerts', distributions.alerts],
+            ['Top usability', distributions.usability],
+          ].map(([label, dist]) => renderDist(label, dist)).join('')}
+        </div>`;
+      }
+    } catch (e) {
+      if (wrap) wrap.innerHTML = '<div class="empty-state compact"><div class="empty-title">Feedback report unavailable</div><div>Refresh after the API is reachable.</div></div>';
+      if (bars) bars.innerHTML = '<div class="empty-state compact"><div class="empty-title">No feedback charts</div><div>Live feedback charts will appear here on demand.</div></div>';
+    }
   },
 
   _decisionLabel(value) {
@@ -2218,9 +3163,12 @@ const Pages = {
     } catch(e) { toast('Failed to save review: ' + e.message, 'error'); }
   },
 
-  async showAnalyst(userId) {
+  async showAnalyst(userId, pushRoute = true) {
     App._lastAnalystId = userId;
-    App.navigate('analyst-profile', userId);
+    if (pushRoute) {
+      App.navigate('analyst-profile', userId);
+      return;
+    }
 
     // Reset everything
     ['ap-username','ap-subtitle','ap-score','ap-rank','ap-labs','ap-acc','ap-alerts','ap-streak','ap-last-seen','ap-dps']
@@ -3936,37 +4884,6 @@ window.AdminBatch     = AdminBatch;
 window.App    = App;
 window.Pages  = Pages;
 window.Modals = Modals;
-// Handle browser back/forward buttons
-window.addEventListener('popstate', (e) => {
-  const page = e.state?.page || (location.hash ? location.hash.slice(1) : 'overview');
-  const validPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analyst-profile','settings','exam-results','analyst-scores'];
-  if (page && validPages.includes(page)) {
-    // Update _navHistory to match browser state (don't push — browser already updated history)
-    if (App._navHistory[App._navHistory.length - 1] !== page) {
-      App._navHistory.push(page);
-    }
-    // Show the page without re-pushing browser history
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const pageEl = document.getElementById('page-' + page);
-    const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
-    if (pageEl) pageEl.classList.add('active');
-    if (navEl)  navEl.classList.add('active');
-    const bcCur = document.getElementById('bc-cur');
-    if (bcCur) bcCur.textContent = 'Admin Console';
-    // Load data for the page
-    if (page === 'overview')    Pages.loadOverview();
-    if (page === 'users')       Pages.loadUsers();
-    if (page === 'progress')    Pages.loadProgress();
-    if (page === 'performance') Pages.loadPerformance();
-    if (page === 'alerts')      Pages.loadAlertOps();
-    if (page === 'inventory')   AdminInventory.load();
-    if (page === 'leaderboard') Pages.loadLeaderboard();
-    if (page === 'labs')        LabPages.load();
-    if (page === 'exam-results') AdminExam.load();
-    if (page === 'analyst-scores') AnalystScores.load();
-  }
-});
 
 // Load and display app version
 fetch('/api/version').then(r => r.json()).then(d => {
@@ -3975,21 +4892,11 @@ fetch('/api/version').then(r => r.json()).then(d => {
 }).catch(() => {});
 
 document.addEventListener('DOMContentLoaded', () => {
-  const hashPage = location.hash ? location.hash.slice(1) : null;
-  App.init(hashPage);
+  App.init();
 });
 
-// Handle browser back/forward buttons
-window.addEventListener('popstate', (e) => {
-  const hash = location.hash ? location.hash.slice(1) : 'overview';
-  if (hash.startsWith('analyst/')) {
-    const uid = parseInt(hash.slice(8));
-    if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
-  }
-  const validAdminPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analytics','settings','exam-results','analyst-scores'];
-  if (validAdminPages.includes(hash)) App.navigate(hash);
-  else App.navigate('overview');
-});
+window.addEventListener('popstate', () => App.handleBrowserRoute());
+window.addEventListener('hashchange', () => App.handleBrowserRoute());
 
 
 

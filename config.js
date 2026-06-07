@@ -12,6 +12,15 @@ module.exports = {
   PORT:    parseInt(process.env.PORT || '3000', 10),
   HOST:    process.env.HOST || '0.0.0.0',
   IS_PROD: isProd,
+  APP_BASE_URL: process.env.APP_BASE_URL || '',
+  API_BASE_URL: process.env.API_BASE_URL || '',
+  PUBLIC_SITE_NAME: process.env.PUBLIC_SITE_NAME || 'Diaas Sec',
+  PUBLIC_SITE_TITLE: process.env.PUBLIC_SITE_TITLE || 'DIAAS-SEC Training Platform',
+  ENFORCE_HTTPS: String(process.env.ENFORCE_HTTPS || '').toLowerCase() === 'true',
+  TRUSTED_HOSTNAMES: (process.env.TRUSTED_HOSTNAMES || '')
+    .split(',')
+    .map(h => h.trim().toLowerCase())
+    .filter(Boolean),
 
   // ── Paths ────────────────────────────────────────────────────────────────
   DB_PATH: process.env.DB_PATH || path.join(__dirname, 'database', 'diaas.db'),
@@ -21,6 +30,8 @@ module.exports = {
   SESSION_TTL_HOURS:         168,   // 7 days — sessions persist across the week
   SESSION_TOUCH_INTERVAL_MS: 2 * 60 * 1000,        // touch every 2 min — keeps last_seen_at current
   SESSION_BYTES:             48,            // token entropy bytes
+  SESSION_COOKIE_NAME:        process.env.SESSION_COOKIE_NAME || 'diaas_session',
+  COOKIE_SECURE:              isProd || String(process.env.COOKIE_SECURE || '').toLowerCase() === 'true',
 
   // ── Login rate limiting ───────────────────────────────────────────────────
   LOGIN_WINDOW_MS:   15 * 60 * 1000,        // 15-minute window
@@ -52,17 +63,19 @@ module.exports = {
     'X-XSS-Protection':        '1; mode=block',
     'Referrer-Policy':         'strict-origin-when-cross-origin',
     'Permissions-Policy':      'camera=(), microphone=(), geolocation=(), payment=()',
-    // CSP: allow same-origin scripts/styles, Google Fonts, inline styles (needed for current HTML)
+    // CSP: same-origin only. Inline script/style is still allowed because the
+    // current app is shipped as static HTML; do not add external CDNs here.
     'Content-Security-Policy':
       "default-src 'self'; " +
       "script-src 'self' 'unsafe-inline'; " +
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-      "font-src https://fonts.gstatic.com; " +
+      "style-src 'self' 'unsafe-inline'; " +
+      "font-src 'self' data:; " +
       "img-src 'self' data:; " +
       "connect-src 'self'; " +
       "object-src 'none'; " +
       "base-uri 'self'; " +
-      "form-action 'self'",
+      "form-action 'self'; " +
+      "frame-ancestors 'none'",
   },
 
   // API responses must never be cached by the browser

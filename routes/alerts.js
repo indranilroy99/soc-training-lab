@@ -4,6 +4,7 @@ const { db }                 = require('../db');
 const { requireAuth }        = require('../middleware/auth');
 const { parseBody }          = require('../middleware/security');
 const { ok, notFound, badRequest } = require('../middleware/response');
+const { sanitize }                 = require('../middleware/validate');
 const { getUserAlertStatus, setUserAlertStatus } = require('../services/users');
 const { scoreIRAnswers, pointsFromScore }         = require('../services/scoring');
 const { checkAchievements } = require('../services/achievements');
@@ -17,6 +18,10 @@ function isTruePositive(alert) {
   const title = String(alert.title || '').toLowerCase();
   const cat   = String(alert.category || '').toLowerCase();
   return !title.includes('[benign]') && !title.includes('false positive') && !cat.includes('test');
+}
+
+function cleanTriageText(value, max = 3000) {
+  return sanitize(String(value || '')).trim().slice(0, max);
 }
 
 // GET /api/alerts
@@ -117,8 +122,13 @@ function getAlert(req, res, alertId) {
 async function updateAlertStatus(req, res, alertId) {
   const user = requireAuth(req, res); if (!user) return;
   const body = await parseBody(req);
-  const { status, triage_reason, containment_steps, eradication_steps,
-          recovery_steps, rca_notes, fp_reason } = body;
+  const status = String(body.status || '').trim();
+  const triage_reason = cleanTriageText(body.triage_reason);
+  const containment_steps = cleanTriageText(body.containment_steps);
+  const eradication_steps = cleanTriageText(body.eradication_steps);
+  const recovery_steps = cleanTriageText(body.recovery_steps);
+  const rca_notes = cleanTriageText(body.rca_notes);
+  const fp_reason = cleanTriageText(body.fp_reason);
 
   const ALLOWED = ['open', 'investigating', 'false_positive', 'resolved', 'closed', 'escalated_l2', 'escalated_l3'];
   if (!ALLOWED.includes(status)) return badRequest(res, `status must be one of: ${ALLOWED.join(', ')}`);
@@ -127,7 +137,7 @@ async function updateAlertStatus(req, res, alertId) {
   const alert = db.prepare('SELECT id, category, title, severity, is_true_positive FROM soc_alerts WHERE id=?').get(alertId);
   if (!alert) return notFound(res, 'Alert not found');
 
-  if (normalizedStatus === 'false_positive' && !fp_reason?.trim()) {
+  if (normalizedStatus === 'false_positive' && !fp_reason) {
     return badRequest(res, 'Justification required to close as false positive');
   }
   if (normalizedStatus === 'resolved') {
@@ -216,7 +226,10 @@ function getIncident(req, res, alertId) {
 
 async function upsertIncident(req, res, alertId) {
   const user = requireAuth(req, res); if (!user) return;
-  const { stage, notes, title } = await parseBody(req);
+  const body = await parseBody(req);
+  const stage = String(body.stage || '').trim();
+  const notes = cleanTriageText(body.notes);
+  const title = cleanTriageText(body.title, 200);
   const VALID_STAGES = ['identification','containment','eradication','recovery','rca','closed'];
   if (!VALID_STAGES.includes(stage)) return badRequest(res, 'Invalid stage');
 
@@ -248,7 +261,9 @@ async function escalateAlert(req, res, alertId) {
   const user  = requireAuth(req, res); if (!user) return;
   const alert = db.prepare(`SELECT id FROM soc_alerts WHERE id=?`).get(alertId);
   if (!alert) return notFound(res, 'Alert not found');
-  const { level, justification } = await parseBody(req);
+  const body = await parseBody(req);
+  const level = String(body.level || '').trim().toUpperCase();
+  const justification = cleanTriageText(body.justification, 2000);
   const validLevel = ['L2','L3'].includes(level) ? level : 'L2';
   const info = db.prepare(`INSERT INTO escalations (alert_id, user_id, level, justification) VALUES (?,?,?,?)`)
     .run(alertId, user.id, validLevel, justification || null);

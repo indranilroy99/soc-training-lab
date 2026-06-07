@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DIAAS-SEC — Analyst</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>DIAAS-SEC Learning Console</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/css/components.css">
 <style>
+/* IBM+Plex+Sans / IBM+Plex+Mono: local-first professional font stack for offline classrooms. */
+@font-face { font-family: "IBM Plex Sans"; src: local("IBM Plex Sans"), local("IBMPlexSans"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: local("IBM Plex Mono"), local("IBMPlexMono"); font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --brand-orange: #FF8C00;
@@ -50,8 +50,8 @@
   --text:       var(--brand-light);
   --muted:      rgba(242,242,242,0.72);
   --dim:        var(--brand-dark);
-  --font:       'IBM Plex Sans', system-ui, sans-serif;
-  --mono:       'IBM Plex Mono', 'Fira Code', monospace;
+  --font:       "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:       "IBM Plex Mono", "SFMono-Regular", "Roboto Mono", Consolas, "Liberation Mono", monospace;
   --radius:     4px;
   --sidebar-w:  244px;
   --sidebar-collapsed-w: 68px;
@@ -299,7 +299,9 @@ input, textarea, select { font-family: var(--font); }
 .theme-toggle svg { width: 13px; height: 13px; flex-shrink: 0; }
 .topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.topbar-help-btn { min-width: auto; }
+.topbar-help-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
 .topbar-score-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--mono); background: none; }
 .topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
@@ -318,7 +320,7 @@ input, textarea, select { font-family: var(--font); }
   pointer-events: none; z-index: 0;
   background: var(--content-sheen);
 }
-.page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; position: relative; z-index: 1; flex: 1 0 auto; }
+.page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; position: relative; z-index: 1; flex: 1 0 auto; min-width: 0; }
 .page.active { display: block; }
 #page-dashboard { padding: 0; }
 #page-dashboard.active {
@@ -794,7 +796,13 @@ input, textarea, select { font-family: var(--font); }
   place-items: center;
   overflow: hidden;
 }
-.profile-earned-art svg { width: 54px; height: 60px; }
+.profile-earned-art svg,
+.profile-earned-art picture,
+.profile-earned-art img {
+  width: 54px;
+  max-height: 60px;
+  object-fit: contain;
+}
 .profile-earned-title {
   font-size: 12px;
   font-weight: 750;
@@ -900,6 +908,11 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-grid { grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: 1 / -1; min-height: 260px; }
 }
+@media (max-width: 1180px) {
+  .dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .labs-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .profile-layout { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
+}
 @media (max-width: 1050px) {
   #page-dashboard.active { height: auto; min-height: calc(100vh - var(--topbar-h)); overflow-y: auto; }
   .dashboard-grid { grid-template-columns: 1fr; }
@@ -945,6 +958,8 @@ input, textarea, select { font-family: var(--font); }
   #main { height: auto; min-height: 100vh; overflow: visible; }
   #topbar { position: sticky; top: 0; z-index: 60; padding: 0 14px; }
   .topbar-breadcrumb { min-width: 0; }
+  .topbar-right { gap: 6px; }
+  .topbar-help-btn span { display: none; }
   .topbar-score-pill, .topbar-rank-pill { padding: 4px 8px; }
   #content { position: relative; top: auto; left: auto; right: auto; bottom: auto; overflow: visible; }
   .page { padding: 16px; }
@@ -967,8 +982,105 @@ input, textarea, select { font-family: var(--font); }
   #lab-view { left: 0; }
 }
 @media (max-width: 560px)  { .labs-grid { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { .lab-view-layout { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2,1fr); } .profile-layout { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .lab-view-layout { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2,1fr); } .profile-layout { grid-template-columns: 1fr; } .grid-2col { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .profile-layout { grid-template-columns: 1fr; } .page { padding: 16px; } }
+#main, #topbar, .card, .dash-panel, .dashboard-grid, .dashboard-stats, .labs-grid, .profile-layout, .quick-grid { min-width: 0; }
+
+/* ── HELP + FEEDBACK ── */
+.help-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.help-doc-card .card-body { min-height: 178px; }
+.help-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.help-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.help-step-index {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(37,68,130,0.45);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(37,68,130,0.12);
+}
+.help-step-title { font-weight: 700; color: var(--text); font-size: 13px; }
+.help-step-copy { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+.feedback-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+  gap: 16px;
+}
+.feedback-rating-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.feedback-rating {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.feedback-rating label,
+.feedback-textarea label {
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.feedback-rating select,
+.feedback-textarea textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  font: inherit;
+  outline: none;
+}
+.feedback-rating select { min-height: 34px; padding: 0 10px; }
+.feedback-textarea textarea {
+  min-height: 96px;
+  resize: vertical;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+.feedback-rating select:focus,
+.feedback-textarea textarea:focus {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 2px rgba(37,68,130,0.16);
+}
+.feedback-textarea { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.feedback-status {
+  display: none;
+  margin-top: 10px;
+  border-radius: 6px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  border: 1px solid var(--border);
+  background: var(--surface-panel);
+  color: var(--muted);
+}
+.feedback-status.success { display: block; border-color: rgba(34,197,94,0.45); color: var(--green); background: rgba(34,197,94,0.08); }
+.feedback-status.error { display: block; border-color: rgba(244,63,94,0.45); color: var(--red); background: rgba(244,63,94,0.10); }
+@media (max-width: 1000px) { .feedback-panel { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .feedback-rating-grid { grid-template-columns: 1fr; } }
 
 /* ── ALERTS — SEVERITY BADGES ── */
 .sev-badge {
@@ -1162,12 +1274,24 @@ input, textarea, select { font-family: var(--font); }
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
   gap: 16px;
+  justify-content: start;
+  align-items: stretch;
   width: 100%;
 }
-@media (min-width: 1480px) { .ach-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .ach-grid { grid-template-columns: minmax(0,1fr); } }
+@media (min-width: 1600px) {
+  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 310px)); }
+}
+@media (max-width: 1100px) {
+  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+@media (max-width: 900px) {
+  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ach-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 .ach-card {
   --badge-primary: var(--badge-sky);
@@ -1180,18 +1304,20 @@ input, textarea, select { font-family: var(--font); }
     linear-gradient(180deg, rgba(37,68,130,0.12), rgba(0,0,0,0.18)),
     var(--card);
   border: 1px solid rgba(128,128,128,0.30);
-  border-radius: 8px;
+  border-radius: 16px;
   padding: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 8px;
   transition: border-color .2s, transform .2s, box-shadow .2s;
   position: relative;
   overflow: hidden;
   cursor: default;
-  min-height: 416px;
+  min-height: 310px;
+  max-width: 320px;
+  width: 100%;
   isolation: isolate;
 }
 .ach-card.earned {
@@ -1235,7 +1361,7 @@ input, textarea, select { font-family: var(--font); }
     linear-gradient(0deg, rgba(242,242,242,0.025) 1px, transparent 1px);
   background-size: 38px 38px;
   mask-image: radial-gradient(circle at 50% 32%, #000000, transparent 72%);
-  opacity: 0.28;
+  opacity: 0.16;
 }
 @keyframes shine-sweep {
   0%, 100% { transform: skewX(-20deg) translateX(-300%); }
@@ -1244,25 +1370,36 @@ input, textarea, select { font-family: var(--font); }
 
 .ach-medal-stage {
   width: 100%;
-  min-height: 218px;
+  height: 145px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 6px;
+}
+.ach-medal-stage::before {
+  content: '';
+  position: absolute;
+  width: min(70%, 170px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--badge-glow), rgba(0,0,0,0) 62%);
+  filter: blur(8px);
+  opacity: 0.62;
+}
+.achievement-badge-picture {
+  width: 100%;
   display: grid;
   place-items: center;
   position: relative;
   z-index: 1;
 }
-.ach-medal-stage::before {
-  content: '';
-  position: absolute;
-  width: 68%;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: radial-gradient(circle, var(--badge-glow), rgba(0,0,0,0) 62%);
-  filter: blur(8px);
-  opacity: 0.78;
-}
 .ach-badge-art {
-  width: min(78%, 236px);
+  width: clamp(115px, 8vw, 155px);
+  max-height: 150px;
   height: auto;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
   filter: drop-shadow(0 20px 24px rgba(0,0,0,0.56));
   position: relative;
@@ -1312,30 +1449,41 @@ input, textarea, select { font-family: var(--font); }
   font-size: 12px;
   z-index: 2;
 }
+.ach-lock svg { width: 13px; height: 13px; }
 
 .ach-copy { min-width: 0; position: relative; z-index: 1; width: 100%; }
+.ach-card-heading {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .ach-title {
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 850;
   color: var(--badge-primary);
-  line-height: 1.15;
+  line-height: 1.2;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.08em;
 }
 .ach-card.locked .ach-title { color: var(--muted); }
 .ach-rarity-label {
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--badge-secondary);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.16em;
 }
 .ach-desc {
   display: -webkit-box;
@@ -1343,17 +1491,17 @@ input, textarea, select { font-family: var(--font); }
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 12px;
   line-height: 1.45;
-  margin: 12px auto 0;
-  max-width: 270px;
+  margin: 0 auto 10px;
+  max-width: 220px;
 }
-.ach-meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; align-items: center; justify-content: center; }
+.ach-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; align-items: center; justify-content: center; }
 .ach-chip {
-  display: inline-flex; align-items: center; gap: 5px; min-height: 22px;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 24px;
   border: 1px solid rgba(128,128,128,0.30); border-radius: 999px;
   background: rgba(0,0,0,0.28); padding: 2px 8px;
-  font-size: 10px; color: var(--muted); white-space: nowrap;
+  font-size: 11px; color: var(--muted); white-space: nowrap;
 }
 .ach-chip-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--badge-primary); }
 .ach-rarity-chip { color: var(--badge-primary); border-color: var(--badge-primary); }
@@ -1361,18 +1509,18 @@ input, textarea, select { font-family: var(--font); }
   position: relative;
   z-index: 1;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--badge-secondary);
   background: rgba(0,0,0,0.44);
   border: 1px solid var(--badge-primary);
-  border-radius: 4px;
-  padding: 2px 7px;
+  border-radius: 999px;
+  padding: 3px 8px;
 }
 .ach-earned-at { display: none; } /* hidden to save space */
 .ach-progress {
-  width: min(270px, 100%);
-  margin: 12px auto 0;
+  width: 100%;
+  margin: 8px auto 0;
 }
 .ach-progress-meta {
   display: flex;
@@ -1384,7 +1532,7 @@ input, textarea, select { font-family: var(--font); }
   margin-bottom: 5px;
 }
 .ach-progress-track {
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(128,128,128,0.18);
   overflow: hidden;
@@ -1687,10 +1835,6 @@ input, textarea, select { font-family: var(--font); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="nav-label">My Profile</span>
       </div>
-      <div class="nav-item" data-page="help">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
-        <span class="nav-label">Help</span>
-      </div>
     </nav>
     <!-- Streak Widget -->
     <div id="streak-widget" style="display:none;padding:10px 14px;border-top:1px solid var(--border);align-items:center;gap:10px;flex-shrink:0">
@@ -1743,6 +1887,12 @@ input, textarea, select { font-family: var(--font); }
             <path d="M21 12.8A8 8 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"></path>
           </svg>
           <span id="theme-toggle-label">Dark</span>
+        </button>
+        <button class="theme-toggle topbar-help-btn" id="help-topbar-btn" type="button" aria-label="Open help and feedback" title="Help and feedback" onclick="App.navigate('help')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle><path d="M9.2 9a3 3 0 1 1 5.6 1.5c-.7 1-2 1.2-2 3"></path><path d="M12 17h.01"></path>
+          </svg>
+          <span>Help</span>
         </button>
         <div class="topbar-score-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -2174,41 +2324,92 @@ input, textarea, select { font-family: var(--font); }
       <!-- HELP -->
       <div class="page" id="page-help">
         <div class="page-hdr">
-          <h1 class="page-title">Help</h1>
-          <p class="page-sub">Classroom operating guide for labs, alerts, evidence, scoring, and account support.</p>
+          <h1 class="page-title">Help And Feedback</h1>
+          <p class="page-sub">Trainee analyst guide for labs, alerts, evidence, scoring, account support, and platform feedback.</p>
         </div>
-        <div class="grid-2col">
-          <div class="card">
+        <div class="help-doc-grid">
+          <div class="card help-doc-card">
             <div class="card-hdr"><span class="card-title">Training Workflow</span></div>
-            <div class="card-body col-gap-4">
-              <div class="list-row"><span>1. Start with My Labs</span><span class="text-dim">Follow the lab question order.</span></div>
-              <div class="list-row"><span>2. Open related Alerts</span><span class="text-dim">Use exact alert IDs referenced in questions.</span></div>
-              <div class="list-row"><span>3. Review evidence files</span><span class="text-dim">Read raw logs, mail headers, PCAP notes, and timelines.</span></div>
-              <div class="list-row"><span>4. Submit carefully</span><span class="text-dim">Hints and repeated attempts reduce points.</span></div>
+            <div class="card-body help-step-list">
+              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Open My Labs</div><div class="help-step-copy">Start from the lab list, use the filters, and follow the curriculum ID shown on each lab card.</div></div></div>
+              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Review Evidence</div><div class="help-step-copy">Use the referenced alerts and artefacts before answering. Raw logs, timelines, hosts, and MITRE IDs are part of the evidence.</div></div></div>
+              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Submit Answers</div><div class="help-step-copy">Answer carefully. Hints and repeated attempts are allowed, but they reduce points for that question.</div></div></div>
             </div>
           </div>
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Alert Triage Rules</span></div>
-            <div class="card-body col-gap-4">
-              <div class="list-row"><span>Resolve</span><span class="text-dim">Use when evidence supports a real incident.</span></div>
-              <div class="list-row"><span>False Positive</span><span class="text-dim">Use only with a specific evidence-backed justification.</span></div>
-              <div class="list-row"><span>Escalate to L2/L3</span><span class="text-dim">Use when senior review is needed.</span></div>
-              <div class="list-row"><span>Search</span><span class="text-dim">Search ID, entity, IP, host, process, MITRE, or raw log text.</span></div>
+          <div class="card help-doc-card">
+            <div class="card-hdr"><span class="card-title">Alert Triage</span></div>
+            <div class="card-body help-step-list">
+              <div class="help-step"><span class="help-step-index">R</span><div><div class="help-step-title">Resolve</div><div class="help-step-copy">Use when the evidence supports a real incident and the alert should be closed as valid.</div></div></div>
+              <div class="help-step"><span class="help-step-index">FP</span><div><div class="help-step-title">False Positive</div><div class="help-step-copy">Use only when the alert is benign, expected, or approved. Your justification must reference specific evidence.</div></div></div>
+              <div class="help-step"><span class="help-step-index">L2</span><div><div class="help-step-title">Escalate</div><div class="help-step-copy">Use when the investigation needs senior review, more data, containment approval, or threat-hunting support.</div></div></div>
             </div>
           </div>
-          <div class="card">
+          <div class="card help-doc-card">
+            <div class="card-hdr"><span class="card-title">Scoring And Integrity</span></div>
+            <div class="card-body help-step-list">
+              <div class="help-step"><span class="help-step-index">Q</span><div><div class="help-step-title">Question Scoring</div><div class="help-step-copy">Correct answers award points. Incorrect attempts, hints, and low-quality triage notes may reduce the score.</div></div></div>
+              <div class="help-step"><span class="help-step-index">A</span><div><div class="help-step-title">Activity Review</div><div class="help-step-copy">The instructor can review lab progress, answer attempts, alert decisions, notes, and timestamps for classroom support.</div></div></div>
+            </div>
+          </div>
+          <div class="card help-doc-card">
             <div class="card-hdr"><span class="card-title">Account Support</span></div>
-            <div class="card-body col-gap-4">
-              <p class="text-muted">If your password is forgotten, your account is locked, or a lab appears unavailable, contact the instructor or platform administrator. Do not share credentials with other students.</p>
-              <p class="text-muted">For classroom integrity, every answer, hint use, alert decision, and escalation is recorded for instructor review.</p>
+            <div class="card-body help-step-list">
+              <div class="help-step"><span class="help-step-index">ID</span><div><div class="help-step-title">Access Issues</div><div class="help-step-copy">If you need access, forget your password, or your account is locked, contact the instructor or platform administrator.</div></div></div>
+              <div class="help-step"><span class="help-step-index">UI</span><div><div class="help-step-title">Navigation</div><div class="help-step-copy">Use the browser back button, sidebar rail, top Help button, and theme toggle. Report broken content through feedback below.</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-panel">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Share Feedback</span></div>
+            <div class="card-body">
+              <div class="feedback-rating-grid">
+                <div class="feedback-rating">
+                  <label for="feedback-overall">Overall Experience</label>
+                  <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+                </div>
+                <div class="feedback-rating">
+                  <label for="feedback-labs">Lab Quality</label>
+                  <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+                </div>
+                <div class="feedback-rating">
+                  <label for="feedback-alerts">Alert Realism</label>
+                  <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+                </div>
+                <div class="feedback-rating">
+                  <label for="feedback-usability">Ease Of Use</label>
+                  <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+                </div>
+                <div class="feedback-rating">
+                  <label for="feedback-sentiment">Current Sentiment</label>
+                  <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
+                </div>
+              </div>
+              <div class="feedback-textarea">
+                <label for="feedback-comments">What worked well?</label>
+                <textarea id="feedback-comments" maxlength="2000" placeholder="Tell us what helped you learn faster."></textarea>
+              </div>
+              <div class="feedback-textarea">
+                <label for="feedback-blockers">What blocked you?</label>
+                <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, slow pages, unclear wording, or anything else."></textarea>
+              </div>
+              <div class="feedback-textarea">
+                <label for="feedback-features">What should we improve next?</label>
+                <textarea id="feedback-features" maxlength="2000" placeholder="Suggest features, UI changes, reports, labs, or workflows."></textarea>
+              </div>
+              <div class="row gap-3 mt-4">
+                <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Feedback</button>
+                <div id="feedback-result" class="feedback-status"></div>
+              </div>
             </div>
           </div>
           <div class="card">
-            <div class="card-hdr"><span class="card-title">Keyboard And Navigation</span></div>
-            <div class="card-body col-gap-4">
-              <div class="list-row"><span>Sidebar</span><span class="text-dim">Use the round rail button to collapse or expand labels.</span></div>
-              <div class="list-row"><span>Browser Back</span><span class="text-dim">Returns to the previous app page or lab.</span></div>
-              <div class="list-row"><span>Theme</span><span class="text-dim">Use the top-right theme toggle for light or dark mode.</span></div>
+            <div class="card-hdr"><span class="card-title">Good Feedback Includes</span></div>
+            <div class="card-body help-step-list">
+              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Specific Page Or Lab</div><div class="help-step-copy">Mention the lab name, alert ID, artefact, or screen where you saw the issue.</div></div></div>
+              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">What You Expected</div><div class="help-step-copy">Tell us what you thought should happen versus what actually happened.</div></div></div>
+              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Impact</div><div class="help-step-copy">Share whether it blocked a lab, slowed investigation, or made the platform harder to use.</div></div></div>
             </div>
           </div>
         </div>
@@ -2600,47 +2801,25 @@ const App = {
 	    await App.loadLabs();
 	    App.flushPendingAchievements();
 
-	    // Restore page: prefer URL hash (set by navigate() / openLab() and persists through refresh)
-    const validPages  = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'];
-    const hash        = location.hash ? location.hash.slice(1) : '';
+    App.schedulePresencePulse();
+
+    const route = App.routeFromLocation();
     const lastPage    = localStorage.getItem('diaas_last_page');
     const lastLabSlug = localStorage.getItem('diaas_last_lab_slug');
 
-    if (hash.startsWith('lab/')) {
-      // Refresh while inside a lab — restore that exact lab
-      const slugFromHash = hash.slice(4);
-      if (slugFromHash) { App.openLab(slugFromHash, true); return; }
+    if (route.page === 'lab-view' && route.slug) {
+      App.openLab(route.slug, true, false);
+      return;
     }
-    if (hash && validPages.includes(hash)) {
-      App.navigate(hash);
-    } else if (lastLabSlug && lastPage === 'lab-view') {
+    if (route.page && App._validPages.includes(route.page)) {
+      App.navigate(route.page, false);
+    } else if (lastLabSlug && lastPage === 'lab-view' && App._labSlugRe.test(lastLabSlug)) {
       App.openLab(lastLabSlug, true);
-    } else if (lastPage && lastPage !== 'lab-view' && validPages.includes(lastPage)) {
+    } else if (lastPage && lastPage !== 'lab-view' && App._validPages.includes(lastPage)) {
       App.navigate(lastPage);
     } else {
       App.navigate('dashboard');
     }
-    // Real-time pts + rank poll every 30 seconds
-    setInterval(async () => {
-      try {
-        const d = await API.get('/api/me');
-        if (!d) return;
-        // Topbar
-        const tpts = document.getElementById('xp-pts-text');
-        const trank = document.getElementById('topbar-rank');
-        if (tpts)  tpts.textContent  = (d.score ?? 0) + ' pts';
-        if (trank) trank.textContent = d.rank > 0 ? '#' + d.rank : '–';
-        // Dashboard stat cards (only if visible)
-        const ds = document.getElementById('ds-score');
-        if (ds) {
-          document.getElementById('ds-score').textContent = d.score ?? 0;
-          const dashRank = document.getElementById('ds-rank');
-          if (dashRank) dashRank.textContent  = d.rank > 0 ? '#' + d.rank : '–';
-          const dashAccuracy = document.getElementById('ds-accuracy');
-          if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(d.accuracy)) ? d.accuracy + '%' : '–';
-        }
-      } catch {}
-    }, 30000);
   },
 
   getLevelInfo(pts) {
@@ -2884,6 +3063,91 @@ const App = {
   },
 
   _navHistory: [],
+  _validPages: ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'],
+  _labSlugRe: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  _presenceTimer: null,
+
+  cleanUrlForPage(page, slug = null) {
+    if (page === 'lab-view' && slug) return '/analyst/labs/' + encodeURIComponent(slug);
+    const map = {
+      dashboard: '/analyst',
+      soc: '/analyst/alerts',
+      labs: '/analyst/labs',
+      artefacts: '/analyst/artefacts',
+      achievements: '/analyst/achievements',
+      leaderboard: '/analyst/leaderboard',
+      profile: '/analyst/profile',
+      help: '/analyst/help'
+    };
+    return map[page] || '/analyst';
+  },
+
+  routeFromLocation() {
+    const hash = location.hash ? location.hash.slice(1) : '';
+    if (hash.startsWith('lab/')) {
+      const slug = decodeURIComponent(hash.slice(4) || '').trim();
+      return App._labSlugRe.test(slug) ? { page: 'lab-view', slug } : { page: 'labs' };
+    }
+    if (App._validPages.includes(hash)) return { page: hash };
+
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const labPrefix = '/analyst/labs/';
+    if (path.startsWith(labPrefix)) {
+      const slug = decodeURIComponent(path.slice(labPrefix.length) || '').trim();
+      return App._labSlugRe.test(slug) ? { page: 'lab-view', slug } : { page: 'labs' };
+    }
+    const map = {
+      '/': 'dashboard',
+      '/analyst': 'dashboard',
+      '/analyst/dashboard': 'dashboard',
+      '/analyst/alerts': 'soc',
+      '/analyst/soc': 'soc',
+      '/analyst/labs': 'labs',
+      '/analyst/artefacts': 'artefacts',
+      '/analyst/achievements': 'achievements',
+      '/analyst/leaderboard': 'leaderboard',
+      '/analyst/profile': 'profile',
+      '/analyst/help': 'help'
+    };
+    return { page: map[path] || null };
+  },
+
+  async refreshPresenceSummary() {
+    try {
+      const d = await API.get('/api/me');
+      if (!d) return;
+      const tpts = document.getElementById('xp-pts-text');
+      const trank = document.getElementById('topbar-rank');
+      if (tpts)  tpts.textContent  = (d.score ?? 0) + ' pts';
+      if (trank) trank.textContent = d.rank > 0 ? '#' + d.rank : '–';
+      const ds = document.getElementById('ds-score');
+      if (ds) {
+        document.getElementById('ds-score').textContent = d.score ?? 0;
+        const dashRank = document.getElementById('ds-rank');
+        if (dashRank) dashRank.textContent  = d.rank > 0 ? '#' + d.rank : '–';
+        const dashAccuracy = document.getElementById('ds-accuracy');
+        if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(d.accuracy)) ? d.accuracy + '%' : '–';
+      }
+    } catch {}
+  },
+
+  schedulePresencePulse() {
+    if (App._presenceTimer) clearTimeout(App._presenceTimer);
+    const delay = 30000 + Math.floor(Math.random() * 30000);
+    App._presenceTimer = setTimeout(async () => {
+      await App.refreshPresenceSummary();
+      App.schedulePresencePulse();
+    }, delay);
+  },
+
+  handleBrowserRoute() {
+    const route = App.routeFromLocation();
+    if (route.page === 'lab-view' && route.slug) {
+      App.openLab(route.slug, true, false);
+      return;
+    }
+    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'dashboard', false);
+  },
 
   navigateBack() {
     if (this._navHistory.length > 1) {
@@ -2895,21 +3159,23 @@ const App = {
     }
   },
 
-  navigate(page) {
+  navigate(page, pushUrl = true) {
     if (page === 'lab-view') return; // handled by openLab
+    if (!App._validPages.includes(page)) page = 'dashboard';
     // Track history and sync URL hash
     App._navHistory.push(page);
     if (App._navHistory.length > 50) App._navHistory.shift();
-    if (window.location.hash !== '#' + page) {
-      history.pushState({ page }, '', '#' + page);
+    const nextUrl = App.cleanUrlForPage(page);
+    if (pushUrl && window.location.pathname !== nextUrl) {
+      history.pushState({ page }, '', nextUrl);
     }
 
     // Save current page state (clear lab state when navigating away from lab)
     localStorage.setItem('diaas_last_page', page);
     localStorage.removeItem('diaas_last_lab_slug');
     // Clear the lab hash so refresh doesn't re-open a lab after navigating away
-    if (window.location.hash.startsWith('#lab/')) {
-      history.replaceState({ page }, '', '#' + page);
+    if (!pushUrl && window.location.pathname !== nextUrl && window.location.hash) {
+      history.replaceState({ page }, '', nextUrl);
     }
 
     document.getElementById('lab-view').classList.remove('active');
@@ -2942,7 +3208,13 @@ const App = {
     if (page === 'achievements') Pages.loadAchievements();
   },
 
-  async openLab(slug, isRestore = false) {
+  async openLab(slug, isRestore = false, pushUrl = true) {
+    slug = String(slug || '').trim();
+    if (!App._labSlugRe.test(slug)) {
+      toast('Invalid lab link', 'error');
+      App.navigate('labs');
+      return;
+    }
     Pages._currentLabSlug = slug;
     App.currentLabSlug = slug;
 
@@ -2951,9 +3223,11 @@ const App = {
     localStorage.setItem('diaas_last_lab_slug', slug);
     API.post('/api/me/position', { lab_slug: slug, question_id: 0 }).catch(() => {});
 
-    // Push lab URL into hash so browser refresh restores this exact lab
-    if (window.location.hash !== '#lab/' + slug) {
-      history.pushState({ page: 'lab-view', slug }, '', '#lab/' + slug);
+    const nextUrl = App.cleanUrlForPage('lab-view', slug);
+    if (pushUrl && window.location.pathname !== nextUrl) {
+      history.pushState({ page: 'lab-view', slug }, '', nextUrl);
+    } else if (!pushUrl && window.location.pathname !== nextUrl && window.location.hash) {
+      history.replaceState({ page: 'lab-view', slug }, '', nextUrl);
     }
 
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -3060,6 +3334,134 @@ function normaliseAchievement(raw) {
   };
 }
 
+const achievementBadgeAssetIds = new Set([
+  'alert-ace', 'alert-analyst', 'answer-machine', 'centurion', 'century',
+  'century-run', 'cloud-protector', 'comeback-answer', 'consistent',
+  'dedicated', 'elite-analyst', 'false-positive-hunter',
+  'first-correct-answer', 'first-steps', 'grandmaster', 'halfway-there',
+  'high-scorer', 'iron-analyst', 'lab-rat', 'lab-veteran',
+  'linux-guardian', 'network-sentinel', 'no-lifelines', 'on-a-roll',
+  'perfect-score', 'perfectionist', 'point-machine', 'question-crusher',
+  'score-legend', 'sharp-eye', 'soc-analyst-certified', 'soc-veteran',
+  'speed-demon', 'stack-2-complete', 'stack-builder',
+  'threat-neutraliser', 'triage-master', 'two-weeks-strong',
+  'unstoppable', 'windows-defender'
+]);
+
+const achievementBadgeAliases = {
+  first_login: 'first-steps',
+  'terminal-star': 'first-steps',
+  first_blood: 'first-correct-answer',
+  'question-check': 'first-correct-answer',
+  first_lab: 'lab-rat',
+  first_alert: 'alert-analyst',
+  'alert-radar': 'alert-analyst',
+  labs_5: 'stack-builder',
+  'lab-nodes': 'stack-builder',
+  labs_10: 'on-a-roll',
+  roll: 'on-a-roll',
+  labs_25: 'lab-veteran',
+  'veteran-flask': 'lab-veteran',
+  labs_all_stack2: 'stack-2-complete',
+  'stack-layers': 'stack-2-complete',
+  labs_all_stack3: 'soc-analyst-certified',
+  'certified-monitor': 'soc-analyst-certified',
+  score_100: 'century',
+  'xp-100': 'century',
+  score_500: 'high-scorer',
+  'score-500': 'high-scorer',
+  score_1000: 'point-machine',
+  'xp-machine': 'point-machine',
+  score_2500: 'elite-analyst',
+  'elite-scope': 'elite-analyst',
+  score_5000: 'score-legend',
+  'legend-laurel': 'score-legend',
+  score_10000: 'grandmaster',
+  'grandmaster-crown': 'grandmaster',
+  no_hints_lab: 'no-lifelines',
+  'no-hints': 'no-lifelines',
+  perfect_lab: 'perfect-score',
+  'perfect-star': 'perfect-score',
+  perfect_5: 'perfectionist',
+  questions_25: 'sharp-eye',
+  'sharp-eye': 'sharp-eye',
+  questions_50: 'question-crusher',
+  questions_100: 'centurion',
+  'centurion-target': 'centurion',
+  questions_200: 'answer-machine',
+  alerts_5: 'alert-ace',
+  'alert-ace': 'alert-ace',
+  alerts_10: 'triage-master',
+  'triage-master': 'triage-master',
+  alerts_25: 'soc-veteran',
+  alerts_50: 'threat-neutraliser',
+  'threat-neutralizer': 'threat-neutraliser',
+  'threat-neutraliser': 'threat-neutraliser',
+  fp_finder: 'false-positive-hunter',
+  'fp-hunter': 'false-positive-hunter',
+  windows_specialist: 'windows-defender',
+  'windows-pane': 'windows-defender',
+  linux_specialist: 'linux-guardian',
+  'linux-terminal': 'linux-guardian',
+  cloud_specialist: 'cloud-protector',
+  'cloud-lock': 'cloud-protector',
+  network_specialist: 'network-sentinel',
+  'network-nodes': 'network-sentinel',
+  labs_50: 'halfway-there',
+  halfway: 'halfway-there',
+  labs_100: 'century-run',
+  'century-run': 'century-run',
+  comeback: 'comeback-answer',
+  'comeback-check': 'comeback-answer',
+  speed_demon: 'speed-demon',
+  'speed-bolt': 'speed-demon',
+  streak_3: 'consistent',
+  'streak-calendar': 'consistent',
+  streak_5: 'iron-analyst',
+  'iron-clock': 'iron-analyst',
+  streak_7: 'dedicated',
+  'dedicated-week': 'dedicated',
+  streak_14: 'two-weeks-strong',
+  'two-weeks': 'two-weeks-strong',
+  streak_30: 'unstoppable',
+  'unstoppable-bolt': 'unstoppable'
+};
+
+function slugifyAchievementAsset(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getAchievementBadgeAsset(raw) {
+  const a = normaliseAchievement(raw);
+  const candidates = [a.id, a.iconKey, a.slug, a.title]
+    .filter(Boolean)
+    .flatMap(value => {
+      const text = String(value).toLowerCase();
+      return [text, slugifyAchievementAsset(text)];
+    });
+  for (const key of candidates) {
+    const alias = achievementBadgeAliases[key] || achievementBadgeAliases[key.replace(/-/g, '_')];
+    if (alias && achievementBadgeAssetIds.has(alias)) return alias;
+    if (achievementBadgeAssetIds.has(key)) return key;
+  }
+  return 'first-steps';
+}
+
+function BadgeImage(raw, options = {}) {
+  const a = normaliseAchievement(raw);
+  const slug = getAchievementBadgeAsset(a);
+  const locked = options.locked ?? !a.earned;
+  return `<picture class="achievement-badge-picture">
+    <source srcset="/badges/webp/${slug}.webp" type="image/webp">
+    <img class="ach-badge-art" src="/badges/icons_png/${slug}.png" alt="${escapeHtml(a.title)} badge" width="155" height="155" loading="lazy" decoding="async" data-locked="${locked ? 'true' : 'false'}">
+  </picture>`;
+}
+
 function badgeHash(value) {
   let h = 2166136261;
   for (const ch of String(value || 'badge')) {
@@ -3080,7 +3482,7 @@ function BadgeGlyph(iconKey, palette, uid) {
   const white = '#FFFFFF';
   const shape = {
     'terminal-star': `<rect x="23" y="24" width="38" height="26" rx="4" fill="rgba(0,0,0,0.35)" stroke="${p.primary}" stroke-width="2.4"/><path d="M31 32l7 7-7 7M43 45h11" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 55l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="${p.secondary}" stroke="${white}" stroke-width="1.4"/>`,
-    'question-check': `<circle cx="42" cy="42" r="22" fill="rgba(0,0,0,0.22)" stroke="${p.primary}" stroke-width="2.4"/><path d="M38 35c1-6 14-6 14 2 0 6-8 6-8 12" stroke="${white}" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="57" r="2.4" fill="${white}"/><path d="M28 63l6 6 14-17" stroke="${p.secondary}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'question-check': `<rect x="24" y="22" width="36" height="44" rx="5" fill="rgba(0,0,0,0.25)" stroke="${p.primary}" stroke-width="2.4"/><path d="M32 34h20M32 44h15M32 54h10" stroke="${white}" stroke-width="2.4" stroke-linecap="round"/><path d="M39 64l6 6 15-19" stroke="${p.secondary}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>`,
     'lab-rat': `<path d="M28 46c-5-11 5-22 17-18 9 3 14 13 9 22-5 10-22 9-26-4z" fill="rgba(255,255,255,0.12)" stroke="${white}" stroke-width="2"/><circle cx="31" cy="27" r="6" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2"/><circle cx="52" cy="29" r="5" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2"/><path d="M30 42h26M34 38h8M47 38h8M39 50l-7 14M49 50l5 14" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/><path d="M36 59h18l-4 12H40z" fill="rgba(0,0,0,0.30)" stroke="${white}" stroke-width="2"/>`,
     'alert-radar': `<circle cx="42" cy="42" r="26" fill="rgba(0,0,0,0.24)" stroke="${p.primary}" stroke-width="2.4"/><circle cx="42" cy="42" r="17" fill="none" stroke="${p.secondary}" stroke-width="1.6"/><path d="M42 42l22-10" stroke="${white}" stroke-width="3" stroke-linecap="round"/><path d="M42 18v8M42 58v8M18 42h8M58 42h8" stroke="${p.primary}" stroke-width="2" stroke-linecap="round"/><path d="M42 55l12 20H30z" fill="${p.secondary}" stroke="${white}" stroke-width="1.6"/><path d="M42 61v6M42 71h.1" stroke="#000000" stroke-width="2.4" stroke-linecap="round"/>`,
     'lab-nodes': `<rect x="35" y="18" width="24" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2"/><rect x="20" y="51" width="20" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.secondary}" stroke-width="2.2"/><rect x="53" y="51" width="20" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.secondary}" stroke-width="2.2"/><path d="M47 36v10M47 46H30v5M47 46h16v5" stroke="${white}" stroke-width="2.3" stroke-linecap="round"/>`,
@@ -3097,32 +3499,31 @@ function BadgeGlyph(iconKey, palette, uid) {
     'perfect-star': `<path d="M42 17l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2.4"/><path d="M32 45l7 7 16-22" stroke="${white}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
     'certified-monitor': `<path d="M22 25h40v28H22zM32 63h20M42 53v10" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 39l7 7 14-18" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
     'no-hints': `<path d="M42 18c10 0 18 8 18 18 0 14-18 13-18 27M42 69h.1" stroke="${p.primary}" stroke-width="5" stroke-linecap="round"/><path d="M25 25l35 42" stroke="${p.secondary}" stroke-width="3.4" stroke-linecap="round"/>`,
+    'roll': `<path d="M27 44a16 16 0 0127-12l5 5M57 29v9h-9M57 44a16 16 0 01-27 12l-5-5M25 60v-9h9" stroke="${p.primary}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="44" r="8" fill="rgba(255,255,255,0.12)" stroke="${white}" stroke-width="2"/>`,
+    'veteran-flask': `<path d="M36 21h16M39 21v17L27 62c-3 6 1 11 8 11h18c7 0 11-5 8-11L49 38V21" stroke="${p.primary}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(255,255,255,0.08)"/><path d="M32 58h24" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="64" r="2" fill="${white}"/><circle cx="49" cy="57" r="2" fill="${white}"/>`,
+    'xp-100': `<circle cx="42" cy="42" r="26" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2.8"/><text x="42" y="47" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="16" font-weight="900" fill="${white}">100</text><path d="M30 64h24" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/>`,
+    'score-500': `<rect x="23" y="50" width="10" height="18" rx="2" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2"/><rect x="37" y="36" width="10" height="32" rx="2" fill="rgba(255,255,255,0.12)" stroke="${p.secondary}" stroke-width="2"/><rect x="51" y="24" width="10" height="44" rx="2" fill="rgba(255,255,255,0.12)" stroke="${white}" stroke-width="2"/><text x="42" y="78" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10" font-weight="900" fill="${p.primary}">500</text>`,
+    'xp-machine': `<circle cx="42" cy="42" r="20" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><path d="M42 17v9M42 58v9M17 42h9M58 42h9M25 25l6 6M59 25l-6 6M25 59l6-6M59 59l-6-6" stroke="${p.secondary}" stroke-width="2.5" stroke-linecap="round"/><text x="42" y="47" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="13" font-weight="900" fill="${white}">XP</text>`,
+    'elite-scope': `<circle cx="42" cy="42" r="25" fill="rgba(255,255,255,0.08)" stroke="${p.primary}" stroke-width="2.3"/><circle cx="42" cy="42" r="10" fill="rgba(0,0,0,0.28)" stroke="${white}" stroke-width="2"/><path d="M42 14v14M42 56v14M14 42h14M56 42h14" stroke="${p.secondary}" stroke-width="2.6" stroke-linecap="round"/><path d="M42 24l8 18-8 18-8-18z" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="1.6"/>`,
+    'legend-laurel': `<path d="M29 65c-9-7-11-20-4-31M55 65c9-7 11-20 4-31" stroke="${p.primary}" stroke-width="3" stroke-linecap="round"/><path d="M25 49l-9-5M28 58l-10 1M59 49l9-5M56 58l10 1" stroke="${p.secondary}" stroke-width="2.4" stroke-linecap="round"/><path d="M42 20l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="rgba(255,255,255,0.16)" stroke="${white}" stroke-width="2"/>`,
+    'question-crusher': `<path d="M24 27h34v41H24z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2"/><path d="M31 38h20M31 48h20M31 58h12" stroke="${white}" stroke-width="2.3" stroke-linecap="round"/><path d="M54 25l10-8M57 31l12-1M52 20l4-11" stroke="${p.secondary}" stroke-width="2.3" stroke-linecap="round"/>`,
+    'centurion-target': `<circle cx="42" cy="42" r="25" fill="rgba(255,255,255,0.08)" stroke="${p.primary}" stroke-width="2.4"/><circle cx="42" cy="42" r="16" fill="none" stroke="${p.secondary}" stroke-width="2"/><circle cx="42" cy="42" r="6" fill="${p.secondary}" stroke="${white}" stroke-width="1.5"/><text x="42" y="73" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="10" font-weight="900" fill="${white}">100</text>`,
+    'sharp-eye': `<path d="M16 42s10-17 26-17 26 17 26 17-10 17-26 17-26-17-26-17z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><circle cx="42" cy="42" r="9" fill="rgba(0,0,0,0.30)" stroke="${white}" stroke-width="2"/><circle cx="42" cy="42" r="3" fill="${p.secondary}"/>`,
+    'answer-machine': `<rect x="22" y="22" width="40" height="38" rx="4" fill="rgba(0,0,0,0.32)" stroke="${p.primary}" stroke-width="2.3"/><path d="M30 33l7 7-7 7M43 48h12" stroke="${white}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 66h22" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/>`,
+    'perfectionist': `<path d="M42 17l8 16 18 3-13 12 3 18-16-8-16 8 3-18-13-12 18-3z" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2.4"/><circle cx="42" cy="42" r="11" fill="rgba(0,0,0,0.25)" stroke="${p.secondary}" stroke-width="2"/><path d="M35 42l5 5 12-16" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'comeback-check': `<path d="M29 31l10 10M39 31L29 41M46 31l10 10M56 31L46 41" stroke="${p.secondary}" stroke-width="2.6" stroke-linecap="round"/><path d="M25 56l7 7 18-23" stroke="${white}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 52c5-12-2-25-15-27" stroke="${p.primary}" stroke-width="2.6" stroke-linecap="round"/><path d="M45 20l-4 6 7 3" stroke="${p.primary}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'alert-ace': `<path d="M42 19l26 47H16z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 34v16M42 58h.1" stroke="${white}" stroke-width="4" stroke-linecap="round"/><path d="M24 24c9-8 25-10 36 0" stroke="${p.secondary}" stroke-width="2.5" stroke-linecap="round"/>`,
+    'triage-master': `<rect x="25" y="23" width="34" height="45" rx="5" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.3"/><path d="M35 20h14v8H35z" fill="rgba(0,0,0,0.28)" stroke="${white}" stroke-width="1.8"/><path d="M33 41l5 5 12-15M33 57l5 5 12-15" stroke="${p.secondary}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'soc-veteran': `<path d="M22 25h40v26H22zM31 62h22M42 51v11" fill="rgba(255,255,255,0.08)" stroke="${p.primary}" stroke-width="2.2" stroke-linecap="round"/><path d="M42 32c7 4 11 5 11 5v8c0 8-6 13-11 15-5-2-11-7-11-15v-8s4-1 11-5z" fill="rgba(255,255,255,0.12)" stroke="${p.secondary}" stroke-width="2"/>`,
+    'dedicated-week': `<rect x="23" y="23" width="38" height="39" rx="5" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2"/><path d="M23 35h38M32 19v9M52 19v9" stroke="${white}" stroke-width="2.2" stroke-linecap="round"/><text x="42" y="55" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="18" font-weight="900" fill="${p.secondary}">7</text>`,
+    'two-weeks': `<rect x="20" y="28" width="28" height="31" rx="4" fill="rgba(255,255,255,0.08)" stroke="${p.primary}" stroke-width="2"/><rect x="36" y="22" width="28" height="31" rx="4" fill="rgba(255,255,255,0.12)" stroke="${p.secondary}" stroke-width="2"/><path d="M36 33h28M20 39h28" stroke="${white}" stroke-width="1.8" stroke-linecap="round"/><text x="50" y="47" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="13" font-weight="900" fill="${white}">14</text>`,
+    'unstoppable-bolt': `<path d="M47 14L19 49h18l-5 24 31-42H45z" fill="${p.primary}" stroke="${white}" stroke-width="2" stroke-linejoin="round"/><path d="M18 66c9 5 26 7 43 1M23 75c7 3 20 4 34 1" stroke="${p.secondary}" stroke-width="2.8" stroke-linecap="round"/>`,
+    'halfway': `<path d="M22 42h40" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/><path d="M22 42h20" stroke="${p.secondary}" stroke-width="6" stroke-linecap="round"/><circle cx="42" cy="42" r="24" fill="none" stroke="${white}" stroke-width="2" opacity="0.55"/><text x="42" y="67" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="12" font-weight="900" fill="${white}">50%</text>`,
+    'century-run': `<path d="M25 62c8-27 26-27 34 0" stroke="${p.primary}" stroke-width="3" stroke-linecap="round"/><path d="M30 56l5-8 7 5 8-14 8 17" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="42" y="34" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="15" font-weight="900" fill="${white}">100</text>`,
     'threat-neutralizer': `<path d="M42 18c11 6 18 8 18 8v14c0 15-11 23-18 27-8-4-18-12-18-27V26s7-2 18-8z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><path d="M32 43l7 7 15-20" stroke="${white}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
   const fallback = `<path d="M42 18l24 14v28L42 74 18 60V32z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><path d="M31 39h22M31 47h22M31 55h14" stroke="${white}" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="28" r="3" fill="${p.secondary}"/><circle cx="63" cy="61" r="3" fill="${p.primary}"/>`;
-  const aliases = {
-    'roll': 'speed-bolt',
-    'veteran-flask': 'question-check',
-    'halfway': 'lab-nodes',
-    'century-run': 'streak-calendar',
-    'xp-100': 'perfect-star',
-    'score-500': 'stack-layers',
-    'xp-machine': 'speed-bolt',
-    'elite-scope': 'alert-radar',
-    'legend-laurel': 'grandmaster-crown',
-    'question-crusher': 'question-check',
-    'centurion-target': 'alert-radar',
-    'sharp-eye': 'perfect-star',
-    'answer-machine': 'terminal-star',
-    'perfectionist': 'perfect-star',
-    'comeback-check': 'question-check',
-    'alert-ace': 'alert-radar',
-    'triage-master': 'certified-monitor',
-    'soc-veteran': 'stack-layers',
-    'dedicated-week': 'streak-calendar',
-    'two-weeks': 'streak-calendar',
-    'unstoppable-bolt': 'speed-bolt',
-  };
+  const aliases = {};
   return shape[mark] || shape[aliases[mark]] || fallback;
 }
 
@@ -3188,7 +3589,7 @@ function BadgeMedal(raw, options = {}) {
 }
 
 function achievementBadgeSvg(raw) {
-  return BadgeMedal(raw);
+  return BadgeImage(raw);
 }
 
 function AchievementCard(raw) {
@@ -3203,11 +3604,13 @@ function AchievementCard(raw) {
   const target = progress ? Number(progress.target || 0) : 0;
   const progressLabel = progress?.label || (target ? `${current}/${target}` : '');
   return `<article class="ach-card ${a.earned ? 'earned' : 'locked'} ${r.className}" style="${style}" title="${escapeHtml(a.title + ': ' + a.description)}">
-    ${a.earned ? '<span class="ach-earned-ribbon">✓</span>' : '<span class="ach-lock" aria-hidden="true">?</span>'}
-    <div class="ach-medal-stage">${BadgeMedal(a, { locked: !a.earned })}</div>
-    <div class="ach-copy">
+    ${a.earned ? '<span class="ach-earned-ribbon">✓</span>' : '<span class="ach-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span>'}
+    <div class="ach-card-heading">
       <div class="ach-title">${escapeHtml(a.title)}</div>
       <div class="ach-rarity-label">${escapeHtml(r.label)}</div>
+    </div>
+    <div class="ach-medal-stage">${BadgeImage(a, { locked: !a.earned })}</div>
+    <div class="ach-copy">
       <div class="ach-desc">${escapeHtml(a.description)}</div>
       ${!a.earned && progress ? `<div class="ach-progress">
         <div class="ach-progress-meta"><span>${escapeHtml(progressLabel)}</span><span>${pct}%</span></div>
@@ -3227,13 +3630,69 @@ window.categoryThemeMap = categoryThemeMap;
 window.rarityThemeMap = rarityThemeMap;
 window.BadgeGlyph = BadgeGlyph;
 window.BadgeMedal = BadgeMedal;
+window.BadgeImage = BadgeImage;
 window.AchievementCard = AchievementCard;
 window.achievementBadgeSvg = achievementBadgeSvg;
+window.achievementBadgeImages = achievementBadgeAssetIds;
 
 // ── PAGES ───────────────────────────────────────────────
 
 const Pages = {
   _currentCat: 'all',
+
+  async submitFeedback() {
+    const result = document.getElementById('feedback-result');
+    const btn = document.getElementById('feedback-submit-btn');
+    const value = id => document.getElementById(id)?.value || '';
+    const payload = {
+      overall: Number(value('feedback-overall')),
+      labs: Number(value('feedback-labs')),
+      alerts: Number(value('feedback-alerts')),
+      usability: Number(value('feedback-usability')),
+      sentiment: value('feedback-sentiment') || 'neutral',
+      comments: value('feedback-comments').trim(),
+      blockers: value('feedback-blockers').trim(),
+      requested_features: value('feedback-features').trim(),
+    };
+    if (!payload.comments && !payload.blockers && !payload.requested_features) {
+      if (result) {
+        result.textContent = 'Please add at least one note so the instructor can act on the feedback.';
+        result.className = 'feedback-status error';
+      }
+      return;
+    }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+    }
+    if (result) {
+      result.textContent = '';
+      result.className = 'feedback-status';
+    }
+    try {
+      const res = await API.post('/api/feedback', payload);
+      if (!res.ok) throw new Error(res.data?.error || 'Unable to submit feedback');
+      ['feedback-comments', 'feedback-blockers', 'feedback-features'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (result) {
+        result.textContent = 'Feedback submitted. Thank you for helping improve the training platform.';
+        result.className = 'feedback-status success';
+      }
+      toast('Feedback submitted', 'success');
+    } catch (e) {
+      if (result) {
+        result.textContent = e.message || 'Unable to submit feedback right now.';
+        result.className = 'feedback-status error';
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Submit Feedback';
+      }
+    }
+  },
 
   renderDashboardLabs() {
     const labs = Array.isArray(App.labsData) ? App.labsData : [];
@@ -5760,9 +6219,6 @@ function buildCertHTML(name, verdict, score, labsDone, date, credId) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DIAAS-SEC Certificate — ${safeName}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;1,400;1,600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:center;justify-content:center;min-height:100vh}
@@ -5835,7 +6291,7 @@ html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:cen
   <div class="cert-top-bar"></div>
   <div class="cert-header">
     <div class="cert-logo">
-      <img src="https://diaas.in/assets/images/Diaas_Logo.png" alt="Diaas"
+      <img src="/assets/diaas-logo.png" alt="Diaas"
            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
       <div class="cert-logo-fallback" style="display:none">DI<span>AA</span>S</div>
       <div style="width:1px;height:40px;background:#FF8C00;margin-left:4px"></div>
@@ -5928,42 +6384,6 @@ html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:cen
 </html>`;
 }
 
-window.addEventListener('popstate', (e) => {
-  const page = e.state?.page || (location.hash ? location.hash.slice(1) : 'dashboard');
-  const valid = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
-  if (page && page !== 'lab-view' && valid.includes(page)) {
-    // Sync _navHistory without calling pushState (browser already updated URL)
-    if (App._navHistory[App._navHistory.length - 1] !== page) {
-      App._navHistory.push(page);
-    }
-    // Show page without re-triggering history
-    localStorage.setItem('diaas_last_page', page);
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const pageEl = document.getElementById('page-' + page);
-    const navEl  = document.querySelector(`.nav-item[data-page="${page}"]`);
-    if (pageEl) pageEl.classList.add('active');
-    if (navEl)  navEl.classList.add('active');
-    const bcCur = document.getElementById('bc-cur');
-    if (bcCur) bcCur.textContent = 'Learning Console';
-    if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); App.loadDashboardAlerts(); }
-    if (page === 'soc')          SocDash.load();
-    if (page === 'labs')         Pages.renderLabsGrid(Pages._currentCat || 'all');
-    if (page === 'artefacts')    Pages.renderArtefacts('all');
-    if (page === 'leaderboard')  Pages.leaderboard();
-    if (page === 'profile')      Pages.profile();
-    if (page === 'achievements') Pages.loadAchievements();
-  }
-});
-
-window.addEventListener('hashchange', () => {
-  const page = location.hash ? location.hash.slice(1) : 'dashboard';
-  const valid = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
-  if (page && page !== 'lab-view' && valid.includes(page)) {
-    App.navigate(page);
-  }
-});
-
 document.addEventListener('DOMContentLoaded', App.init);
 
 // Load and display app version
@@ -5972,17 +6392,8 @@ fetch('/api/version').then(r => r.json()).then(d => {
   if (el && d.version) el.textContent = 'v' + d.version;
 }).catch(() => {});
 
-// Handle browser back/forward buttons — keeps URL hash in sync with visible page
-window.addEventListener('popstate', () => {
-  const hash = location.hash ? location.hash.slice(1) : '';
-  if (hash.startsWith('lab/')) {
-    const slug = hash.slice(4);
-    if (slug) { App.openLab(slug, true); return; }
-  }
-  const validPages = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'];
-  if (hash && validPages.includes(hash)) App.navigate(hash);
-  else App.navigate('dashboard');
-});
+window.addEventListener('popstate', () => App.handleBrowserRoute());
+window.addEventListener('hashchange', () => App.handleBrowserRoute());
 
 // ── IR WORKFLOW FUNCTIONS ───────────────────────────────
 let _irAlertId = null;
