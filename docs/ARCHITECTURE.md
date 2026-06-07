@@ -108,7 +108,7 @@ routes/index.js  (URL dispatcher)
 | `soc_alerts` | 229 training alerts — raw_log, iocs, timeline, MITRE fields |
 | `alert_closures` | IR close submissions — all 5 step answers, scores, feedback |
 | `alert_rubrics` | Per-alert scoring rubrics (JSON) |
-| `user_alert_state` | Per-user alert status (open / investigating / closed / false_positive) |
+| `user_alert_state` | Per-user alert status (open / investigating / resolved / false_positive / escalated_l2 / escalated_l3) |
 | `achievements` | 40 achievement definitions |
 | `user_achievements` | Which analysts have earned which badges |
 | `lab_notes` | Per-user per-lab investigation notes |

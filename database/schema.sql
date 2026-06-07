@@ -157,6 +157,7 @@ CREATE TABLE IF NOT EXISTS soc_alerts (
   mitre_tactic    TEXT,
   mitre_technique TEXT,
   status          TEXT DEFAULT 'open',
+  is_true_positive INTEGER DEFAULT 1,
   timestamp       TEXT,
   description     TEXT,
   raw_log         TEXT,
@@ -215,7 +216,7 @@ CREATE TABLE IF NOT EXISTS alert_closures (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   alert_id          TEXT NOT NULL,
   user_id           INTEGER NOT NULL,
-  classification    TEXT NOT NULL,           -- 'closed' | 'false_positive'
+  classification    TEXT NOT NULL,           -- 'resolved' | 'false_positive' | legacy 'closed'
   triage_reason     TEXT,                    -- why analyst thinks it's TP
   containment_steps TEXT,                    -- what containment was done
   eradication_steps TEXT,                    -- what eradication was done

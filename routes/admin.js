@@ -8,7 +8,26 @@ const { parseBody }    = require('../middleware/security');
 const { ok, created, notFound, badRequest } = require('../middleware/response');
 const { validateNewPassword, sanitize } = require('../middleware/validate');
 const { getAnalystProfile } = require('../services/analyst_profile');
+const { parseInventoryBuffer } = require('../services/inventory_import');
 const { invalidateLeaderboardCache } = require('./leaderboard');
+
+function readRawBody(req, maxBytes = 5 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', chunk => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('Inventory file is too large. Maximum size is 5 MB.'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
 
 function cleanNamePart(value) {
   return sanitize(String(value || ''))
@@ -639,6 +658,24 @@ async function importUsers(req, res) {
   return ok(res, { created: createdUsers.length, errors, users: createdUsers });
 }
 
+// ── POST /api/admin/inventory/parse — parse CSV/XLSX asset inventory ────────
+async function parseInventory(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  try {
+    const params = new URLSearchParams(String(req.url || '').split('?')[1] || '');
+    const filename = sanitize(params.get('filename') || req.headers['x-filename'] || 'inventory.csv').slice(0, 180);
+    const buffer = await readRawBody(req);
+    if (!buffer.length) return badRequest(res, 'Inventory file is empty');
+    const parsed = parseInventoryBuffer(buffer, {
+      filename,
+      mime: req.headers['content-type'] || '',
+    });
+    return ok(res, parsed);
+  } catch (e) {
+    return badRequest(res, e.message || 'Inventory import failed');
+  }
+}
+
 // ── GET /api/admin/batch/history ─────────────────────────────────────────
 function batchHistory(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
@@ -834,15 +871,17 @@ function getAlertActivity(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const totals = {
     closures: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures`).get().c,
+    resolved: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE classification IN ('resolved','closed')`).get().c,
     escalations: db.prepare(`SELECT COUNT(*) AS c FROM escalations`).get().c,
     false_positives: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE classification='false_positive'`).get().c,
     correct: db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE is_correct=1`).get().c,
   };
   const recentClosures = db.prepare(
-    `SELECT ac.alert_id, ac.classification, ac.is_correct, ac.points_awarded, ac.closed_at,
-            ac.triage_reason, ac.fp_reason,
+    `SELECT ac.id AS closure_id, ac.alert_id, ac.classification, ac.is_correct, ac.points_awarded, ac.closed_at,
+            ac.triage_reason, ac.containment_steps, ac.eradication_steps, ac.recovery_steps, ac.rca_notes, ac.fp_reason,
+            ac.investigation_score, ac.step_scores, ac.scoring_feedback,
             u.id AS user_id, u.username, u.display_name,
-            sa.title AS alert_title, sa.severity, sa.category
+            sa.title AS alert_title, sa.severity, sa.category, sa.source, sa.host, sa.timestamp
        FROM alert_closures ac
        JOIN users u ON u.id=ac.user_id
        LEFT JOIN soc_alerts sa ON sa.id=ac.alert_id
@@ -851,7 +890,7 @@ function getAlertActivity(req, res) {
   const recentEscalations = db.prepare(
     `SELECT e.id, e.alert_id, e.level, e.status, e.justification, e.created_at,
             u.id AS user_id, u.username, u.display_name,
-            sa.title AS alert_title, sa.severity, sa.category
+            sa.title AS alert_title, sa.severity, sa.category, sa.source, sa.host, sa.timestamp
        FROM escalations e
        JOIN users u ON u.id=e.user_id
        LEFT JOIN soc_alerts sa ON sa.id=e.alert_id
@@ -861,6 +900,7 @@ function getAlertActivity(req, res) {
     totals,
     recent_closures: recentClosures.map(r => ({
       ...r,
+      classification: r.classification === 'closed' ? 'resolved' : r.classification,
       is_correct: !!r.is_correct,
       analyst: r.display_name || r.username,
       note: r.classification === 'false_positive' ? r.fp_reason : r.triage_reason,
@@ -874,7 +914,7 @@ function getAlertActivity(req, res) {
 
 module.exports = {
   getStats, listUsers, createUser, updateUser, unlockUser, deleteUser, getProfile,
-  batchReset, resetAnalyst, exportUsers, importUsers, batchHistory,
+  batchReset, resetAnalyst, exportUsers, importUsers, parseInventory, batchHistory,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
   getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores, getAlertActivity,

@@ -70,8 +70,8 @@
   --dashboard-stat-surface: linear-gradient(145deg, rgba(37,68,130,0.16), rgba(0,0,0,0.58)), rgba(0,0,0,0.68);
   --dashboard-panel-surface: linear-gradient(180deg, rgba(37,68,130,0.12), rgba(0,0,0,0.28)), rgba(0,0,0,0.70);
   --modal-surface: #000000;
-  --overlay-detail: rgba(0,0,0,0.92);
-  --overlay-action: rgba(0,0,0,0.94);
+  --overlay-detail: rgba(0,0,0,0.66);
+  --overlay-action: rgba(0,0,0,0.72);
   --focus-ring: rgba(37,68,130,0.48);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -109,8 +109,8 @@
   --dashboard-stat-surface: linear-gradient(145deg, rgba(37,68,130,0.10), rgba(255,255,255,0.78)), rgba(255,255,255,0.84);
   --dashboard-panel-surface: linear-gradient(180deg, rgba(37,68,130,0.08), rgba(255,255,255,0.72)), rgba(255,255,255,0.84);
   --modal-surface: var(--brand-white);
-  --overlay-detail: rgba(255,255,255,0.88);
-  --overlay-action: rgba(255,255,255,0.92);
+  --overlay-detail: rgba(242,242,242,0.74);
+  --overlay-action: rgba(242,242,242,0.78);
   --focus-ring: rgba(37,68,130,0.36);
 }
 html, body { height: 100%; font-family: var(--font); font-size: 13px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
@@ -155,6 +155,15 @@ input, textarea, select { font-family: var(--font); }
   width: 82px;
   height: auto;
   display: block;
+}
+.brand-favicon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: none;
+  object-fit: contain;
+  background: var(--brand-white);
+  border: 1px solid rgba(37,68,130,0.22);
 }
 .brand-wordmark .brand-sec {
   font-size: 10px;
@@ -218,6 +227,7 @@ input, textarea, select { font-family: var(--font); }
 #app.sidebar-collapsed .sidebar-logo { flex-direction: column; justify-content: center; padding: 8px 0; height: 70px; gap: 8px; }
 #app.sidebar-collapsed .brand-copy,
 #app.sidebar-collapsed .brand-wordmark { display: none; }
+#app.sidebar-collapsed .brand-favicon { display: block; }
 #app.sidebar-collapsed .nav-section-label,
 #app.sidebar-collapsed .nav-label,
 #app.sidebar-collapsed .nav-badge,
@@ -232,7 +242,6 @@ input, textarea, select { font-family: var(--font); }
 #app.sidebar-collapsed .sidebar-footer { padding: 10px; }
 #app.sidebar-collapsed .analyst-chip { justify-content: center; padding: 8px 0; }
 #app.sidebar-collapsed .sidebar-footer .btn { width: 100%; justify-content: center; padding: 7px 0; }
-#app.sidebar-collapsed #sidebar-toggle { width: 34px; height: 34px; border-radius: 999px; background: var(--card2); }
 
 /* ── MAIN ── */
 #main { flex: 1; height: 100%; position: relative; overflow: hidden; }
@@ -246,6 +255,28 @@ input, textarea, select { font-family: var(--font); }
   transition: color 0.12s, border-color 0.12s, background 0.12s, transform 0.12s;
 }
 .sidebar-toggle:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
+.sidebar-rail-toggle {
+  position: fixed;
+  top: 72px;
+  left: calc(var(--sidebar-w) - 17px);
+  z-index: 140;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-panel-strong);
+  color: var(--muted);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.48), 0 0 0 1px rgba(37,68,130,0.12);
+  transition: left 0.18s ease, color 0.12s, border-color 0.12s, background 0.12s;
+}
+.sidebar-rail-toggle:hover {
+  color: var(--text);
+  border-color: var(--blue);
+  background: var(--surface-hover);
+}
+#app:not(.sidebar-collapsed) .sidebar-rail-toggle svg { transform: scaleX(-1); }
 .theme-toggle {
   min-height: 30px;
   display: inline-flex;
@@ -266,7 +297,6 @@ input, textarea, select { font-family: var(--font); }
   background: var(--surface-hover);
 }
 .theme-toggle svg { width: 13px; height: 13px; flex-shrink: 0; }
-#app:not(.sidebar-collapsed) .sidebar-toggle svg { transform: scaleX(-1); }
 .topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -290,15 +320,6 @@ input, textarea, select { font-family: var(--font); }
 }
 .page { display: none; padding: 20px 22px 32px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; position: relative; z-index: 1; flex: 1 0 auto; }
 .page.active { display: block; }
-.app-footer {
-  position: relative;
-  z-index: 1;
-  padding: 8px 22px 18px;
-  margin-top: auto;
-  color: var(--dim);
-  font-size: 11px;
-  text-align: center;
-}
 #page-dashboard { padding: 0; }
 #page-dashboard.active {
   display: flex; flex-direction: column; gap: 12px;
@@ -437,8 +458,11 @@ input, textarea, select { font-family: var(--font); }
 }
 .status-open { color: var(--blue); border-color: rgba(37,68,130,0.42); background: rgba(37,68,130,0.14); }
 .status-investigating { color: var(--yellow); border-color: rgba(251,191,36,0.36); background: rgba(251,191,36,0.10); }
-.status-closed { color: var(--green); border-color: rgba(34,197,94,0.40); background: rgba(34,197,94,0.12); }
+.status-closed,
+.status-resolved { color: var(--green); border-color: rgba(34,197,94,0.40); background: rgba(34,197,94,0.12); }
 .status-false_positive { color: var(--muted); border-color: var(--border); background: var(--input-bg); }
+.status-escalated_l2,
+.status-escalated_l3 { color: var(--accent); border-color: rgba(255,140,0,0.45); background: rgba(255,140,0,0.12); }
 .dashboard-bottom { flex: 0 0 auto; min-height: 0; }
 .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .quick-tile {
@@ -1089,26 +1113,25 @@ input, textarea, select { font-family: var(--font); }
 .lab-section-title-text { font-size: 13px; font-weight: 500; color: var(--muted); }
 
 /* ── Achievements page ─────────────────────────────────────────────────── */
-/* ── Achievements ─────────────────────────────────────────────────────────── */
-#page-achievements { padding-bottom: 72px; }
+#page-achievements { padding-bottom: 72px; min-height: 100%; }
 .ach-stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
   width: 100%;
 }
-@media (max-width: 600px) { .ach-stats-row { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 780px) { .ach-stats-row { grid-template-columns: repeat(2,1fr); } }
 .ach-stat-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 14px 16px;
+  padding: 16px;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgba(242,242,242,0.05);
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.05), 0 14px 36px rgba(0,0,0,0.16);
 }
 .ach-stat-val {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   font-family: var(--mono);
   color: var(--text);
@@ -1124,13 +1147,13 @@ input, textarea, select { font-family: var(--font); }
 }
 
 .ach-section-hdr {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.4px;
   color: var(--dim);
-  margin: 18px 0 10px;
-  padding-bottom: 6px;
+  margin: 26px 0 12px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1139,48 +1162,58 @@ input, textarea, select { font-family: var(--font); }
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
+  gap: 16px;
   width: 100%;
 }
-@media (max-width: 700px) { .ach-grid { grid-template-columns: 1fr; } }
+@media (min-width: 1480px) { .ach-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .ach-grid { grid-template-columns: minmax(0,1fr); } }
 
 .ach-card {
   --badge-primary: var(--badge-sky);
   --badge-secondary: var(--badge-teal);
   --badge-soft: rgba(56,189,248,0.10);
   --badge-glow: rgba(56,189,248,0.24);
-  background: linear-gradient(145deg, rgba(255,255,255,0.050), rgba(0,0,0,0.12)), var(--card);
-  border: 1px solid var(--border);
+  --rarity-glow: rgba(56,189,248,0.22);
+  background:
+    radial-gradient(circle at 50% 23%, var(--badge-soft), rgba(0,0,0,0) 38%),
+    linear-gradient(180deg, rgba(37,68,130,0.12), rgba(0,0,0,0.18)),
+    var(--card);
+  border: 1px solid rgba(128,128,128,0.30);
   border-radius: 8px;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  text-align: left;
-  gap: 16px;
+  text-align: center;
+  gap: 12px;
   transition: border-color .2s, transform .2s, box-shadow .2s;
   position: relative;
   overflow: hidden;
   cursor: default;
-  min-height: 136px;
+  min-height: 416px;
+  isolation: isolate;
 }
-.ach-card:not(.earned) { opacity: 0.68; }
 .ach-card.earned {
   border-color: var(--badge-primary);
   background:
-    radial-gradient(circle at 18% 22%, var(--badge-soft), rgba(0,0,0,0) 42%),
-    linear-gradient(160deg, rgba(255,255,255,0.060) 0%, rgba(37,68,130,0.12) 58%, rgba(0,0,0,0.18) 100%),
+    radial-gradient(circle at 50% 23%, var(--badge-glow), rgba(0,0,0,0) 42%),
+    linear-gradient(160deg, rgba(255,255,255,0.060) 0%, rgba(37,68,130,0.14) 54%, rgba(0,0,0,0.18) 100%),
     var(--card);
 }
 .ach-card.earned:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 26px var(--badge-glow);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 44px rgba(0,0,0,.42), 0 0 34px var(--rarity-glow);
   border-color: var(--badge-secondary);
 }
-.ach-card:not(.earned):hover { opacity: 0.7; transform: translateY(-1px); }
+.ach-card.locked {
+  background:
+    radial-gradient(circle at 50% 23%, rgba(128,128,128,0.12), rgba(0,0,0,0) 36%),
+    linear-gradient(180deg, rgba(128,128,128,0.06), rgba(0,0,0,0.20)),
+    var(--card);
+}
+.ach-card.locked:hover { transform: translateY(-2px); border-color: rgba(128,128,128,0.44); }
 
-/* Shine sweep on earned cards */
 .ach-card.earned::before {
   content: '';
   position: absolute;
@@ -1192,50 +1225,56 @@ input, textarea, select { font-family: var(--font); }
   animation: shine-sweep 4s ease-in-out infinite;
   pointer-events: none;
 }
-.ach-card.earned::after {
+.ach-card::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 18% 24%, var(--badge-glow), rgba(0,0,0,0) 44%);
-  opacity: 0.34;
+  background:
+    linear-gradient(90deg, rgba(242,242,242,0.035) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(242,242,242,0.025) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(circle at 50% 32%, #000000, transparent 72%);
+  opacity: 0.28;
 }
 @keyframes shine-sweep {
   0%, 100% { transform: skewX(-20deg) translateX(-300%); }
   50%       { transform: skewX(-20deg) translateX(600%); }
 }
 
-/* Badge icon container — smaller */
-.ach-badge-wrap {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
+.ach-medal-stage {
+  width: 100%;
+  min-height: 218px;
+  display: grid;
+  place-items: center;
   position: relative;
-  flex-shrink: 0;
-  border: 2px solid transparent;
-  transition: transform .2s;
+  z-index: 1;
 }
-.ach-card.earned:hover .ach-badge-wrap { transform: scale(1.1) rotate(-4deg); }
-.ach-card:not(.earned) .ach-badge-wrap { filter: grayscale(1) opacity(.4); }
+.ach-medal-stage::before {
+  content: '';
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--badge-glow), rgba(0,0,0,0) 62%);
+  filter: blur(8px);
+  opacity: 0.78;
+}
 .ach-badge-art {
-  width: 86px;
-  height: 96px;
+  width: min(78%, 236px);
+  height: auto;
   flex-shrink: 0;
-  filter: drop-shadow(0 12px 16px rgba(0,0,0,0.45));
+  filter: drop-shadow(0 20px 24px rgba(0,0,0,0.56));
   position: relative;
   z-index: 1;
   justify-self: center;
 }
 .ach-card.earned .ach-badge-art { animation: badge-float 5.6s ease-in-out infinite; }
-.ach-card.earned:hover .ach-badge-art { animation-duration: 2.8s; }
-.ach-card:not(.earned) .ach-badge-art { filter: grayscale(1) opacity(0.50); }
+.ach-card.earned:hover .ach-badge-art { animation-duration: 2.6s; }
+.ach-card.locked .ach-badge-art { filter: grayscale(1) opacity(0.44) drop-shadow(0 14px 18px rgba(0,0,0,0.42)); }
 @keyframes badge-float {
   0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-4px) rotate(1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ach-card.earned .ach-badge-art,
@@ -1243,70 +1282,73 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-earned-ribbon {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   display: none;
   place-items: center;
   border-radius: 999px;
   background: var(--badge-primary);
   color: var(--brand-black);
   border: 1px solid rgba(255,255,255,0.48);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
 }
 .ach-card.earned .ach-earned-ribbon { display: grid; }
 
-/* Category-specific badge colours */
-.ach-cat-general  { background: rgba(37,68,130,.12);  border-color: rgba(37,68,130,.3);  }
-.ach-cat-labs     { background: rgba(37,68,130,0.12);  border-color: rgba(37,68,130,0.12);  }
-.ach-cat-score    { background: rgba(255,140,0,.12);   border-color: rgba(255,140,0,.3);   }
-.ach-cat-skill    { background: rgba(37,68,130,.12);   border-color: rgba(37,68,130,.3);   }
-.ach-cat-soc      { background: rgba(255,140,0,.12);   border-color: rgba(255,140,0,.3);   }
-.ach-cat-specialist{ background: rgba(37,68,130,.12); border-color: rgba(37,68,130,.3);  }
-.ach-cat-streak   { background: rgba(255,140,0,.12);  border-color: rgba(255,140,0,.3);  }
-
-/* Lock overlay for unearned */
 .ach-lock {
   position: absolute;
-  bottom: -3px; right: -3px;
-  width: 16px; height: 16px;
-  background: var(--card2);
+  top: 12px;
+  right: 12px;
+  width: 24px; height: 24px;
+  background: rgba(0,0,0,0.52);
   border: 1px solid var(--border);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  z-index: 2;
 }
 
-.ach-copy { min-width: 0; position: relative; z-index: 1; }
+.ach-copy { min-width: 0; position: relative; z-index: 1; width: 100%; }
 .ach-title {
-  font-size: 15px;
-  font-weight: 750;
-  color: var(--text);
-  line-height: 1.25;
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--badge-primary);
+  line-height: 1.15;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
 }
-.ach-card:not(.earned) .ach-title { color: var(--muted); }
+.ach-card.locked .ach-title { color: var(--muted); }
+.ach-rarity-label {
+  margin-top: 4px;
+  color: var(--badge-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
 .ach-desc {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.45;
-  margin-top: 6px;
+  margin: 12px auto 0;
+  max-width: 270px;
 }
-.ach-meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.ach-meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; align-items: center; justify-content: center; }
 .ach-chip {
   display: inline-flex; align-items: center; gap: 5px; min-height: 22px;
   border: 1px solid rgba(128,128,128,0.30); border-radius: 999px;
@@ -1314,7 +1356,7 @@ input, textarea, select { font-family: var(--font); }
   font-size: 10px; color: var(--muted); white-space: nowrap;
 }
 .ach-chip-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--badge-primary); }
-.ach-rarity { color: var(--badge-primary); border-color: var(--badge-primary); }
+.ach-rarity-chip { color: var(--badge-primary); border-color: var(--badge-primary); }
 .ach-pts {
   position: relative;
   z-index: 1;
@@ -1328,6 +1370,56 @@ input, textarea, select { font-family: var(--font); }
   padding: 2px 7px;
 }
 .ach-earned-at { display: none; } /* hidden to save space */
+.ach-progress {
+  width: min(270px, 100%);
+  margin: 12px auto 0;
+}
+.ach-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--dim);
+  font-size: 10px;
+  font-family: var(--mono);
+  margin-bottom: 5px;
+}
+.ach-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(128,128,128,0.18);
+  overflow: hidden;
+}
+.ach-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--badge-primary);
+  box-shadow: 0 0 14px var(--badge-glow);
+}
+.ach-rarity-common { --rarity-glow: rgba(71,85,105,0.24); }
+.ach-rarity-uncommon { --rarity-glow: rgba(34,197,94,0.24); }
+.ach-rarity-rare { --rarity-glow: rgba(56,189,248,0.30); }
+.ach-rarity-epic { --rarity-glow: rgba(168,85,247,0.34); }
+.ach-rarity-legendary { --rarity-glow: rgba(251,191,36,0.34); }
+.ach-rarity-mythic { --rarity-glow: rgba(20,184,166,0.34); }
+.ach-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+  color: var(--dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.ach-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ach-legend i {
+  width: 13px; height: 13px; border-radius: 4px;
+  border: 1px solid currentColor;
+  display: inline-block;
+  transform: rotate(45deg);
+}
 /* streak banner */
 .streak-banner { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,rgba(255,140,0,.12),rgba(255,140,0,.08)); border:1px solid rgba(255,140,0,.3); border-radius:8px; padding:12px 16px; margin-bottom:16px; }
 .streak-fire { font-size:28px; }
@@ -1556,17 +1648,11 @@ input, textarea, select { font-family: var(--font); }
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
+        <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v2.4.3</span>
         </div>
       </div>
-      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <path d="M9 4v16"></path>
-          <path d="M14 9l3 3-3 3"></path>
-        </svg>
-      </button>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Navigation</div>
@@ -1600,6 +1686,10 @@ input, textarea, select { font-family: var(--font); }
       <div class="nav-item" data-page="profile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span class="nav-label">My Profile</span>
+      </div>
+      <div class="nav-item" data-page="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
+        <span class="nav-label">Help</span>
       </div>
     </nav>
     <!-- Streak Widget -->
@@ -1635,6 +1725,11 @@ input, textarea, select { font-family: var(--font); }
       </button>
     </div>
   </aside>
+  <button class="sidebar-rail-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 6l6 6-6 6"></path>
+    </svg>
+  </button>
 
   <!-- MAIN -->
   <div id="main">
@@ -1913,8 +2008,10 @@ input, textarea, select { font-family: var(--font); }
             <option value="">All Statuses</option>
             <option value="open">Open</option>
             <option value="investigating">Investigating</option>
-            <option value="closed">Closed</option>
+            <option value="resolved">Resolved</option>
             <option value="false_positive">False Positive</option>
+            <option value="escalated_l2">Escalated to L2</option>
+            <option value="escalated_l3">Escalated to L3</option>
           </select>
           <span class="ml-auto text-sm text-muted" id="soc-count-label">Loading...</span>
         </div>
@@ -2034,11 +2131,11 @@ input, textarea, select { font-family: var(--font); }
             <div class="card">
               <div class="card-hdr">
                 <span class="card-title">My Triage History</span>
-                <span class="card-meta" id="prof-triage-count">0 closed</span>
+                <span class="card-meta" id="prof-triage-count">0 decisions</span>
               </div>
               <div class="card-body" style="padding:0">
                 <div id="prof-triage-list" style="max-height:320px;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px">
-                  <div style="color:var(--dim);font-size:13px;padding:20px 0;text-align:center">No closed alerts yet.</div>
+                  <div style="color:var(--dim);font-size:13px;padding:20px 0;text-align:center">No triage decisions yet.</div>
                 </div>
               </div>
             </div>
@@ -2074,7 +2171,48 @@ input, textarea, select { font-family: var(--font); }
         <div id="ach-content"><div class="loading-state"><div class="spinner"></div>Loading achievements...</div></div>
       </div>
 
-      <footer class="app-footer">© 2026 Diaas. All rights reserved.</footer>
+      <!-- HELP -->
+      <div class="page" id="page-help">
+        <div class="page-hdr">
+          <h1 class="page-title">Help</h1>
+          <p class="page-sub">Classroom operating guide for labs, alerts, evidence, scoring, and account support.</p>
+        </div>
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Training Workflow</span></div>
+            <div class="card-body col-gap-4">
+              <div class="list-row"><span>1. Start with My Labs</span><span class="text-dim">Follow the lab question order.</span></div>
+              <div class="list-row"><span>2. Open related Alerts</span><span class="text-dim">Use exact alert IDs referenced in questions.</span></div>
+              <div class="list-row"><span>3. Review evidence files</span><span class="text-dim">Read raw logs, mail headers, PCAP notes, and timelines.</span></div>
+              <div class="list-row"><span>4. Submit carefully</span><span class="text-dim">Hints and repeated attempts reduce points.</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Alert Triage Rules</span></div>
+            <div class="card-body col-gap-4">
+              <div class="list-row"><span>Resolve</span><span class="text-dim">Use when evidence supports a real incident.</span></div>
+              <div class="list-row"><span>False Positive</span><span class="text-dim">Use only with a specific evidence-backed justification.</span></div>
+              <div class="list-row"><span>Escalate to L2/L3</span><span class="text-dim">Use when senior review is needed.</span></div>
+              <div class="list-row"><span>Search</span><span class="text-dim">Search ID, entity, IP, host, process, MITRE, or raw log text.</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Account Support</span></div>
+            <div class="card-body col-gap-4">
+              <p class="text-muted">If your password is forgotten, your account is locked, or a lab appears unavailable, contact the instructor or platform administrator. Do not share credentials with other students.</p>
+              <p class="text-muted">For classroom integrity, every answer, hint use, alert decision, and escalation is recorded for instructor review.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Keyboard And Navigation</span></div>
+            <div class="card-body col-gap-4">
+              <div class="list-row"><span>Sidebar</span><span class="text-dim">Use the round rail button to collapse or expand labels.</span></div>
+              <div class="list-row"><span>Browser Back</span><span class="text-dim">Returns to the previous app page or lab.</span></div>
+              <div class="list-row"><span>Theme</span><span class="text-dim">Use the top-right theme toggle for light or dark mode.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div><!-- end #content -->
 
     <!-- Achievement unlock modal — centered, world-class -->
@@ -2146,7 +2284,7 @@ input, textarea, select { font-family: var(--font); }
 <div id="ir-resolve-modal" style="display:none" class="ir-modal-overlay" onclick="if(event.target===this)window.irCloseResolve()">
   <div class="ir-modal">
     <div class="ir-modal-header">
-      <span class="ir-modal-title">Close as Resolved</span>
+      <span class="ir-modal-title">Resolve Incident</span>
       <button class="btn btn-outline btn-sm" onclick="window.irCloseResolve()">✕</button>
     </div>
     <div class="ir-modal-body">
@@ -2204,7 +2342,7 @@ input, textarea, select { font-family: var(--font); }
         <span class="ir-point-badge">+5 pts on correct close</span>
         <button class="btn btn-outline btn-sm" id="ir-btn-back" onclick="window.irStepBack()" style="display:none">← Back</button>
         <button class="btn btn-primary btn-sm" id="ir-btn-next" onclick="window.irStepNext()">Next →</button>
-        <button class="btn btn-resolve btn-sm" id="ir-btn-submit" onclick="window.irSubmitResolve()" style="display:none">Submit & Close</button>
+        <button class="btn btn-resolve btn-sm" id="ir-btn-submit" onclick="window.irSubmitResolve()" style="display:none">Submit Resolution</button>
       </div>
     </div>
   </div>
@@ -2463,7 +2601,7 @@ const App = {
 	    App.flushPendingAchievements();
 
 	    // Restore page: prefer URL hash (set by navigate() / openLab() and persists through refresh)
-    const validPages  = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
+    const validPages  = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'];
     const hash        = location.hash ? location.hash.slice(1) : '';
     const lastPage    = localStorage.getItem('diaas_last_page');
     const lastLabSlug = localStorage.getItem('diaas_last_lab_slug');
@@ -2876,6 +3014,222 @@ const App = {
   }
 };
 
+// ── PREMIUM ACHIEVEMENT BADGES ───────────────────────────
+const categoryThemeMap = {
+  general:    { label: 'First Steps',      primary: '#38BDF8', secondary: '#254482', soft: 'rgba(56,189,248,0.13)', glow: 'rgba(56,189,248,0.34)' },
+  labs:       { label: 'Lab Mastery',      primary: '#22C55E', secondary: '#14B8A6', soft: 'rgba(34,197,94,0.13)',  glow: 'rgba(34,197,94,0.30)' },
+  score:      { label: 'Score',            primary: '#FBBF24', secondary: '#FF8C00', soft: 'rgba(251,191,36,0.13)', glow: 'rgba(251,191,36,0.34)' },
+  skill:      { label: 'Skill & Precision',primary: '#A855F7', secondary: '#38BDF8', soft: 'rgba(168,85,247,0.13)', glow: 'rgba(168,85,247,0.32)' },
+  soc:        { label: 'Alert Triage',     primary: '#F43F5E', secondary: '#FF8C00', soft: 'rgba(244,63,94,0.13)',  glow: 'rgba(244,63,94,0.34)' },
+  specialist: { label: 'Specialist',       primary: '#14B8A6', secondary: '#38BDF8', soft: 'rgba(20,184,166,0.13)', glow: 'rgba(20,184,166,0.32)' },
+  streak:     { label: 'Consistency',      primary: '#FBBF24', secondary: '#A855F7', soft: 'rgba(251,191,36,0.13)', glow: 'rgba(251,191,36,0.34)' },
+};
+const badgePalettes = categoryThemeMap;
+const rarityThemeMap = {
+  common:    { label: 'Common',    className: 'ach-rarity-common',    trim: '#475569', glow: 'rgba(71,85,105,0.24)' },
+  uncommon:  { label: 'Uncommon',  className: 'ach-rarity-uncommon',  trim: '#22C55E', glow: 'rgba(34,197,94,0.24)' },
+  rare:      { label: 'Rare',      className: 'ach-rarity-rare',      trim: '#38BDF8', glow: 'rgba(56,189,248,0.30)' },
+  epic:      { label: 'Epic',      className: 'ach-rarity-epic',      trim: '#A855F7', glow: 'rgba(168,85,247,0.34)' },
+  legendary: { label: 'Legendary', className: 'ach-rarity-legendary', trim: '#FBBF24', glow: 'rgba(251,191,36,0.34)' },
+  mythic:    { label: 'Mythic',    className: 'ach-rarity-mythic',    trim: '#14B8A6', glow: 'rgba(20,184,166,0.34)' },
+};
+
+function normaliseAchievement(raw) {
+  const a = raw || {};
+  const category = a.category || a.cat || 'general';
+  const points = Number(a.points || 0);
+  const inferredRarity = points >= 1000 ? 'mythic'
+    : points >= 500 ? 'legendary'
+    : points >= 200 ? 'epic'
+    : points >= 75 ? 'rare'
+    : points >= 25 ? 'uncommon'
+    : 'common';
+  return {
+    ...a,
+    id: a.id || a.slug || a.title || 'achievement',
+    title: a.title || 'Badge',
+    description: a.description || 'Progress milestone for the DIAAS-SEC analyst path.',
+    category,
+    categoryLabel: a.category_label || categoryThemeMap[category]?.label || 'Badge',
+    iconKey: a.iconKey || a.icon_key || a.icon || 'terminal-star',
+    rarity: String(a.rarity || inferredRarity).toLowerCase(),
+    points,
+    earned: Boolean(a.earned || a.unlocked),
+    earnedAt: a.earned_at || a.unlockedAt || a.unlocked_at || '',
+    progress: a.progress || null,
+  };
+}
+
+function badgeHash(value) {
+  let h = 2166136261;
+  for (const ch of String(value || 'badge')) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function badgeCode(a, hash) {
+  const raw = String(a.id || a.title || hash).replace(/[^a-z0-9]/gi, '');
+  return (raw.slice(0, 1).toUpperCase() || 'B') + (hash % 1296).toString(36).toUpperCase().padStart(2, '0');
+}
+
+function BadgeGlyph(iconKey, palette, uid) {
+  const p = palette || categoryThemeMap.general;
+  const mark = String(iconKey || '').toLowerCase();
+  const white = '#FFFFFF';
+  const shape = {
+    'terminal-star': `<rect x="23" y="24" width="38" height="26" rx="4" fill="rgba(0,0,0,0.35)" stroke="${p.primary}" stroke-width="2.4"/><path d="M31 32l7 7-7 7M43 45h11" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 55l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="${p.secondary}" stroke="${white}" stroke-width="1.4"/>`,
+    'question-check': `<circle cx="42" cy="42" r="22" fill="rgba(0,0,0,0.22)" stroke="${p.primary}" stroke-width="2.4"/><path d="M38 35c1-6 14-6 14 2 0 6-8 6-8 12" stroke="${white}" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="57" r="2.4" fill="${white}"/><path d="M28 63l6 6 14-17" stroke="${p.secondary}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'lab-rat': `<path d="M28 46c-5-11 5-22 17-18 9 3 14 13 9 22-5 10-22 9-26-4z" fill="rgba(255,255,255,0.12)" stroke="${white}" stroke-width="2"/><circle cx="31" cy="27" r="6" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2"/><circle cx="52" cy="29" r="5" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2"/><path d="M30 42h26M34 38h8M47 38h8M39 50l-7 14M49 50l5 14" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/><path d="M36 59h18l-4 12H40z" fill="rgba(0,0,0,0.30)" stroke="${white}" stroke-width="2"/>`,
+    'alert-radar': `<circle cx="42" cy="42" r="26" fill="rgba(0,0,0,0.24)" stroke="${p.primary}" stroke-width="2.4"/><circle cx="42" cy="42" r="17" fill="none" stroke="${p.secondary}" stroke-width="1.6"/><path d="M42 42l22-10" stroke="${white}" stroke-width="3" stroke-linecap="round"/><path d="M42 18v8M42 58v8M18 42h8M58 42h8" stroke="${p.primary}" stroke-width="2" stroke-linecap="round"/><path d="M42 55l12 20H30z" fill="${p.secondary}" stroke="${white}" stroke-width="1.6"/><path d="M42 61v6M42 71h.1" stroke="#000000" stroke-width="2.4" stroke-linecap="round"/>`,
+    'lab-nodes': `<rect x="35" y="18" width="24" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2"/><rect x="20" y="51" width="20" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.secondary}" stroke-width="2.2"/><rect x="53" y="51" width="20" height="18" rx="4" fill="rgba(255,255,255,0.10)" stroke="${p.secondary}" stroke-width="2.2"/><path d="M47 36v10M47 46H30v5M47 46h16v5" stroke="${white}" stroke-width="2.3" stroke-linecap="round"/>`,
+    'stack-layers': `<path d="M42 19l25 12-25 12-25-12z" fill="rgba(255,255,255,0.14)" stroke="${p.primary}" stroke-width="2.2"/><path d="M18 43l24 12 24-12M18 54l24 12 24-12" fill="none" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'grandmaster-crown': `<path d="M22 57h40l4-24-13 10-11-18-11 18-13-10z" fill="${p.secondary}" stroke="${white}" stroke-width="2.1" stroke-linejoin="round"/><path d="M25 62h34M30 71h24" stroke="${p.primary}" stroke-width="3" stroke-linecap="round"/><path d="M42 21l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="${white}" opacity="0.88"/>`,
+    'cloud-lock': `<path d="M27 52c-9-1-10-15 1-17 4-12 22-12 27 0 10 1 11 17 0 17z" fill="rgba(255,255,255,0.14)" stroke="${p.primary}" stroke-width="2.3"/><rect x="35" y="47" width="18" height="17" rx="3" fill="rgba(0,0,0,0.34)" stroke="${white}" stroke-width="2"/><path d="M39 47v-5a5 5 0 0110 0v5" stroke="${white}" stroke-width="2.2" stroke-linecap="round"/>`,
+    'network-nodes': `<circle cx="25" cy="31" r="7" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2.2"/><circle cx="59" cy="31" r="7" fill="rgba(255,255,255,0.12)" stroke="${p.secondary}" stroke-width="2.2"/><circle cx="42" cy="60" r="8" fill="rgba(255,255,255,0.12)" stroke="${white}" stroke-width="2.2"/><path d="M31 35l13 18M53 35L44 53M32 31h20" stroke="${p.primary}" stroke-width="2.4" stroke-linecap="round"/>`,
+    'fp-hunter': `<path d="M21 56h42" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round"/><path d="M24 30h34v22H24z" fill="rgba(0,0,0,0.30)" stroke="${p.primary}" stroke-width="2.4"/><text x="42" y="46" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="17" font-weight="900" fill="${white}">FP</text><circle cx="42" cy="41" r="27" fill="none" stroke="${p.primary}" stroke-width="1.5" opacity="0.62"/><path d="M42 14v9M42 59v9M15 41h9M60 41h9" stroke="${p.secondary}" stroke-width="2" stroke-linecap="round"/>`,
+    'iron-clock': `<circle cx="42" cy="42" r="25" fill="rgba(0,0,0,0.30)" stroke="${p.secondary}" stroke-width="3"/><path d="M42 25v19l12 7" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 67c9 6 21 6 30 0" stroke="${p.primary}" stroke-width="3" stroke-linecap="round"/>`,
+    'streak-calendar': `<rect x="24" y="24" width="36" height="34" rx="5" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2"/><path d="M24 35h36M33 20v10M51 20v10" stroke="${white}" stroke-width="2.2" stroke-linecap="round"/><path d="M32 47l6 6 14-16" stroke="${p.secondary}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'speed-bolt': `<path d="M47 16L22 48h17l-5 22 28-38H45z" fill="${p.secondary}" stroke="${white}" stroke-width="2.1" stroke-linejoin="round"/><path d="M21 62c8 4 22 5 35 1" stroke="${p.primary}" stroke-width="3" stroke-linecap="round"/>`,
+    'windows-pane': `<path d="M22 24l16-3v24H22zM42 20l20-4v29H42zM22 49h16v21l-16-3zM42 49h20v25l-20-4z" fill="rgba(255,255,255,0.14)" stroke="${p.primary}" stroke-width="2.1" stroke-linejoin="round"/>`,
+    'linux-terminal': `<rect x="22" y="25" width="40" height="32" rx="4" fill="rgba(0,0,0,0.34)" stroke="${p.primary}" stroke-width="2.2"/><path d="M31 35l7 7-7 7M43 49h12" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'perfect-star': `<path d="M42 17l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="rgba(255,255,255,0.12)" stroke="${p.primary}" stroke-width="2.4"/><path d="M32 45l7 7 16-22" stroke="${white}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'certified-monitor': `<path d="M22 25h40v28H22zM32 63h20M42 53v10" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 39l7 7 14-18" stroke="${white}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    'no-hints': `<path d="M42 18c10 0 18 8 18 18 0 14-18 13-18 27M42 69h.1" stroke="${p.primary}" stroke-width="5" stroke-linecap="round"/><path d="M25 25l35 42" stroke="${p.secondary}" stroke-width="3.4" stroke-linecap="round"/>`,
+    'threat-neutralizer': `<path d="M42 18c11 6 18 8 18 8v14c0 15-11 23-18 27-8-4-18-12-18-27V26s7-2 18-8z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><path d="M32 43l7 7 15-20" stroke="${white}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  };
+  const fallback = `<path d="M42 18l24 14v28L42 74 18 60V32z" fill="rgba(255,255,255,0.10)" stroke="${p.primary}" stroke-width="2.4"/><path d="M31 39h22M31 47h22M31 55h14" stroke="${white}" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="28" r="3" fill="${p.secondary}"/><circle cx="63" cy="61" r="3" fill="${p.primary}"/>`;
+  const aliases = {
+    'roll': 'speed-bolt',
+    'veteran-flask': 'question-check',
+    'halfway': 'lab-nodes',
+    'century-run': 'streak-calendar',
+    'xp-100': 'perfect-star',
+    'score-500': 'stack-layers',
+    'xp-machine': 'speed-bolt',
+    'elite-scope': 'alert-radar',
+    'legend-laurel': 'grandmaster-crown',
+    'question-crusher': 'question-check',
+    'centurion-target': 'alert-radar',
+    'sharp-eye': 'perfect-star',
+    'answer-machine': 'terminal-star',
+    'perfectionist': 'perfect-star',
+    'comeback-check': 'question-check',
+    'alert-ace': 'alert-radar',
+    'triage-master': 'certified-monitor',
+    'soc-veteran': 'stack-layers',
+    'dedicated-week': 'streak-calendar',
+    'two-weeks': 'streak-calendar',
+    'unstoppable-bolt': 'speed-bolt',
+  };
+  return shape[mark] || shape[aliases[mark]] || fallback;
+}
+
+function badgeMotif(raw, category, palette, uid) {
+  const a = normaliseAchievement(raw);
+  const p = palette || categoryThemeMap[category || a.category] || categoryThemeMap.general;
+  const h = badgeHash(`${a.id}:${a.title}:${a.iconKey}:${a.category}`);
+  const code = badgeCode(a, h);
+  const nodes = Array.from({ length: 8 }, (_, i) => {
+    const x = 16 + ((h >> (i + 2)) % 54);
+    const y = 15 + ((h >> (i + 9)) % 57);
+    const size = 1.2 + ((h >> (i + 15)) % 3) * 0.35;
+    return `<circle cx="${x}" cy="${y}" r="${size.toFixed(1)}" fill="#FFFFFF" opacity="${i % 2 ? '0.28' : '0.50'}"/>`;
+  }).join('');
+  const radial = a.rarity === 'mythic'
+    ? `<path d="M16 29c11-14 42-17 55 2M15 58c17 13 42 13 55 0" stroke="${p.secondary}" stroke-width="2.4" stroke-linecap="round" opacity="0.82"/>`
+    : `<path d="M18 32c12-8 33-10 48 0M20 60c15 9 33 9 45 0" stroke="${p.secondary}" stroke-width="2.2" stroke-linecap="round" opacity="0.70"/>`;
+  return `
+    <g opacity="0.22">
+      <circle cx="42" cy="43" r="30" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+      <circle cx="42" cy="43" r="22" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+      <path d="M42 13v12M42 62v12M12 43h12M60 43h12" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+    ${radial}
+    <g>${BadgeGlyph(a.iconKey, p, uid)}</g>
+    ${nodes}
+    <rect x="28" y="74" width="28" height="11" rx="5.5" fill="rgba(0,0,0,0.56)" stroke="${p.primary}" stroke-width="1.2"/>
+    <text x="42" y="82" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-size="7" font-weight="900" fill="#FFFFFF">${escapeHtml(code)}</text>
+  `;
+}
+
+function BadgeMedal(raw, options = {}) {
+  const a = normaliseAchievement(raw);
+  const p = categoryThemeMap[a.category] || categoryThemeMap.general;
+  const r = rarityThemeMap[a.rarity] || rarityThemeMap.common;
+  const locked = options.locked ?? !a.earned;
+  const h = badgeHash(`${a.id}:${a.title}:${a.iconKey}`);
+  const uid = ('badge-' + String(a.id || a.title || h)).replace(/[^a-z0-9_-]/gi, '').slice(0, 34) || 'badge';
+  const opacity = locked ? '0.52' : '1';
+  const face = locked ? '#475569' : p.primary;
+  const trim = locked ? '#808080' : r.trim;
+  return `<svg class="ach-badge-art" viewBox="0 0 84 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(a.title)} badge">
+    <defs>
+      <linearGradient id="${uid}-face" x1="10" y1="8" x2="75" y2="88">
+        <stop offset="0%" stop-color="${face}"/>
+        <stop offset="48%" stop-color="${locked ? '#808080' : p.secondary}"/>
+        <stop offset="100%" stop-color="#254482"/>
+      </linearGradient>
+      <radialGradient id="${uid}-core" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.38)"/>
+        <stop offset="72%" stop-color="rgba(255,255,255,0.02)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.0)"/>
+      </radialGradient>
+    </defs>
+    <path d="M42 2l34 19v38L42 94 8 59V21z" fill="#000000" opacity="0.68"/>
+    <path d="M42 5l31 18v36L42 90 11 59V23z" fill="url(#${uid}-face)" stroke="${trim}" stroke-width="2.4" opacity="${opacity}"/>
+    <path d="M42 12l24 14v29L42 80 18 55V26z" fill="rgba(0,0,0,0.30)" stroke="rgba(255,255,255,0.36)" stroke-width="1.4"/>
+    <path d="M19 25L42 12l23 13M16 59l26 25 26-25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="${locked ? '0.22' : '0.44'}"/>
+    <path d="M42 6l31 18v36L42 90 11 59V23z" fill="url(#${uid}-core)" opacity="${locked ? '0.18' : '0.36'}"/>
+    <g opacity="${locked ? '0.56' : '1'}">${badgeMotif(a, a.category, p, uid)}</g>
+    ${locked ? `<rect x="33" y="40" width="18" height="17" rx="3" fill="rgba(0,0,0,0.62)" stroke="#FFFFFF" stroke-width="1.5"/><path d="M37 40v-5a5 5 0 0110 0v5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>` : ''}
+  </svg>`;
+}
+
+function achievementBadgeSvg(raw) {
+  return BadgeMedal(raw);
+}
+
+function AchievementCard(raw) {
+  const a = normaliseAchievement(raw);
+  const p = categoryThemeMap[a.category] || categoryThemeMap.general;
+  const r = rarityThemeMap[a.rarity] || rarityThemeMap.common;
+  const progress = a.progress && typeof a.progress === 'object' ? a.progress : null;
+  const pct = Math.max(0, Math.min(100, Number(progress?.percent || 0)));
+  const style = `--badge-primary:${p.primary};--badge-secondary:${p.secondary};--badge-soft:${p.soft};--badge-glow:${p.glow};--rarity-glow:${r.glow}`;
+  const date = a.earnedAt ? new Date(a.earnedAt).toLocaleDateString() : '';
+  const current = progress ? Number(progress.current || 0) : 0;
+  const target = progress ? Number(progress.target || 0) : 0;
+  const progressLabel = progress?.label || (target ? `${current}/${target}` : '');
+  return `<article class="ach-card ${a.earned ? 'earned' : 'locked'} ${r.className}" style="${style}" title="${escapeHtml(a.title + ': ' + a.description)}">
+    ${a.earned ? '<span class="ach-earned-ribbon">✓</span>' : '<span class="ach-lock" aria-hidden="true">?</span>'}
+    <div class="ach-medal-stage">${BadgeMedal(a, { locked: !a.earned })}</div>
+    <div class="ach-copy">
+      <div class="ach-title">${escapeHtml(a.title)}</div>
+      <div class="ach-rarity-label">${escapeHtml(r.label)}</div>
+      <div class="ach-desc">${escapeHtml(a.description)}</div>
+      ${!a.earned && progress ? `<div class="ach-progress">
+        <div class="ach-progress-meta"><span>${escapeHtml(progressLabel)}</span><span>${pct}%</span></div>
+        <div class="ach-progress-track"><div class="ach-progress-fill" style="width:${pct}%"></div></div>
+      </div>` : ''}
+      <div class="ach-meta-row">
+        ${a.points > 0 ? `<span class="ach-pts">+${a.points} pts</span>` : ''}
+        <span class="ach-chip"><span class="ach-chip-dot"></span>${escapeHtml(a.categoryLabel)}</span>
+        <span class="ach-chip ach-rarity-chip">${escapeHtml(r.label)}</span>
+        ${date ? `<span class="ach-chip">${escapeHtml(date)}</span>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+window.categoryThemeMap = categoryThemeMap;
+window.rarityThemeMap = rarityThemeMap;
+window.BadgeGlyph = BadgeGlyph;
+window.BadgeMedal = BadgeMedal;
+window.AchievementCard = AchievementCard;
+window.achievementBadgeSvg = achievementBadgeSvg;
+
 // ── PAGES ───────────────────────────────────────────────
 
 const Pages = {
@@ -3046,7 +3400,8 @@ const Pages = {
   renderDashboardAlerts() {
     const alerts = Array.isArray(App.dashboardAlerts) ? App.dashboardAlerts : [];
     const closures = Array.isArray(App.dashboardClosures) ? App.dashboardClosures : [];
-    const active = alerts.filter(a => !['closed','false_positive'].includes(a.status || 'open'));
+    const terminalStatuses = ['closed','resolved','false_positive','escalated_l2','escalated_l3'];
+    const active = alerts.filter(a => !terminalStatuses.includes(a.status || 'open'));
     const statEl = document.getElementById('ds-alerts-triaged');
     const statSub = document.getElementById('ds-alerts-triaged-sub');
     const quickSoc = document.getElementById('quick-soc-count');
@@ -3064,11 +3419,22 @@ const Pages = {
   },
 
   _statusLabel(status) {
-    return String(status || 'open').replace(/_/g, ' ');
+    const key = String(status || 'open');
+    const labels = {
+      open: 'Open',
+      investigating: 'Investigating',
+      closed: 'Resolved',
+      resolved: 'Resolved',
+      false_positive: 'False Positive',
+      escalated_l2: 'Escalated to L2',
+      escalated_l3: 'Escalated to L3'
+    };
+    return labels[key] || key.replace(/_/g, ' ');
   },
 
   _statusClass(status) {
-    return 'status-' + String(status || 'open').replace(/[^a-z0-9_]/gi, '_');
+    const key = String(status || 'open') === 'closed' ? 'resolved' : String(status || 'open');
+    return 'status-' + key.replace(/[^a-z0-9_]/gi, '_');
   },
 
   _miniLabCard(lab) {
@@ -4390,7 +4756,7 @@ const Pages = {
         const countEl = document.getElementById('prof-triage-count');
         if (!list) return;
         if (!data || !data.records || data.records.length === 0) return;
-        if (countEl) countEl.textContent = data.records.length + ' closed';
+        if (countEl) countEl.textContent = data.records.length + ' decisions';
         list.innerHTML = data.records.map(c => `
           <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:10px 12px">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
@@ -4441,8 +4807,8 @@ const Pages = {
 	          : [];
 	        earnedGrid.innerHTML = earned.length
 	          ? earned.map(a => {
-	              const badgeSvg = window.AchPopup?._getDeterministicBadgeSvg
-	                ? window.AchPopup._getDeterministicBadgeSvg(a)
+	              const badgeSvg = typeof achievementBadgeSvg === 'function'
+	                ? achievementBadgeSvg({ ...a, earned: true, unlocked: true })
 	                : `<svg viewBox="0 0 70 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 	                    <path d="M35 4l27 15v31L35 74 8 50V19z" fill="#254482" stroke="#38BDF8" stroke-width="2"/>
 	                    <path d="M24 38l7 7 16-22" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -4495,6 +4861,32 @@ const Pages = {
           el('ach-streak-best').textContent = 'Longest streak: ' + (data.streak.longest_streak || 0) + ' days';
         }
       }
+
+      const rarityRank = { mythic: 6, legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
+      const premiumItems = (data.achievements || [])
+        .map(normaliseAchievement)
+        .sort((a, b) => {
+          if (a.earned !== b.earned) return a.earned ? -1 : 1;
+          return (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0) || a.title.localeCompare(b.title);
+        });
+      const premiumEarnedItems = premiumItems.filter(a => a.earned);
+      const premiumLockedItems = premiumItems.filter(a => !a.earned);
+      const premiumEarnedHtml = premiumEarnedItems.length
+        ? `<div class="ach-section-hdr">Earned (${premiumEarnedItems.length})</div><div class="ach-grid">${premiumEarnedItems.map(AchievementCard).join('')}</div>`
+        : '';
+      const premiumLockedHtml = premiumLockedItems.length
+        ? `<div class="ach-section-hdr">${premiumEarnedItems.length ? 'Locked' : 'Complete labs and triage alerts to start earning badges'} (${premiumLockedItems.length})</div><div class="ach-grid">${premiumLockedItems.map(AchievementCard).join('')}</div>`
+        : '';
+      const premiumLegend = `<div class="ach-legend">
+        <span style="color:${rarityThemeMap.common.trim}"><i></i>Common</span>
+        <span style="color:${rarityThemeMap.uncommon.trim}"><i></i>Uncommon</span>
+        <span style="color:${rarityThemeMap.rare.trim}"><i></i>Rare</span>
+        <span style="color:${rarityThemeMap.epic.trim}"><i></i>Epic</span>
+        <span style="color:${rarityThemeMap.legendary.trim}"><i></i>Legendary</span>
+        <span style="color:${rarityThemeMap.mythic.trim}"><i></i>Mythic</span>
+      </div>`;
+      document.getElementById('ach-content').innerHTML = premiumEarnedHtml + premiumLockedHtml + premiumLegend;
+      return;
 
       // Group achievements by category
       // catMeta defined below replaces this
@@ -4935,7 +5327,7 @@ const SocDash = {
     tbody.innerHTML = rows.map(a => {
       const ts = a.timestamp ? a.timestamp.replace('T', ' ').replace(/\.\d+Z?$/, '') : '–';
       const status = a.status || 'open';
-      const statusColor = status === 'closed' ? 'var(--green)' : status === 'false_positive' ? 'var(--muted)' : status === 'investigating' ? 'var(--yellow)' : 'var(--red)';
+      const statusColor = ['closed','resolved'].includes(status) ? 'var(--green)' : status === 'false_positive' ? 'var(--muted)' : status === 'investigating' ? 'var(--yellow)' : status.startsWith('escalated_') ? 'var(--accent)' : 'var(--blue)';
       const severity = String(a.severity || 'info').toLowerCase().replace(/[^a-z]/g, '') || 'info';
       return `<tr onclick='SocDash.openDetail(${JSON.stringify(String(a.id || ''))})'>
         <td class="td-mono" class="text-blue">${escapeHtml(a.id)}</td>
@@ -5033,7 +5425,7 @@ const SocDash = {
               Escalate
             </button>
             <button class="btn btn-fp btn-sm" onclick='window.irOpenFP(${alertArg})' >False Positive</button>
-            <button class="btn btn-resolve btn-sm" onclick='window.irOpenResolve(${alertArg})' >Mark as Closed</button>
+            <button class="btn btn-resolve btn-sm" onclick='window.irOpenResolve(${alertArg})' >Resolve</button>
           </div>
         </div>
       </div>`;
@@ -5103,13 +5495,16 @@ const AchPopup = {
     labs:       ["Knowledge is the best defence. Keep training.", "Real analysts are built in the lab, not the classroom."],
     score:      ["Points don't lie. You're putting in the work.", "Your score is proof — consistency beats talent every time."],
     skill:      ["Precision is a skill. You're sharpening yours.", "No hints needed when you truly understand the threat."],
-    soc:        ["Alerts closed. Threats neutralised. Mission accomplished.", "A good SOC analyst doesn't just react — they anticipate."],
+    soc:        ["Alert decisions submitted. Threats neutralised. Mission accomplished.", "A good SOC analyst doesn't just react — they anticipate."],
     specialist: ["Depth of knowledge in one domain is power in all.", "Specialists stop attacks that generalists miss."],
     streak:     ["Show up every day. That's what separates analysts from legends.", "Discipline is doing it even when you don't feel like it."],
     default:    ["Every badge is a scar from a battle you won.", "Hard work in the dark becomes brilliance in the light."],
   },
 
   _getDeterministicBadgeSvg(a) {
+    if (typeof achievementBadgeSvg === 'function') {
+      return achievementBadgeSvg({ ...(a || {}), earned: true, unlocked: true });
+    }
     const cat = a.category || a.cat || 'general';
     const palettes = {
       general:    { primary:'#38BDF8', secondary:'#254482' },
@@ -5390,7 +5785,7 @@ html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:cen
 .cert-body{flex:1;padding:24px 72px 0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
 
 /* Watermark background hex pattern */
-.cert-body::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='70' viewBox='0 0 60 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 56,17 56,47 30,62 4,47 4,17' fill='none' stroke='%23996002' stroke-width='0.4' opacity='0.08'/%3E%3C/svg%3E");background-size:60px 70px;opacity:1;pointer-events:none}
+.cert-body::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='70' viewBox='0 0 60 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 56,17 56,47 30,62 4,47 4,17' fill='none' stroke='%23FF8C00' stroke-width='0.4' opacity='0.08'/%3E%3C/svg%3E");background-size:60px 70px;opacity:1;pointer-events:none}
 
 .cert-type{font-family:'Source Sans 3','Trebuchet MS',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#FF8C00;margin-bottom:6px}
 .cert-title{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:700;color:#000000;letter-spacing:0.5px;line-height:1.1;margin-bottom:4px}
@@ -5584,7 +5979,7 @@ window.addEventListener('popstate', () => {
     const slug = hash.slice(4);
     if (slug) { App.openLab(slug, true); return; }
   }
-  const validPages = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts'];
+  const validPages = ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'];
   if (hash && validPages.includes(hash)) App.navigate(hash);
   else App.navigate('dashboard');
 });
@@ -5691,7 +6086,7 @@ window.irSubmitResolve = async function() {
   if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Submitting…'; }
   try {
     const payload = {
-      status: 'closed',
+	      status: 'resolved',
       triage_reason:     document.getElementById('ir-ans-0').value.trim(),
       containment_steps: document.getElementById('ir-ans-1').value.trim(),
       eradication_steps: document.getElementById('ir-ans-2').value.trim(),
@@ -5707,8 +6102,8 @@ window.irSubmitResolve = async function() {
       document.getElementById('alert-detail-overlay')?.remove();
       // Build rich toast message
       let msg = pts > 0
-        ? `Closed. +${pts} pts | Investigation score: ${score}%`
-        : 'Closed. Classification incorrect — 0 points.';
+	        ? `Resolved. +${pts} pts | Investigation score: ${score}%`
+	        : 'Resolved. Classification incorrect — 0 points.';
       toast(msg, pts > 0 ? 'success' : 'warn');
       // Show score feedback panel if there is feedback
       if (feedback.length > 0) {
@@ -5728,10 +6123,10 @@ window.irSubmitResolve = async function() {
       SocDash.load();
       App.loadMe();
     } else {
-      toast((res.data && res.data.error) || 'Failed to close alert', 'error');
+	      toast((res.data && res.data.error) || 'Failed to resolve alert', 'error');
     }
   } catch(e) { toast('Network error', 'error'); }
-  finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit & Close'; } }
+	  finally { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Submit Resolution'; } }
 };
 
 window.irOpenFP = function(alertId) {

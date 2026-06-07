@@ -117,6 +117,57 @@ const tx = db.transaction(() => {
 });
 tx();
 console.log(`  ✓ Synced ${newAlerts.length} new SOC alerts (ALT-221 to ALT-230)`);
+normalizeAlertPresentationLabels();
+
+function normalizeAlertPresentationLabels() {
+  const updates = [
+    ['ALT-015', null, null, null, 0],
+    ['ALT-060', null, 'CloudTrail — Automated CI/CD S3 Bucket Policy Update', null, 0],
+    ['ALT-100', 'Endpoint Health', 'Windows Defender Scheduled Scan High CPU (MpCmdRun.exe)', 'Endpoint Activity', 0],
+    ['ALT-110', 'Identity Monitoring', 'Monitoring Service Account — Azure AD UserRead Baseline Spike', 'Cloud Audit', 0],
+    ['ALT-120', 'Vulnerability Management', 'Approved Nessus Scan from 80.82.77.33', 'Discovery', 0],
+    ['ALT-130', 'Backup Operations', 'Veeam Backup Access to ADMIN$ During Scheduled Window', 'Authorised Administration', 0],
+    ['ALT-160', 'Backup Operations', 'Veeam Backup ADMIN$ Access During Recovery Window', 'Authorised Administration', 0],
+    ['ALT-161', 'Network Change', 'IT Admin Firewall Rule Added for Approved AppService Change', 'Authorised Administration', 0],
+    ['ALT-162', 'Authentication', 'Developer RDP Retry Followed by Successful Login', 'User Activity', 0],
+    ['ALT-163', 'Reconnaissance', 'Known Internet Scanner Probed Public API Port', 'Internet Background Noise', 0],
+    ['ALT-164', 'Cloud / IAM', 'IAM Password Policy Hardened by Security Admin', 'Security Hardening', 0],
+    ['ALT-165', 'Network / DNS', 'Windows Update Queried External Resolver', 'Endpoint Configuration', 0],
+    ['ALT-166', 'Network / HTTP', 'Internal CORS Preflight Request to API Service', 'Application Traffic', 0],
+    ['ALT-167', 'Data Transfer', 'SharePoint Finance Report Download by Employee', 'Business Activity', 0],
+    ['ALT-168', 'Remote Access', 'SSH Key Login from Approved Admin Jump Server', 'Authorised Administration', 0],
+    ['ALT-169', 'Email Security', 'Newsletter Confirmation Email from SecurityWeekly', 'Email Classification', 0],
+    ['ALT-170', 'Cloud / Compute', 'EC2 Auto-Scaling RunInstances Event for Production API', 'Cloud Automation', 0],
+    ['ALT-171', 'File Services', 'DFS File Sync Between File Servers', 'Business Activity', 0],
+    ['ALT-172', 'Linux Operations', 'Nightly Backup Cron Job Added After Approved Change', 'Authorised Administration', 0],
+    ['ALT-173', 'Database Operations', 'MSSQL ETL Stored Procedure Spawned Command Wrapper', 'Business Activity', 0],
+    ['ALT-174', 'Availability Monitoring', 'Load Balancer Health Checks Triggered Packet Rate Alert', 'Service Monitoring', 0],
+    ['ALT-175', 'Linux Authentication', 'Developer Sudo Retry Followed by Successful Command', 'User Activity', 0],
+    ['ALT-176', 'Cloud / S3', 'S3 Bucket Versioning Enabled During Hardening Sprint', 'Security Hardening', 0],
+    ['ALT-177', 'External Monitoring', 'UptimeRobot Health Check to Production API', 'Service Monitoring', 0],
+    ['ALT-178', 'Database Operations', 'HR Onboarding Portal Created Employee Database Account', 'Business Activity', 0],
+    ['ALT-179', 'Email Security', 'Internal Password Reset Email from IDM System', 'Business Activity', 0],
+    ['ALT-180', 'Network / DNS', 'Consul Service Discovery DNS Query Burst', 'Service Discovery', 0],
+    ['ALT-200', 'Authorised Activity', 'CAPSTONE — Authorised Penetration Test by Cobalt Security Ltd. (Verify Scope)', 'Authorised Activity', 0],
+    ['ALT-223', 'Vulnerability Management', null, 'Discovery', 0],
+    ['ALT-226', 'CI/CD Operations', null, 'Credential Access', 0],
+    ['ALT-230', 'Cloud Access', null, 'Lateral Movement', 0],
+  ];
+  const stmt = db.prepare(`
+    UPDATE soc_alerts
+       SET category=COALESCE(?, category),
+           title=COALESCE(?, title),
+           mitre_tactic=COALESCE(?, mitre_tactic),
+           is_true_positive=?,
+           status='open'
+     WHERE id=?
+  `);
+  for (const [id, category, title, mitre, isTruePositive] of updates) {
+    stmt.run(category, title, mitre, isTruePositive, id);
+  }
+  db.prepare(`UPDATE soc_alerts SET status='open' WHERE status='closed'`).run();
+  console.log(`  ✓ Normalized ${updates.length} alert labels and triage baselines`);
+}
 
 // Leaderboard — ensure rows exist for all analysts (INSERT OR IGNORE = safe)
 db.prepare(`INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy)
@@ -143,14 +194,14 @@ db.prepare(`UPDATE labs SET reference = ? WHERE slug = 'ir-frameworks'`).run(
 const newSocLabs = [
   {slug:'soc-kerberoasting',title:'Kerberoasting Detection \u2014 Analysing TGS Ticket Volume Anomaly',lab_id:'ADV-SOC-01',session_tag:'Advanced Track \u00b7 Credential Attacks',description:'Analyse a domain controller alert showing 847 Kerberos TGS ticket requests in 90 seconds.',difficulty:'intermediate',category:'Credential Security',points:120,alert_refs:'["ALT-221"]',order_index:123,is_visible:1},
   {slug:'soc-lolbin-certutil',title:'LOLBin Abuse \u2014 certutil.exe Payload Download Detection',lab_id:'ADV-SOC-02',session_tag:'Advanced Track \u00b7 Defense Evasion',description:'Sysmon captured certutil.exe downloading a Cobalt Strike stager from an external IP.',difficulty:'intermediate',category:'Defense Evasion',points:120,alert_refs:'["ALT-222"]',order_index:124,is_visible:1},
-  {slug:'soc-fp-nessus-scan',title:'False Positive Triage \u2014 Authorised Vulnerability Scanner',lab_id:'ADV-SOC-03',session_tag:'Advanced Track \u00b7 Alert Triage',description:'Suricata fired a port scan detection. Determine if this is an attack or authorised scanning.',difficulty:'beginner',category:'SOC Operations',points:100,alert_refs:'["ALT-223"]',order_index:125,is_visible:1},
+  {slug:'soc-fp-nessus-scan',title:'Authorised Scanner Triage \u2014 Nessus Vulnerability Scan',lab_id:'ADV-SOC-03',session_tag:'Advanced Track \u00b7 Alert Triage',description:'Suricata fired a port scan detection. Determine if this is an attack or authorised scanning.',difficulty:'beginner',category:'SOC Operations',points:100,alert_refs:'["ALT-223"]',order_index:125,is_visible:1},
   {slug:'soc-active-ransomware',title:'Active Ransomware Response \u2014 Mass File Encryption in Progress',lab_id:'ADV-SOC-04',session_tag:'Advanced Track \u00b7 Incident Response',description:'14,000 files are being encrypted right now. Analyse and contain the active ransomware.',difficulty:'advanced',category:'Incident Response',points:150,alert_refs:'["ALT-224"]',order_index:126,is_visible:1},
   {slug:'soc-proxylogon',title:'CVE-2021-26855 ProxyLogon \u2014 Exchange Server Exploitation',lab_id:'ADV-SOC-05',session_tag:'Advanced Track \u00b7 CVE Exploitation',description:'IIS logs show ProxyLogon exploitation. Determine if exploitation succeeded.',difficulty:'advanced',category:'CVE Exploitation',points:140,alert_refs:'["ALT-225"]',order_index:127,is_visible:1},
-  {slug:'soc-fp-cicd-bruteforce',title:'False Positive \u2014 CI/CD Service Account After Password Rotation',lab_id:'ADV-SOC-06',session_tag:'Advanced Track \u00b7 Alert Triage',description:'140 failed logons for a service account. Real brute force or configuration error?',difficulty:'intermediate',category:'SOC Operations',points:110,alert_refs:'["ALT-226"]',order_index:128,is_visible:1},
+  {slug:'soc-fp-cicd-bruteforce',title:'CI/CD Account Triage \u2014 Service Account After Password Rotation',lab_id:'ADV-SOC-06',session_tag:'Advanced Track \u00b7 Alert Triage',description:'140 failed logons for a service account. Real brute force or configuration error?',difficulty:'intermediate',category:'SOC Operations',points:110,alert_refs:'["ALT-226"]',order_index:128,is_visible:1},
   {slug:'soc-printspoofer',title:'PrintSpoofer Privilege Escalation \u2014 IIS AppPool to SYSTEM',lab_id:'ADV-SOC-07',session_tag:'Advanced Track \u00b7 Privilege Escalation',description:'PrintSpoofer escalated IIS AppPool to SYSTEM and dumped lsass credentials.',difficulty:'advanced',category:'Privilege Escalation',points:140,alert_refs:'["ALT-227"]',order_index:129,is_visible:1},
   {slug:'soc-insider-exfil',title:'Insider Threat \u2014 Mass SharePoint Exfiltration After Resignation',lab_id:'ADV-SOC-08',session_tag:'Advanced Track \u00b7 Insider Threat',description:'4.2 GB downloaded from SharePoint on the day an employee resigned.',difficulty:'intermediate',category:'Exfiltration',points:130,alert_refs:'["ALT-228"]',order_index:130,is_visible:1},
   {slug:'soc-sunburst',title:'Supply Chain Attack \u2014 SUNBURST SolarWinds Backdoor',lab_id:'ADV-SOC-09',session_tag:'Advanced Track \u00b7 Supply Chain',description:'SolarWinds Orion beaconing to a nation-state C2 domain since 2020.',difficulty:'advanced',category:'Supply Chain',points:150,alert_refs:'["ALT-229"]',order_index:131,is_visible:1},
-  {slug:'soc-fp-devops-ssh',title:'False Positive \u2014 DevOps SSH to Authorised AWS EC2 Instance',lab_id:'ADV-SOC-10',session_tag:'Advanced Track \u00b7 Alert Triage',description:'Firewall SSH alert for a DevOps engineer connecting to a cloud server.',difficulty:'beginner',category:'SOC Operations',points:100,alert_refs:'["ALT-230"]',order_index:132,is_visible:1},
+  {slug:'soc-fp-devops-ssh',title:'Authorised Cloud SSH Triage \u2014 DevOps to AWS EC2',lab_id:'ADV-SOC-10',session_tag:'Advanced Track \u00b7 Alert Triage',description:'Firewall SSH alert for a DevOps engineer connecting to a cloud server.',difficulty:'beginner',category:'SOC Operations',points:100,alert_refs:'["ALT-230"]',order_index:132,is_visible:1},
 ];
 const insertLab = db.prepare(`INSERT OR IGNORE INTO labs (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible) VALUES (?,?,?,?,?,?,?,?,?,?,?)`);
 for (const l of newSocLabs) {

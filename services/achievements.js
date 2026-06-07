@@ -10,69 +10,66 @@ const { logger } = require('../middleware/logger');
 // ── Achievement definitions ───────────────────────────────────────────────
 const ACHIEVEMENTS = [
   // ── First steps
-  { id: 'first_login',       title: 'Logged In',            desc: 'Welcome to DIAAS-SEC. Your SOC training begins now.', icon: '🔐', pts: 10,  cat: 'general' },
-  { id: 'first_blood',       title: 'First Blood',          desc: 'Answered your first question correctly.',              icon: '🩸', pts: 25,  cat: 'general' },
-  { id: 'first_lab',         title: 'Lab Rat',              desc: 'Completed your first lab.',                           icon: '🧪', pts: 50,  cat: 'general' },
-  { id: 'first_alert',       title: 'Alert Analyst',        desc: 'Closed your first SOC alert.',                        icon: '🚨', pts: 30,  cat: 'soc' },
+  { id: 'first_login',       title: 'First Steps',           desc: 'Welcome to DIAAS-SEC. Your SOC training begins now.', icon: 'terminal-star',     iconKey: 'terminal-star',     rarity: 'common',     pts: 10,  cat: 'general' },
+  { id: 'first_blood',       title: 'First Correct Answer',  desc: 'Answered your first question correctly.',             icon: 'question-check',    iconKey: 'question-check',    rarity: 'common',     pts: 25,  cat: 'general' },
+  { id: 'first_lab',         title: 'Lab Rat',               desc: 'Completed your first lab.',                           icon: 'lab-rat',           iconKey: 'lab-rat',           rarity: 'uncommon',   pts: 50,  cat: 'labs' },
+  { id: 'first_alert',       title: 'Alert Analyst',         desc: 'Closed your first SOC alert.',                        icon: 'alert-radar',       iconKey: 'alert-radar',       rarity: 'common',     pts: 30,  cat: 'soc' },
 
   // ── Lab completion milestones
-  { id: 'labs_5',            title: 'Getting Started',      desc: 'Completed 5 labs.',                                   icon: '📚', pts: 75,  cat: 'labs' },
-  { id: 'labs_10',           title: 'On a Roll',            desc: 'Completed 10 labs.',                                  icon: '🔥', pts: 100, cat: 'labs' },
-  { id: 'labs_25',           title: 'Lab Veteran',          desc: 'Completed 25 labs.',                                  icon: '⚡', pts: 200, cat: 'labs' },
-  { id: 'labs_all_stack2',   title: 'Stack 2 Complete',     desc: 'Completed all Stack 2 Technology Foundation labs.',   icon: '🏗️', pts: 300, cat: 'labs' },
-  { id: 'labs_all_stack3',   title: 'SOC Analyst Certified',desc: 'Completed all Stack 3 Core SOC Skills labs.',         icon: '🎓', pts: 500, cat: 'labs' },
+  { id: 'labs_5',            title: 'Stack Builder',         desc: 'Completed 5 labs. Building your expertise.',          icon: 'lab-nodes',         iconKey: 'lab-nodes',         rarity: 'uncommon',   pts: 75,  cat: 'labs' },
+  { id: 'labs_10',           title: 'On a Roll',             desc: 'Completed 10 labs.',                                  icon: 'roll',              iconKey: 'roll',              rarity: 'uncommon',   pts: 100, cat: 'labs' },
+  { id: 'labs_25',           title: 'Lab Veteran',           desc: 'Completed 25 labs.',                                  icon: 'veteran-flask',     iconKey: 'veteran-flask',     rarity: 'rare',       pts: 200, cat: 'labs' },
+  { id: 'labs_all_stack2',   title: 'Stack 2 Complete',      desc: 'Completed all Stack 2 Technology Foundation labs.',   icon: 'stack-layers',      iconKey: 'stack-layers',      rarity: 'epic',       pts: 300, cat: 'labs' },
+  { id: 'labs_all_stack3',   title: 'SOC Analyst Certified', desc: 'Completed all Stack 3 Core SOC Skills labs.',         icon: 'certified-monitor', iconKey: 'certified-monitor', rarity: 'legendary',  pts: 500, cat: 'labs' },
 
   // ── Score milestones
-  { id: 'score_100',         title: 'Century',              desc: 'Earned 100 total points.',                            icon: '💯', pts: 25,  cat: 'score' },
-  { id: 'score_500',         title: 'High Scorer',          desc: 'Earned 500 total points.',                            icon: '💰', pts: 50,  cat: 'score' },
-  { id: 'score_1000',        title: 'Point Machine',        desc: 'Earned 1,000 total points.',                          icon: '🏆', pts: 100, cat: 'score' },
-  { id: 'score_2500',        title: 'Elite Analyst',        desc: 'Earned 2,500 total points.',                          icon: '💎', pts: 200, cat: 'score' },
+  { id: 'score_100',         title: 'Century',               desc: 'Earned 100 total points.',                            icon: 'xp-100',            iconKey: 'xp-100',            rarity: 'common',     pts: 25,  cat: 'score' },
+  { id: 'score_500',         title: 'High Scorer',           desc: 'Earned 500 total points.',                            icon: 'score-500',         iconKey: 'score-500',         rarity: 'uncommon',   pts: 50,  cat: 'score' },
+  { id: 'score_1000',        title: 'Point Machine',         desc: 'Earned 1,000 total points.',                          icon: 'xp-machine',        iconKey: 'xp-machine',        rarity: 'rare',       pts: 100, cat: 'score' },
+  { id: 'score_2500',        title: 'Elite Analyst',         desc: 'Earned 2,500 total points.',                          icon: 'elite-scope',       iconKey: 'elite-scope',       rarity: 'epic',       pts: 200, cat: 'score' },
 
   // ── Quality / technique
-  { id: 'no_hints_lab',      title: 'No Lifelines',         desc: 'Completed a full lab without using any hints.',       icon: '🧠', pts: 75,  cat: 'skill' },
-  { id: 'perfect_lab',       title: 'Perfect Score',        desc: 'Completed a lab with maximum points (zero hints, zero wrong answers).', icon: '⭐', pts: 100, cat: 'skill' },
-  { id: 'questions_50',      title: 'Question Crusher',     desc: 'Answered 50 questions correctly.',                    icon: '✅', pts: 100, cat: 'skill' },
-  { id: 'questions_100',     title: 'Centurion',            desc: 'Answered 100 questions correctly.',                   icon: '🎯', pts: 200, cat: 'skill' },
+  { id: 'no_hints_lab',      title: 'No Lifelines',          desc: 'Completed a full lab without using any hints.',       icon: 'no-hints',          iconKey: 'no-hints',          rarity: 'rare',       pts: 75,  cat: 'skill' },
+  { id: 'perfect_lab',       title: 'Perfect Score',         desc: 'Completed a lab with maximum points.',                icon: 'perfect-star',      iconKey: 'perfect-star',      rarity: 'epic',       pts: 100, cat: 'skill' },
+  { id: 'questions_50',      title: 'Question Crusher',      desc: 'Answered 50 questions correctly.',                    icon: 'question-crusher',  iconKey: 'question-crusher',  rarity: 'uncommon',   pts: 100, cat: 'skill' },
+  { id: 'questions_100',     title: 'Centurion',             desc: 'Answered 100 questions correctly.',                   icon: 'centurion-target',  iconKey: 'centurion-target',  rarity: 'rare',       pts: 200, cat: 'skill' },
 
   // ── SOC workflow
-  { id: 'alerts_5',          title: 'Alert Ace',            desc: 'Correctly triaged 5 SOC alerts.',                     icon: '🔎', pts: 100, cat: 'soc' },
-  { id: 'alerts_10',         title: 'Triage Master',        desc: 'Correctly triaged 10 SOC alerts.',                    icon: '🛡️', pts: 200, cat: 'soc' },
-  { id: 'fp_finder',         title: 'False Positive Hunter',desc: 'Correctly identified 3 false positive alerts.',       icon: '🕵️', pts: 75,  cat: 'soc' },
+  { id: 'alerts_5',          title: 'Alert Ace',             desc: 'Correctly triaged 5 SOC alerts.',                     icon: 'alert-ace',         iconKey: 'alert-ace',         rarity: 'uncommon',   pts: 100, cat: 'soc' },
+  { id: 'alerts_10',         title: 'Triage Master',         desc: 'Correctly triaged 10 SOC alerts.',                    icon: 'triage-master',     iconKey: 'triage-master',     rarity: 'rare',       pts: 200, cat: 'soc' },
+  { id: 'fp_finder',         title: 'False Positive Hunter', desc: 'Correctly identified 3 false positive alerts.',       icon: 'fp-hunter',         iconKey: 'fp-hunter',         rarity: 'rare',       pts: 75,  cat: 'soc' },
 
   // ── Category specialists
-  { id: 'windows_specialist',title: 'Windows Defender',     desc: 'Completed all Windows Security labs.',                icon: '🪟', pts: 150, cat: 'specialist' },
-  { id: 'linux_specialist',  title: 'Linux Guardian',       desc: 'Completed all Linux Security labs.',                  icon: '🐧', pts: 150, cat: 'specialist' },
-  { id: 'cloud_specialist',  title: 'Cloud Protector',      desc: 'Completed all Cloud Security labs.',                  icon: '☁️', pts: 150, cat: 'specialist' },
-  { id: 'network_specialist',title: 'Network Sentinel',     desc: 'Completed all Network Security labs.',                icon: '🌐', pts: 150, cat: 'specialist' },
+  { id: 'windows_specialist',title: 'Windows Defender',      desc: 'Completed all Windows Security labs.',                icon: 'windows-pane',      iconKey: 'windows-pane',      rarity: 'rare',       pts: 150, cat: 'specialist' },
+  { id: 'linux_specialist',  title: 'Linux Guardian',        desc: 'Completed all Linux Security labs.',                  icon: 'linux-terminal',    iconKey: 'linux-terminal',    rarity: 'rare',       pts: 150, cat: 'specialist' },
+  { id: 'cloud_specialist',  title: 'Cloud Protector',       desc: 'Completed all Cloud Security labs.',                  icon: 'cloud-lock',        iconKey: 'cloud-lock',        rarity: 'epic',       pts: 150, cat: 'specialist' },
+  { id: 'network_specialist',title: 'Network Sentinel',      desc: 'Completed all Network Security labs.',                icon: 'network-nodes',     iconKey: 'network-nodes',     rarity: 'epic',       pts: 150, cat: 'specialist' },
 
   // ── Lab completion milestones (extended)
-  { id: 'labs_50',           title: 'Halfway There',        desc: 'Completed 50 labs. Halfway to mastery.',              icon: '🏅', pts: 400, cat: 'labs' },
-  { id: 'labs_100',          title: 'Century Run',          desc: 'Completed 100 labs. Elite-level commitment.',         icon: '🎖️', pts: 750, cat: 'labs' },
+  { id: 'labs_50',           title: 'Halfway There',         desc: 'Completed 50 labs. Halfway to mastery.',              icon: 'halfway',           iconKey: 'halfway',           rarity: 'epic',       pts: 400, cat: 'labs' },
+  { id: 'labs_100',          title: 'Century Run',           desc: 'Completed 100 labs. Elite-level commitment.',         icon: 'century-run',       iconKey: 'century-run',       rarity: 'legendary',  pts: 750, cat: 'labs' },
 
   // ── Score milestones (extended)
-  { id: 'score_5000',        title: 'Score Legend',         desc: 'Earned 5,000 total points. You are in rare company.', icon: '🌟', pts: 400, cat: 'score' },
-  { id: 'score_10000',       title: 'Grandmaster',          desc: 'Earned 10,000 total points. Maximum achievement.',    icon: '👑', pts: 750, cat: 'score' },
+  { id: 'score_5000',        title: 'Score Legend',          desc: 'Earned 5,000 total points. You are in rare company.', icon: 'legend-laurel',     iconKey: 'legend-laurel',     rarity: 'legendary',  pts: 400, cat: 'score' },
+  { id: 'score_10000',       title: 'Grandmaster',           desc: 'Earned 10,000 total points. Maximum achievement.',    icon: 'grandmaster-crown', iconKey: 'grandmaster-crown', rarity: 'mythic',     pts: 750, cat: 'score' },
 
   // ── Quality / technique (extended)
-  { id: 'questions_25',      title: 'Sharp Eye',            desc: 'Answered 25 questions correctly.',                    icon: '👁️', pts: 50,  cat: 'skill' },
-  { id: 'questions_200',     title: 'Answer Machine',       desc: 'Answered 200 questions correctly. Unstoppable.',      icon: '⚙️', pts: 400, cat: 'skill' },
-  { id: 'perfect_5',         title: 'Perfectionist',        desc: 'Achieved perfect scores on 5 different labs.',        icon: '✨', pts: 300, cat: 'skill' },
-  { id: 'comeback',          title: 'Comeback Kid',         desc: 'Got a correct answer after 3 wrong attempts on the same question.', icon: '💪', pts: 40, cat: 'skill' },
-  { id: 'speed_demon',       title: 'Speed Demon',          desc: 'Completed a lab in under 30 minutes.',                icon: '⚡', pts: 100, cat: 'skill' },
+  { id: 'questions_25',      title: 'Sharp Eye',             desc: 'Answered 25 questions correctly.',                    icon: 'sharp-eye',         iconKey: 'sharp-eye',         rarity: 'uncommon',   pts: 50,  cat: 'skill' },
+  { id: 'questions_200',     title: 'Answer Machine',        desc: 'Answered 200 questions correctly. Unstoppable.',      icon: 'answer-machine',    iconKey: 'answer-machine',    rarity: 'epic',       pts: 400, cat: 'skill' },
+  { id: 'perfect_5',         title: 'Perfectionist',         desc: 'Achieved perfect scores on 5 different labs.',        icon: 'perfectionist',     iconKey: 'perfectionist',     rarity: 'legendary',  pts: 300, cat: 'skill' },
+  { id: 'comeback',          title: 'Comeback Answer',       desc: 'Got a correct answer after 3 wrong attempts on the same question.', icon: 'comeback-check', iconKey: 'comeback-check', rarity: 'rare', pts: 40, cat: 'skill' },
+  { id: 'speed_demon',       title: 'Speed Demon',           desc: 'Completed a lab in under 30 minutes.',                icon: 'speed-bolt',        iconKey: 'speed-bolt',        rarity: 'rare',       pts: 100, cat: 'skill' },
 
   // ── SOC workflow (extended)
-  { id: 'alerts_25',         title: 'SOC Veteran',          desc: 'Correctly triaged 25 SOC alerts.',                    icon: '🔬', pts: 350, cat: 'soc' },
-  { id: 'alerts_50',         title: 'Threat Neutraliser',   desc: 'Correctly triaged 50 SOC alerts. Elite SOC analyst.', icon: '🏹', pts: 600, cat: 'soc' },
+  { id: 'alerts_25',         title: 'SOC Veteran',           desc: 'Correctly triaged 25 SOC alerts.',                    icon: 'soc-veteran',       iconKey: 'soc-veteran',       rarity: 'epic',       pts: 350, cat: 'soc' },
+  { id: 'alerts_50',         title: 'Threat Neutraliser',    desc: 'Correctly triaged 50 SOC alerts. Elite SOC analyst.', icon: 'threat-neutralizer', iconKey: 'threat-neutralizer', rarity: 'legendary', pts: 600, cat: 'soc' },
 
   // ── Streaks
-  { id: 'streak_3',          title: 'Consistent',           desc: '3-day learning streak. Building the habit.',          icon: '📅', pts: 30,  cat: 'streak' },
-  { id: 'streak_5',          title: 'Iron Analyst',         desc: '5-day streak. Showing real dedication.',              icon: '🔩', pts: 60,  cat: 'streak' },
-  { id: 'streak_7',          title: 'Dedicated',            desc: '7-day streak. One full week of training.',            icon: '🗓️', pts: 100, cat: 'streak' },
-  { id: 'streak_14',         title: 'Two Weeks Strong',     desc: '14-day streak. You are making this a habit.',         icon: '🌙', pts: 200, cat: 'streak' },
-  { id: 'streak_30',         title: 'Unstoppable',          desc: '30-day streak. You are truly unstoppable.',           icon: '🚀', pts: 500, cat: 'streak' },
-
-  // ── Personality / time-based
-
+  { id: 'streak_3',          title: 'Consistent',            desc: '3-day learning streak. Building the habit.',          icon: 'streak-calendar',   iconKey: 'streak-calendar',   rarity: 'common',     pts: 30,  cat: 'streak' },
+  { id: 'streak_5',          title: 'Iron Analyst',          desc: '5-day streak. Showing real dedication.',              icon: 'iron-clock',        iconKey: 'iron-clock',        rarity: 'uncommon',   pts: 60,  cat: 'streak' },
+  { id: 'streak_7',          title: 'Dedicated',             desc: '7-day streak. One full week of training.',            icon: 'dedicated-week',    iconKey: 'dedicated-week',    rarity: 'rare',       pts: 100, cat: 'streak' },
+  { id: 'streak_14',         title: 'Two Weeks Strong',      desc: '14-day streak. You are making this a habit.',         icon: 'two-weeks',         iconKey: 'two-weeks',         rarity: 'epic',       pts: 200, cat: 'streak' },
+  { id: 'streak_30',         title: 'Unstoppable',           desc: '30-day streak. You are truly unstoppable.',           icon: 'unstoppable-bolt',  iconKey: 'unstoppable-bolt',  rarity: 'legendary',  pts: 500, cat: 'streak' },
 ];
 
 // ── Seed achievements into DB ─────────────────────────────────────────────
@@ -82,12 +79,14 @@ function seedAchievements() {
      VALUES (?,?,?,?,?,?)`
   );
   const update = db.prepare(
-    `UPDATE achievements SET points=? WHERE id=? AND points != ?`
+    `UPDATE achievements
+        SET title=?, description=?, icon=?, points=?, category=?
+      WHERE id=?`
   );
   const tx = db.transaction(() => {
     for (const a of ACHIEVEMENTS) {
       insert.run(a.id, a.title, a.desc, a.icon, a.pts, a.cat);
-      update.run(a.pts, a.id, a.pts); // sync pts if changed
+      update.run(a.title, a.desc, a.icon, a.pts, a.cat, a.id);
     }
   });
   tx();
@@ -321,16 +320,171 @@ function getUserAchievements(userId) {
   ).all(userId);
   const earnedMap = Object.fromEntries(earned.map(e => [e.achievement_id, e.earned_at]));
 
+  const stats = getAchievementStats(userId);
   return ACHIEVEMENTS.map(a => ({
     id:          a.id,
     title:       a.title,
     description: a.desc,
     icon:        a.icon,
+    icon_key:    a.iconKey || a.icon,
+    iconKey:     a.iconKey || a.icon,
+    rarity:      a.rarity || 'common',
     points:      a.pts,
     category:    a.cat,
+    category_label: categoryLabel(a.cat),
     earned:      !!earnedMap[a.id],
+    unlocked:    !!earnedMap[a.id],
     earned_at:   earnedMap[a.id] || null,
+    unlockedAt:  earnedMap[a.id] || null,
+    progress:    achievementProgress(a, stats),
   }));
+}
+
+function categoryLabel(cat) {
+  return {
+    general: 'First Steps',
+    labs: 'Lab Mastery',
+    score: 'Score Milestones',
+    skill: 'Skill & Precision',
+    soc: 'SOC Workflow',
+    specialist: 'Specialist',
+    streak: 'Consistency',
+  }[cat] || 'First Steps';
+}
+
+function getAchievementStats(userId) {
+  const safe = (fn, fallback = 0) => {
+    try { return fn(); } catch { return fallback; }
+  };
+
+  const labsDone = safe(() =>
+    db.prepare(`SELECT COUNT(*) AS c FROM user_progress WHERE user_id=? AND status='completed'`).get(userId).c);
+
+  const totalScore = safe(() =>
+    db.prepare(
+      `SELECT COALESCE(SUM(pts_awarded),0)+
+              (SELECT COALESCE(SUM(points_awarded),0) FROM alert_closures WHERE user_id=? AND is_correct=1)
+          AS total
+         FROM user_answers WHERE user_id=? AND is_correct=1`
+    ).get(userId, userId).total);
+
+  const questionsCorrect = safe(() =>
+    db.prepare(`SELECT COUNT(*) AS c FROM user_answers WHERE user_id=? AND is_correct=1`).get(userId).c);
+
+  const alertsCorrect = safe(() =>
+    db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE user_id=? AND is_correct=1`).get(userId).c);
+
+  const fpCorrect = safe(() =>
+    db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE user_id=? AND classification='false_positive' AND is_correct=1`).get(userId).c);
+
+  const comeback = safe(() =>
+    db.prepare(`SELECT COUNT(*) AS c FROM user_answers WHERE user_id=? AND is_correct=1 AND wrong_count>=3`).get(userId).c);
+
+  const perfectLabs = safe(() => countPerfectLabs(userId));
+
+  let streakCurrent = 0;
+  try {
+    const { getStreak } = require('./streaks');
+    streakCurrent = getStreak(userId)?.current || 0;
+  } catch {}
+
+  return {
+    labsDone,
+    totalScore,
+    questionsCorrect,
+    alertsCorrect,
+    fpCorrect,
+    comeback,
+    perfectLabs,
+    streakCurrent,
+    stack2Done: checkStackComplete(userId, 'S2') ? 1 : 0,
+    stack3Done: checkStackComplete(userId, 'S3') ? 1 : 0,
+    windowsDone: checkCategoryComplete(userId, 'Windows Security') ? 1 : 0,
+    linuxDone: checkCategoryComplete(userId, 'Linux Security') ? 1 : 0,
+    cloudDone: checkCategoryComplete(userId, 'Cloud Security') ? 1 : 0,
+    networkDone: checkCategoryComplete(userId, 'Network Security') ? 1 : 0,
+    noHintsDone: safe(() => countNoHintLabs(userId)),
+  };
+}
+
+function countNoHintLabs(userId) {
+  const rows = db.prepare(`
+    SELECT q.lab_id,
+           COUNT(q.id) AS total,
+           SUM(CASE WHEN ua.is_correct=1 THEN 1 ELSE 0 END) AS correct,
+           SUM(CASE WHEN COALESCE(ua.hints_used,0)>0 THEN 1 ELSE 0 END) AS hints
+      FROM questions q
+      LEFT JOIN user_answers ua ON ua.question_id=q.id AND ua.user_id=?
+     GROUP BY q.lab_id
+  `).all(userId);
+  return rows.filter(r => r.total > 0 && r.correct >= r.total && r.hints === 0).length;
+}
+
+function countPerfectLabs(userId) {
+  const rows = db.prepare(`
+    SELECT q.lab_id,
+           COUNT(q.id) AS total,
+           SUM(CASE WHEN ua.is_correct=1 THEN 1 ELSE 0 END) AS correct,
+           SUM(CASE WHEN COALESCE(ua.hints_used,0)>0 THEN 1 ELSE 0 END) AS hints,
+           SUM(CASE WHEN COALESCE(ua.wrong_count,0)>0 THEN 1 ELSE 0 END) AS wrongs
+      FROM questions q
+      LEFT JOIN user_answers ua ON ua.question_id=q.id AND ua.user_id=?
+     GROUP BY q.lab_id
+  `).all(userId);
+  return rows.filter(r => r.total > 0 && r.correct >= r.total && r.hints === 0 && r.wrongs === 0).length;
+}
+
+function achievementProgress(a, stats) {
+  const make = (current, target, label) => ({
+    current: Math.max(0, Number(current) || 0),
+    target: Math.max(1, Number(target) || 1),
+    label,
+    percent: Math.max(0, Math.min(100, Math.round(((Number(current) || 0) / Math.max(1, Number(target) || 1)) * 100))),
+  });
+
+  const targets = {
+    first_login:       () => make(1, 1, 'Platform access'),
+    first_blood:       () => make(stats.questionsCorrect, 1, 'Correct answers'),
+    first_lab:         () => make(stats.labsDone, 1, 'Labs completed'),
+    first_alert:       () => make(stats.alertsCorrect, 1, 'Alerts triaged'),
+    labs_5:            () => make(stats.labsDone, 5, 'Labs completed'),
+    labs_10:           () => make(stats.labsDone, 10, 'Labs completed'),
+    labs_25:           () => make(stats.labsDone, 25, 'Labs completed'),
+    labs_all_stack2:   () => make(stats.stack2Done, 1, 'Stack complete'),
+    labs_all_stack3:   () => make(stats.stack3Done, 1, 'Stack complete'),
+    score_100:         () => make(stats.totalScore, 100, 'Points earned'),
+    score_500:         () => make(stats.totalScore, 500, 'Points earned'),
+    score_1000:        () => make(stats.totalScore, 1000, 'Points earned'),
+    score_2500:        () => make(stats.totalScore, 2500, 'Points earned'),
+    no_hints_lab:      () => make(stats.noHintsDone, 1, 'No-hint labs'),
+    perfect_lab:       () => make(stats.perfectLabs, 1, 'Perfect labs'),
+    questions_50:      () => make(stats.questionsCorrect, 50, 'Correct answers'),
+    questions_100:     () => make(stats.questionsCorrect, 100, 'Correct answers'),
+    alerts_5:          () => make(stats.alertsCorrect, 5, 'Correct triage'),
+    alerts_10:         () => make(stats.alertsCorrect, 10, 'Correct triage'),
+    fp_finder:         () => make(stats.fpCorrect, 3, 'False positives found'),
+    windows_specialist:() => make(stats.windowsDone, 1, 'Track complete'),
+    linux_specialist:  () => make(stats.linuxDone, 1, 'Track complete'),
+    cloud_specialist:  () => make(stats.cloudDone, 1, 'Track complete'),
+    network_specialist:() => make(stats.networkDone, 1, 'Track complete'),
+    labs_50:           () => make(stats.labsDone, 50, 'Labs completed'),
+    labs_100:          () => make(stats.labsDone, 100, 'Labs completed'),
+    score_5000:        () => make(stats.totalScore, 5000, 'Points earned'),
+    score_10000:       () => make(stats.totalScore, 10000, 'Points earned'),
+    questions_25:      () => make(stats.questionsCorrect, 25, 'Correct answers'),
+    questions_200:     () => make(stats.questionsCorrect, 200, 'Correct answers'),
+    perfect_5:         () => make(stats.perfectLabs, 5, 'Perfect labs'),
+    comeback:          () => make(stats.comeback, 1, 'Comeback answers'),
+    speed_demon:       () => make(stats.labsDone, 1, 'Eligible labs'),
+    alerts_25:         () => make(stats.alertsCorrect, 25, 'Correct triage'),
+    alerts_50:         () => make(stats.alertsCorrect, 50, 'Correct triage'),
+    streak_3:          () => make(stats.streakCurrent, 3, 'Day streak'),
+    streak_5:          () => make(stats.streakCurrent, 5, 'Day streak'),
+    streak_7:          () => make(stats.streakCurrent, 7, 'Day streak'),
+    streak_14:         () => make(stats.streakCurrent, 14, 'Day streak'),
+    streak_30:         () => make(stats.streakCurrent, 30, 'Day streak'),
+  };
+  return (targets[a.id] || (() => make(0, 1, 'Progress')))();
 }
 
 module.exports = { ACHIEVEMENTS, seedAchievements, checkAchievements, checkLabAchievements, getUserAchievements, award };

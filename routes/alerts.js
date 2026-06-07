@@ -9,11 +9,14 @@ const { scoreIRAnswers, pointsFromScore }         = require('../services/scoring
 const { checkAchievements } = require('../services/achievements');
 const { updateStreak }       = require('../services/streaks');
 
-const TP_BLACKLIST = ['[benign]', 'false positive'];
 function isTruePositive(alert) {
+  if (alert && alert.is_true_positive !== undefined && alert.is_true_positive !== null) {
+    return Number(alert.is_true_positive) !== 0;
+  }
+
   const title = String(alert.title || '').toLowerCase();
   const cat   = String(alert.category || '').toLowerCase();
-  return !TP_BLACKLIST.some(t => title.includes(t)) && !cat.includes('test');
+  return !title.includes('[benign]') && !title.includes('false positive') && !cat.includes('test');
 }
 
 // GET /api/alerts
@@ -42,11 +45,12 @@ function listAlerts(req, res) {
     args.push(q, q, q, q, q, q, q, q, q, q, q, q, q, q, q);
   }
 
-  // Status filter: join user_alert_state for per-user status (analysts) or use global (admin)
+  // Status filter: analysts get an independent training queue; seeded/global status
+  // must not make an alert look closed before that analyst has triaged it.
   if (status && user.role !== 'admin') {
     where.push(`COALESCE(
       (SELECT uas.status FROM user_alert_state uas WHERE uas.user_id=? AND uas.alert_id=soc_alerts.id),
-      soc_alerts.status
+      'open'
     ) = ?`);
     args.push(user.id, status);
   } else if (status && user.role === 'admin') {
@@ -82,7 +86,7 @@ function listAlerts(req, res) {
   ).all(...args, ...orderArgs, limit, offset).map(a => ({
     ...a,
     severity: String(a.severity || 'low').toLowerCase(),
-    status: user.role === 'admin' ? a.status : getUserAlertStatus(user.id, a.id, a.status),
+    status: user.role === 'admin' ? a.status : getUserAlertStatus(user.id, a.id, 'open'),
   }));
 
   const total = db.prepare(`SELECT COUNT(*) as c FROM soc_alerts ${whereStr}`).get(...args).c;
@@ -104,7 +108,7 @@ function getAlert(req, res, alertId) {
   });
 
   if (user.role !== 'admin') {
-    alert.status = getUserAlertStatus(user.id, alert.id, alert.status);
+    alert.status = getUserAlertStatus(user.id, alert.id, 'open');
   }
   return ok(res, alert);
 }
@@ -116,16 +120,17 @@ async function updateAlertStatus(req, res, alertId) {
   const { status, triage_reason, containment_steps, eradication_steps,
           recovery_steps, rca_notes, fp_reason } = body;
 
-  const ALLOWED = ['open', 'investigating', 'false_positive', 'closed'];
+  const ALLOWED = ['open', 'investigating', 'false_positive', 'resolved', 'closed', 'escalated_l2', 'escalated_l3'];
   if (!ALLOWED.includes(status)) return badRequest(res, `status must be one of: ${ALLOWED.join(', ')}`);
+  const normalizedStatus = status === 'closed' ? 'resolved' : status;
 
-  const alert = db.prepare('SELECT id, category, title, severity FROM soc_alerts WHERE id=?').get(alertId);
+  const alert = db.prepare('SELECT id, category, title, severity, is_true_positive FROM soc_alerts WHERE id=?').get(alertId);
   if (!alert) return notFound(res, 'Alert not found');
 
-  if (status === 'false_positive' && !fp_reason?.trim()) {
+  if (normalizedStatus === 'false_positive' && !fp_reason?.trim()) {
     return badRequest(res, 'Justification required to close as false positive');
   }
-  if (status === 'closed') {
+  if (normalizedStatus === 'resolved') {
     const required = { triage_reason, containment_steps, eradication_steps, recovery_steps, rca_notes };
     const missing  = Object.entries(required).filter(([, v]) => !v?.trim()).map(([k]) => k);
     if (missing.length) return badRequest(res, `All IR steps are required. Missing: ${missing.join(', ')}`);
@@ -134,32 +139,32 @@ async function updateAlertStatus(req, res, alertId) {
   let points_awarded = 0, is_correct = 0, investigation_score = 0;
   let step_scores = {}, scoring_feedback = [];
 
-  if (status === 'closed' || status === 'false_positive') {
-    // Check if already closed — prevent double-scoring
+  if (normalizedStatus === 'resolved' || normalizedStatus === 'false_positive') {
+    // Prevent double-scoring once an analyst has submitted a final decision.
     const existingClosure = db.prepare(
       `SELECT id, is_correct, points_awarded FROM alert_closures WHERE user_id=? AND alert_id=?`
     ).get(user.id, alertId);
     if (existingClosure) {
       return ok(res, {
-        alertId, status: 'already_closed',
+        alertId, status: 'already_decided',
         is_correct: !!existingClosure.is_correct,
         points_awarded: 0,  // no additional points
         investigation_score: 0,
         streak: 0, streak_bonus: 0,
-        message: 'You have already closed this alert.',
+        message: 'You have already submitted a final decision for this alert.',
       });
     }
 
     const isTP = isTruePositive(alert);
 
-    if (status === 'closed' && isTP) {
+    if (normalizedStatus === 'resolved' && isTP) {
       is_correct = 1;
       const result = scoreIRAnswers(alertId, { triage_reason, containment_steps, eradication_steps, recovery_steps, rca_notes });
       investigation_score = result.investigation_score;
       step_scores         = result.step_scores;
       scoring_feedback    = result.feedback;
       points_awarded      = pointsFromScore(investigation_score);
-    } else if (status === 'false_positive' && !isTP) {
+    } else if (normalizedStatus === 'false_positive' && !isTP) {
       is_correct = 1; points_awarded = 3;
     }
 
@@ -169,7 +174,7 @@ async function updateAlertStatus(req, res, alertId) {
           eradication_steps, recovery_steps, rca_notes, fp_reason,
           is_correct, points_awarded, investigation_score, step_scores, scoring_feedback)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
-    ).run(alertId, user.id, status,
+    ).run(alertId, user.id, normalizedStatus,
           triage_reason || null, containment_steps || null,
           eradication_steps || null, recovery_steps || null,
           rca_notes || null, fp_reason || null,
@@ -181,7 +186,7 @@ async function updateAlertStatus(req, res, alertId) {
     }
   }
 
-  setUserAlertStatus(user.id, alertId, status);
+  setUserAlertStatus(user.id, alertId, normalizedStatus);
 
   // Update streak on ANY alert submission (attendance = any activity)
   const alertStreak = updateStreak(user.id);
@@ -193,7 +198,7 @@ async function updateAlertStatus(req, res, alertId) {
   }
 
   return ok(res, {
-    alertId, status, is_correct, points_awarded,
+    alertId, status: normalizedStatus, is_correct, points_awarded,
     investigation_score: investigation_score || 0,
     streak: alertStreak.current || 0, streak_bonus: alertStreak.bonus || 0,
     step_scores:         step_scores || {},
@@ -233,7 +238,7 @@ async function upsertIncident(req, res, alertId) {
     db.prepare(`UPDATE incidents SET ${updates.join(', ')} WHERE alert_id=? AND user_id=?`).run(...vals);
   }
 
-  setUserAlertStatus(user.id, alertId, stage === 'closed' ? 'closed' : 'investigating');
+  setUserAlertStatus(user.id, alertId, stage === 'closed' ? 'resolved' : 'investigating');
   const result = db.prepare('SELECT * FROM incidents WHERE alert_id=? AND user_id=?').get(alertId, user.id);
   return ok(res, { incident: result });
 }
@@ -247,8 +252,9 @@ async function escalateAlert(req, res, alertId) {
   const validLevel = ['L2','L3'].includes(level) ? level : 'L2';
   const info = db.prepare(`INSERT INTO escalations (alert_id, user_id, level, justification) VALUES (?,?,?,?)`)
     .run(alertId, user.id, validLevel, justification || null);
-  setUserAlertStatus(user.id, alertId, 'investigating');
-  return ok(res, { escalation_id: info.lastInsertRowid });
+  const status = validLevel === 'L3' ? 'escalated_l3' : 'escalated_l2';
+  setUserAlertStatus(user.id, alertId, status);
+  return ok(res, { escalation_id: info.lastInsertRowid, status });
 }
 
 // GET /api/alerts/:id/escalations

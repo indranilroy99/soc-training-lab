@@ -408,8 +408,15 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /class="login-bg-particles"/, 'login should render subtle live background particles');
   assert.match(loginHtml, /particleDrift/, 'login background particles should animate');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
+  assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
+  assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');
+  assert.match(analystHtml, /function BadgeGlyph/, 'achievement badges should render named glyph art');
+  assert.match(analystHtml, /function BadgeMedal/, 'achievement badges should render reusable medal art');
+  assert.match(analystHtml, /function AchievementCard/, 'achievement badges should render reusable achievement cards');
   assert.match(analystHtml, /badgeMotif/, 'achievement badges should render unique deterministic motifs');
   assert.match(analystHtml, /achievementBadgeSvg/, 'achievement page should render collectible SVG badge art');
+  assert.match(analystHtml, /\.ach-card\.locked/, 'locked badges should have a designed locked state');
+  assert.match(analystHtml, /ach-progress/, 'locked badges should show progress toward unlocks');
   assert.match(analystHtml, /badge-float/, 'earned achievement badges should have a subtle motion treatment');
   assert.doesNotMatch(analystHtml + adminHtml, /rankIcons/, 'leaderboards should render scalable numeric ranks');
   assert.doesNotMatch(analystHtml + adminHtml, /🥇|🥈|🥉/, 'leaderboards should not use medal emoji ranks');
@@ -427,9 +434,11 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
 
 test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
-  assert.match(html, /<option value="closed">Closed<\/option>/, 'expected closed status filter');
+  assert.match(html, /<option value="resolved">Resolved<\/option>/, 'expected resolved status filter');
   assert.match(html, /<option value="false_positive">False Positive<\/option>/, 'expected false positive status filter');
-  assert.doesNotMatch(html, /value="resolved"/, 'resolved is not a backend alert status');
+  assert.match(html, /<option value="escalated_l2">Escalated to L2<\/option>/, 'expected L2 escalation status filter');
+  assert.match(html, /<option value="escalated_l3">Escalated to L3<\/option>/, 'expected L3 escalation status filter');
+  assert.doesNotMatch(html, /<option value="closed">Closed<\/option>/, 'closed should only be accepted as a legacy API alias');
   assert.match(html, /\/api\/alerts\?limit=500/, 'expected Alerts workspace to preload the full seeded alert catalogue');
   assert.match(html, /id="soc-search"[\s\S]*autocomplete="off"[\s\S]*spellcheck="false"/, 'expected Alerts search to avoid browser autofill overlays');
   assert.match(html, /a\.dst_ip/, 'expected Alerts search to include destination IP');
@@ -448,8 +457,8 @@ test('alert action modals use opaque focus layers over alert details', () => {
   const irModal = html.match(/\.ir-modal \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
   const genericModal = html.match(/\.modal \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
 
-  assert.match(html, /--overlay-detail: rgba\(0,0,0,0\.92\)/, 'dark theme should heavily dim alert detail background');
-  assert.match(html, /--overlay-action: rgba\(0,0,0,0\.94\)/, 'dark theme should heavily dim action modal background');
+  assert.match(html, /--overlay-detail: rgba\(0,0,0,0\.66\)/, 'dark theme should softly dim alert detail background');
+  assert.match(html, /--overlay-action: rgba\(0,0,0,0\.72\)/, 'dark theme should softly dim action modal background');
   assert.match(html, /--modal-surface: #000000/, 'dark theme action dialogs should be opaque');
   assert.match(html, /--modal-surface: var\(--brand-white\)/, 'light theme action dialogs should be opaque');
   assert.match(alertOverlay, /z-index: 4000/, 'alert detail should sit above the page');
@@ -466,7 +475,7 @@ test('alert action modals use opaque focus layers over alert details', () => {
   assert.match(genericModal, /background: var\(--modal-surface\)/, 'generic action dialogs should be fully opaque');
   assert.match(genericModal, /border: 1px solid var\(--border-strong\)/, 'generic action dialogs should use a strong visible border');
   assert.match(html, /id="ir-fp-modal"[\s\S]*Close as False Positive/, 'false positive close workflow should still be present');
-  assert.match(html, /id="ir-resolve-modal"[\s\S]*Close as Resolved/, 'resolved close workflow should still be present');
+  assert.match(html, /id="ir-resolve-modal"[\s\S]*Resolve Incident/, 'resolved workflow should still be present');
   assert.match(html, /id="modal-escalate"[\s\S]*Escalate Alert/, 'escalation workflow should still be present');
 });
 

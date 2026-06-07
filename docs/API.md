@@ -54,9 +54,9 @@ Token is returned by `POST /api/auth/login`.
 
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/api/alerts` | All alerts — filter by severity, category, status, and search. Analyst status uses per-user state with global status fallback. Status values: `open`, `investigating`, `closed`, `false_positive`; search covers IDs, titles, entities, IPs, process, MITRE, and raw log fields |
+| GET | `/api/alerts` | All alerts — filter by severity, category, status, and search. Analyst status uses per-user state so every analyst starts with an open queue. Status values: `open`, `investigating`, `resolved`, `false_positive`, `escalated_l2`, `escalated_l3`; `closed` is accepted only as a legacy alias for `resolved`. Search covers IDs, titles, entities, IPs, process, MITRE, and raw log fields |
 | GET | `/api/alerts/:id` | Single alert with raw log, IOCs, timeline, MITRE |
-| POST | `/api/alerts/:id/status` | Close as TP or FP. Triggers rubric scoring |
+| POST | `/api/alerts/:id/status` | Submit a final triage decision (`resolved` or `false_positive`). Triggers rubric scoring |
 | GET | `/api/alerts/:id/incident` | Fetch incident record |
 | POST | `/api/alerts/:id/incident` | Create or update incident record |
 | POST | `/api/alerts/:id/escalate` | Escalate to L2/L3 |
@@ -85,6 +85,7 @@ All routes below require `role = admin`.
 | POST | `/api/admin/users/:id/unlock` | Clear lockout and failed login count for one analyst |
 | DELETE | `/api/admin/users/:id` | Delete account + all progress |
 | POST | `/api/admin/users/import` | Bulk import analysts from CSV (`first_name,last_name,email,password,role,institution,username`) |
+| POST | `/api/admin/inventory/parse?filename=<file>` | Parse and normalize classroom asset inventory from `.xlsx` or `.csv` |
 | GET | `/api/admin/alerts/activity` | Instructor view of alert triage totals, recent closures, false positives, and escalations |
 | GET | `/api/admin/progress` | Lab completion matrix — all users × all labs |
 | GET | `/api/admin/performance/all` | DPS scores for all students |

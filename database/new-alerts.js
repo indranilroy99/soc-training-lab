@@ -31,7 +31,7 @@ module.exports = [
     recommendations: 'Isolate WS-ACCT-07. Delete update.txt, check for execution. Block 91.195.240.117. Apply AppLocker to block certutil.exe network access. Hunt other hosts contacting 91.195.240.117.'
   },
   {
-    id: 'ALT-223', severity: 'MEDIUM', category: 'False Positive',
+    id: 'ALT-223', severity: 'MEDIUM', category: 'Vulnerability Management',
     title: 'Port Scan Alert — IT Asset Discovery Scan (Authorised Nessus)',
     source: 'Suricata / Network IDS',
     host: 'MGMT-SCAN-01.corp.local', src_ip: '10.10.0.5', dst_ip: '10.10.0.0/24',
@@ -73,7 +73,7 @@ module.exports = [
     recommendations: '1) Take Exchange offline — stop IIS. 2) Hunt web shells in C:\\inetpub\\wwwroot\\aspnet_client\\. 3) Apply KB5001779. 4) Assume all mailboxes readable — notify CISO. 5) Block 185.220.101.88. 6) Hunt for persistence: scheduled tasks, transport rules, mailbox delegations.'
   },
   {
-    id: 'ALT-226', severity: 'LOW', category: 'False Positive',
+    id: 'ALT-226', severity: 'LOW', category: 'CI/CD Operations',
     title: 'Brute Force Alert — CI/CD Pipeline Using Unconfigured Service Account',
     source: 'Windows Security Event Log',
     host: 'DEVOPS-JENKINS-01.corp.local', src_ip: '10.10.50.30', dst_ip: '10.10.50.10',
@@ -129,7 +129,7 @@ module.exports = [
     recommendations: 'CRITICAL — Assume full network compromise since 2020. 1) Isolate MONITORING-01. 2) Rotate ALL credentials in SolarWinds. 3) Patch to 2020.2.6+. 4) Engage IR retainer — nation-state. 5) Review logs back to 2020-07-01. 6) Notify CISO — board-level incident.'
   },
   {
-    id: 'ALT-230', severity: 'LOW', category: 'False Positive',
+    id: 'ALT-230', severity: 'LOW', category: 'Cloud Access',
     title: 'Outbound SSH — DevOps Engineer Connecting to Authorised AWS EC2',
     source: 'Firewall / Zeek',
     host: 'WS-DEV-09.corp.local', src_ip: '10.10.50.19', dst_ip: '54.230.45.88',

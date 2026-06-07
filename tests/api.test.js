@@ -60,6 +60,77 @@ async function login(username, password) {
   return res.data.token;
 }
 
+function storedZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  for (const [name, content] of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const data = Buffer.from(content, 'utf8');
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0, 6);
+    local.writeUInt16LE(0, 8);
+    local.writeUInt16LE(0, 10);
+    local.writeUInt16LE(0, 12);
+    local.writeUInt32LE(0, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    local.writeUInt16LE(0, 28);
+    localParts.push(local, nameBuf, data);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0, 8);
+    central.writeUInt16LE(0, 10);
+    central.writeUInt16LE(0, 12);
+    central.writeUInt16LE(0, 14);
+    central.writeUInt32LE(0, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBuf.length, 28);
+    central.writeUInt16LE(0, 30);
+    central.writeUInt16LE(0, 32);
+    central.writeUInt16LE(0, 34);
+    central.writeUInt16LE(0, 36);
+    central.writeUInt32LE(0, 38);
+    central.writeUInt32LE(offset, 42);
+    centralParts.push(central, nameBuf);
+    offset += local.length + nameBuf.length + data.length;
+  }
+  const centralDir = Buffer.concat(centralParts);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(centralDir.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  eocd.writeUInt16LE(0, 20);
+  return Buffer.concat([...localParts, centralDir, eocd]);
+}
+
+function testWorkbookBuffer() {
+  const rows = [
+    ['asset_name', 'hostname', 'ip_address', 'asset_type', 'owner', 'criticality', 'agent_status'],
+    ['Database Cluster', 'DB-01.corp.local', '10.10.40.8', 'Server', 'Platform Team', 'Critical', 'Installed'],
+  ];
+  const cells = rows.map((row, rowIndex) => `<row r="${rowIndex + 1}">` + row.map((value, colIndex) => {
+    const col = String.fromCharCode(65 + colIndex);
+    return `<c r="${col}${rowIndex + 1}" t="inlineStr"><is><t>${value}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  return storedZip([
+    ['xl/workbook.xml', '<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Inventory" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', `<worksheet><sheetData>${cells}</sheetData></worksheet>`],
+  ]);
+}
+
 test.before(async () => {
   if (fs.existsSync(dbBackupPath)) fs.unlinkSync(dbBackupPath);
   if (fs.existsSync(dbPath)) fs.copyFileSync(dbPath, dbBackupPath);
@@ -106,6 +177,49 @@ test('reference data is available after server startup', async () => {
   assert.equal(paths.status, 200, JSON.stringify(paths.data));
   assert.ok(Array.isArray(paths.data), 'expected learning paths array');
   assert.equal(paths.data.length, 6, 'expected all learning paths to be seeded');
+});
+
+test('seeded alerts start clean and keep false-positive metadata separate from labels', async () => {
+  const bad = db.prepare(`
+    SELECT id, title, category, status
+      FROM soc_alerts
+     WHERE LOWER(title) LIKE 'false positive%'
+        OR LOWER(category) = 'false positive'
+        OR LOWER(status) IN ('closed','false_positive','resolved','escalated_l2','escalated_l3')
+  `).all();
+  assert.deepEqual(bad, [], 'seeded alerts should keep clean names/categories and start open');
+  const falsePositiveSamples = db.prepare(`SELECT COUNT(*) AS c FROM soc_alerts WHERE COALESCE(is_true_positive,1)=0`).get().c;
+  assert.ok(falsePositiveSamples > 0, 'false-positive exercises should be tracked with metadata');
+});
+
+test('admin inventory parser imports CSV and XLSX assets', async () => {
+  const adminToken = await login('admin', 'Admin@2024');
+  const csv = [
+    'asset_name,hostname,ip_address,asset_type,owner,criticality,agent_status',
+    'Finance File Server,FILE-SERVER-02.corp.local,10.10.30.5,Server,Finance Ops,Critical,Installed',
+  ].join('\n');
+  const csvRes = await fetch(baseUrl + '/api/admin/inventory/parse?filename=inventory.csv', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'text/csv' },
+    body: csv,
+  });
+  const csvData = await csvRes.json();
+  assert.equal(csvRes.status, 200, JSON.stringify(csvData));
+  assert.equal(csvData.rows[0].asset_name, 'Finance File Server');
+  assert.equal(csvData.rows[0].criticality, 'Critical');
+
+  const xlsxRes = await fetch(baseUrl + '/api/admin/inventory/parse?filename=inventory.xlsx', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${adminToken}`,
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    },
+    body: testWorkbookBuffer(),
+  });
+  const xlsxData = await xlsxRes.json();
+  assert.equal(xlsxRes.status, 200, JSON.stringify(xlsxData));
+  assert.equal(xlsxData.rows[0].hostname, 'DB-01.corp.local');
+  assert.equal(xlsxData.rows[0].owner, 'Platform Team');
 });
 
 test('capstone submit route is wired and validates upload content type', async () => {

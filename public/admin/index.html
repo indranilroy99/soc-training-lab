@@ -76,6 +76,12 @@ input, select, textarea { font-family: var(--font); }
   color: var(--brand-navy); font-size: 10px; font-weight: 800;
   text-transform: uppercase; letter-spacing: 0.7px;
 }
+.brand-favicon {
+  display: none; width: 34px; height: 34px; border-radius: 8px;
+  object-fit: contain; background: var(--brand-white);
+  border: 1px solid rgba(242,242,242,0.22);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.34);
+}
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sidebar-logo-name {
   font-size: 18px; font-weight: 800; letter-spacing: 1.5px;
@@ -122,10 +128,12 @@ input, select, textarea { font-family: var(--font); }
 #app.sidebar-collapsed .sidebar-logo { padding: 0 10px; }
 #app.sidebar-collapsed .brand-lockup { justify-content: center; }
 #app.sidebar-collapsed .brand-copy,
+#app.sidebar-collapsed .brand-wordmark,
 #app.sidebar-collapsed .nav-section-label,
 #app.sidebar-collapsed .nav-label,
 #app.sidebar-collapsed .admin-info,
 #app.sidebar-collapsed .sidebar-footer .btn span { display: none !important; }
+#app.sidebar-collapsed .brand-favicon { display: block; }
 #app.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; }
 #app.sidebar-collapsed .sidebar-footer { padding: 10px; }
 #app.sidebar-collapsed .admin-chip { justify-content: center; padding: 8px 0; }
@@ -145,6 +153,24 @@ input, select, textarea { font-family: var(--font); }
   transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
 .sidebar-toggle:hover { color: var(--text); border-color: rgba(242,242,242,0.28); background: rgba(255,255,255,0.07); }
+.sidebar-rail-toggle {
+  position: fixed;
+  top: 72px;
+  left: calc(var(--sidebar-w) - 17px);
+  z-index: 140;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.48), 0 0 0 1px rgba(37,68,130,0.12);
+  transition: left 0.18s ease, color 0.12s, border-color 0.12s, background 0.12s;
+}
+.sidebar-rail-toggle:hover { color: var(--text); border-color: var(--blue); background: rgba(37,68,130,0.14); }
+#app:not(.sidebar-collapsed) .sidebar-rail-toggle svg { transform: scaleX(-1); }
 .topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .bc-cur { color: var(--text); font-weight: 600; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -262,11 +288,41 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   background: rgba(0,0,0,0.20);
 }
 .live-row:hover, .security-row:hover { background: var(--card2); }
+.security-row.clickable { cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.12s; }
+.security-row.clickable:hover { border-color: rgba(37,68,130,0.55); transform: translateY(-1px); }
 .live-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
 .live-metrics { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .security-row.escalation { border-left: 2px solid var(--orange); }
 .security-row.closed { border-left: 2px solid var(--blue); }
+.activity-detail-overlay {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(0,0,0,0.62); backdrop-filter: blur(10px);
+}
+.activity-detail-panel {
+  width: min(820px, calc(100vw - 36px));
+  max-height: min(760px, calc(100vh - 48px));
+  overflow: hidden; display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid rgba(128,128,128,0.34);
+  border-radius: 8px; box-shadow: 0 28px 90px rgba(0,0,0,0.55);
+}
+.activity-detail-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+}
+.activity-detail-body { padding: 18px 20px; overflow-y: auto; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin-bottom: 16px; }
+.detail-k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+.detail-v { color: var(--text); font-size: 12.5px; font-family: var(--mono); overflow-wrap: anywhere; }
+.detail-note { padding: 12px 14px; border: 1px solid var(--border); border-radius: 7px; background: rgba(0,0,0,0.22); color: var(--muted); font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+.inventory-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.inventory-drop {
+  border: 1px dashed rgba(128,128,128,0.38); border-radius: 8px; padding: 22px;
+  background: rgba(0,0,0,0.18); color: var(--muted); text-align: center;
+}
+.inventory-drop.drag-over { border-color: var(--blue); background: rgba(37,68,130,0.14); color: var(--text); }
+.inventory-toolbar { display:flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .user-name-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .user-name-stack strong { color: var(--text); font-family: var(--font); font-size: 13px; }
 .user-name-stack span { color: var(--dim); font-size: 11px; font-family: var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -436,6 +492,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
+        <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v2.4.3</span>
         </div>
@@ -463,6 +520,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6"/><path d="M3 13h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 16h4"/></svg>
         <span class="nav-label">Alert Triage</span>
       </div>
+      <div class="nav-item" data-page="inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M5 7v14h14V7M8 3h8v4M8 12h8M8 16h5"/></svg>
+        <span class="nav-label">Inventory</span>
+      </div>
       <div class="nav-item" data-page="labs">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span class="nav-label">Labs & Questions</span>
@@ -483,6 +544,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9.91 3H10a2 2 0 1 1 4 0h.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span class="nav-label">My Profile</span>
       </div>
+      <div class="nav-item" data-page="help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
+        <span class="nav-label">Help</span>
+      </div>
     </nav>
     <div class="sidebar-footer">
       <div class="admin-chip" onclick="App.navigate('settings')" class="pointer" title="Account settings">
@@ -498,17 +563,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
       </button>
     </div>
   </aside>
+  <button class="sidebar-rail-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Toggle sidebar" onclick="App.toggleSidebar()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+  </button>
 
   <!-- MAIN -->
   <div id="main">
     <header id="topbar">
-      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-pressed="false" onclick="App.toggleSidebar()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <path d="M9 4v16"></path>
-          <path d="M14 9l3 3-3 3"></path>
-        </svg>
-      </button>
       <div class="topbar-breadcrumb">
         <span class="bc-cur" id="bc-cur">Admin Console</span>
       </div>
@@ -533,7 +594,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <div class="stat-card"><div class="stat-label">Online Now</div><div class="stat-val" id="st-active">–</div><div class="stat-sub">active in last 5 min</div></div>
           <div class="stat-card warn"><div class="stat-label">Locked Accounts</div><div class="stat-val" id="st-locked">–</div><div class="stat-sub">need admin action</div></div>
           <div class="stat-card"><div class="stat-label">Labs Completed</div><div class="stat-val" id="st-labs">–</div><div class="stat-sub">across all analysts</div></div>
-          <div class="stat-card"><div class="stat-label">Alerts Triaged</div><div class="stat-val" id="st-triage">–</div><div class="stat-sub">closed or classified</div></div>
+          <div class="stat-card"><div class="stat-label">Alerts Triaged</div><div class="stat-val" id="st-triage">–</div><div class="stat-sub">resolved, escalated, or classified</div></div>
           <div class="stat-card"><div class="stat-label">Avg Score</div><div class="stat-val" id="st-score">–</div><div class="stat-sub">pts per analyst</div></div>
         </div>
         <div class="admin-overview-grid">
@@ -568,8 +629,8 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <button class="btn btn-outline btn-sm" onclick="Pages.loadAlertOps()">↺ Refresh</button>
         </div>
         <div class="stats-row">
-          <div class="stat-card"><div class="stat-label">Closures</div><div class="stat-val" id="alert-op-closures">–</div><div class="stat-sub">submitted decisions</div></div>
-          <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-val" id="alert-op-correct">–</div><div class="stat-sub">matched expected outcome</div></div>
+          <div class="stat-card"><div class="stat-label">Decisions</div><div class="stat-val" id="alert-op-closures">–</div><div class="stat-sub">submitted outcomes</div></div>
+          <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-val" id="alert-op-resolved">–</div><div class="stat-sub">real incidents resolved</div></div>
           <div class="stat-card"><div class="stat-label">False Positives</div><div class="stat-val" id="alert-op-fp">–</div><div class="stat-sub">documented as FP</div></div>
           <div class="stat-card warn"><div class="stat-label">Escalations</div><div class="stat-val" id="alert-op-esc">–</div><div class="stat-sub">sent to senior review</div></div>
         </div>
@@ -581,6 +642,78 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
           <div class="card">
             <div class="card-hdr"><span class="card-title">Recent Closures</span></div>
             <div id="alert-op-closures-list" class="admin-activity-list"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">Inventory</h1>
+            <p class="page-sub">Import and review classroom asset inventory for alert context and triage exercises.</p>
+          </div>
+          <div class="row gap-3">
+            <button class="btn btn-outline btn-sm" onclick="AdminInventory.downloadTemplate()">Download Template</button>
+            <button class="btn btn-outline btn-sm" onclick="AdminInventory.clear()">Clear Inventory</button>
+          </div>
+        </div>
+        <div class="inventory-summary">
+          <div class="stat-card"><div class="stat-label">Assets</div><div class="stat-val" id="inv-total">0</div><div class="stat-sub">parsed rows</div></div>
+          <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-val" id="inv-critical">0</div><div class="stat-sub">high value assets</div></div>
+          <div class="stat-card"><div class="stat-label">Without Agent</div><div class="stat-val" id="inv-no-agent">0</div><div class="stat-sub">needs attention</div></div>
+          <div class="stat-card"><div class="stat-label">Owners</div><div class="stat-val" id="inv-owners">0</div><div class="stat-sub">business owners</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hdr"><span class="card-title">Import From Excel</span></div>
+          <div class="card-body">
+            <div class="inventory-drop" id="inventory-drop"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="event.preventDefault();this.classList.remove('drag-over');AdminInventory.handleFile(event.dataTransfer.files[0])">
+              <input type="file" id="inventory-file-input" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="AdminInventory.handleFile(this.files[0])">
+              <div style="font-weight:650;color:var(--text);margin-bottom:6px">Drop an Excel workbook or CSV here</div>
+              <div style="font-size:12px;margin-bottom:12px">Supported formats: .xlsx and .csv. Columns: asset_name, hostname, ip_address, asset_type, owner, criticality, environment, os, agent_status, last_seen, tags, notes.</div>
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('inventory-file-input').click()">Choose File</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-title">Asset Register</span>
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-input" type="search" id="inventory-search" placeholder="Search assets, owners, IPs..." oninput="AdminInventory.render()">
+            </div>
+          </div>
+          <div class="tbl-wrap" id="inventory-table-wrap"><div class="empty-state"><div class="empty-title">No inventory imported</div><div>Import an Excel workbook or CSV to populate this register.</div></div></div>
+        </div>
+      </div>
+
+      <!-- HELP -->
+      <div class="page" id="page-help">
+        <div class="page-hdr">
+          <div class="page-hdr-left">
+            <h1 class="page-title">Help</h1>
+            <p class="page-sub">Instructor reference for setup, alert review, student support, and classroom operations.</p>
+          </div>
+        </div>
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Classroom Runbook</span></div>
+            <div class="card-body">
+              <div class="live-row"><div><div class="live-title">Create or import users</div><div class="live-meta">Use firstname.lastname usernames, mandatory email, and temporary passwords.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Monitor activity</div><div class="live-meta">Use Overview for online state, active hours, streaks, progress, and lockouts.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Review alert decisions</div><div class="live-meta">Use Alert Triage Activity to inspect every resolution, false positive, and escalation.</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Support Notes</span></div>
+            <div class="card-body">
+              <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Manage Users after confirming the student identity.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Inventory imports</div><div class="live-meta">Export Excel sheets as CSV and map headers to the inventory template.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Alert ownership</div><div class="live-meta">Every decision record includes the analyst, alert, decision, notes, score, and timestamp.</div></div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1377,7 +1510,7 @@ const App = {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
     });
     // Restore page from URL hash (persists through refresh)
-    const validAdminPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
+    const validAdminPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analytics','settings','analyst-profile','exam-results','analyst-scores'];
     let startPage = 'overview';
     if (initialPage) {
       // Handle #analyst/123 — open analyst profile directly on refresh
@@ -1412,6 +1545,7 @@ const App = {
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
     if (page === 'alerts')      Pages.loadAlertOps();
+    if (page === 'inventory')   AdminInventory.load();
     if (page === 'leaderboard')  Pages.loadLeaderboard();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
@@ -1436,6 +1570,7 @@ const App = {
 const Pages = {
   _usersRaw: [],
   _filterQ: '',
+  _alertActivityRows: { closures: [], escalations: [] },
 
   showPage(name) { App.navigate(name); },   // alias — navigate() handles history
 
@@ -1547,14 +1682,93 @@ const Pages = {
     }).join('');
   },
 
+  _decisionLabel(value) {
+    const key = String(value || '').toLowerCase();
+    const labels = {
+      closed: 'Resolved',
+      resolved: 'Resolved',
+      false_positive: 'False Positive',
+      escalated_l2: 'Escalated to L2',
+      escalated_l3: 'Escalated to L3',
+      l2: 'Escalated to L2',
+      l3: 'Escalated to L3'
+    };
+    return labels[key] || (value ? String(value).replace(/_/g, ' ') : 'Open');
+  },
+
+  _activityNote(row) {
+    return row.justification || row.triage_reason || row.fp_reason ||
+      row.containment_steps || row.eradication_steps || row.recovery_steps || row.rca_notes || row.note || '';
+  },
+
+  openAlertActivity(type, index) {
+    const list = type === 'escalation' ? Pages._alertActivityRows.escalations : Pages._alertActivityRows.closures;
+    const row = list[index];
+    if (!row) return;
+    const old = document.getElementById('activity-detail-overlay');
+    if (old) old.remove();
+    const isEsc = type === 'escalation';
+    const status = isEsc ? Pages._decisionLabel(row.level || row.status) : Pages._decisionLabel(row.classification || row.status);
+    const analyst = row.analyst || row.username || 'Analyst';
+    const points = Number(row.points_awarded || row.points || 0);
+    const score = row.investigation_score != null ? row.investigation_score + '%' : '-';
+    const stepScores = row.step_scores ? (() => {
+      try { return JSON.stringify(typeof row.step_scores === 'string' ? JSON.parse(row.step_scores) : row.step_scores, null, 2); }
+      catch { return String(row.step_scores); }
+    })() : '';
+    const feedback = row.scoring_feedback ? (() => {
+      try {
+        const parsed = typeof row.scoring_feedback === 'string' ? JSON.parse(row.scoring_feedback) : row.scoring_feedback;
+        return Array.isArray(parsed) ? parsed.join('\n') : JSON.stringify(parsed, null, 2);
+      } catch { return String(row.scoring_feedback); }
+    })() : '';
+    const notes = [
+      ['Analyst note', Pages._activityNote(row)],
+      ['Containment', row.containment_steps],
+      ['Eradication', row.eradication_steps],
+      ['Recovery', row.recovery_steps],
+      ['Root cause', row.rca_notes],
+      ['Scoring feedback', feedback],
+      ['Step scores', stepScores]
+    ].filter(([, v]) => String(v || '').trim());
+    const overlay = document.createElement('div');
+    overlay.id = 'activity-detail-overlay';
+    overlay.className = 'activity-detail-overlay';
+    overlay.innerHTML = `<div class="activity-detail-panel" role="dialog" aria-modal="true">
+      <div class="activity-detail-head">
+        <div>
+          <div class="live-meta" style="margin-bottom:5px">${escapeHtml(status)} · ${escapeHtml(row.alert_id || '-')}</div>
+          <div class="live-title" style="font-size:16px;white-space:normal">${escapeHtml(row.alert_title || 'Alert activity')}</div>
+        </div>
+        <button class="modal-close" onclick="document.getElementById('activity-detail-overlay')?.remove()">&times;</button>
+      </div>
+      <div class="activity-detail-body">
+        <div class="detail-grid">
+          <div><div class="detail-k">Owner / Analyst</div><div class="detail-v">${escapeHtml(analyst)}</div></div>
+          <div><div class="detail-k">Decision</div><div class="detail-v">${escapeHtml(status)}</div></div>
+          <div><div class="detail-k">Host</div><div class="detail-v">${escapeHtml(row.host || '-')}</div></div>
+          <div><div class="detail-k">Source</div><div class="detail-v">${escapeHtml(row.source || '-')}</div></div>
+          <div><div class="detail-k">Alert Time</div><div class="detail-v">${escapeHtml(row.timestamp || '-')}</div></div>
+          <div><div class="detail-k">Submitted</div><div class="detail-v">${escapeHtml(row.closed_at || row.created_at || '-')}</div></div>
+          <div><div class="detail-k">Correctness</div><div class="detail-v">${isEsc ? 'Senior review' : (row.is_correct ? 'Correct' : 'Incorrect')}</div></div>
+          <div><div class="detail-k">Score</div><div class="detail-v">${escapeHtml(score)} · ${points} pts</div></div>
+        </div>
+        ${notes.length ? notes.map(([label, value]) => `<div style="margin-top:12px"><div class="detail-k">${escapeHtml(label)}</div><div class="detail-note">${escapeHtml(value)}</div></div>`).join('') : '<div class="detail-note">No notes were submitted for this activity.</div>'}
+      </div>
+    </div>`;
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  },
+
   renderAlertOpsOverview(activity) {
     const el = document.getElementById('overview-alert-ops');
     if (!el) return;
     const closures = activity.recent_closures || [];
     const esc = activity.recent_escalations || [];
+    Pages._alertActivityRows = { closures, escalations: esc };
     const items = [
-      ...esc.slice(0, 3).map(r => ({ ...r, kind: 'escalation' })),
-      ...closures.slice(0, 3).map(r => ({ ...r, kind: 'closed' }))
+      ...esc.slice(0, 3).map((r, index) => ({ ...r, kind: 'escalation', index })),
+      ...closures.slice(0, 3).map((r, index) => ({ ...r, kind: 'closed', index }))
     ].sort((a, b) => Date.parse(b.created_at || b.closed_at || 0) - Date.parse(a.created_at || a.closed_at || 0)).slice(0, 6);
     if (!items.length) {
       el.innerHTML = '<div class="empty-state"><div class="empty-title">No alert activity yet</div><div>Closures and escalations will appear here during triage exercises.</div></div>';
@@ -1562,15 +1776,16 @@ const Pages = {
     }
     el.innerHTML = items.map(r => {
       const when = Pages._relativeTime(r.created_at || r.closed_at);
-      const title = r.kind === 'escalation' ? `Escalated ${r.alert_id}` : `Closed ${r.alert_id}`;
+      const title = r.kind === 'escalation' ? `Escalated ${r.alert_id}` : `${Pages._decisionLabel(r.classification)} ${r.alert_id}`;
       const note = r.justification || r.note || r.fp_reason || r.triage_reason || '';
-      return `<div class="security-row ${r.kind}">
+      const type = r.kind === 'escalation' ? 'escalation' : 'closure';
+      return `<div class="security-row clickable ${r.kind}" onclick="Pages.openAlertActivity('${type}',${Number(r.index)})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')Pages.openAlertActivity('${type}',${Number(r.index)})">
         <div>
           <div class="live-title">${escapeHtml(title)} · ${escapeHtml(r.analyst || r.username || 'Analyst')}</div>
           <div class="live-meta">${escapeHtml(r.alert_title || 'Alert')} · ${escapeHtml(when)}</div>
           ${note ? `<div class="live-meta">${escapeHtml(String(note).slice(0, 150))}</div>` : ''}
         </div>
-        <div class="live-metrics"><span>${escapeHtml(r.kind === 'escalation' ? (r.level || 'L2') : (r.classification || 'closed'))}</span></div>
+        <div class="live-metrics"><span>${escapeHtml(r.kind === 'escalation' ? Pages._decisionLabel(r.level || 'L2') : Pages._decisionLabel(r.classification))}</span></div>
       </div>`;
     }).join('');
   },
@@ -1581,27 +1796,28 @@ const Pages = {
       const totals = data.totals || {};
       const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value ?? 0; };
       set('alert-op-closures', totals.closures || 0);
-      set('alert-op-correct', totals.correct || 0);
+      set('alert-op-resolved', totals.resolved || 0);
       set('alert-op-fp', totals.false_positives || 0);
       set('alert-op-esc', totals.escalations || 0);
       const escEl = document.getElementById('alert-op-escalations');
       const clsEl = document.getElementById('alert-op-closures-list');
       const escalations = data.recent_escalations || [];
       const closures = data.recent_closures || [];
-      escEl.innerHTML = escalations.length ? escalations.map(r => `
-        <div class="security-row escalation">
+      Pages._alertActivityRows = { closures, escalations };
+      escEl.innerHTML = escalations.length ? escalations.map((r, i) => `
+        <div class="security-row clickable escalation" onclick="Pages.openAlertActivity('escalation',${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')Pages.openAlertActivity('escalation',${i})">
           <div>
             <div class="live-title">${escapeHtml(r.alert_id)} · ${escapeHtml(r.alert_title || 'Alert escalated')}</div>
             <div class="live-meta">${escapeHtml(r.analyst || r.username)} escalated to ${escapeHtml(r.level || 'L2')} · ${Pages._relativeTime(r.created_at)}</div>
             <div class="live-meta">${escapeHtml(String(r.justification || '').slice(0, 220))}</div>
           </div>
-          <div class="live-metrics"><span>${escapeHtml(r.status || 'open')}</span></div>
+          <div class="live-metrics"><span>${escapeHtml(Pages._decisionLabel(r.level || r.status || 'L2'))}</span></div>
         </div>`).join('') : '<div class="empty-state"><div class="empty-title">No escalations yet</div></div>';
-      clsEl.innerHTML = closures.length ? closures.map(r => `
-        <div class="security-row closed">
+      clsEl.innerHTML = closures.length ? closures.map((r, i) => `
+        <div class="security-row clickable closed" onclick="Pages.openAlertActivity('closure',${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')Pages.openAlertActivity('closure',${i})">
           <div>
-            <div class="live-title">${escapeHtml(r.alert_id)} · ${escapeHtml(r.alert_title || 'Alert closed')}</div>
-            <div class="live-meta">${escapeHtml(r.analyst || r.username)} marked ${escapeHtml(r.classification || 'closed')} · ${Pages._relativeTime(r.closed_at)} · ${r.is_correct ? 'correct' : 'incorrect'}</div>
+            <div class="live-title">${escapeHtml(r.alert_id)} · ${escapeHtml(r.alert_title || 'Alert decision')}</div>
+            <div class="live-meta">${escapeHtml(r.analyst || r.username)} marked ${escapeHtml(Pages._decisionLabel(r.classification || 'resolved'))} · ${Pages._relativeTime(r.closed_at)} · ${r.is_correct ? 'correct' : 'incorrect'}</div>
             <div class="live-meta">${escapeHtml(String(r.note || '').slice(0, 220))}</div>
           </div>
           <div class="live-metrics"><span>${Number(r.points_awarded || 0)} pts</span></div>
@@ -3520,6 +3736,149 @@ const AdminCSV = {
   },
 };
 
+const AdminInventory = {
+  _rows: [],
+  _headers: [],
+  _storageKey: 'diaas_admin_inventory_rows',
+
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(AdminInventory._storageKey) || '[]');
+      AdminInventory._rows = Array.isArray(saved) ? saved : [];
+    } catch {
+      AdminInventory._rows = [];
+    }
+    AdminInventory.render();
+  },
+
+  downloadTemplate() {
+    const csv = [
+      'asset_name,hostname,ip_address,asset_type,owner,criticality,environment,os,agent_status,last_seen,tags,notes',
+      'Finance File Server,FILE-SERVER-02.corp.local,10.10.30.5,Server,Finance Ops,Critical,Production,Windows Server 2022,Installed,2026-06-07T09:00:00Z,finance;fileshare,Contains finance and HR shares',
+      'SOC SIEM,SOC-SIEM.corp.local,10.10.20.10,Server,SOC Team,High,Production,Ubuntu 24.04,Installed,2026-06-07T09:05:00Z,siem;logs,Central log collection'
+    ].join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'diaas-inventory-template.csv';
+    a.click();
+  },
+
+  async handleFile(file) {
+    if (!file) return;
+    const name = String(file.name || '').toLowerCase();
+    const isCsv = name.endsWith('.csv') || file.type === 'text/csv';
+    const isXlsx = name.endsWith('.xlsx') || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    if (!isCsv && !isXlsx) {
+      toast('Please select a .xlsx workbook or .csv inventory file.', 'warn');
+      return;
+    }
+    const headers = API.headers();
+    headers['Content-Type'] = isXlsx
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      : 'text/csv';
+    try {
+      const res = await fetch('/api/admin/inventory/parse?filename=' + encodeURIComponent(file.name || 'inventory.csv'), {
+        method: 'POST',
+        headers,
+        body: file,
+      });
+      const payload = await res.json().catch(() => ({ ok: false, error: 'Inventory parser returned an invalid response' }));
+      if (!res.ok || payload.ok === false) {
+        throw new Error(payload.error || 'Inventory import failed');
+      }
+      const rows = Array.isArray(payload.data?.rows) ? payload.data.rows : [];
+      AdminInventory._rows = rows;
+      localStorage.setItem(AdminInventory._storageKey, JSON.stringify(rows));
+      toast(`${rows.length} inventory assets imported`, rows.length ? 'success' : 'info');
+      AdminInventory.render();
+    } catch (e) {
+      toast(e.message || 'Inventory import failed', 'error', 5200);
+    }
+  },
+
+  _key(value) {
+    return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  },
+
+  _get(row, keys) {
+    for (const key of keys) {
+      if (row[key]) return row[key];
+    }
+    return '';
+  },
+
+  parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) {
+      toast('Inventory CSV must include a header row and at least one asset.', 'warn');
+      return;
+    }
+    const headers = AdminCSV._parseCSVLine(lines[0]).map(AdminInventory._key);
+    const rows = lines.slice(1).map(line => {
+      const values = AdminCSV._parseCSVLine(line);
+      const raw = {};
+      headers.forEach((h, i) => { raw[h] = (values[i] || '').trim(); });
+      return {
+        asset_name: AdminInventory._get(raw, ['asset_name','asset','name','device_name']) || 'Unnamed asset',
+        hostname: AdminInventory._get(raw, ['hostname','host','fqdn','endpoint']),
+        ip_address: AdminInventory._get(raw, ['ip_address','ip','ipv4','address']),
+        asset_type: AdminInventory._get(raw, ['asset_type','type','category']) || 'Asset',
+        owner: AdminInventory._get(raw, ['owner','business_owner','team','department']) || 'Unassigned',
+        criticality: AdminInventory._get(raw, ['criticality','risk','priority']) || 'Medium',
+        environment: AdminInventory._get(raw, ['environment','env']) || 'Unknown',
+        os: AdminInventory._get(raw, ['os','operating_system','platform']),
+        agent_status: AdminInventory._get(raw, ['agent_status','agent','edr_status']) || 'Unknown',
+        last_seen: AdminInventory._get(raw, ['last_seen','last_checkin','seen_at']),
+        tags: AdminInventory._get(raw, ['tags','labels']),
+        notes: AdminInventory._get(raw, ['notes','description','context'])
+      };
+    }).filter(row => row.asset_name || row.hostname || row.ip_address);
+    AdminInventory._rows = rows;
+    localStorage.setItem(AdminInventory._storageKey, JSON.stringify(rows));
+    toast(rows.length + ' inventory assets imported', 'success');
+    AdminInventory.render();
+  },
+
+  clear() {
+    AdminInventory._rows = [];
+    localStorage.removeItem(AdminInventory._storageKey);
+    const input = document.getElementById('inventory-file-input');
+    if (input) input.value = '';
+    AdminInventory.render();
+    toast('Inventory cleared', 'info');
+  },
+
+  render() {
+    const rows = AdminInventory._rows || [];
+    const q = String(document.getElementById('inventory-search')?.value || '').toLowerCase().trim();
+    const filtered = q ? rows.filter(row => Object.values(row).some(v => String(v || '').toLowerCase().includes(q))) : rows;
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+    set('inv-total', rows.length);
+    set('inv-critical', rows.filter(r => /critical|high/i.test(r.criticality)).length);
+    set('inv-no-agent', rows.filter(r => !/installed|healthy|running|active/i.test(r.agent_status)).length);
+    set('inv-owners', new Set(rows.map(r => r.owner).filter(Boolean)).size);
+    const wrap = document.getElementById('inventory-table-wrap');
+    if (!wrap) return;
+    if (!filtered.length) {
+      wrap.innerHTML = rows.length
+        ? '<div class="empty-state"><div class="empty-title">No matching assets</div><div>Try a different search term.</div></div>'
+        : '<div class="empty-state"><div class="empty-title">No inventory imported</div><div>Import a CSV exported from Excel to populate this register.</div></div>';
+      return;
+    }
+    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
+      <th>Asset</th><th>Type</th><th>Owner</th><th>Criticality</th><th>Environment</th><th>Agent</th><th>Last Seen</th>
+    </tr></thead><tbody>${filtered.map(r => `<tr>
+      <td class="td-main"><div>${escapeHtml(r.asset_name)}</div><div class="th-note">${escapeHtml(r.hostname || r.ip_address || 'No host identity')}</div></td>
+      <td>${escapeHtml(r.asset_type)}</td>
+      <td>${escapeHtml(r.owner)}</td>
+      <td>${escapeHtml(r.criticality)}</td>
+      <td>${escapeHtml(r.environment)}</td>
+      <td>${escapeHtml(r.agent_status)}</td>
+      <td>${escapeHtml(r.last_seen || '-')}</td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+};
+
 // ── BATCH RESET ─────────────────────────────────────────────────────────
 const AdminBatch = {
   showReset() {
@@ -3570,8 +3929,9 @@ const AdminBatch = {
   },
 };
 
-window.AdminCSV    = AdminCSV;
-window.AdminBatch  = AdminBatch;
+window.AdminCSV       = AdminCSV;
+window.AdminInventory = AdminInventory;
+window.AdminBatch     = AdminBatch;
 
 window.App    = App;
 window.Pages  = Pages;
@@ -3579,7 +3939,7 @@ window.Modals = Modals;
 // Handle browser back/forward buttons
 window.addEventListener('popstate', (e) => {
   const page = e.state?.page || (location.hash ? location.hash.slice(1) : 'overview');
-  const validPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analyst-profile','settings','exam-results','analyst-scores'];
+  const validPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analyst-profile','settings','exam-results','analyst-scores'];
   if (page && validPages.includes(page)) {
     // Update _navHistory to match browser state (don't push — browser already updated history)
     if (App._navHistory[App._navHistory.length - 1] !== page) {
@@ -3600,6 +3960,7 @@ window.addEventListener('popstate', (e) => {
     if (page === 'progress')    Pages.loadProgress();
     if (page === 'performance') Pages.loadPerformance();
     if (page === 'alerts')      Pages.loadAlertOps();
+    if (page === 'inventory')   AdminInventory.load();
     if (page === 'leaderboard') Pages.loadLeaderboard();
     if (page === 'labs')        LabPages.load();
     if (page === 'exam-results') AdminExam.load();
@@ -3625,7 +3986,7 @@ window.addEventListener('popstate', (e) => {
     const uid = parseInt(hash.slice(8));
     if (!isNaN(uid)) { Pages.showAnalyst(uid); return; }
   }
-  const validAdminPages = ['overview','users','progress','performance','alerts','leaderboard','labs','analytics','settings','exam-results','analyst-scores'];
+  const validAdminPages = ['overview','users','progress','performance','alerts','inventory','help','leaderboard','labs','analytics','settings','exam-results','analyst-scores'];
   if (validAdminPages.includes(hash)) App.navigate(hash);
   else App.navigate('overview');
 });

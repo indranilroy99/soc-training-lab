@@ -69,7 +69,10 @@ function updateStreak(userId) {
 
   // Unlock streak achievements
   if (current >= 3) award(userId, 'streak_3');
+  if (current >= 5) award(userId, 'streak_5');
   if (current >= 7) award(userId, 'streak_7');
+  if (current >= 14) award(userId, 'streak_14');
+  if (current >= 30) award(userId, 'streak_30');
 
   return { current, longest, isNew, bonus };
 }

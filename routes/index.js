@@ -126,6 +126,7 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/admin/batch/history') return adminRoutes.batchHistory(req, res);
   if (method === 'GET'  && url === '/api/admin/users/export')  return adminRoutes.exportUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users/import')  return adminRoutes.importUsers(req, res);
+  if (method === 'POST' && url === '/api/admin/inventory/parse') return adminRoutes.parseInventory(req, res);
 
   // Per-analyst reset
   const analystResetMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/reset$/);
