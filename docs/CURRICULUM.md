@@ -55,7 +55,9 @@ Every curriculum lab carries a session tag:
 
 Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence. Supplemental, specialized, CVE, and advanced practice scenarios are grouped under `Additional Labs` using the `ADD-LAB-*` sequence.
 
-For the full session-by-session mapping with exact lab titles, IDs, evidence references, question counts, and supplemental labs, use `docs/DIAAS-SEC_Curriculum_Lab_Mapping_v2.4.3.xlsx`.
+For the full session-by-session lab catalog mapping with exact lab titles, IDs, evidence references, question counts, and supplemental labs, use `docs/DIAAS-SEC_Curriculum_Lab_Mapping_v2.4.3.xlsx`.
+
+For the user-provided Stack 2 / Stack 3 teaching structure mapped back to exact platform lab IDs and titles, use `docs/DIAAS-SEC_Curriculum_Mapped_To_Provided_Structure_v2.4.3.xlsx`.
 
 ---
 
