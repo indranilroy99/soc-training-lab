@@ -171,6 +171,29 @@ input, select, textarea { font-family: var(--font); }
 #app:not(.sidebar-collapsed) .sidebar-rail-toggle svg { transform: scaleX(-1); }
 .topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
 .bc-cur { color: var(--text); font-weight: 600; }
+.history-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.24);
+}
+.history-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  transition: color 0.12s, background 0.12s;
+}
+.history-btn:hover:not(:disabled) { color: var(--text); background: rgba(255,255,255,0.055); }
+.history-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.history-btn svg { width: 15px; height: 15px; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .admin-badge-label { font-size: 11px; color: var(--dim); }
 #content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: scroll; overflow-x: hidden; }
@@ -314,13 +337,6 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .detail-k { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
 .detail-v { color: var(--text); font-size: 12.5px; font-family: var(--mono); overflow-wrap: anywhere; }
 .detail-note { padding: 12px 14px; border: 1px solid var(--border); border-radius: 7px; background: rgba(0,0,0,0.22); color: var(--muted); font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
-.inventory-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.inventory-drop {
-  border: 1px dashed rgba(128,128,128,0.38); border-radius: 8px; padding: 22px;
-  background: rgba(0,0,0,0.18); color: var(--muted); text-align: center;
-}
-.inventory-drop.drag-over { border-color: var(--blue); background: rgba(37,68,130,0.14); color: var(--text); }
-.inventory-toolbar { display:flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .user-name-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .user-name-stack strong { color: var(--text); font-family: var(--font); font-size: 13px; }
 .user-name-stack span { color: var(--dim); font-size: 11px; font-family: var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -559,7 +575,7 @@ body::before {
   height: 34px;
   border: 1px solid var(--admin-border);
   border-radius: 10px;
-  background: rgba(37,68,130,0.82);
+  background: rgba(0,0,0,0.34);
   color: var(--admin-text);
   padding: 0 11px;
   font-size: 12px;
@@ -575,7 +591,7 @@ body::before {
   height: 34px;
   border-radius: 10px;
   border: 1px solid var(--admin-border);
-  background: rgba(37,68,130,0.66);
+  background: rgba(37,68,130,0.10);
   color: var(--admin-muted);
   padding: 0 12px;
   font-size: 12px;
@@ -834,7 +850,7 @@ body::before {
 }
 .admin-tab {
   border: 1px solid var(--admin-border);
-  background: rgba(37,68,130,0.68);
+  background: rgba(37,68,130,0.10);
   color: var(--admin-muted);
   height: 32px;
   padding: 0 12px;
@@ -845,7 +861,7 @@ body::before {
 .admin-tab.active {
   color: var(--admin-text);
   border-color: rgba(37,68,130,0.55);
-  background: rgba(37,68,130,0.16);
+  background: rgba(37,68,130,0.22);
 }
 .heatmap-grid {
   display: grid;
@@ -889,7 +905,7 @@ body::before {
   padding: 0 10px;
   border: 1px solid var(--admin-border);
   border-radius: 999px;
-  background: rgba(37,68,130,0.68);
+  background: rgba(37,68,130,0.10);
   color: var(--admin-muted);
   font-size: 12px;
 }
@@ -1033,10 +1049,6 @@ body::before {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span class="nav-label">My Profile</span>
         </div>
-        <div class="nav-item" data-page="help" title="Documentation and support">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.83 1c-.39 1.07-1.43 1.62-2.22 2.24-.52.41-.71.79-.71 1.76"/><path d="M12 17h.01"/></svg>
-          <span class="nav-label">Help</span>
-        </div>
       </div>
       <div class="admin-chip" onclick="App.navigate('settings')" title="Account settings">
         <div class="admin-avatar" id="sidebar-avatar">A</div>
@@ -1060,6 +1072,14 @@ body::before {
     <header id="topbar">
       <div class="topbar-breadcrumb">
         <span class="bc-cur" id="bc-cur">Command Center</span>
+      </div>
+      <div class="history-controls" aria-label="Application navigation">
+        <button class="history-btn" id="nav-back-btn" type="button" aria-label="Go back" title="Go back" onclick="App.navigateBack()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="history-btn" id="nav-forward-btn" type="button" aria-label="Go forward" title="Go forward" onclick="App.navigateForward()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
       </div>
       <div class="topbar-center">
         <label class="sr-only" for="session-selector">Session scope</label>
@@ -1238,14 +1258,14 @@ body::before {
           <div class="page-hdr-left">
             <div class="page-kicker">Lab authoring and evidence resources</div>
             <h1 class="page-title">Content Management</h1>
-            <p class="page-sub">Manage the existing lab schema, questions, artifacts, seeded alerts, inventory context, templates, and publish readiness.</p>
+            <p class="page-sub">Manage the existing lab schema, questions, artifacts, seeded alerts, templates, and publish readiness.</p>
           </div>
         </div>
         <div class="page-action-grid" style="margin-bottom:16px">
           <div class="mini-card" onclick="App.navigate('labs')"><div class="mini-card-title">Lab Builder</div><div class="mini-card-copy">Create, edit, preview, and validate labs and questions using the current format.</div><div class="mini-card-link">Open Labs & Questions →</div></div>
-          <div class="mini-card" onclick="App.navigate('inventory')"><div class="mini-card-title">Inventory / Assets</div><div class="mini-card-copy">Import Excel/CSV asset context, owners, environments, and agent coverage.</div><div class="mini-card-link">Open Inventory →</div></div>
           <div class="mini-card" onclick="App.navigate('alerts')"><div class="mini-card-title">Seeded Alert Review</div><div class="mini-card-copy">Review alert activity and validate triage exercises tied to SOC alerts.</div><div class="mini-card-link">Open Alerts →</div></div>
           <div class="mini-card" onclick="App.navigate('help')"><div class="mini-card-title">Templates & Runbook</div><div class="mini-card-copy">Question, evidence, alert triage, and classroom operation guidance.</div><div class="mini-card-link">Open Help →</div></div>
+          <div class="mini-card" onclick="App.navigate('reports')"><div class="mini-card-title">Feedback Review</div><div class="mini-card-copy">Review learner feedback signals and platform improvement priorities.</div><div class="mini-card-link">Open Reports →</div></div>
         </div>
         <div class="command-section-grid">
           <div class="panel"><div class="panel-head"><span class="panel-title">Content Health</span><span class="panel-meta">publish readiness</span></div><div class="panel-body" id="content-health-wrap"><div class="loading-state"><div class="spinner"></div>Loading content health...</div></div></div>
@@ -1263,14 +1283,13 @@ body::before {
           <div class="page-hdr-left">
             <div class="page-kicker">Exports and feedback</div>
             <h1 class="page-title">Reports</h1>
-            <p class="page-sub">Export analysts, grades, leaderboard snapshots, classroom inventory, and review analyst feedback patterns.</p>
+            <p class="page-sub">Export analysts, grades, leaderboard snapshots, and review analyst feedback patterns.</p>
           </div>
         </div>
         <div class="report-grid">
           <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
-          <div class="report-card"><div class="report-card-title">Gradebook CSV</div><div class="report-card-copy">Export final assessment, theory/practical, and analyst score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
-          <div class="report-card"><div class="report-card-title">Inventory Template</div><div class="report-card-copy">Download the expected classroom asset import structure.</div><button class="btn btn-outline btn-sm" onclick="AdminInventory.downloadTemplate()">Download Template</button></div>
-          <div class="report-card"><div class="report-card-title">Feedback Review</div><div class="report-card-copy">Understand learner friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
+          <div class="report-card"><div class="report-card-title">Gradebook</div><div class="report-card-copy">Open final assessment, theory/practical, and analyst score data for export.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
+          <div class="report-card"><div class="report-card-title">Feedback Analytics</div><div class="report-card-copy">Refresh learner friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
         </div>
         <div class="grid-2col" style="margin-top:16px">
           <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading feedback...</div></div></div>
@@ -1305,50 +1324,6 @@ body::before {
         </div>
       </div>
 
-      <!-- INVENTORY -->
-      <div class="page" id="page-inventory">
-        <div class="page-hdr">
-          <div class="page-hdr-left">
-            <h1 class="page-title">Inventory</h1>
-            <p class="page-sub">Import and review classroom asset inventory for alert context and triage exercises.</p>
-          </div>
-          <div class="row gap-3">
-            <button class="btn btn-outline btn-sm" onclick="AdminInventory.downloadTemplate()">Download Template</button>
-            <button class="btn btn-outline btn-sm" onclick="AdminInventory.clear()">Clear Inventory</button>
-          </div>
-        </div>
-        <div class="inventory-summary">
-          <div class="stat-card"><div class="stat-label">Assets</div><div class="stat-val" id="inv-total">0</div><div class="stat-sub">parsed rows</div></div>
-          <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-val" id="inv-critical">0</div><div class="stat-sub">high value assets</div></div>
-          <div class="stat-card"><div class="stat-label">Without Agent</div><div class="stat-val" id="inv-no-agent">0</div><div class="stat-sub">needs attention</div></div>
-          <div class="stat-card"><div class="stat-label">Owners</div><div class="stat-val" id="inv-owners">0</div><div class="stat-sub">business owners</div></div>
-        </div>
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-hdr"><span class="card-title">Import From Excel</span></div>
-          <div class="card-body">
-            <div class="inventory-drop" id="inventory-drop"
-              ondragover="event.preventDefault();this.classList.add('drag-over')"
-              ondragleave="this.classList.remove('drag-over')"
-              ondrop="event.preventDefault();this.classList.remove('drag-over');AdminInventory.handleFile(event.dataTransfer.files[0])">
-              <input type="file" id="inventory-file-input" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="AdminInventory.handleFile(this.files[0])">
-              <div style="font-weight:650;color:var(--text);margin-bottom:6px">Drop an Excel workbook or CSV here</div>
-              <div style="font-size:12px;margin-bottom:12px">Supported formats: .xlsx and .csv. Columns: asset_name, hostname, ip_address, asset_type, owner, criticality, environment, os, agent_status, last_seen, tags, notes.</div>
-              <button class="btn btn-primary btn-sm" onclick="document.getElementById('inventory-file-input').click()">Choose File</button>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-hdr">
-            <span class="card-title">Asset Register</span>
-            <div class="search-wrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input class="search-input" type="search" id="inventory-search" placeholder="Search assets, owners, IPs..." oninput="AdminInventory.render()">
-            </div>
-          </div>
-          <div class="tbl-wrap" id="inventory-table-wrap"><div class="empty-state"><div class="empty-title">No inventory imported</div><div>Import an Excel workbook or CSV to populate this register.</div></div></div>
-        </div>
-      </div>
-
       <!-- HELP -->
       <div class="page" id="page-help">
         <div class="page-hdr">
@@ -1361,7 +1336,7 @@ body::before {
           <div class="card">
             <div class="card-hdr"><span class="card-title">Classroom Runbook</span></div>
             <div class="card-body">
-              <div class="live-row"><div><div class="live-title">Create or import users</div><div class="live-meta">Use firstname.lastname usernames, mandatory email, and temporary passwords.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Create or import analysts</div><div class="live-meta">Use firstname.lastname usernames, mandatory email, and temporary passwords.</div></div></div>
               <div class="live-row"><div><div class="live-title">Monitor activity</div><div class="live-meta">Use Overview for online state, active hours, streaks, progress, and lockouts.</div></div></div>
               <div class="live-row"><div><div class="live-title">Review alert decisions</div><div class="live-meta">Use Alert Triage Activity to inspect every resolution, false positive, and escalation.</div></div></div>
             </div>
@@ -1370,7 +1345,7 @@ body::before {
             <div class="card-hdr"><span class="card-title">Support Notes</span></div>
             <div class="card-body">
               <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Analysts after confirming the analyst identity.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Inventory imports</div><div class="live-meta">Export Excel sheets as CSV and map headers to the inventory template.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Learner feedback</div><div class="live-meta">Use Reports to review survey signals, friction notes, and content improvement requests.</div></div></div>
               <div class="live-row"><div><div class="live-title">Alert ownership</div><div class="live-meta">Every decision record includes the analyst, alert, decision, notes, score, and timestamp.</div></div></div>
             </div>
           </div>
@@ -1400,7 +1375,7 @@ body::before {
         </div>
         <div class="card">
           <div class="tbl-wrap" id="users-table-wrap">
-            <div class="loading-state"><div class="spinner"></div>Loading users...</div>
+            <div class="loading-state"><div class="spinner"></div>Loading analysts...</div>
           </div>
         </div>
       </div>
@@ -1712,11 +1687,11 @@ body::before {
 <div class="modal-overlay" id="modal-create-user">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">Add New User</span>
+      <span class="modal-title">Add New Analyst</span>
       <button class="modal-close" onclick="Modals.close('modal-create-user')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="info-banner info">Credentials will be provided manually to the user. Passwords are stored hashed and cannot be recovered — use reset if forgotten.</div>
+      <div class="info-banner info">Credentials will be provided manually to the analyst. Passwords are stored hashed and cannot be recovered — use reset if forgotten.</div>
       <div class="form-row-2">
         <div class="form-group">
           <label class="form-label">First Name</label>
@@ -1755,7 +1730,7 @@ body::before {
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="Modals.close('modal-create-user')">Cancel</button>
-      <button class="btn btn-orange" id="btn-create-user" onclick="Pages.createUser()">Create User</button>
+      <button class="btn btn-orange" id="btn-create-user" onclick="Pages.createUser()">Create Analyst</button>
     </div>
   </div>
 </div>
@@ -1768,7 +1743,7 @@ body::before {
       <button class="modal-close" onclick="Modals.close('modal-reset-pw')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="info-banner warn">This will immediately invalidate the user's current session and force a re-login with the new password.</div>
+      <div class="info-banner warn">This will immediately invalidate the analyst's current session and force a re-login with the new password.</div>
       <p class="confirm-text" style="margin-bottom:16px">Reset password for: <strong id="reset-pw-username">–</strong></p>
       <div class="form-group">
         <label class="form-label">New Password</label>
@@ -1786,7 +1761,7 @@ body::before {
 <div class="modal-overlay" id="modal-confirm-delete">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">Delete User</span>
+      <span class="modal-title">Delete Analyst</span>
       <button class="modal-close" onclick="Modals.close('modal-confirm-delete')">✕</button>
     </div>
     <div class="modal-body">
@@ -2117,19 +2092,19 @@ const App = {
   usersData: [],
   _deleteTarget: null,
   _navHistory: [],   // SPA navigation history stack
+  _forwardHistory: [],
   _currentPage: 'overview',
   _userIdRe: /^[1-9]\d{0,8}$/,
   _validPages: [
     'overview','live-classroom','users','progress','alerts','grading','content','reports','settings','help',
-    'performance','leaderboard','labs','inventory','analyst-profile','exam-results','analyst-scores'
+    'performance','leaderboard','labs','analyst-profile','exam-results','analyst-scores'
   ],
   _navAlias: {
     performance: 'grading',
     leaderboard: 'grading',
     'exam-results': 'grading',
     'analyst-scores': 'grading',
-    labs: 'content',
-    inventory: 'content'
+    labs: 'content'
   },
   _pageLabels: {
     overview: 'Command Center',
@@ -2145,7 +2120,6 @@ const App = {
     performance: 'Grading · Performance',
     leaderboard: 'Grading · Leaderboard',
     labs: 'Content Management · Labs',
-    inventory: 'Content Management · Inventory',
     'analyst-profile': 'Analyst 360',
     'exam-results': 'Grading · Final Assessment',
     'analyst-scores': 'Grading · Gradebook'
@@ -2156,7 +2130,7 @@ const App = {
     const map = {
       overview: '/admin',
       'live-classroom': '/admin/live-classroom',
-      users: '/admin/students',
+      users: '/admin/analysts',
       progress: '/admin/progress',
       alerts: '/admin/alerts',
       grading: '/admin/grading',
@@ -2167,7 +2141,6 @@ const App = {
       performance: '/admin/performance',
       leaderboard: '/admin/leaderboard',
       labs: '/admin/labs',
-      inventory: '/admin/inventory',
       'exam-results': '/admin/exam-results',
       'analyst-scores': '/admin/analyst-scores'
     };
@@ -2192,6 +2165,7 @@ const App = {
       '/admin': 'overview',
       '/admin/overview': 'overview',
       '/admin/live-classroom': 'live-classroom',
+      '/admin/analysts': 'users',
       '/admin/students': 'users',
       '/admin/users': 'users',
       '/admin/progress': 'progress',
@@ -2204,7 +2178,6 @@ const App = {
       '/admin/performance': 'performance',
       '/admin/leaderboard': 'leaderboard',
       '/admin/labs': 'labs',
-      '/admin/inventory': 'inventory',
       '/admin/exam-results': 'exam-results',
       '/admin/analyst-scores': 'analyst-scores'
     };
@@ -2214,20 +2187,53 @@ const App = {
   handleBrowserRoute() {
     const route = App.routeFromLocation();
     if (route.page === 'analyst-profile' && route.subId) {
-      App.navigate('analyst-profile', route.subId, false);
+      App.navigate('analyst-profile', route.subId, false, { fromBrowser: true });
       return;
     }
-    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
+    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false, { fromBrowser: true });
+  },
+
+  _historyEntry(page, subId = null) {
+    return { page, subId: subId == null ? null : String(subId) };
+  },
+
+  _sameHistoryEntry(a, b) {
+    return !!a && !!b && a.page === b.page && (a.subId || null) === (b.subId || null);
+  },
+
+  _pushNavHistory(page, subId = null) {
+    const entry = App._historyEntry(page, subId);
+    const last = App._navHistory[App._navHistory.length - 1];
+    if (!App._sameHistoryEntry(last, entry)) App._navHistory.push(entry);
+    if (App._navHistory.length > 50) App._navHistory.shift();
+  },
+
+  updateHistoryControls() {
+    const back = document.getElementById('nav-back-btn');
+    const forward = document.getElementById('nav-forward-btn');
+    if (back) back.disabled = App._navHistory.length <= 1;
+    if (forward) forward.disabled = App._forwardHistory.length === 0;
   },
 
   navigateBack() {
     if (this._navHistory.length > 1) {
-      this._navHistory.pop(); // remove current
-      const prev = this._navHistory.pop(); // get previous (pop so navigate re-pushes it)
-      App.navigate(prev);   // App.navigate, not Pages.navigate (Pages has no navigate method)
-    } else {
-      App.navigate('overview');
+      const current = this._navHistory.pop();
+      const prev = this._navHistory[this._navHistory.length - 1];
+      if (current) this._forwardHistory.push(current);
+      if (prev) App.navigate(prev.page, prev.subId || null, true, { fromHistory: true });
     }
+    App.updateHistoryControls();
+  },
+
+  navigateForward() {
+    const next = this._forwardHistory.pop();
+    if (!next) {
+      App.updateHistoryControls();
+      return;
+    }
+    App._pushNavHistory(next.page, next.subId || null);
+    App.navigate(next.page, next.subId || null, true, { fromHistory: true });
+    App.updateHistoryControls();
   },
   _resetPwTarget: null,
 
@@ -2278,12 +2284,15 @@ const App = {
     App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
   },
 
-  navigate(page, subId = null, pushUrl = true) {
+  navigate(page, subId = null, pushUrl = true, opts = {}) {
     if (!App._validPages.includes(page)) page = 'overview';
     App._currentPage = page;
-    // Push to navigation history and sync browser URL hash
-    App._navHistory.push(page);
-    if (App._navHistory.length > 50) App._navHistory.shift();
+    if (!opts.fromHistory && !opts.fromBrowser) {
+      App._pushNavHistory(page, subId);
+      App._forwardHistory = [];
+    } else if (App._navHistory.length === 0) {
+      App._pushNavHistory(page, subId);
+    }
     const nextUrl = App.cleanUrlForPage(page, subId);
     if (pushUrl && window.location.pathname !== nextUrl) {
       history.pushState({ page, subId }, '', nextUrl);
@@ -2308,12 +2317,12 @@ const App = {
     if (page === 'grading')     Pages.loadGrading?.();
     if (page === 'content')     Pages.loadContent?.();
     if (page === 'reports')     Pages.loadReports?.();
-    if (page === 'inventory')   AdminInventory.load?.();
     if (page === 'leaderboard')  Pages.loadLeaderboard?.();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
     if (page === 'labs')        LabPages.load();
     if (page === 'analyst-profile' && subId) Pages.showAnalyst?.(subId, false);
+    App.updateHistoryControls();
   },
 
   refreshAll() {
@@ -2420,7 +2429,7 @@ const Pages = {
     const online = analysts.filter(u => Number(u.is_online) === 1).length;
     if (count) count.textContent = online + ' online';
     if (!sorted.length) {
-      el.innerHTML = '<div class="empty-state"><div class="empty-title">No analysts enrolled yet</div><div>Import a CSV or create users to start the cohort.</div></div>';
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No analysts enrolled yet</div><div>Import a CSV or create analyst accounts to start the cohort.</div></div>';
       return;
     }
     el.innerHTML = sorted.map(u => {
@@ -2763,12 +2772,12 @@ const Pages = {
   },
 
   async loadUsers() {
-    document.getElementById('users-table-wrap').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading users...</div>';
+    document.getElementById('users-table-wrap').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading analysts...</div>';
     try {
       const users = await API.get('/api/admin/users');
       Pages._usersRaw = users;
       Pages.renderUsersTable(users);
-    } catch(e) { toast('Failed to load users', 'error'); }
+    } catch(e) { toast('Failed to load analysts', 'error'); }
   },
 
   filterUsers() {
@@ -2786,7 +2795,7 @@ const Pages = {
   renderUsersTable(users) {
     const wrap = document.getElementById('users-table-wrap');
     if (users.length === 0) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No users found</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No analysts found</div></div>';
       return;
     }
     wrap.innerHTML = `<table>
@@ -2880,20 +2889,20 @@ const Pages = {
     const btn = document.getElementById('btn-create-user');
     btn.disabled = true; btn.textContent = 'Creating...';
     const res = await API.post('/api/admin/users', { first_name, last_name, email, institution, username, password, role });
-    btn.disabled = false; btn.textContent = 'Create User';
+    btn.disabled = false; btn.textContent = 'Create Analyst';
     if (res.ok) {
-      toast(`User "${res.data.username || username}" created successfully`, 'success');
+      toast(`Analyst "${res.data.username || username}" created successfully`, 'success');
       Modals.close('modal-create-user');
       Pages.loadUsers();
     } else {
-      toast(res.data.error || 'Failed to create user', 'error');
+      toast(res.data.error || 'Failed to create analyst', 'error');
     }
   },
 
   async toggleUser(userId, currentActive) {
     const res = await API.put(`/api/admin/users/${userId}`, { active: !currentActive });
-    if (res.ok) { toast(currentActive ? 'User disabled' : 'User enabled', 'success'); Pages.loadUsers(); }
-    else toast('Failed to update user', 'error');
+    if (res.ok) { toast(currentActive ? 'Analyst disabled' : 'Analyst enabled', 'success'); Pages.loadUsers(); }
+    else toast('Failed to update analyst', 'error');
   },
 
   confirmResetProgress(userId, username) {
@@ -2921,7 +2930,7 @@ const Pages = {
     btn.disabled = true; btn.textContent = 'Resetting...';
     const res = await API.put(`/api/admin/users/${App._resetPwTarget}`, { password: pw });
     btn.disabled = false; btn.textContent = 'Reset Password';
-    if (res.ok) { toast('Password reset successfully. User must change it at next login.', 'success'); Modals.close('modal-reset-pw'); Pages.loadUsers(); }
+    if (res.ok) { toast('Password reset successfully. Analyst must change it at next login.', 'success'); Modals.close('modal-reset-pw'); Pages.loadUsers(); }
     else toast(res.data.error || 'Failed to reset password', 'error');
   },
 
@@ -2948,11 +2957,11 @@ const Pages = {
     const res = await API.del(`/api/admin/users/${App._deleteTarget}`);
     btn.disabled = false; btn.textContent = 'Delete Permanently';
     if (res.ok) {
-      toast('User deleted', 'success');
+      toast('Analyst deleted', 'success');
       Modals.close('modal-confirm-delete');
       Pages.loadUsers();
     } else {
-      toast(res.data.error || 'Failed to delete user', 'error');
+      toast(res.data.error || 'Failed to delete analyst', 'error');
     }
   },
 
@@ -4523,7 +4532,7 @@ const AdminCSV = {
         const url  = URL.createObjectURL(blob);
         const a    = document.createElement('a');
         a.href     = url;
-        a.download = 'diaas-users-' + new Date().toISOString().slice(0,10) + '.csv';
+        a.download = 'diaas-analysts-' + new Date().toISOString().slice(0,10) + '.csv';
         a.click();
         URL.revokeObjectURL(url);
       }).catch(() => toast('Export failed', 'error'));
@@ -4634,7 +4643,7 @@ const AdminCSV = {
       const local = String(row.email).split('@')[0] || '';
       last = local.split(/[._-]+/).map(AdminCSV._cleanPart).filter(p => p && p !== first)[0] || '';
     }
-    if (!last) last = 'user';
+    if (!last) last = 'analyst';
     return first ? `${first}.${last}` : '';
   },
 
@@ -4662,159 +4671,16 @@ const AdminCSV = {
       el.style.display = '';
       el.innerHTML = `<div style="background:var(--green-dim);border:1px solid rgba(37,68,130,.3);border-radius:4px;padding:12px">
         <div style="font-size:13px;font-weight:600;color:var(--green)">Import complete</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">${d.created} users created.${d.errors?.length ? ' ' + d.errors.length + ' rows had errors.' : ''}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">${d.created} analyst accounts created.${d.errors?.length ? ' ' + d.errors.length + ' rows had errors.' : ''}</div>
         ${d.errors?.length ? '<div style="margin-top:8px;font-size:11.5px;color:var(--red)">' + d.errors.map(e => `Row ${e.row}: ${e.error}`).join('<br>') + '</div>' : ''}
       </div>`;
       Pages.loadUsers();
-      toast(d.created + ' users imported', 'success');
+      toast(d.created + ' analysts imported', 'success');
     } catch(e) {
       btn.disabled = false; btn.textContent = 'Import Analysts';
       toast('Import failed: ' + e.message, 'error');
     }
   },
-};
-
-const AdminInventory = {
-  _rows: [],
-  _headers: [],
-  _storageKey: 'diaas_admin_inventory_rows',
-
-  load() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(AdminInventory._storageKey) || '[]');
-      AdminInventory._rows = Array.isArray(saved) ? saved : [];
-    } catch {
-      AdminInventory._rows = [];
-    }
-    AdminInventory.render();
-  },
-
-  downloadTemplate() {
-    const csv = [
-      'asset_name,hostname,ip_address,asset_type,owner,criticality,environment,os,agent_status,last_seen,tags,notes',
-      'Finance File Server,FILE-SERVER-02.corp.local,10.10.30.5,Server,Finance Ops,Critical,Production,Windows Server 2022,Installed,2026-06-07T09:00:00Z,finance;fileshare,Contains finance and HR shares',
-      'SOC SIEM,SOC-SIEM.corp.local,10.10.20.10,Server,SOC Team,High,Production,Ubuntu 24.04,Installed,2026-06-07T09:05:00Z,siem;logs,Central log collection'
-    ].join('\n');
-    const a = document.createElement('a');
-    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-    a.download = 'diaas-inventory-template.csv';
-    a.click();
-  },
-
-  async handleFile(file) {
-    if (!file) return;
-    const name = String(file.name || '').toLowerCase();
-    const isCsv = name.endsWith('.csv') || file.type === 'text/csv';
-    const isXlsx = name.endsWith('.xlsx') || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    if (!isCsv && !isXlsx) {
-      toast('Please select a .xlsx workbook or .csv inventory file.', 'warn');
-      return;
-    }
-    const headers = API.headers();
-    headers['Content-Type'] = isXlsx
-      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      : 'text/csv';
-    try {
-      const res = await fetch('/api/admin/inventory/parse?filename=' + encodeURIComponent(file.name || 'inventory.csv'), {
-        method: 'POST',
-        headers,
-        body: file,
-      });
-      const payload = await res.json().catch(() => ({ ok: false, error: 'Inventory parser returned an invalid response' }));
-      if (!res.ok || payload.ok === false) {
-        throw new Error(payload.error || 'Inventory import failed');
-      }
-      const rows = Array.isArray(payload.data?.rows) ? payload.data.rows : [];
-      AdminInventory._rows = rows;
-      localStorage.setItem(AdminInventory._storageKey, JSON.stringify(rows));
-      toast(`${rows.length} inventory assets imported`, rows.length ? 'success' : 'info');
-      AdminInventory.render();
-    } catch (e) {
-      toast(e.message || 'Inventory import failed', 'error', 5200);
-    }
-  },
-
-  _key(value) {
-    return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-  },
-
-  _get(row, keys) {
-    for (const key of keys) {
-      if (row[key]) return row[key];
-    }
-    return '';
-  },
-
-  parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) {
-      toast('Inventory CSV must include a header row and at least one asset.', 'warn');
-      return;
-    }
-    const headers = AdminCSV._parseCSVLine(lines[0]).map(AdminInventory._key);
-    const rows = lines.slice(1).map(line => {
-      const values = AdminCSV._parseCSVLine(line);
-      const raw = {};
-      headers.forEach((h, i) => { raw[h] = (values[i] || '').trim(); });
-      return {
-        asset_name: AdminInventory._get(raw, ['asset_name','asset','name','device_name']) || 'Unnamed asset',
-        hostname: AdminInventory._get(raw, ['hostname','host','fqdn','endpoint']),
-        ip_address: AdminInventory._get(raw, ['ip_address','ip','ipv4','address']),
-        asset_type: AdminInventory._get(raw, ['asset_type','type','category']) || 'Asset',
-        owner: AdminInventory._get(raw, ['owner','business_owner','team','department']) || 'Unassigned',
-        criticality: AdminInventory._get(raw, ['criticality','risk','priority']) || 'Medium',
-        environment: AdminInventory._get(raw, ['environment','env']) || 'Unknown',
-        os: AdminInventory._get(raw, ['os','operating_system','platform']),
-        agent_status: AdminInventory._get(raw, ['agent_status','agent','edr_status']) || 'Unknown',
-        last_seen: AdminInventory._get(raw, ['last_seen','last_checkin','seen_at']),
-        tags: AdminInventory._get(raw, ['tags','labels']),
-        notes: AdminInventory._get(raw, ['notes','description','context'])
-      };
-    }).filter(row => row.asset_name || row.hostname || row.ip_address);
-    AdminInventory._rows = rows;
-    localStorage.setItem(AdminInventory._storageKey, JSON.stringify(rows));
-    toast(rows.length + ' inventory assets imported', 'success');
-    AdminInventory.render();
-  },
-
-  clear() {
-    AdminInventory._rows = [];
-    localStorage.removeItem(AdminInventory._storageKey);
-    const input = document.getElementById('inventory-file-input');
-    if (input) input.value = '';
-    AdminInventory.render();
-    toast('Inventory cleared', 'info');
-  },
-
-  render() {
-    const rows = AdminInventory._rows || [];
-    const q = String(document.getElementById('inventory-search')?.value || '').toLowerCase().trim();
-    const filtered = q ? rows.filter(row => Object.values(row).some(v => String(v || '').toLowerCase().includes(q))) : rows;
-    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-    set('inv-total', rows.length);
-    set('inv-critical', rows.filter(r => /critical|high/i.test(r.criticality)).length);
-    set('inv-no-agent', rows.filter(r => !/installed|healthy|running|active/i.test(r.agent_status)).length);
-    set('inv-owners', new Set(rows.map(r => r.owner).filter(Boolean)).size);
-    const wrap = document.getElementById('inventory-table-wrap');
-    if (!wrap) return;
-    if (!filtered.length) {
-      wrap.innerHTML = rows.length
-        ? '<div class="empty-state"><div class="empty-title">No matching assets</div><div>Try a different search term.</div></div>'
-        : '<div class="empty-state"><div class="empty-title">No inventory imported</div><div>Import a CSV exported from Excel to populate this register.</div></div>';
-      return;
-    }
-    wrap.innerHTML = `<table class="data-tbl"><thead><tr>
-      <th>Asset</th><th>Type</th><th>Owner</th><th>Criticality</th><th>Environment</th><th>Agent</th><th>Last Seen</th>
-    </tr></thead><tbody>${filtered.map(r => `<tr>
-      <td class="td-main"><div>${escapeHtml(r.asset_name)}</div><div class="th-note">${escapeHtml(r.hostname || r.ip_address || 'No host identity')}</div></td>
-      <td>${escapeHtml(r.asset_type)}</td>
-      <td>${escapeHtml(r.owner)}</td>
-      <td>${escapeHtml(r.criticality)}</td>
-      <td>${escapeHtml(r.environment)}</td>
-      <td>${escapeHtml(r.agent_status)}</td>
-      <td>${escapeHtml(r.last_seen || '-')}</td>
-    </tr>`).join('')}</tbody></table>`;
-  }
 };
 
 // ── BATCH RESET ─────────────────────────────────────────────────────────
@@ -4868,7 +4734,6 @@ const AdminBatch = {
 };
 
 window.AdminCSV       = AdminCSV;
-window.AdminInventory = AdminInventory;
 window.AdminBatch     = AdminBatch;
 
 window.App    = App;
@@ -5211,7 +5076,7 @@ const AdminExam = {
            ondrop="event.preventDefault();this.classList.remove('drag-over');AdminCSV.handleFile(event.dataTransfer.files[0])">
         <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none" onchange="AdminCSV.handleFile(this.files[0])">
         <div style="font-size:13px;color:var(--muted)">Drop CSV file here or click to browse</div>
-        <div class="text-sm text-dim mt-1">Max 200 users per import</div>
+        <div class="text-sm text-dim mt-1">Max 200 analysts per import</div>
       </div>
       <!-- Preview -->
       <div id="csv-preview" style="display:none">
