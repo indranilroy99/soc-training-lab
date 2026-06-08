@@ -30,8 +30,8 @@
   --card:       rgba(255,255,255,0.045);
   --card2:      rgba(242,242,242,0.075);
   --input-bg:   rgba(0,0,0,0.64);
-  --border:     rgba(128,128,128,0.28);
-  --border-strong: rgba(242,242,242,0.28);
+  --border:     rgba(71,85,105,0.16);
+  --border-strong: rgba(71,85,105,0.28);
   --accent:     var(--brand-orange);
   --accent-dim: rgba(255,140,0,0.16);
   --accent-muted: rgba(255,140,0,0.10);
@@ -60,15 +60,15 @@
   --surface-panel: rgba(0,0,0,0.70);
   --surface-panel-strong: #000000;
   --surface-row: rgba(0,0,0,0.54);
-  --surface-hover: rgba(37,68,130,0.16);
+  --surface-hover: rgba(37,68,130,0.11);
   --topbar-bg: rgba(0,0,0,0.78);
   --content-base: var(--brand-black);
-  --content-glow: radial-gradient(circle at 64% 38%, rgba(37,68,130,0.22), rgba(0,0,0,0) 34%);
-  --content-line: linear-gradient(145deg, rgba(37,68,130,0.20) 0%, rgba(0,0,0,0) 45%);
+  --content-glow: radial-gradient(circle at 64% 38%, rgba(37,68,130,0.14), rgba(0,0,0,0) 34%);
+  --content-line: linear-gradient(145deg, rgba(37,68,130,0.10) 0%, rgba(0,0,0,0) 45%);
   --content-sheen: linear-gradient(180deg, rgba(242,242,242,0.045), rgba(0,0,0,0) 170px);
-  --dashboard-hero-surface: radial-gradient(circle at 85% 18%, rgba(37,68,130,0.28), rgba(0,0,0,0) 36%), linear-gradient(115deg, rgba(37,68,130,0.22), rgba(0,0,0,0.64)), rgba(0,0,0,0.72);
-  --dashboard-stat-surface: linear-gradient(145deg, rgba(37,68,130,0.16), rgba(0,0,0,0.58)), rgba(0,0,0,0.68);
-  --dashboard-panel-surface: linear-gradient(180deg, rgba(37,68,130,0.12), rgba(0,0,0,0.28)), rgba(0,0,0,0.70);
+  --dashboard-hero-surface: radial-gradient(circle at 85% 18%, rgba(37,68,130,0.18), rgba(0,0,0,0) 36%), linear-gradient(115deg, rgba(37,68,130,0.12), rgba(0,0,0,0.68)), rgba(0,0,0,0.74);
+  --dashboard-stat-surface: linear-gradient(145deg, rgba(37,68,130,0.10), rgba(0,0,0,0.58)), rgba(0,0,0,0.68);
+  --dashboard-panel-surface: linear-gradient(180deg, rgba(37,68,130,0.07), rgba(0,0,0,0.30)), rgba(0,0,0,0.70);
   --modal-surface: #000000;
   --overlay-detail: rgba(0,0,0,0.66);
   --overlay-action: rgba(0,0,0,0.72);
@@ -336,7 +336,7 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-top {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; flex-shrink: 0;
-  padding: 18px 20px; border: 1px solid rgba(37,68,130,0.45);
+  padding: 18px 20px; border: 1px solid var(--border-strong);
   background: var(--dashboard-hero-surface);
   border-radius: 8px; position: relative; overflow: hidden;
   box-shadow: 0 16px 48px rgba(0,0,0,0.36), inset 0 1px 0 rgba(242,242,242,0.08);
@@ -365,7 +365,7 @@ input, textarea, select { font-family: var(--font); }
   --dash-accent: var(--brand-navy);
   min-width: 0;
   background: var(--dashboard-stat-surface);
-  border: 1px solid rgba(37,68,130,0.26);
+  border: 1px solid var(--border);
   border-radius: 8px; padding: 14px 15px; position: relative; overflow: hidden;
   box-shadow: inset 0 1px 0 rgba(242,242,242,0.06);
 }
@@ -392,7 +392,7 @@ input, textarea, select { font-family: var(--font); }
 .dash-panel {
   min-width: 0;
   background: var(--dashboard-panel-surface);
-  border: 1px solid rgba(37,68,130,0.24);
+  border: 1px solid var(--border);
   border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
   box-shadow: inset 0 1px 0 rgba(242,242,242,0.055);
 }
@@ -418,7 +418,7 @@ input, textarea, select { font-family: var(--font); }
 .dash-work-card:hover,
 .dash-alert-row:hover,
 .dash-learning-row:hover,
-.dash-lab-row:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.16); transform: translateY(-1px); }
+.dash-lab-row:hover { border-color: var(--border-strong); background: rgba(37,68,130,0.10); transform: translateY(-1px); }
 .dash-work-card + .dash-work-card,
 .dash-alert-row + .dash-alert-row,
 .dash-learning-row + .dash-learning-row { margin-top: 9px; }
@@ -433,8 +433,8 @@ input, textarea, select { font-family: var(--font); }
 .dash-pct { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--blue); }
 .dash-resume-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(37,68,130,0.42);
-  background: rgba(37,68,130,0.16); border-radius: 8px;
+  padding: 11px 13px; margin-bottom: 10px; border: 1px solid rgba(37,68,130,0.28);
+  background: rgba(37,68,130,0.10); border-radius: 8px;
 }
 .dash-learning-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .dash-learning-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; min-width: 0; flex-wrap: wrap; }
@@ -465,17 +465,6 @@ input, textarea, select { font-family: var(--font); }
 .status-false_positive { color: var(--muted); border-color: var(--border); background: var(--input-bg); }
 .status-escalated_l2,
 .status-escalated_l3 { color: var(--accent); border-color: rgba(255,140,0,0.45); background: rgba(255,140,0,0.12); }
-.dashboard-bottom { flex: 0 0 auto; min-height: 0; }
-.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.quick-tile {
-  min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
-  background: rgba(255,255,255,0.045); border: 1px solid var(--border); border-radius: 8px;
-  padding: 9px 11px; color: var(--text); transition: border-color 0.12s, background 0.12s;
-}
-.quick-tile:hover { border-color: rgba(242,242,242,0.36); background: rgba(37,68,130,0.14); }
-.quick-tile svg { flex-shrink: 0; }
-.quick-title { font-size: 10.5px; font-weight: 650; color: var(--text); line-height: 1.15; }
-.quick-sub { font-size: 9px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dashboard-learning-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .dash-section-label {
   font-size: 9px; font-weight: 800; color: var(--dim); letter-spacing: 0.85px;
@@ -916,12 +905,10 @@ input, textarea, select { font-family: var(--font); }
 @media (max-width: 1050px) {
   #page-dashboard.active { height: auto; min-height: calc(100vh - var(--topbar-h)); overflow-y: auto; }
   .dashboard-grid { grid-template-columns: 1fr; }
-  .quick-grid { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .dashboard-top { align-items: flex-start; flex-direction: column; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   html, body { overflow: auto; }
@@ -984,7 +971,7 @@ input, textarea, select { font-family: var(--font); }
 @media (max-width: 560px)  { .labs-grid { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .lab-view-layout { grid-template-columns: 1fr; } .stats-row { grid-template-columns: repeat(2,1fr); } .profile-layout { grid-template-columns: 1fr; } .grid-2col { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .profile-layout { grid-template-columns: 1fr; } .page { padding: 16px; } }
-#main, #topbar, .card, .dash-panel, .dashboard-grid, .dashboard-stats, .labs-grid, .profile-layout, .quick-grid { min-width: 0; }
+#main, #topbar, .card, .dash-panel, .dashboard-grid, .dashboard-stats, .labs-grid, .profile-layout { min-width: 0; }
 
 /* ── HELP + FEEDBACK ── */
 .help-doc-grid {
@@ -1334,11 +1321,20 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-card.locked {
   background:
-    radial-gradient(circle at 50% 23%, rgba(128,128,128,0.12), rgba(0,0,0,0) 36%),
-    linear-gradient(180deg, rgba(128,128,128,0.06), rgba(0,0,0,0.20)),
+    radial-gradient(circle at 50% 23%, rgba(71,85,105,0.10), rgba(0,0,0,0) 34%),
+    linear-gradient(180deg, rgba(71,85,105,0.045), rgba(0,0,0,0.24)),
+    var(--card);
+  border-color: rgba(71,85,105,0.16);
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.025);
+}
+.ach-card.locked:hover {
+  transform: translateY(-2px);
+  border-color: rgba(71,85,105,0.30);
+  background:
+    radial-gradient(circle at 50% 23%, rgba(37,68,130,0.11), rgba(0,0,0,0) 34%),
+    linear-gradient(180deg, rgba(71,85,105,0.055), rgba(0,0,0,0.20)),
     var(--card);
 }
-.ach-card.locked:hover { transform: translateY(-2px); border-color: rgba(128,128,128,0.44); }
 
 .ach-card.earned::before {
   content: '';
@@ -1408,7 +1404,37 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-card.earned .ach-badge-art { animation: badge-float 5.6s ease-in-out infinite; }
 .ach-card.earned:hover .ach-badge-art { animation-duration: 2.6s; }
-.ach-card.locked .ach-badge-art { filter: grayscale(1) opacity(0.44) drop-shadow(0 14px 18px rgba(0,0,0,0.42)); }
+.ach-card.locked .ach-medal-stage::before {
+  background: radial-gradient(circle, rgba(37,68,130,0.15), rgba(0,0,0,0) 62%);
+  opacity: 0.44;
+}
+.ach-card.locked .ach-medal-stage::after {
+  content: '';
+  position: absolute;
+  inset: 18px 42px 12px;
+  z-index: 2;
+  border-radius: 18px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(0,0,0,0.08), rgba(0,0,0,0.48) 58%, rgba(0,0,0,0.72)),
+    linear-gradient(180deg, rgba(71,85,105,0.055), rgba(0,0,0,0));
+  border: 1px solid rgba(71,85,105,0.10);
+  box-shadow: inset 0 1px 0 rgba(242,242,242,0.035);
+}
+.ach-card.locked:hover .ach-medal-stage::after {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(0,0,0,0.02), rgba(0,0,0,0.38) 58%, rgba(0,0,0,0.66)),
+    linear-gradient(180deg, rgba(37,68,130,0.06), rgba(0,0,0,0));
+}
+.ach-card.locked .ach-badge-art {
+  opacity: 0.36;
+  transform: scale(0.96);
+  filter: grayscale(1) brightness(0.48) blur(1px) drop-shadow(0 14px 18px rgba(0,0,0,0.42));
+}
+.ach-card.locked:hover .ach-badge-art {
+  opacity: 0.48;
+  filter: grayscale(0.82) brightness(0.58) blur(0.7px) drop-shadow(0 16px 22px rgba(0,0,0,0.46));
+}
 @keyframes badge-float {
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-6px) rotate(1deg); }
@@ -1476,7 +1502,25 @@ input, textarea, select { font-family: var(--font); }
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.ach-card.locked .ach-title { color: var(--muted); }
+.ach-card.locked .ach-title { color: rgba(242,242,242,0.62); }
+.ach-card.locked .ach-rarity-label { color: rgba(71,85,105,0.58); }
+.ach-card.locked .ach-desc { color: rgba(242,242,242,0.54); }
+.ach-card.locked .ach-chip,
+.ach-card.locked .ach-pts {
+  color: rgba(242,242,242,0.56);
+  border-color: rgba(71,85,105,0.20);
+  background: rgba(0,0,0,0.24);
+}
+.ach-card.locked .ach-rarity-chip { color: rgba(71,85,105,0.70); }
+:root[data-theme="light"] .ach-card.locked .ach-title { color: rgba(0,0,0,0.58); }
+:root[data-theme="light"] .ach-card.locked .ach-rarity-label,
+:root[data-theme="light"] .ach-card.locked .ach-desc { color: rgba(0,0,0,0.46); }
+:root[data-theme="light"] .ach-card.locked .ach-chip,
+:root[data-theme="light"] .ach-card.locked .ach-pts {
+  color: rgba(0,0,0,0.52);
+  background: rgba(255,255,255,0.50);
+  border-color: rgba(37,68,130,0.16);
+}
 .ach-rarity-label {
   margin-top: 3px;
   color: var(--badge-secondary);
@@ -1998,27 +2042,6 @@ input, textarea, select { font-family: var(--font); }
 
         </div>
 
-        <div class="dashboard-bottom">
-          <div class="quick-grid">
-            <button class="quick-tile" onclick="App.navigate('soc')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-              <div><div class="quick-title">Alerts</div><div class="quick-sub" id="quick-soc-count">Practice queue</div></div>
-            </button>
-            <button class="quick-tile" onclick="App.navigate('achievements')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-              <div><div class="quick-title">Badges</div><div class="quick-sub" id="quick-badges-count">Earned</div></div>
-            </button>
-            <button class="quick-tile" onclick="App.navigate('leaderboard')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
-              <div><div class="quick-title">Leaderboard</div><div class="quick-sub" id="quick-rank-count">Global</div></div>
-            </button>
-            <button class="quick-tile" onclick="App.navigate('artefacts')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="1.7" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-              <div><div class="quick-title">Files</div><div class="quick-sub" id="quick-file-count">Evidence</div></div>
-            </button>
-          </div>
-
-        </div>
       </div>
 
       <!-- LABS -->
@@ -3711,8 +3734,6 @@ const Pages = {
     if (el('ds-progress-sub')) el('ds-progress-sub').textContent = inProgress.length === 1 ? 'active lab' : 'active labs';
     if (el('ds-evidence')) el('ds-evidence').textContent = evidenceCount;
     if (el('dash-labs-count')) el('dash-labs-count').textContent = `${done} / ${total} completed`;
-    if (el('quick-file-count')) el('quick-file-count').textContent = `${evidenceCount} files`;
-    if (el('quick-rank-count')) el('quick-rank-count').textContent = me.rank > 0 ? `Rank #${me.rank}` : 'Global';
 
     const lastActive = el('dash-last-active');
     if (lastActive) {
@@ -3863,18 +3884,15 @@ const Pages = {
     const active = alerts.filter(a => !terminalStatuses.includes(a.status || 'open'));
     const statEl = document.getElementById('ds-alerts-triaged');
     const statSub = document.getElementById('ds-alerts-triaged-sub');
-    const quickSoc = document.getElementById('quick-soc-count');
 
     if (!App.dashboardAlertsLoaded && !alerts.length) {
       if (statEl) statEl.textContent = '–';
       if (statSub) statSub.textContent = 'loading triage';
-      if (quickSoc) quickSoc.textContent = 'Alerts';
       return;
     }
 
     if (statEl) statEl.textContent = closures.length;
     if (statSub) statSub.textContent = active.length === 1 ? '1 alert ready for practice' : `${active.length} alerts ready for practice`;
-    if (quickSoc) quickSoc.textContent = closures.length === 1 ? '1 triaged' : `${closures.length} triaged`;
   },
 
   _statusLabel(status) {

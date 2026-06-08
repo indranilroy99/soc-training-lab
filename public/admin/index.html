@@ -19,10 +19,10 @@
   --brand-dark:   #808080;
   --bg:          var(--brand-black);
   --sidebar:     var(--brand-black);
-  --card:        rgba(255,255,255,0.065);
-  --card2:       rgba(242,242,242,0.095);
+  --card:        rgba(255,255,255,0.050);
+  --card2:       rgba(242,242,242,0.075);
   --input-bg:    rgba(0,0,0,0.64);
-  --border:      rgba(128,128,128,0.38);
+  --border:      rgba(71,85,105,0.18);
   --blue:        var(--brand-navy);
   --blue-dim:    rgba(37,68,130,0.12);
   --blue-muted:  rgba(37,68,130,0.08);
@@ -103,8 +103,8 @@ input, select, textarea { font-family: var(--font); }
   border-left: 2px solid transparent;
   font-size: 13px; font-weight: 500;
 }
-.nav-item:hover { background: rgba(255,255,255,0.03); color: var(--text); }
-.nav-item.active { background: var(--card); color: var(--text); border-left-color: var(--blue); }
+.nav-item:hover { background: rgba(255,255,255,0.025); color: var(--text); }
+.nav-item.active { background: rgba(37,68,130,0.12); color: var(--text); border-left-color: var(--blue); }
 .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
 .nav-item.active svg { opacity: 1; }
 .nav-label { font-size: 13px; font-weight: 500; }
@@ -190,7 +190,7 @@ input, select, textarea { font-family: var(--font); }
     linear-gradient(145deg, rgba(37,68,130,0.10), rgba(0,0,0,0.08)),
     var(--card);
   border: 1px solid var(--border);
-  border-top: 2px solid rgba(37,68,130,0.72);
+  border-top: 2px solid rgba(37,68,130,0.46);
   border-radius: 8px; padding: 18px 16px;
   box-shadow: inset 0 1px 0 rgba(242,242,242,0.05);
 }
@@ -520,14 +520,6 @@ body::before {
   border-right-color: var(--admin-border);
 }
 .sidebar-nav { overflow-y: auto; }
-.nav-subsection {
-  padding: 14px 10px 7px;
-  color: var(--admin-subtle);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
 .nav-divider {
   height: 1px;
   background: var(--admin-border);
@@ -998,7 +990,6 @@ body::before {
       </div>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-subsection">Command</div>
       <div class="nav-item active" data-page="overview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
         <span class="nav-label">Command Center</span>
@@ -1009,13 +1000,12 @@ body::before {
       </div>
       <div class="nav-item" data-page="users">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="nav-label">Students</span>
+        <span class="nav-label">Analysts</span>
       </div>
       <div class="nav-item" data-page="progress">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span class="nav-label">Lab Progress</span>
       </div>
-      <div class="nav-subsection">Operations</div>
       <div class="nav-item" data-page="alerts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6"/><path d="M3 13h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9h8M8 16h4"/></svg>
         <span class="nav-label">Alerts &amp; Triage</span>
@@ -1079,7 +1069,7 @@ body::before {
           <option value="week">This week</option>
           <option value="cohort">Current cohort</option>
           <option value="stack">Current stack/module</option>
-          <option value="all">All students</option>
+          <option value="all">All analysts</option>
         </select>
         <button class="topbar-action" onclick="App.navigate('live-classroom')">Live Classroom</button>
         <button class="topbar-action" onclick="App.navigate('reports')">Reports</button>
@@ -1100,10 +1090,10 @@ body::before {
             <div>
               <div class="command-status">Instructor Command Center</div>
               <h1 class="command-hero-title">Live SOC training visibility</h1>
-              <p class="page-sub">Monitor classroom readiness, student progress, stuck signals, triage decisions, grading queues, and content health from one operational view.</p>
+              <p class="page-sub">Monitor classroom readiness, analyst progress, stuck signals, triage decisions, grading queues, and content health from one operational view.</p>
               <div class="session-summary-row">
                 <span class="session-pill">Scope <strong id="session-scope-label">Current live session</strong></span>
-                <span class="session-pill">Students <strong id="session-student-count">0</strong></span>
+                <span class="session-pill">Analysts <strong id="session-student-count">0</strong></span>
                 <span class="session-pill">Online <strong id="session-online-count">0</strong></span>
               </div>
             </div>
@@ -1115,14 +1105,14 @@ body::before {
         </section>
 
         <div class="command-grid" id="overview-stats">
-          <div class="metric-card"><div class="metric-label">Enrolled Students</div><div class="metric-value" id="st-users">–</div><div class="metric-caption">analyst accounts</div></div>
+          <div class="metric-card"><div class="metric-label">Enrolled Analysts</div><div class="metric-value" id="st-users">–</div><div class="metric-caption">active training accounts</div></div>
           <div class="metric-card is-good"><div class="metric-label">Online Now</div><div class="metric-value" id="st-active">–</div><div class="metric-caption">active in last 5 minutes</div></div>
-          <div class="metric-card"><div class="metric-label">Active in Labs</div><div class="metric-value" id="st-in-labs">–</div><div class="metric-caption">students with current work</div></div>
-          <div class="metric-card is-warn"><div class="metric-label">Idle Students</div><div class="metric-value" id="st-idle">–</div><div class="metric-caption">online but quiet</div></div>
+          <div class="metric-card"><div class="metric-label">Active in Labs</div><div class="metric-value" id="st-in-labs">–</div><div class="metric-caption">analysts with current work</div></div>
+          <div class="metric-card is-warn"><div class="metric-label">Idle Analysts</div><div class="metric-value" id="st-idle">–</div><div class="metric-caption">online but quiet</div></div>
           <div class="metric-card is-danger"><div class="metric-label">At Risk</div><div class="metric-value" id="st-risk">–</div><div class="metric-caption">stuck, locked, or low progress</div></div>
           <div class="metric-card is-danger"><div class="metric-label">Locked Accounts</div><div class="metric-value" id="st-locked">–</div><div class="metric-caption">need admin action</div></div>
           <div class="metric-card"><div class="metric-label">Labs Completed</div><div class="metric-value" id="st-labs">–</div><div class="metric-caption">across all analysts</div></div>
-          <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value" id="st-triage">–</div><div class="metric-caption">student SOC decisions</div></div>
+          <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value" id="st-triage">–</div><div class="metric-caption">analyst SOC decisions</div></div>
           <div class="metric-card"><div class="metric-label">Pending Reviews</div><div class="metric-value" id="st-pending">–</div><div class="metric-caption">escalations or manual checks</div></div>
           <div class="metric-card"><div class="metric-label">Average Score</div><div class="metric-value" id="st-score">–</div><div class="metric-caption">points per analyst</div></div>
         </div>
@@ -1182,7 +1172,7 @@ body::before {
           </div>
         </div>
         <div class="command-grid">
-          <div class="metric-card is-good"><div class="metric-label">Online</div><div class="metric-value" id="live-online">–</div><div class="metric-caption">connected students</div></div>
+          <div class="metric-card is-good"><div class="metric-label">Online</div><div class="metric-value" id="live-online">–</div><div class="metric-caption">connected analysts</div></div>
           <div class="metric-card"><div class="metric-label">Active in Labs</div><div class="metric-value" id="live-active">–</div><div class="metric-caption">working now</div></div>
           <div class="metric-card is-warn"><div class="metric-label">Idle</div><div class="metric-value" id="live-idle">–</div><div class="metric-caption">needs instructor scan</div></div>
           <div class="metric-card is-danger"><div class="metric-label">Stuck</div><div class="metric-value" id="live-stuck">–</div><div class="metric-caption">detected risk signals</div></div>
@@ -1191,8 +1181,8 @@ body::before {
         <div class="panel">
           <div class="panel-head">
             <div>
-              <span class="panel-title">Student Activity</span>
-              <div class="panel-meta">Search by student, email, username, current lab, or status.</div>
+              <span class="panel-title">Analyst Activity</span>
+              <div class="panel-meta">Search by analyst, email, username, current lab, or status.</div>
             </div>
             <button class="btn btn-outline btn-sm" onclick="Pages.loadLiveClassroom()">↺ Refresh</button>
           </div>
@@ -1200,7 +1190,7 @@ body::before {
             <div class="live-filter-bar">
               <div class="search-wrap">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input class="search-input" type="search" id="live-search" placeholder="Search students, labs, status..." oninput="Pages.renderLiveClassroom()">
+                <input class="search-input" type="search" id="live-search" placeholder="Search analysts, labs, status..." oninput="Pages.renderLiveClassroom()">
               </div>
               <div class="admin-filter-group">
                 <button class="admin-tab active" data-live-filter="all" onclick="Pages.filterLiveClassroom('all', this)">All</button>
@@ -1233,7 +1223,7 @@ body::before {
         <div class="page-action-grid" style="margin-bottom:16px">
           <div class="mini-card" onclick="App.navigate('analyst-scores')"><div class="mini-card-title">Gradebook</div><div class="mini-card-copy">Theory, practical, capstone, and final score export.</div><div class="mini-card-link">Open Analyst Scores →</div></div>
           <div class="mini-card" onclick="App.navigate('performance')"><div class="mini-card-title">Rubric Breakdown</div><div class="mini-card-copy">DPS, lab accuracy, alert quality, efficiency, and coverage.</div><div class="mini-card-link">Open Performance →</div></div>
-          <div class="mini-card" onclick="App.navigate('exam-results')"><div class="mini-card-title">Final Assessment</div><div class="mini-card-copy">Theory assessment answers and practical review by student.</div><div class="mini-card-link">Open Graduation Exam →</div></div>
+          <div class="mini-card" onclick="App.navigate('exam-results')"><div class="mini-card-title">Final Assessment</div><div class="mini-card-copy">Theory assessment answers and practical review by analyst.</div><div class="mini-card-link">Open Graduation Exam →</div></div>
           <div class="mini-card" onclick="App.navigate('leaderboard')"><div class="mini-card-title">Leaderboard</div><div class="mini-card-copy">Rankings, top performers, accuracy, and labs completed.</div><div class="mini-card-link">Open Leaderboard →</div></div>
         </div>
         <div class="grid-2col">
@@ -1273,11 +1263,11 @@ body::before {
           <div class="page-hdr-left">
             <div class="page-kicker">Exports and feedback</div>
             <h1 class="page-title">Reports</h1>
-            <p class="page-sub">Export users, grades, leaderboard snapshots, classroom inventory, and review student feedback patterns.</p>
+            <p class="page-sub">Export analysts, grades, leaderboard snapshots, classroom inventory, and review analyst feedback patterns.</p>
           </div>
         </div>
         <div class="report-grid">
-          <div class="report-card"><div class="report-card-title">User Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Users</button></div>
+          <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
           <div class="report-card"><div class="report-card-title">Gradebook CSV</div><div class="report-card-copy">Export final assessment, theory/practical, and analyst score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
           <div class="report-card"><div class="report-card-title">Inventory Template</div><div class="report-card-copy">Download the expected classroom asset import structure.</div><button class="btn btn-outline btn-sm" onclick="AdminInventory.downloadTemplate()">Download Template</button></div>
           <div class="report-card"><div class="report-card-title">Feedback Review</div><div class="report-card-copy">Understand learner friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
@@ -1364,7 +1354,7 @@ body::before {
         <div class="page-hdr">
           <div class="page-hdr-left">
             <h1 class="page-title">Help</h1>
-            <p class="page-sub">Instructor reference for setup, alert review, student support, and classroom operations.</p>
+            <p class="page-sub">Instructor reference for setup, alert review, analyst support, and classroom operations.</p>
           </div>
         </div>
         <div class="grid-2col">
@@ -1379,7 +1369,7 @@ body::before {
           <div class="card">
             <div class="card-hdr"><span class="card-title">Support Notes</span></div>
             <div class="card-body">
-              <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Manage Users after confirming the student identity.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Analysts after confirming the analyst identity.</div></div></div>
               <div class="live-row"><div><div class="live-title">Inventory imports</div><div class="live-meta">Export Excel sheets as CSV and map headers to the inventory template.</div></div></div>
               <div class="live-row"><div><div class="live-title">Alert ownership</div><div class="live-meta">Every decision record includes the analyst, alert, decision, notes, score, and timestamp.</div></div></div>
             </div>
@@ -1391,20 +1381,20 @@ body::before {
       <div class="page" id="page-users">
         <div class="page-hdr">
           <div class="page-hdr-left">
-            <h1 class="page-title">Students</h1>
-            <p class="page-sub">Directory, account security, lockouts, progress snapshots, and student drill-down actions.</p>
+            <h1 class="page-title">Analysts</h1>
+            <p class="page-sub">Directory, account security, lockouts, progress snapshots, and analyst drill-down actions.</p>
           </div>
           <div class="row gap-3">
             <div class="search-wrap">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input class="search-input" type="text" id="user-search" placeholder="Search users..." oninput="Pages.filterUsers()">
+              <input class="search-input" type="text" id="user-search" placeholder="Search analysts..." oninput="Pages.filterUsers()">
             </div>
-            <button class="btn btn-outline btn-sm" onclick="AdminCSV.showImport()" title="Import users from CSV">Import CSV</button>
-            <button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()" title="Export users to CSV">Export CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="AdminCSV.showImport()" title="Import analysts from CSV">Import CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()" title="Export analysts to CSV">Export CSV</button>
             <button class="btn btn-red btn-sm" onclick="AdminBatch.showReset()" title="Reset all analyst progress for new cohort">Batch Reset</button>
             <button class="btn btn-orange" onclick="Modals.createUser()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Add User
+              Add Analyst
             </button>
           </div>
         </div>
@@ -1425,7 +1415,7 @@ body::before {
         </div>
         <div class="card">
           <div class="card-hdr">
-            <span class="card-title">Student × Lab Heatmap</span>
+            <span class="card-title">Analyst × Lab Heatmap</span>
             <div class="row gap-4 text-sm text-dim">
               <span class="row-gap-1"><span class="chip chip-blue" class="pill pill-dim">Done</span> Completed</span>
               <span class="row-gap-1"><span class="chip chip-orange" class="pill pill-dim">WIP</span> In Progress</span>
@@ -1443,10 +1433,10 @@ body::before {
       <!-- PERFORMANCE PAGE -->
       <div class="page" id="page-performance">
         <div class="page-hdr">
-          <h1 class="page-title">Student Performance</h1>
-          <p class="page-sub">Weighted Performance Score (0–100) across all students. Formula: Lab Accuracy 40% · Alert Quality 30% · Efficiency 20% · Coverage 10%.</p>
+          <h1 class="page-title">Analyst Performance</h1>
+          <p class="page-sub">Weighted Performance Score (0–100) across all analysts. Formula: Lab Accuracy 40% · Alert Quality 30% · Efficiency 20% · Coverage 10%.</p>
         </div>
-        <!-- DPS Formula reference (not student data — these are weighting constants) -->
+        <!-- DPS Formula reference (not analyst data — these are weighting constants) -->
         <div class="card-plain" id="perf-formula">
           <div class="label-sm mb-4">DPS Scoring Formula Weights</div>
           <div class="row-gap-24">
@@ -1469,13 +1459,13 @@ body::before {
               <span class="mono-lg">10%</span>
               <div><div class="text-base font-semibold text-text">Coverage</div><div class="text-sm text-dim">% of platform engaged</div></div>
             </div>
-            <div class="ml-auto text-sm text-dim italic">Student scores appear in the table below as analysts complete labs and close alerts</div>
+            <div class="ml-auto text-sm text-dim italic">Analyst scores appear in the table below as labs are completed and alerts are closed</div>
           </div>
         </div>
         <!-- Performance table -->
         <div class="card">
           <div class="card-hdr">
-            <span class="card-title">Student Performance Index</span>
+            <span class="card-title">Analyst Performance Index</span>
             <button class="btn btn-outline btn-sm" onclick="Pages.loadPerformance()">Refresh</button>
           </div>
           <div class="scroll-x" id="perf-table-wrap">
@@ -1739,7 +1729,7 @@ body::before {
       </div>
       <div class="form-group">
         <label class="form-label">Email</label>
-        <input type="email" class="form-input" id="new-email" placeholder="student@example.com" oninput="Modals.syncUsername()">
+        <input type="email" class="form-input" id="new-email" placeholder="analyst@example.com" oninput="Modals.syncUsername()">
       </div>
       <div class="form-group">
         <label class="form-label">Institution / Organisation</label>
@@ -2144,7 +2134,7 @@ const App = {
   _pageLabels: {
     overview: 'Command Center',
     'live-classroom': 'Live Classroom',
-    users: 'Students',
+    users: 'Analysts',
     progress: 'Lab Progress',
     alerts: 'Alerts & Triage',
     grading: 'Grading',
@@ -2156,7 +2146,7 @@ const App = {
     leaderboard: 'Grading · Leaderboard',
     labs: 'Content Management · Labs',
     inventory: 'Content Management · Inventory',
-    'analyst-profile': 'Student 360',
+    'analyst-profile': 'Analyst 360',
     'exam-results': 'Grading · Final Assessment',
     'analyst-scores': 'Grading · Gradebook'
   },
@@ -2504,11 +2494,11 @@ const Pages = {
     const wrap = document.getElementById('live-table-wrap');
     if (!wrap) return;
     if (!filtered.length) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No students match this view</div><div>Try another filter or search term.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No analysts match this view</div><div>Try another filter or search term.</div></div>';
       return;
     }
     wrap.innerHTML = `<table class="data-tbl"><thead><tr>
-      <th>Student</th><th>Status</th><th>Current Lab</th><th>Progress</th><th>Streak</th><th>Active Time</th><th>Action</th>
+      <th>Analyst</th><th>Status</th><th>Current Lab</th><th>Progress</th><th>Streak</th><th>Active Time</th><th>Action</th>
     </tr></thead><tbody>${filtered.map(u => {
       const status = isLocked(u) ? 'Locked' : isStuck(u) ? 'Stuck' : isActive(u) ? 'Active' : isOnline(u) ? 'Online' : 'Offline';
       const cls = isLocked(u) || isStuck(u) ? 'chip-red' : isActive(u) || isOnline(u) ? 'chip-online' : 'chip-dim';
@@ -3006,7 +2996,7 @@ const Pages = {
       // API returns array directly (unwrapped by _unwrap); handle both cases
       const rows = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : []);
       if (!rows.length) {
-        wrap.innerHTML = '<div class="state-empty"><div class="state-icon">DATA</div><div class="state-title">No student data yet</div><div class="state-sub">Performance data appears once analysts complete labs or close alerts.</div></div>';
+        wrap.innerHTML = '<div class="state-empty"><div class="state-icon">DATA</div><div class="state-title">No analyst data yet</div><div class="state-sub">Performance data appears once analysts complete labs or close alerts.</div></div>';
         return;
       }
       const bar = (pct, color) => `<div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px"><div style="height:100%;background:${color};width:${pct}%;border-radius:2px"></div></div>`;
@@ -3947,7 +3937,7 @@ const LabBuilder = {
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Hint 2: Narrow it down (-10 pts total)</label>
-            <input type="text" class="form-input" value="${esc((q.hint_levels && q.hint_levels[0]) || '')}" placeholder="Make the student re-check the exact field or value" oninput="LabBuilder.questions[${idx}].hint_levels[0] = this.value">
+            <input type="text" class="form-input" value="${esc((q.hint_levels && q.hint_levels[0]) || '')}" placeholder="Make the analyst re-check the exact field or value" oninput="LabBuilder.questions[${idx}].hint_levels[0] = this.value">
           </div>
           <div class="form-group">
             <label class="form-label">Hint 3: Final clue (0 pts)</label>
@@ -4665,7 +4655,7 @@ const AdminCSV = {
     btn.disabled = true; btn.textContent = 'Importing...';
     try {
       const res = await API.post('/api/admin/users/import', { rows: validRows });
-      btn.disabled = false; btn.textContent = 'Import Users';
+      btn.disabled = false; btn.textContent = 'Import Analysts';
       if (!res.ok) { toast(res.data?.error || 'Import failed', 'error'); return; }
       const d = res.data;
       const el = document.getElementById('csv-result');
@@ -4678,7 +4668,7 @@ const AdminCSV = {
       Pages.loadUsers();
       toast(d.created + ' users imported', 'success');
     } catch(e) {
-      btn.disabled = false; btn.textContent = 'Import Users';
+      btn.disabled = false; btn.textContent = 'Import Analysts';
       toast('Import failed: ' + e.message, 'error');
     }
   },
@@ -4866,7 +4856,7 @@ const AdminBatch = {
       btn.textContent = 'Delete All Analysts & Start Fresh';
       if (!res.ok) { toast(res.data?.error || 'Reset failed', 'error'); return; }
       this.hide();
-      toast('All analyst accounts deleted. Platform is clean — import new students to begin.', 'success', 6000);
+      toast('All analyst accounts deleted. Platform is clean — import new analysts to begin.', 'success', 6000);
       Pages.loadOverview();
       Pages.loadUsers();
     } catch(e) {
@@ -5193,7 +5183,7 @@ const AdminExam = {
   <div class="rc-modal" style="max-width:700px">
     <div class="rc-header">
       <div>
-        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px">Import Users from CSV</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px">Import Analysts from CSV</div>
         <div class="text-base text-dim">Upload a CSV file to create multiple analyst accounts at once</div>
       </div>
       <button class="btn btn-outline btn-sm" onclick="AdminCSV.closeImport()">Close</button>
@@ -5228,7 +5218,7 @@ const AdminExam = {
         <div style="font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:8px" id="csv-preview-summary"></div>
         <div style="overflow-x:auto;max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:4px" id="csv-preview-table"></div>
         <div style="display:flex;gap:8px;margin-top:12px">
-          <button class="btn btn-primary" id="csv-import-btn" onclick="AdminCSV.doImport()">Import Users</button>
+          <button class="btn btn-primary" id="csv-import-btn" onclick="AdminCSV.doImport()">Import Analysts</button>
           <button class="btn btn-outline" onclick="AdminCSV.clearPreview()">Clear</button>
         </div>
       </div>
