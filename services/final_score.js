@@ -54,8 +54,8 @@ function computeFinalScore(userId) {
     SELECT DISTINCT soc_alerts.id
     FROM soc_alerts
     JOIN labs l ON (
-      l.alert_refs LIKE '%"'||soc_alerts.alert_id||'"%'
-      OR l.alert_refs LIKE '%'''||soc_alerts.alert_id||'''%'
+      l.alert_refs LIKE '%"'||soc_alerts.id||'"%'
+      OR l.alert_refs LIKE '%'''||soc_alerts.id||'''%'
     )
     WHERE l.lab_id IS NOT NULL
   `).all().map(r => r.id);

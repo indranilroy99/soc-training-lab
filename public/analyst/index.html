@@ -299,6 +299,29 @@ input, textarea, select { font-family: var(--font); }
 .theme-toggle svg { width: 13px; height: 13px; flex-shrink: 0; }
 .topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
+.history-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-panel);
+}
+.history-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  transition: color 0.12s, background 0.12s;
+}
+.history-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
+.history-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.history-btn svg { width: 15px; height: 15px; }
 .topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .topbar-help-btn { min-width: auto; }
 .topbar-help-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
@@ -615,6 +638,7 @@ input, textarea, select { font-family: var(--font); }
   padding: 10px 24px; border-bottom: 1px solid var(--border);
   flex-shrink: 0; background: var(--bg);
 }
+.lab-view-topbar .history-controls { flex-shrink: 0; }
 
 /* Two-column layout: left panel fixed, right panel scrollable */
 .lab-view-layout {
@@ -1925,6 +1949,14 @@ input, textarea, select { font-family: var(--font); }
       <div class="topbar-breadcrumb">
         <span class="bc-cur" id="bc-cur">Learning Console</span>
       </div>
+      <div class="history-controls" aria-label="Application navigation">
+        <button class="history-btn" id="nav-back-btn" type="button" aria-label="Go back" title="Go back" onclick="App.navigateBack()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="history-btn" id="nav-forward-btn" type="button" aria-label="Go forward" title="Go forward" onclick="App.navigateForward()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
       <div class="topbar-right">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Toggle light and dark mode" onclick="App.toggleTheme()">
           <svg id="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2457,6 +2489,14 @@ input, textarea, select { font-family: var(--font); }
     <div id="lab-view">
       <!-- Back bar — fixed at top -->
       <div class="lab-view-topbar">
+        <div class="history-controls" aria-label="Application navigation">
+          <button class="history-btn" id="lab-nav-back-btn" type="button" aria-label="Go back" title="Go back" onclick="App.navigateBack()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="history-btn" id="lab-nav-forward-btn" type="button" aria-label="Go forward" title="Go forward" onclick="App.navigateForward()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
         <button class="btn btn-outline btn-sm" class="text-base text-dim" onclick="Pages.confirmResetLab()" title="Reset all your answers for this lab">↺ Reset</button>
         <button class="btn btn-outline btn-sm" onclick="App.navigate('labs')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -3086,6 +3126,7 @@ const App = {
   },
 
   _navHistory: [],
+  _forwardHistory: [],
   _validPages: ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'],
   _labSlugRe: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
   _presenceTimer: null,
@@ -3166,28 +3207,78 @@ const App = {
   handleBrowserRoute() {
     const route = App.routeFromLocation();
     if (route.page === 'lab-view' && route.slug) {
-      App.openLab(route.slug, true, false);
+      App.openLab(route.slug, true, false, { fromBrowser: true });
       return;
     }
-    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'dashboard', false);
+    App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'dashboard', false, { fromBrowser: true });
+  },
+
+  _historyEntry(page, slug = null) {
+    return { page, slug: slug == null ? null : String(slug) };
+  },
+
+  _sameHistoryEntry(a, b) {
+    return !!a && !!b && a.page === b.page && (a.slug || null) === (b.slug || null);
+  },
+
+  _pushNavHistory(page, slug = null) {
+    const entry = App._historyEntry(page, slug);
+    const last = App._navHistory[App._navHistory.length - 1];
+    if (!App._sameHistoryEntry(last, entry)) App._navHistory.push(entry);
+    if (App._navHistory.length > 50) App._navHistory.shift();
+  },
+
+  updateHistoryControls() {
+    const canGoBack = App._navHistory.length > 1;
+    const canGoForward = App._forwardHistory.length > 0;
+    ['nav-back-btn', 'lab-nav-back-btn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !canGoBack;
+    });
+    ['nav-forward-btn', 'lab-nav-forward-btn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !canGoForward;
+    });
   },
 
   navigateBack() {
     if (this._navHistory.length > 1) {
-      this._navHistory.pop();
-      const prev = this._navHistory.pop();
-      this.navigate(prev);
-    } else {
-      this.navigate('dashboard');
+      const current = this._navHistory.pop();
+      const prev = this._navHistory[this._navHistory.length - 1];
+      if (current) this._forwardHistory.push(current);
+      if (prev?.page === 'lab-view' && prev.slug) {
+        this.openLab(prev.slug, true, true, { fromHistory: true });
+      } else if (prev?.page) {
+        this.navigate(prev.page, true, { fromHistory: true });
+      }
     }
+    App.updateHistoryControls();
   },
 
-  navigate(page, pushUrl = true) {
+  navigateForward() {
+    const next = this._forwardHistory.pop();
+    if (!next) {
+      App.updateHistoryControls();
+      return;
+    }
+    App._pushNavHistory(next.page, next.slug || null);
+    if (next.page === 'lab-view' && next.slug) {
+      App.openLab(next.slug, true, true, { fromHistory: true });
+    } else {
+      App.navigate(next.page || 'dashboard', true, { fromHistory: true });
+    }
+    App.updateHistoryControls();
+  },
+
+  navigate(page, pushUrl = true, opts = {}) {
     if (page === 'lab-view') return; // handled by openLab
     if (!App._validPages.includes(page)) page = 'dashboard';
-    // Track history and sync URL hash
-    App._navHistory.push(page);
-    if (App._navHistory.length > 50) App._navHistory.shift();
+    if (!opts.fromHistory && !opts.fromBrowser) {
+      App._pushNavHistory(page);
+      App._forwardHistory = [];
+    } else if (App._navHistory.length === 0) {
+      App._pushNavHistory(page);
+    }
     const nextUrl = App.cleanUrlForPage(page);
     if (pushUrl && window.location.pathname !== nextUrl) {
       history.pushState({ page }, '', nextUrl);
@@ -3229,9 +3320,10 @@ const App = {
     if (page === 'leaderboard')  Pages.leaderboard();
     if (page === 'profile')      Pages.profile();
     if (page === 'achievements') Pages.loadAchievements();
+    App.updateHistoryControls();
   },
 
-  async openLab(slug, isRestore = false, pushUrl = true) {
+  async openLab(slug, isRestore = false, pushUrl = true, opts = {}) {
     slug = String(slug || '').trim();
     if (!App._labSlugRe.test(slug)) {
       toast('Invalid lab link', 'error');
@@ -3245,6 +3337,13 @@ const App = {
     localStorage.setItem('diaas_last_page', 'lab-view');
     localStorage.setItem('diaas_last_lab_slug', slug);
     API.post('/api/me/position', { lab_slug: slug, question_id: 0 }).catch(() => {});
+
+    if (!opts.fromHistory && !opts.fromBrowser) {
+      App._pushNavHistory('lab-view', slug);
+      App._forwardHistory = [];
+    } else if (App._navHistory.length === 0) {
+      App._pushNavHistory('lab-view', slug);
+    }
 
     const nextUrl = App.cleanUrlForPage('lab-view', slug);
     if (pushUrl && window.location.pathname !== nextUrl) {
@@ -3261,6 +3360,7 @@ const App = {
     document.querySelector('.nav-item[data-page="labs"]').classList.add('active');
     const bcCur = document.getElementById('bc-cur');
     if (bcCur) bcCur.textContent = 'Learning Console';
+    App.updateHistoryControls();
     document.getElementById('questions-panel').innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading questions...</div>';
     // Always remove stale capstone panel from previous lab navigation
     const stalePanel = document.getElementById('capstone-submit-panel');
