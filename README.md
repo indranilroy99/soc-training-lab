@@ -17,7 +17,7 @@ DIAAS-SEC is a self-hosted local training platform with investigation labs, aler
 
 | Area | Status |
 |---|---|
-| Version | `2.4.3` |
+| Version | `3.0` |
 | Labs | 141 visible labs, 142 seeded total |
 | Questions | 761 auto-scored questions |
 | Alerts | 229 simulated SOC alerts |
