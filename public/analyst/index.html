@@ -67,27 +67,32 @@
   --content-line: linear-gradient(145deg, rgba(37,68,130,0.10) 0%, rgba(0,0,0,0) 45%);
   --content-sheen: linear-gradient(180deg, rgba(242,242,242,0.045), rgba(0,0,0,0) 170px);
   --dashboard-hero-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.13), rgba(37,68,130,0) 38%),
-    radial-gradient(circle at 92% 12%, rgba(56,189,248,0.08), rgba(56,189,248,0) 34%),
-    linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
+    radial-gradient(circle at 18% -18%, rgba(56,189,248,0.13), rgba(56,189,248,0) 34%),
+    radial-gradient(circle at 86% 18%, rgba(37,68,130,0.16), rgba(37,68,130,0) 38%),
+    linear-gradient(180deg, rgba(0,0,0,0.92), rgba(0,0,0,0.98));
+  --dashboard-shell-surface:
+    radial-gradient(circle at 17% 0%, rgba(37,68,130,0.18), rgba(0,0,0,0) 34%),
+    radial-gradient(circle at 77% 18%, rgba(56,189,248,0.06), rgba(0,0,0,0) 34%),
+    linear-gradient(180deg, rgba(0,0,0,0.88), rgba(0,0,0,0.96));
   --dashboard-stat-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.10), transparent 36%),
-    linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dash-accent, #254482) 15%, transparent), transparent 42%),
+    linear-gradient(180deg, rgba(0,0,0,0.86), rgba(0,0,0,0.98));
   --dashboard-panel-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.09), transparent 36%),
-    linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
+    radial-gradient(circle at 18% -10%, rgba(56,189,248,0.07), transparent 34%),
+    linear-gradient(180deg, rgba(0,0,0,0.90), rgba(0,0,0,0.98));
   --dashboard-row-surface:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.06), transparent 34%),
-    rgba(0,0,0,0.78);
+    radial-gradient(circle at 15% 0%, rgba(56,189,248,0.045), transparent 40%),
+    linear-gradient(180deg, rgba(0,0,0,0.74), rgba(0,0,0,0.92));
   --dashboard-row-hover:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.10), transparent 38%),
-    rgba(0,0,0,0.88);
+    radial-gradient(circle at 15% 0%, rgba(56,189,248,0.075), transparent 42%),
+    linear-gradient(180deg, rgba(37,68,130,0.14), rgba(0,0,0,0.96));
   --dashboard-active-surface:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.14), transparent 38%),
-    rgba(0,0,0,0.88);
+    radial-gradient(circle at 14% 0%, rgba(37,68,130,0.18), transparent 42%),
+    linear-gradient(180deg, rgba(0,0,0,0.86), rgba(0,0,0,0.98));
   --dashboard-bubble-border: rgba(128,128,128,0.12);
-  --dashboard-active-border: rgba(37,68,130,0.30);
-  --dashboard-bubble-shadow: 0 18px 45px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.04);
+  --dashboard-active-border: rgba(37,68,130,0.28);
+  --dashboard-bubble-shadow: 0 18px 45px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.045);
+  --dashboard-shell-shadow: 0 28px 80px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.04);
   --modal-surface: #000000;
   --overlay-detail: rgba(0,0,0,0.66);
   --overlay-action: rgba(0,0,0,0.72);
@@ -125,27 +130,32 @@
   --content-line: linear-gradient(145deg, rgba(37,68,130,0.12) 0%, rgba(255,255,255,0) 45%);
   --content-sheen: linear-gradient(180deg, rgba(37,68,130,0.08), rgba(255,255,255,0) 170px);
   --dashboard-hero-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.12), rgba(255,255,255,0) 38%),
-    radial-gradient(circle at 92% 12%, rgba(56,189,248,0.10), rgba(255,255,255,0) 34%),
-    linear-gradient(180deg, rgba(255,255,255,0.94), rgba(242,242,242,0.98));
+    radial-gradient(circle at 18% -18%, rgba(37,68,130,0.13), rgba(255,255,255,0) 34%),
+    radial-gradient(circle at 86% 18%, rgba(56,189,248,0.10), rgba(255,255,255,0) 38%),
+    linear-gradient(180deg, rgba(255,255,255,0.95), rgba(242,242,242,0.985));
+  --dashboard-shell-surface:
+    radial-gradient(circle at 17% 0%, rgba(37,68,130,0.12), rgba(255,255,255,0) 34%),
+    radial-gradient(circle at 77% 18%, rgba(56,189,248,0.06), rgba(255,255,255,0) 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.90), rgba(242,242,242,0.98));
   --dashboard-stat-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.10), transparent 36%),
-    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.98));
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dash-accent, #254482) 12%, transparent), transparent 42%),
+    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.99));
   --dashboard-panel-surface:
-    radial-gradient(circle at 20% 0%, rgba(37,68,130,0.09), transparent 36%),
-    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.98));
+    radial-gradient(circle at 18% -10%, rgba(37,68,130,0.075), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.99));
   --dashboard-row-surface:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.07), transparent 34%),
-    rgba(255,255,255,0.82);
+    radial-gradient(circle at 15% 0%, rgba(37,68,130,0.055), transparent 40%),
+    rgba(255,255,255,0.86);
   --dashboard-row-hover:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.10), transparent 38%),
-    rgba(255,255,255,0.94);
+    radial-gradient(circle at 15% 0%, rgba(37,68,130,0.09), transparent 42%),
+    rgba(255,255,255,0.96);
   --dashboard-active-surface:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.15), transparent 38%),
-    rgba(255,255,255,0.92);
-  --dashboard-bubble-border: rgba(37,68,130,0.14);
-  --dashboard-active-border: rgba(37,68,130,0.34);
-  --dashboard-bubble-shadow: 0 16px 38px rgba(37,68,130,0.10), inset 0 1px 0 rgba(255,255,255,0.72);
+    radial-gradient(circle at 14% 0%, rgba(37,68,130,0.13), transparent 42%),
+    rgba(255,255,255,0.94);
+  --dashboard-bubble-border: rgba(37,68,130,0.13);
+  --dashboard-active-border: rgba(37,68,130,0.26);
+  --dashboard-bubble-shadow: 0 16px 38px rgba(37,68,130,0.10), inset 0 1px 0 rgba(255,255,255,0.74);
+  --dashboard-shell-shadow: 0 24px 64px rgba(37,68,130,0.13), inset 0 1px 0 rgba(255,255,255,0.74);
   --modal-surface: var(--brand-white);
   --overlay-detail: rgba(242,242,242,0.74);
   --overlay-action: rgba(242,242,242,0.78);
@@ -386,108 +396,192 @@ input, textarea, select { font-family: var(--font); }
 #page-dashboard { padding: 0; }
 #page-dashboard.active {
   display: flex; flex-direction: column; gap: 14px;
-  padding: 18px 20px;
-  min-height: calc(100vh - var(--topbar-h) - 1px);
-  box-sizing: border-box; overflow-y: auto; overflow-x: hidden;
-  background: transparent;
+  margin: 18px;
+  padding: 18px;
+  min-height: 0;
+  flex: 0 0 auto;
+  box-sizing: border-box; overflow: visible;
+  background: var(--dashboard-shell-surface);
+  border: 1px solid rgba(128,128,128,0.16);
+  border-radius: 24px;
+  box-shadow: var(--dashboard-shell-shadow);
+  position: relative;
+}
+#page-dashboard.active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 9% 10%, rgba(34,197,94,0.035), transparent 25%),
+    linear-gradient(180deg, rgba(255,255,255,0.025), transparent 180px);
+}
+#page-dashboard.active > * {
+  position: relative;
+  z-index: 1;
 }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ── ANALYST DASHBOARD ── */
 .dashboard-top {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-shrink: 0;
-  padding: 22px 24px; border: 1px solid var(--dashboard-bubble-border);
+  gap: 18px; flex-shrink: 0;
+  min-height: 116px;
+  padding: 20px 22px; border: 1px solid rgba(128,128,128,0.14);
   background: var(--dashboard-hero-surface);
-  border-radius: 24px; position: relative; overflow: hidden;
-  box-shadow: var(--dashboard-bubble-shadow);
+  border-radius: 22px; position: relative; overflow: hidden;
+  box-shadow: 0 16px 42px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.045);
 }
 .dashboard-top::before {
   content: ''; position: absolute; inset: -1px;
   background:
-    radial-gradient(circle at 10% 18%, rgba(56,189,248,0.10), transparent 26%),
-    linear-gradient(90deg, rgba(255,255,255,0.045), transparent 28%);
+    radial-gradient(circle at 6% 18%, rgba(34,197,94,0.06), transparent 22%),
+    radial-gradient(circle at 84% 16%, rgba(37,68,130,0.12), transparent 30%),
+    linear-gradient(90deg, rgba(255,255,255,0.045), transparent 30%);
+  pointer-events: none;
+}
+.dashboard-top::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.018);
   pointer-events: none;
 }
 .dashboard-top > * { position: relative; z-index: 1; }
+.dashboard-top .btn-primary {
+  border-radius: 11px;
+  padding-inline: 16px;
+  box-shadow: 0 12px 30px rgba(37,68,130,0.26), inset 0 1px 0 rgba(255,255,255,0.10);
+}
 .analyst-status-line {
   display: flex; align-items: center; gap: 7px; margin-bottom: 4px;
-  font-size: 11px; font-weight: 800; color: var(--muted);
-  text-transform: uppercase; letter-spacing: 1.4px;
+  font-size: 10.5px; font-weight: 800; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1.35px;
 }
 .analyst-status-line::before {
   content: ''; width: 8px; height: 8px; border-radius: 50%;
   background: var(--green); box-shadow: 0 0 0 2px rgba(34,197,94,0.22), 0 0 12px rgba(34,197,94,0.65);
   flex-shrink: 0;
 }
-.dashboard-title { font-size: 29px; font-weight: 800; color: var(--text); line-height: 1.12; letter-spacing: 0; }
+.dashboard-title { font-size: clamp(26px, 2.35vw, 34px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
 .dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
 .dashboard-stats {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
+  gap: 10px; flex-shrink: 0;
 }
 .dashboard-stat {
   --dash-accent: var(--brand-navy);
+  --dash-icon-accent: var(--dash-accent);
   min-width: 0;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 11px;
+  align-items: center;
   background: var(--dashboard-stat-surface);
   border: 1px solid var(--dashboard-bubble-border);
-  border-radius: 20px; padding: 16px 17px; position: relative; overflow: hidden;
-  box-shadow: var(--dashboard-bubble-shadow);
+  border-radius: 18px; padding: 14px 15px; min-height: 88px; position: relative; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.04);
   transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
 }
 .dashboard-stat::before {
-  content: ''; position: absolute; top: 12px; right: 12px;
-  width: 34px; height: 34px; border-radius: 999px;
+  content: ''; position: absolute; inset: 0;
   background:
-    radial-gradient(circle, rgba(37,68,130,0.18), rgba(37,68,130,0.03) 58%, transparent 70%);
-  border: 1px solid rgba(128,128,128,0.08);
-  opacity: 0.82;
+    radial-gradient(circle at 18% 48%, color-mix(in srgb, var(--dash-icon-accent) 18%, transparent), transparent 28%),
+    radial-gradient(circle at 86% 0%, rgba(255,255,255,0.045), transparent 34%);
+  opacity: 0.72;
+  pointer-events: none;
 }
 .dashboard-stat:hover {
   border-color: rgba(128,128,128,0.22);
   transform: translateY(-1px);
 }
+.dashboard-stat[data-tone="score"] { --dash-accent: #38BDF8; }
+.dashboard-stat[data-tone="completed"] { --dash-accent: #22C55E; }
+.dashboard-stat[data-tone="active"] { --dash-accent: #FBBF24; }
 .dashboard-stat[data-tone="alert"] { --dash-accent: var(--blue); }
 .dashboard-stat[data-tone="accuracy"] { --dash-accent: var(--blue); }
+.dashboard-stat[data-tone="alert"] { --dash-icon-accent: var(--badge-rose); }
+.dashboard-stat[data-tone="accuracy"] { --dash-icon-accent: var(--badge-violet); }
+.dashboard-stat-icon {
+  width: 28px; height: 28px; border-radius: 999px;
+  display: grid; place-items: center;
+  grid-row: 1 / span 3;
+  color: var(--dash-icon-accent);
+  background: color-mix(in srgb, var(--dash-icon-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dash-icon-accent) 36%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--dash-icon-accent) 24%, transparent);
+  position: relative; z-index: 1; align-self: center;
+}
+.dashboard-stat-icon svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.dashboard-stat[data-tone] .dashboard-stat-value { color: var(--text); }
 .dashboard-stat-label {
-  font-size: 9.5px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: 0.9px; color: var(--dim); margin-bottom: 8px;
+  font-size: 8.8px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.95px; color: var(--muted); margin-bottom: 5px;
+  position: relative; z-index: 1;
+  grid-column: 2;
 }
 .dashboard-stat-value {
-  font-size: 29px; font-weight: 800; font-family: var(--mono);
+  font-size: 27px; font-weight: 850; font-family: var(--mono);
   color: var(--text); line-height: 1; white-space: nowrap;
+  position: relative; z-index: 1;
+  grid-column: 2;
 }
-.dashboard-stat[data-tone] .dashboard-stat-value { color: var(--text); }
-.dashboard-stat-sub { font-size: 10px; color: var(--dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dashboard-stat-sub {
+  font-size: 10px; color: var(--dim); margin-top: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  position: relative; z-index: 1;
+  grid-column: 2;
+}
 .dashboard-grid {
-  display: grid; grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.04fr) minmax(285px, 0.76fr);
-  gap: 14px; flex: 1 1 auto; min-height: 300px;
+  display: grid; grid-template-columns: minmax(286px, 0.95fr) minmax(390px, 1.18fr) minmax(270px, 0.78fr);
+  gap: 12px; flex: 0 0 auto; min-height: 0; align-items: stretch;
 }
 .dash-panel {
   min-width: 0;
   background: var(--dashboard-panel-surface);
   border: 1px solid var(--dashboard-bubble-border);
-  border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
-  box-shadow: var(--dashboard-bubble-shadow);
+  border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 16px 38px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.035);
+  position: relative;
+}
+.dashboard-grid > .dash-panel { min-height: 0; }
+.dash-panel::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 16% 0%, rgba(255,255,255,0.035), transparent 32%);
 }
 .dash-panel-header {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 13px 16px; border-bottom: 1px solid rgba(128,128,128,0.10);
-  flex-shrink: 0;
+  gap: 10px; padding: 12px 15px; border-bottom: 1px solid rgba(128,128,128,0.10);
+  flex-shrink: 0; position: relative; z-index: 1;
 }
 .dash-panel-title {
   font-size: 10px; font-weight: 800; text-transform: uppercase;
-  letter-spacing: 0.85px; color: var(--dim);
+  letter-spacing: 0.85px; color: var(--text);
 }
 .dash-panel-meta { font-size: 9.5px; color: var(--dim); white-space: nowrap; }
-.dash-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; scrollbar-gutter: stable; }
+.dash-panel-body {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 13px;
+  scrollbar-gutter: stable; position: relative; z-index: 1;
+}
+.dashboard-grid .dash-panel-body { max-height: min(38vh, 340px); }
+.dashboard-grid .btn-outline {
+  border-radius: 10px;
+  border-color: rgba(128,128,128,0.14);
+  background: rgba(128,128,128,0.035);
+  color: var(--muted);
+}
+.dashboard-grid .btn-outline:hover {
+  border-color: rgba(128,128,128,0.24);
+  background: rgba(128,128,128,0.07);
+  color: var(--text);
+}
 .dash-work-card,
 .dash-alert-row,
 .dash-learning-row,
 .dash-lab-row {
   background: var(--dashboard-row-surface); border: 1px solid rgba(128,128,128,0.10);
-  border-radius: 18px; padding: 12px 14px; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+  border-radius: 15px; padding: 11px 13px; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.026), 0 10px 24px rgba(0,0,0,0.16);
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
 }
 .dash-work-card:hover,
@@ -497,43 +591,68 @@ input, textarea, select { font-family: var(--font); }
 .dash-work-card:focus-visible,
 .dash-alert-row:focus-visible,
 .dash-learning-row:focus-visible,
-.dash-lab-row:focus-visible { border-color: rgba(128,128,128,0.20); background: var(--dashboard-row-hover); transform: translateY(-1px); }
+.dash-lab-row:focus-visible { border-color: rgba(128,128,128,0.22); background: var(--dashboard-row-hover); transform: translateY(-1px); }
 .dash-work-card {
   border-color: var(--dashboard-active-border);
   background: var(--dashboard-active-surface);
+  padding: 13px;
+  min-height: 108px;
+}
+.dash-work-card-meta {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px; min-width: 0;
+}
+.dash-difficulty-pill,
+.dash-learning-tag {
+  display: inline-flex; align-items: center; min-height: 20px;
+  padding: 2px 7px; border-radius: 7px;
+  border: 1px solid rgba(37,68,130,0.28);
+  background: rgba(37,68,130,0.15);
+  color: var(--badge-sky); font-size: 9px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.42px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.025);
+}
+.dash-lab-id {
+  min-width: 0;
+  font-size: 9.5px; color: var(--dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dash-work-card + .dash-work-card,
 .dash-alert-row + .dash-alert-row,
-.dash-learning-row + .dash-learning-row { margin-top: 10px; }
+.dash-learning-row + .dash-learning-row { margin-top: 9px; }
 .dash-row-title {
   min-width: 0; font-size: 13px; font-weight: 700; color: var(--text);
   line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dash-row-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-progress-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.dash-progress-track { height: 4px; background: rgba(128,128,128,0.30); border-radius: 999px; overflow: hidden; flex: 1; }
-.dash-progress-fill { height: 100%; background: var(--blue); border-radius: 999px; }
-.dash-pct { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--blue); }
+.dash-progress-track { height: 4px; background: rgba(128,128,128,0.22); border-radius: 999px; overflow: hidden; flex: 1; }
+.dash-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #254482, #38BDF8);
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(56,189,248,0.25);
+}
+.dash-pct { font-size: 10px; font-weight: 700; font-family: var(--mono); color: var(--badge-sky); }
 .dash-resume-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--dashboard-active-border);
-  background: var(--dashboard-active-surface); border-radius: 18px;
+  background: var(--dashboard-active-surface); border-radius: 17px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
 }
-.dash-learning-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dash-learning-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  min-height: 74px;
+}
 .dash-learning-meta { display: flex; align-items: center; gap: 7px; margin-top: 7px; min-width: 0; flex-wrap: wrap; }
-.dash-learning-tag {
-  display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
-  border: 1px solid rgba(128,128,128,0.14); background: rgba(128,128,128,0.06);
-  color: var(--blue); font-size: 9.5px; font-weight: 700; text-transform: uppercase;
-}
-.dash-learning-action { font-size: 10px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.55px; white-space: nowrap; }
+.dash-learning-action { font-size: 10px; font-weight: 800; color: var(--badge-sky); text-transform: uppercase; letter-spacing: 0.55px; white-space: nowrap; }
 .dash-lab-row {
   display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; align-items: center;
-  gap: 10px; padding: 8px 0; border: none; border-bottom: 1px solid var(--border);
-  border-radius: 0; background: transparent;
+  gap: 10px; padding: 9px 10px; border: 1px solid rgba(128,128,128,0.08);
+  border-radius: 14px; background: rgba(255,255,255,0.018);
+  box-shadow: none;
 }
-.dash-lab-row:hover { background: transparent; transform: translateX(2px); }
-.dash-lab-mark { width: 3px; height: 30px; border-radius: 999px; background: rgba(37,68,130,0.78); opacity: 0.9; }
+.dash-lab-row:hover { background: var(--dashboard-row-hover); transform: translateX(2px); }
+.dash-lab-mark { width: 3px; height: 30px; border-radius: 999px; background: linear-gradient(180deg, #38BDF8, #254482); opacity: 0.9; }
 .dash-alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dash-alert-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-width: 0; flex-wrap: wrap; }
 .status-pill {
@@ -556,8 +675,8 @@ input, textarea, select { font-family: var(--font); }
 .dash-completed-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
 .dash-completed-row {
   display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center;
-  padding: 9px 11px; border: 1px solid rgba(34,197,94,0.20); border-radius: 16px;
-  background: radial-gradient(circle at 18% 0%, rgba(34,197,94,0.10), transparent 35%), rgba(0,0,0,0.58); cursor: pointer;
+  padding: 9px 11px; border: 1px solid rgba(34,197,94,0.16); border-radius: 16px;
+  background: radial-gradient(circle at 18% 0%, rgba(34,197,94,0.08), transparent 36%), rgba(0,0,0,0.44); cursor: pointer;
 }
 .dash-completed-row:hover { border-color: rgba(34,197,94,0.42); background: rgba(34,197,94,0.10); }
 .dash-completed-check { color: var(--green); font-family: var(--mono); font-size: 11px; font-weight: 800; }
@@ -571,6 +690,64 @@ input, textarea, select { font-family: var(--font); }
   border-color: rgba(128,128,128,0.14);
   background: rgba(128,128,128,0.06);
 }
+.dashboard-roadmap-panel { padding: 13px; max-height: 465px; }
+.dashboard-roadmap-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px;
+  position: relative; z-index: 1;
+}
+.dashboard-roadmap-summary { margin-bottom: 12px; position: relative; z-index: 1; }
+.dashboard-roadmap-scoreline { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+.dashboard-roadmap-score { font-size: 20px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+.dashboard-roadmap-next { font-size: 10px; color: var(--dim); }
+.dashboard-roadmap-track { height: 5px; background: rgba(128,128,128,0.22); border-radius: 999px; overflow: hidden; }
+.dashboard-roadmap-fill {
+  height: 100%; background: linear-gradient(90deg, #254482, #38BDF8); border-radius: 999px;
+  transition: width .8s ease; width: 0%;
+}
+.dashboard-roadmap-label { font-size: 10px; color: var(--dim); margin-top: 4px; }
+.dashboard-level-ladder {
+  display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; min-height: 0;
+  position: relative; z-index: 1;
+  max-height: 292px;
+}
+.dashboard-level-row {
+  display: grid; grid-template-columns: 22px minmax(0,1fr) auto; align-items: center;
+  gap: 8px; padding: 7px 8px; border-radius: 14px;
+  border: 1px solid transparent; color: var(--dim);
+  transition: background .16s ease, border-color .16s ease;
+}
+.dashboard-level-row.is-current {
+  background: radial-gradient(circle at 14% 50%, rgba(37,68,130,0.16), transparent 34%), rgba(37,68,130,0.13);
+  border-color: rgba(37,68,130,0.24);
+  color: var(--text);
+}
+.dashboard-level-row.is-done { color: var(--muted); }
+.dashboard-level-row.is-locked { opacity: 0.62; }
+.dashboard-level-index {
+  width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 9px; font-weight: 800; font-family: var(--mono);
+  color: var(--badge-sky); border: 1px solid rgba(37,68,130,0.34);
+  background: rgba(37,68,130,0.12);
+}
+.dashboard-level-row.is-locked .dashboard-level-index {
+  color: var(--dim); border-color: rgba(128,128,128,0.18); background: rgba(128,128,128,0.06);
+}
+.dashboard-level-row.is-done .dashboard-level-index {
+  color: var(--green); border-color: rgba(34,197,94,0.24); background: rgba(34,197,94,0.09);
+}
+.dashboard-level-name {
+  min-width: 0; font-size: 11px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dashboard-level-state {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9px; color: var(--dim); font-family: var(--mono); white-space: nowrap;
+}
+.dashboard-level-row.is-current .dashboard-level-state { color: var(--badge-sky); font-weight: 700; }
+.dashboard-level-mini-track {
+  grid-column: 2 / 4; height: 3px; background: rgba(128,128,128,0.20);
+  border-radius: 999px; overflow: hidden; margin-top: -2px;
+}
+.dashboard-level-mini-fill { height: 100%; background: linear-gradient(90deg, #254482, #38BDF8); border-radius: inherit; transition: width .8s ease; }
 
 /* ── PAGE HEADER ── */
 .page-hdr { margin-bottom: 24px; }
@@ -985,18 +1162,25 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 1400px) {
-  .dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-  .dashboard-grid { grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); }
-  .dashboard-grid .dash-panel:nth-child(3) { grid-column: 1 / -1; min-height: 260px; }
+  .dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); }
+  .dashboard-grid {
+    grid-template-columns: minmax(260px, 0.94fr) minmax(340px, 1.15fr) minmax(240px, 0.78fr);
+  }
 }
 @media (max-width: 1180px) {
   .dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .dashboard-grid { grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); }
+  .dashboard-grid .dash-panel:nth-child(3) { grid-column: 1 / -1; min-height: 260px; }
   .labs-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
   .profile-layout { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
 }
 @media (max-width: 1050px) {
-  #page-dashboard.active { height: auto; min-height: calc(100vh - var(--topbar-h)); overflow-y: auto; }
+  #page-dashboard.active { height: auto; min-height: calc(100vh - var(--topbar-h) - 36px); overflow-y: auto; }
   .dashboard-grid { grid-template-columns: 1fr; }
+  .dashboard-grid .dash-panel:nth-child(3) { grid-column: auto; min-height: auto; }
+  .dashboard-grid .dash-panel-body,
+  .dashboard-roadmap-panel,
+  .dashboard-level-ladder { max-height: none; }
 }
 @media (max-width: 720px) {
   .dashboard-top { align-items: flex-start; flex-direction: column; }
@@ -1004,8 +1188,8 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
 }
 @media (max-width: 760px) {
-  html, body { overflow: auto; }
-  #app { display: block; height: auto; min-height: 100vh; }
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  #app { display: block; height: auto; min-height: 100svh; overflow: visible; }
   #sidebar {
     width: 100%; min-width: 0; height: auto; position: relative;
     border-right: none; border-bottom: 1px solid var(--border);
@@ -1044,7 +1228,8 @@ input, textarea, select { font-family: var(--font); }
   #content { position: relative; top: auto; left: auto; right: auto; bottom: auto; overflow: visible; }
   .page { padding: 16px; }
   #page-dashboard.active {
-    height: auto; min-height: auto; overflow: visible; padding: 14px; gap: 10px;
+    height: auto; min-height: auto; overflow: visible; margin: 12px; padding: 12px; gap: 10px;
+    border-radius: 20px;
   }
   .dashboard-title { font-size: 21px; word-break: break-word; }
   .dashboard-context { white-space: normal; }
@@ -1053,8 +1238,11 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-stat-value { font-size: 24px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: auto; min-height: auto; }
-  .dash-panel-body { max-height: none; overflow: visible; }
-  .dash-panel-head { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .dash-panel-body,
+  .dashboard-grid .dash-panel-body,
+  .dashboard-roadmap-panel,
+  .dashboard-level-ladder { max-height: none; overflow: visible; }
+  .dash-panel-header { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
   .dash-work-card, .dash-learning-row { border-radius: 16px; }
   .alerts-toolbar input[type=text],
   .alerts-toolbar input[type=search] { width: 100%; }
@@ -2310,26 +2498,41 @@ input, textarea, select { font-family: var(--font); }
 
         <div class="dashboard-stats">
           <div class="dashboard-stat" data-tone="score">
+            <div class="dashboard-stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.45 4.96 5.48.8-3.97 3.87.94 5.46L12 15.51 7.1 18.09l.94-5.46-3.97-3.87 5.48-.8L12 3z"/></svg>
+            </div>
             <div class="dashboard-stat-label">Score</div>
             <div class="dashboard-stat-value" id="ds-score">–</div>
             <div class="dashboard-stat-sub">points earned</div>
           </div>
-          <div class="dashboard-stat" data-tone="progress">
+          <div class="dashboard-stat" data-tone="completed">
+            <div class="dashboard-stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 12.5l2.7 2.7L16.5 9"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+            </div>
             <div class="dashboard-stat-label">Labs Completed</div>
             <div class="dashboard-stat-value" id="ds-done">–</div>
             <div class="dashboard-stat-sub" id="ds-done-sub">of – labs</div>
           </div>
-          <div class="dashboard-stat" data-tone="progress">
+          <div class="dashboard-stat" data-tone="active">
+            <div class="dashboard-stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 5v14l11-7-11-7z"/><path d="M4 5v14"/></svg>
+            </div>
             <div class="dashboard-stat-label">In Progress</div>
             <div class="dashboard-stat-value" id="ds-progress">–</div>
             <div class="dashboard-stat-sub" id="ds-progress-sub">active labs</div>
           </div>
           <div class="dashboard-stat" data-tone="alert">
+            <div class="dashboard-stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.5 18a2 2 0 0 0 1.75 3h15.5a2 2 0 0 0 1.75-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+            </div>
             <div class="dashboard-stat-label">Alerts Triaged</div>
             <div class="dashboard-stat-value" id="ds-alerts-triaged">–</div>
             <div class="dashboard-stat-sub" id="ds-alerts-triaged-sub">loading triage</div>
           </div>
           <div class="dashboard-stat" data-tone="accuracy">
+            <div class="dashboard-stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            </div>
             <div class="dashboard-stat-label">Accuracy</div>
             <div class="dashboard-stat-value" id="ds-accuracy">–</div>
             <div class="dashboard-stat-sub">answered correctly</div>
@@ -2365,22 +2568,22 @@ input, textarea, select { font-family: var(--font); }
             <div class="dash-panel-body" id="dash-recommended"><div class="dash-empty"><div class="spinner"></div></div></div>
           </div>
 
-          <div class="dash-panel" style="padding:10px 12px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px">
+          <div class="dash-panel dashboard-roadmap-panel">
+            <div class="dashboard-roadmap-head">
               <span class="dash-panel-title">Level Roadmap</span>
               <span class="status-pill" id="dash-level-badge">Lv.1 Script Kiddie</span>
             </div>
-            <div style="margin-bottom:8px">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
-                <span style="font-size:14px;font-weight:700;font-family:var(--mono);color:var(--text)" id="dash-xp-pts">0 pts</span>
-                <span style="font-size:9px;color:var(--dim)" id="dash-xp-next"></span>
+            <div class="dashboard-roadmap-summary">
+              <div class="dashboard-roadmap-scoreline">
+                <span class="dashboard-roadmap-score" id="dash-xp-pts">0 pts</span>
+                <span class="dashboard-roadmap-next" id="dash-xp-next"></span>
               </div>
-              <div style="height:3px;background:var(--border);border-radius:2px;overflow:hidden">
-                <div id="dash-xp-bar" style="height:100%;background:var(--blue);border-radius:2px;transition:width .8s ease;width:0%"></div>
+              <div class="dashboard-roadmap-track">
+                <div class="dashboard-roadmap-fill" id="dash-xp-bar"></div>
               </div>
-              <div style="font-size:9px;color:var(--dim);margin-top:2px" id="dash-xp-label"></div>
+              <div class="dashboard-roadmap-label" id="dash-xp-label"></div>
             </div>
-            <div id="dash-level-ladder" style="display:flex;flex-direction:column;gap:1px;flex:1;overflow-y:auto;min-height:0"></div>
+            <div class="dashboard-level-ladder" id="dash-level-ladder"></div>
           </div>
 
         </div>
@@ -3432,30 +3635,22 @@ const App = {
           const isDone    = score >= l.max || (l.level < lv.level);
           const isLocked  = score < l.min;
           const pct = isDone ? 100 : isLocked ? 0 : Math.round(((score - l.min) / (l.max - l.min)) * 100);
-          const color = isCurrent ? 'var(--blue)' : isDone ? 'var(--brand-navy)' : 'var(--border)';
-          const textCol = isCurrent ? 'var(--text)' : isDone ? 'var(--muted)' : 'var(--dim)';
-          const badge = isLocked
-            ? `<span style="font-size:9px;color:var(--dim)">Locked · ${l.min.toLocaleString()} pts</span>`
+          const stateClass = isCurrent ? 'is-current' : isDone ? 'is-done' : 'is-locked';
+          const stateLabel = isLocked
+            ? `<span class="dashboard-level-state">Locked · ${l.min.toLocaleString()}</span>`
             : isDone
-            ? `<span style="font-size:9px;color:var(--brand-navy)">✓ Done</span>`
-            : `<span style="font-size:9px;color:var(--blue);font-weight:600">${pct}%</span>`;
-          return `<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:4px;${isCurrent?'background:rgba(37,68,130,0.14);':''}">
-            <div style="width:16px;height:16px;border-radius:50%;background:${isCurrent?'rgba(37,68,130,0.14)':isDone?'rgba(37,68,130,.14)':'var(--input-bg)'};border:1px solid ${color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7.5px;font-weight:700;color:${color}">${l.level}</div>
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;align-items:center;justify-content:space-between">
-                <div>
-                  <span style="font-size:10.5px;font-weight:${isCurrent?'700':'500'};color:${textCol}">${l.name}</span>
-                </div>
-                ${isDone
-                  ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--brand-navy)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
-                  : isLocked
-                  ? `<span style="display:flex;align-items:center;gap:3px"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span style="font-size:9px;color:var(--dim);font-family:var(--mono)">${l.min.toLocaleString()}</span></span>`
-                  : `<span style="font-size:9px;color:var(--blue);font-weight:600;font-family:var(--mono)">${pct}%</span>`}
-              </div>
-              ${isCurrent ? `<div style="height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin-top:3px"><div style="height:100%;background:var(--blue);width:${pct}%;border-radius:1px;transition:width .8s ease"></div></div>` : ''}
-            </div>
+            ? '<span class="dashboard-level-state">✓ Done</span>'
+            : `<span class="dashboard-level-state">${pct}%</span>`;
+          const miniTrack = isCurrent
+            ? `<div class="dashboard-level-mini-track"><div class="dashboard-level-mini-fill" style="width:${pct}%"></div></div>`
+            : '';
+          return `<div class="dashboard-level-row ${stateClass}">
+            <div class="dashboard-level-index">${l.level}</div>
+            <div class="dashboard-level-name">${escapeHtml(l.name)}</div>
+            ${stateLabel}
+            ${miniTrack}
           </div>`;
-        }).join('')
+        }).join('');
       }
       // Streak in sidebar
       if (me.streak) {
@@ -4522,21 +4717,19 @@ const Pages = {
     const totalQ = Number(lab.questions_total || 0);
     const doneQ = Number(lab.questions_done || 0);
     const pct = totalQ > 0 ? Math.round(doneQ / totalQ * 100) : 0;
-    const diff = String(lab.difficulty || '').toLowerCase();
-    const diffColor = {beginner:'var(--brand-navy)',intermediate:'var(--brand-navy)',advanced:'var(--brand-navy)',expert:'var(--brand-navy)'}[diff] || 'var(--dim)';
     const slugArg = escapeHtml(JSON.stringify(String(lab.slug || '')));
     return `<div class="dash-work-card" onclick='App.openLab(${slugArg})'>
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0">
-        <span style="font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:3px;color:var(--brand-white);background:${diffColor};text-transform:uppercase;letter-spacing:.4px">${escapeHtml(lab.difficulty || 'Lab')}</span>
-        <span style="font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(lab.lab_id || lab.category || '')}</span>
+      <div class="dash-work-card-meta">
+        <span class="dash-difficulty-pill">${escapeHtml(lab.difficulty || 'Lab')}</span>
+        <span class="dash-lab-id">${escapeHtml(lab.lab_id || lab.category || '')}</span>
       </div>
       <div class="dash-row-title" style="white-space:normal">${escapeHtml(lab.title || 'Untitled lab')}</div>
       <div class="dash-row-sub">${escapeHtml(lab.category || 'Uncategorised')}</div>
       <div class="dash-progress-line">
         <span style="font-size:9.5px;color:var(--dim)">${doneQ}/${totalQ} questions</span>
-        <span class="dash-pct" style="color:${diffColor}">${pct}%</span>
+        <span class="dash-pct">${pct}%</span>
       </div>
-      <div class="dash-progress-track"><div class="dash-progress-fill" style="background:${diffColor};width:${pct}%"></div></div>
+      <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct}%"></div></div>
     </div>`;
   },
 
