@@ -539,6 +539,19 @@
 .btn { transition: opacity 0.15s, background 0.15s, box-shadow 0.15s, transform 0.1s; }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+.filter-tab:focus-visible,
+.artefact-card:focus-visible {
+  outline: 2px solid rgba(56,189,248,0.72);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37,68,130,0.18);
+}
 
 /* ── Micro-interactions ──────────────────────────────────────────────────────
    Hover effects for interactive cards and rows
@@ -561,6 +574,10 @@
 /* Clickable row cursor */
 .row-clickable { cursor: pointer; }
 .row-clickable:hover td { color: var(--text) !important; }
+.row-clickable:focus-visible {
+  outline: 2px solid rgba(56,189,248,0.72);
+  outline-offset: -2px;
+}
 
 /* ── Score Display ───────────────────────────────────────────────────────────
    The big DPS number in the profile and progress surfaces
@@ -604,6 +621,103 @@
 .pillar-row .pillar-label { color: var(--dim); }
 .pillar-row .pillar-score { font-family: var(--mono); color: var(--text); font-weight: 600; }
 .pillar-row .pillar-weight { color: var(--dim); font-weight: 400; }
+
+/* ── Responsive + Accessibility Safety Net ─────────────────────────────────
+   Shared guardrails so tables, panels, and media stay usable at classroom
+   laptop/tablet/mobile sizes without changing page-specific structure.
+   ─────────────────────────────────────────────────────────────────────────── */
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+.card,
+.panel,
+.modal,
+.modal-wide,
+.stat-cell,
+.artefact-card,
+.state-empty,
+.data-tbl,
+.data-table {
+  min-width: 0;
+}
+
+.tbl-wrap,
+.table-wrap,
+.admin-table-wrap,
+.data-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.data-tbl,
+.data-table {
+  min-width: 720px;
+}
+
+.panel-hdr,
+.row-between {
+  min-width: 0;
+}
+
+.panel-hdr > *,
+.row-between > * {
+  min-width: 0;
+}
+
+.state-empty {
+  min-height: 140px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .panel-hdr,
+  .row-between,
+  .row-end {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .panel-body,
+  .card-body {
+    padding: clamp(12px, 3.5vw, 16px);
+  }
+
+  .state-empty {
+    padding: 30px 16px;
+  }
+
+  .artefacts-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .data-tbl,
+  .data-table {
+    min-width: 620px;
+  }
+
+  .btn {
+    max-width: 100%;
+  }
+}
 
 /* ── Tooltip ─────────────────────────────────────────────────────────────────
    title= attribute tooltip — styled via CSS for all elements with data-tip
