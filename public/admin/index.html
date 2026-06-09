@@ -153,7 +153,8 @@ input, select, textarea { font-family: var(--font); }
 #topbar {
   height: var(--topbar-h); background: var(--bg);
   border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; padding: 0 24px; gap: 14px; flex-shrink: 0;
+  display: flex; align-items: center; padding: 0 clamp(14px, 2vw, 24px); gap: 14px; flex-shrink: 0;
+  min-width: 0;
 }
 .sidebar-toggle {
   width: 32px; height: 32px; display: inline-grid; place-items: center;
@@ -180,7 +181,7 @@ input, select, textarea { font-family: var(--font); }
 }
 .sidebar-rail-toggle:hover { color: var(--text); border-color: var(--blue); background: rgba(37,68,130,0.14); }
 #app:not(.sidebar-collapsed) .sidebar-rail-toggle svg { transform: scaleX(-1); }
-.topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; }
 .bc-cur { color: var(--text); font-weight: 600; }
 .history-controls {
   display: inline-flex;
@@ -205,7 +206,7 @@ input, select, textarea { font-family: var(--font); }
 .history-btn:hover:not(:disabled) { color: var(--text); background: rgba(255,255,255,0.055); }
 .history-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 .history-btn svg { width: 15px; height: 15px; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .admin-badge-label { font-size: 11px; color: var(--dim); }
 #content { position: absolute; top: var(--topbar-h); left: 0; right: 0; height: calc(100vh - var(--topbar-h)); overflow-y: scroll; overflow-x: hidden; }
 .page { display: none; padding: 24px 28px; animation: fadeIn 0.15s ease; width: 100%; box-sizing: border-box; }
@@ -252,6 +253,7 @@ input, select, textarea { font-family: var(--font); }
 .card-hdr {
   display: flex; align-items: center; justify-content: space-between;
   padding: 13px 16px; border-bottom: 1px solid rgba(128,128,128,0.10);
+  gap: 10px; flex-wrap: wrap;
 }
 .card-title { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
@@ -277,8 +279,9 @@ input, select, textarea { font-family: var(--font); }
 .btn:active { opacity: 0.8; transform: translateY(1px); }
 
 /* ── TABLE ── */
-.tbl-wrap { overflow-x: auto; }
+.tbl-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
 table { width: 100%; border-collapse: collapse; }
+.tbl-wrap table { min-width: 720px; }
 thead th {
   padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 500;
   text-transform: uppercase; letter-spacing: 0.08em; color: #808080;
@@ -330,6 +333,14 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .live-row:hover, .security-row:hover { background: rgba(128,128,128,0.045); }
 .security-row.clickable { cursor: pointer; transition: background 0.12s, border-color 0.12s, transform 0.12s; }
 .security-row.clickable:hover { border-color: rgba(37,68,130,0.55); transform: translateY(-1px); }
+.security-row.clickable:focus-visible,
+.mini-card:focus-visible,
+.nav-item:focus-visible,
+.admin-tab:focus-visible {
+  outline: none;
+  border-color: rgba(56,189,248,0.62);
+  box-shadow: 0 0 0 3px rgba(37,68,130,0.22);
+}
 .live-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
 .live-metrics { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -794,6 +805,7 @@ body::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 .panel-title {
   color: var(--admin-text);
@@ -808,7 +820,7 @@ body::before {
 }
 .panel-body { padding: 16px; }
 .panel-body.flush { padding: 0; }
-.admin-table-wrap { width: 100%; overflow: auto; }
+.admin-table-wrap { width: 100%; max-width: 100%; overflow: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
 .admin-table {
   width: 100%;
   border-collapse: separate;
@@ -1030,17 +1042,34 @@ body::before {
   .command-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .metric-card { min-height: 104px; padding: 14px; }
   .metric-value { font-size: 28px; }
+  .search-input { width: min(100%, 240px); }
+  .live-row, .security-row, .content-health-item { grid-template-columns: 1fr; }
+  .live-metrics { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
   #sidebar { position: fixed; inset: 0 auto 0 0; transform: translateX(-100%); }
   #app:not(.sidebar-collapsed) #sidebar { transform: translateX(0); }
   #app.sidebar-collapsed { --sidebar-w: 0px; }
   .sidebar-rail-toggle { top: 16px; left: 12px; }
-  #topbar { padding-left: 58px; }
+  #topbar { min-height: 60px; height: auto; padding: 8px 12px 8px 58px; align-items: flex-start; flex-wrap: wrap; }
+  .history-controls { order: 0; }
+  .topbar-breadcrumb { flex: 1 1 180px; min-height: 32px; }
+  .topbar-right { width: 100%; margin-left: 0; justify-content: flex-start; gap: 6px; }
+  .topbar-right .btn { min-height: 30px; padding: 5px 9px; }
+  #content { top: 76px; height: calc(100vh - 76px); }
   .command-grid { grid-template-columns: 1fr 1fr; }
   .page-action-grid { grid-template-columns: 1fr; }
   .attention-item, .timeline-item { grid-template-columns: 1fr; }
   .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
+  .page { padding: 16px 12px 30px; }
+  .command-hero { padding: 18px; border-radius: 20px; }
+  .feedback-bar-row { grid-template-columns: 1fr; }
+  .modal-footer { align-items: stretch; flex-wrap: wrap; }
+  .modal-footer .btn { justify-content: center; }
+}
+@media (max-width: 430px) {
+  .command-grid, .stats-row { grid-template-columns: 1fr; }
+  .metric-value, .stat-val { font-size: 26px; }
 }
 
 </style>
@@ -1111,10 +1140,10 @@ body::before {
         <div class="admin-avatar" id="sidebar-avatar">A</div>
         <div class="admin-info">
           <div class="a-name" id="sidebar-username">Admin</div>
-          <div class="a-role" class="text-muted text-xs">Administrator Profile</div>
+          <div class="a-role text-muted text-xs">Administrator Profile</div>
         </div>
       </div>
-      <button class="btn btn-outline btn-sm" class="w-full mt-2 justify-center" onclick="App.logout()">
+      <button class="btn btn-outline btn-sm w-full mt-2 justify-center" onclick="App.logout()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         <span>Logout</span>
       </button>
@@ -1429,9 +1458,9 @@ body::before {
           <div class="card-hdr">
             <span class="card-title">Analyst × Lab Heatmap</span>
             <div class="row gap-4 text-sm text-dim">
-              <span class="row-gap-1"><span class="chip chip-blue" class="pill pill-dim">Done</span> Completed</span>
-              <span class="row-gap-1"><span class="chip chip-orange" class="pill pill-dim">WIP</span> In Progress</span>
-              <span class="row-gap-1"><span class="chip chip-dim" class="pill pill-dim">–</span> Not Started</span>
+              <span class="row-gap-1"><span class="chip chip-blue pill pill-dim">Done</span> Completed</span>
+              <span class="row-gap-1"><span class="chip chip-orange pill pill-dim">WIP</span> In Progress</span>
+              <span class="row-gap-1"><span class="chip chip-dim pill pill-dim">–</span> Not Started</span>
             </div>
           </div>
           <div class="matrix-wrap" id="matrix-wrap">
@@ -1528,7 +1557,7 @@ body::before {
 
         <div id="questions-panel" style="display:none;margin-top:16px">
           <div class="card">
-            <div class="card-hdr" class="gap-4">
+            <div class="card-hdr gap-4">
               <span class="card-title" id="qpanel-title">Questions</span>
               <span id="qpanel-count" class="text-sm text-dim"></span>
               <div class="ml-auto flex gap-3">
@@ -1556,7 +1585,7 @@ body::before {
         <div class="row gap-5 mb-8">
           <button class="btn btn-outline btn-sm" onclick="App.navigateBack()">&larr; Back</button>
           <div>
-            <h1 class="page-title" id="ap-username" class="mb-1">–</h1>
+            <h1 class="page-title mb-1" id="ap-username">–</h1>
             <p class="page-sub" id="ap-subtitle">–</p>
           </div>
           <div class="ml-auto flex gap-4">
@@ -1571,11 +1600,11 @@ body::before {
           <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-val" id="ap-acc">–</div><div class="stat-sub">correct rate</div></div>
           <div class="stat-card"><div class="stat-label">Alerts</div><div class="stat-val" id="ap-alerts">–</div><div class="stat-sub">triaged</div></div>
           <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val" id="ap-streak">–</div><div class="stat-sub">day streak</div></div>
-          <div class="stat-card"><div class="stat-label">Last Seen</div><div class="stat-val" class="text-md" id="ap-last-seen">–</div><div class="stat-sub">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label">Last Seen</div><div class="stat-val text-md" id="ap-last-seen">–</div><div class="stat-sub">&nbsp;</div></div>
         </div>
 
         <!-- ── Tabs ─────────────────────────────────────────────────────── -->
-        <div class="filter-tabs" class="mb-8" id="ap-tabs">
+        <div class="filter-tabs mb-8" id="ap-tabs">
           <button class="filter-tab active" onclick="Pages.switchProfileTab('overview',this)">Overview</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('labs',this)">Labs &amp; Questions</button>
           <button class="filter-tab" onclick="Pages.switchProfileTab('alerts',this)">Alert Triage</button>
@@ -1590,14 +1619,14 @@ body::before {
             <div class="card">
               <div class="card-hdr"><span class="card-title">Performance Breakdown</span></div>
               <div class="card-body" id="ap-perf-pillars">
-                <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
+                <div class="loading-state p-8"><div class="spinner sm"></div></div>
               </div>
             </div>
             <!-- Category accuracy -->
             <div class="card">
               <div class="card-hdr"><span class="card-title">Category Performance</span></div>
               <div class="card-body" id="ap-cat-perf" style="padding:0">
-                <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
+                <div class="loading-state p-8"><div class="spinner sm"></div></div>
               </div>
             </div>
           </div>
@@ -1605,7 +1634,7 @@ body::before {
           <div class="card">
             <div class="card-hdr"><span class="card-title">Struggling — Questions with Repeated Wrong Attempts</span><span class="card-meta" id="ap-stuck-count"></span></div>
             <div id="ap-stuck-list" class="scroll-x">
-              <div class="loading-state" class="p-8"><div class="spinner sm"></div></div>
+              <div class="loading-state p-8"><div class="spinner sm"></div></div>
             </div>
           </div>
         </div>
@@ -1867,13 +1896,13 @@ body::before {
       <div class="form-group">
         <label class="form-label">Evidence / Investigation Material</label>
         <div id="lf-evidence-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabBuilder.addEvidence()">Add Evidence</button>
+        <button type="button" class="btn btn-outline btn-sm mt-2" onclick="LabBuilder.addEvidence()">Add Evidence</button>
         <div class="form-hint">Add logs, SIEM snippets, IOC lists, or investigation notes analysts should reference.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Questions, Hints &amp; Answers</label>
         <div id="lf-question-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabBuilder.addQuestion()">Add Question</button>
+        <button type="button" class="btn btn-outline btn-sm mt-2" onclick="LabBuilder.addQuestion()">Add Question</button>
         <div class="form-hint">Create the full lab package in one screen. Questions added here are saved automatically with the lab.</div>
       </div>
     </div>
@@ -1920,7 +1949,7 @@ body::before {
       <div id="qf-options-section" class="form-group">
         <label class="form-label">Answer Options <span class="text-dim">(add 2–6 options)</span></label>
         <div class="options-builder" id="options-builder"></div>
-        <button type="button" class="btn btn-outline btn-sm" class="mt-2" onclick="LabModals.addOption()">
+        <button type="button" class="btn btn-outline btn-sm mt-2" onclick="LabModals.addOption()">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add Option
         </button>
@@ -3119,7 +3148,7 @@ const Pages = {
   async loadCapstoneSubmissions(userId) {
     const container = document.getElementById('ap-capstone-list');
     if (!container) return;
-    container.innerHTML = '<div class="loading-state" class="p-8"><div class="spinner sm"></div></div>';
+    container.innerHTML = '<div class="loading-state p-8"><div class="spinner sm"></div></div>';
 
     let data;
     try { data = await API.get('/api/admin/analysts/' + userId + '/capstone-submissions'); }
@@ -3210,7 +3239,7 @@ const Pages = {
     ['ap-username','ap-subtitle','ap-score','ap-rank','ap-labs','ap-acc','ap-alerts','ap-streak','ap-last-seen','ap-dps']
       .forEach(id => { const e = document.getElementById(id); if (e) e.textContent = '–'; });
     ['ap-perf-pillars','ap-cat-perf','ap-stuck-list','ap-labs-list','ap-alert-list','ap-activity-feed']
-      .forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = '<div class="loading-state" class="p-8"><div class="spinner sm"></div></div>'; });
+      .forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = '<div class="loading-state p-8"><div class="spinner sm"></div></div>'; });
     Pages.switchProfileTab('overview', document.querySelector('#ap-tabs .filter-tab'));
 
     try {
@@ -3474,13 +3503,13 @@ const Pages = {
         const dc = diffColor[l.difficulty] || 'var(--dim)';
         const rowCls = this._activeLab?.id === l.id ? 'class="lab-row-expanded"' : '';
         return `<tr id="lab-row-${l.id}" ${rowCls}>
-          <td class="td-mono" class="text-dim">${i + 1}</td>
+          <td class="td-mono text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
           <td class="text-base text-muted">${esc(l.category||'–')}</td>
           <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
-          <td class="td-mono" class="text-blue">${l.points}</td>
+          <td class="td-mono text-blue">${l.points}</td>
           <td>
             <label class="vis-toggle" title="${l.is_visible ? 'Visible' : 'Hidden (draft)'}">
               <input type="checkbox" ${l.is_visible ? 'checked' : ''} onchange="LabPages.toggleVisible(${l.id}, this.checked)">
@@ -4202,13 +4231,13 @@ const LabPages = {
         const dc = diffColor[l.difficulty] || 'var(--dim)';
         const rowCls = this._activeLab?.id === l.id ? 'class="lab-row-expanded"' : '';
         return `<tr id="lab-row-${l.id}" ${rowCls}>
-          <td class="td-mono" class="text-dim">${i + 1}</td>
+          <td class="td-mono text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
           <td class="text-base text-muted">${esc(l.category||'–')}</td>
           <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
-          <td class="td-mono" class="text-blue">${l.points}</td>
+          <td class="td-mono text-blue">${l.points}</td>
           <td>
             <label class="vis-toggle" title="${l.is_visible ? 'Visible' : 'Hidden (draft)'}">
               <input type="checkbox" ${l.is_visible ? 'checked' : ''} onchange="LabPages.toggleVisible(${l.id}, this.checked)">
@@ -5103,7 +5132,7 @@ const AdminExam = {
           Required: <strong>first_name</strong>, <strong>email</strong>, <strong>password</strong> (8+ chars). Optional: last_name, role, institution, username.<br>
           Usernames are generated as <strong>firstname.lastname</strong> when blank. All analyst accounts must change the temporary password at first login.
         </div>
-        <button class="btn btn-outline btn-xs" class="mt-2" onclick="AdminCSV.downloadTemplate()">Download Template</button>
+        <button class="btn btn-outline btn-xs mt-2" onclick="AdminCSV.downloadTemplate()">Download Template</button>
       </div>
       <!-- File drop area -->
       <div class="csv-drop-area" id="csv-drop"
