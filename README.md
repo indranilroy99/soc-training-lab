@@ -9,76 +9,134 @@
   ╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚══════╝╚══════╝ ╚═════╝
 ```
 
-Security Operations Training Platform for classroom SOC analyst training.
+DIAAS-SEC is a self-hosted Security Operations training platform for classroom SOC analyst labs. It includes analyst onboarding, hands-on labs, alert triage, evidence artifacts, scoring, achievements, leaderboards, admin visibility, CSV imports, account lockout controls, and capstone workflows.
 
-DIAAS-SEC is a self-hosted local training platform with investigation labs, alert triage, evidence artifacts, scoring, achievements, leaderboards, admin visibility, CSV onboarding, account lockout controls, and capstone workflows. It is designed to run inside a classroom LAN on Ubuntu, Debian, or macOS without external CDNs at runtime.
+The platform is designed for a local classroom LAN on Ubuntu, Debian, or macOS. Runtime assets are served locally, so students do not depend on external CDNs during live training.
 
 ## Current Build
 
 | Area | Status |
 |---|---|
-| Version | `3.0` |
-| Labs | 141 visible labs, 142 seeded total |
-| Questions | 761 auto-scored questions |
+| Version | `3.0.1` |
+| Visible labs | 141 |
+| Questions | 791 auto-scored questions |
 | Alerts | 229 simulated SOC alerts |
-| Evidence | 37 artifacts, loaded on demand |
-| Achievements | 40 local badge assets with WebP and PNG fallbacks |
+| Evidence | 37 local artifacts |
+| Achievements | 40 local badge assets with WebP and PNG fallback |
 | Runtime | Node.js 20-26, SQLite WAL, Apache reverse proxy |
-
-## Platform URLs
-
-Use clean routes in production. Do not share raw static file paths such as `/analyst/index.html`.
-
-| Purpose | URL |
-|---|---|
-| Login | `https://training.diaas.local/` |
-| Analyst console | `https://training.diaas.local/analyst` |
-| Alerts workspace | `https://training.diaas.local/analyst/alerts` |
-| Labs list | `https://training.diaas.local/analyst/labs` |
-| Lab runtime | `https://training.diaas.local/analyst/labs/<lab-slug>` |
-| Achievements | `https://training.diaas.local/analyst/achievements` |
-| Help and feedback | `https://training.diaas.local/analyst/help` |
-| Admin console | `https://training.diaas.local/admin` |
-| Admin classroom view | `https://training.diaas.local/admin/live-classroom` |
-| Admin feedback report | `https://training.diaas.local/admin/reports` |
-
-Route parameters are validated server-side. Invalid lab slugs, alert IDs, and numeric IDs are rejected before they reach handlers.
 
 ## Requirements
 
-| Item | Minimum |
+| Item | Recommended |
 |---|---|
 | OS | Ubuntu 22.04/24.04/25.04, Debian 11/12, macOS 12+ |
-| CPU | x86_64 or ARM64 |
 | Node.js | 20.x-26.x |
-| RAM | 1 GB recommended for live classroom use |
-| Disk | 500 MB free, plus room for uploaded evidence |
-| Network | Students and server on the same LAN |
+| RAM | 1 GB minimum, 2 GB+ recommended for classroom use |
+| Disk | 500 MB free, plus uploaded evidence storage |
+| Network | Server and analysts on the same LAN |
 | User | Regular sudo-capable user. Do not run app commands as root |
 
-## Installation
+## Quick Install
+
+Run on the classroom server as a regular sudo-capable user:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/indranilroy99/soc-training-lab/main/install.sh | bash
 ```
 
-The installer creates `/var/www/diaas-sec`, installs dependencies, seeds the database, configures Apache, and creates the `diaas-sec` systemd service.
+The installer creates `/var/www/diaas-sec`, installs dependencies, seeds the database, configures Apache as a reverse proxy, and installs the `diaas-sec` service.
 
-Default admin account:
+Default first-login admin account:
 
 | Field | Value |
 |---|---|
-| URL | `https://training.diaas.local/admin` or `http://<server-ip>/admin` before HTTPS is configured |
+| URL | `http://<server-ip>/admin` |
 | Username | `admin` |
 | Password | `Admin@2024` |
 
-Change the admin password before students receive access.
+Change the admin password before sharing analyst access.
+
+## Manual Install
+
+Use this path when you want full control over each step.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl ca-certificates build-essential python3 python3-dev libsqlite3-dev apache2
+
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+sudo mkdir -p /var/www
+sudo git clone https://github.com/indranilroy99/soc-training-lab.git /var/www/diaas-sec
+sudo chown -R "$(whoami):$(whoami)" /var/www/diaas-sec
+
+cd /var/www/diaas-sec
+npm install --omit=dev
+node database/seed.js
+```
+
+Create the service:
+
+```bash
+sudo tee /etc/systemd/system/diaas-sec.service > /dev/null <<EOF
+[Unit]
+Description=DIAAS-SEC Training Platform
+After=network.target
+
+[Service]
+Type=simple
+User=$(whoami)
+WorkingDirectory=/var/www/diaas-sec
+ExecStart=$(which node) /var/www/diaas-sec/server.js
+Restart=on-failure
+RestartSec=5
+Environment=PORT=3000
+StandardOutput=append:/var/www/diaas-sec/logs/server.log
+StandardError=append:/var/www/diaas-sec/logs/error.log
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+mkdir -p /var/www/diaas-sec/logs
+sudo systemctl daemon-reload
+sudo systemctl enable --now diaas-sec
+```
+
+Configure Apache:
+
+```bash
+sudo a2enmod proxy proxy_http headers
+sudo tee /etc/apache2/sites-available/diaas-sec.conf > /dev/null <<EOF
+<VirtualHost *:80>
+  ServerName training.diaas.local
+  ServerAlias diaas-sec
+
+  ProxyPreserveHost On
+  RequestHeader set X-Forwarded-Proto "http"
+  ProxyPass / http://127.0.0.1:3000/
+  ProxyPassReverse / http://127.0.0.1:3000/
+
+  <LocationMatch "^/(assets|badges|evidence|css)/">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+  </LocationMatch>
+
+  ErrorLog ${APACHE_LOG_DIR}/diaas-sec-error.log
+  CustomLog ${APACHE_LOG_DIR}/diaas-sec-access.log combined
+</VirtualHost>
+EOF
+
+sudo a2dissite 000-default.conf
+sudo a2ensite diaas-sec.conf
+sudo systemctl restart apache2
+```
 
 ## HTTPS And Hostname
 
-Use a real classroom hostname and HTTPS whenever possible. Browsers should use the Apache hostname, not Node port `3000`.
+Use a stable classroom hostname such as `training.diaas.local`. Analysts should access Apache on port 80/443, not Node port `3000`.
 
-Recommended `.env` values:
+Recommended `.env` values after HTTPS is configured:
 
 ```bash
 APP_BASE_URL=https://training.diaas.local
@@ -91,39 +149,11 @@ COOKIE_SECURE=true
 SESSION_COOKIE_NAME=diaas_session
 ```
 
-Apache HTTPS reverse proxy example:
+If HTTPS is not ready yet, keep `ENFORCE_HTTPS=false` and `COOKIE_SECURE=false`.
 
-```apache
-<VirtualHost *:443>
-  ServerName training.diaas.local
+## Analyst Onboarding
 
-  SSLEngine on
-  SSLCertificateFile /etc/ssl/certs/diaas-sec.crt
-  SSLCertificateKeyFile /etc/ssl/private/diaas-sec.key
-
-  ProxyPreserveHost On
-  RequestHeader set X-Forwarded-Proto "https"
-  ProxyPass / http://127.0.0.1:3000/
-  ProxyPassReverse / http://127.0.0.1:3000/
-
-  <LocationMatch "^/(assets|badges|evidence)/">
-    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
-  </LocationMatch>
-</VirtualHost>
-```
-
-Enable Apache modules:
-
-```bash
-sudo a2enmod proxy proxy_http headers ssl
-sudo systemctl restart apache2
-```
-
-If the classroom cannot use HTTPS yet, keep `ENFORCE_HTTPS=false` and do not set `COOKIE_SECURE=true` until Apache terminates HTTPS correctly.
-
-## Account Onboarding
-
-Analysts cannot self-register. Create users from **Admin -> Manage Users** or import a CSV.
+Analysts cannot self-register. Create accounts from **Admin -> Manage Users** or import a CSV.
 
 CSV format:
 
@@ -138,68 +168,10 @@ Rules:
 - Username format is `firstname.lastname`.
 - If username is blank, the platform generates a safe username.
 - If last name is missing, a safe suffix is generated.
-- Users must change the temporary password on first login.
-- The new password cannot match the temporary password.
+- Analysts must change temporary passwords on first login.
+- New passwords cannot match temporary passwords.
 - Repeated failed logins lock the account.
 - Admins can unlock accounts from **Manage Users**.
-
-## Security Controls
-
-The platform includes:
-
-- Server-side authorization for every `/api/admin/*` route.
-- Server-side authentication for analyst APIs.
-- HttpOnly session cookie support with SameSite=Lax.
-- Bearer token compatibility for existing static pages.
-- Host allowlisting through `TRUSTED_HOSTNAMES`.
-- Optional HTTPS enforcement and HSTS.
-- Same-origin security headers and CSP.
-- API `Cache-Control: no-store`.
-- Static file allowlisting and blocking for `.env`, database files, source maps, backup files, and source-like files.
-- Validated route parameters for lab slugs, alert IDs, and numeric IDs.
-- Sanitized profile, feedback, draft, incident, and alert triage text inputs.
-- Upload file type, magic-byte, count, and size limits.
-- Large uploads stored on disk, not in SQLite.
-
-Do not put secrets in URLs. Exports and downloads use authenticated requests, not query-string tokens.
-
-## Classroom Performance
-
-The app is optimized for local classroom use:
-
-- Analyst and admin apps are separate static bundles.
-- Badge images are local assets with WebP sources and PNG fallback.
-- Badge images use lazy loading and fixed dimensions to avoid layout shift.
-- Artifacts and evidence files are loaded only when opened or downloaded.
-- Alert list API is paginated and bounded.
-- Reports and feedback analytics run only when opened.
-- Admin pages avoid aggressive polling.
-- Student presence heartbeat uses a 30-60 second jittered schedule.
-- Auth session touch writes are throttled.
-- Progress dashboard data uses snapshot-style `user_progress` rows instead of raw event scans.
-- SQLite indexes are added for sessions, users, progress, answers, questions, alerts, closures, feedback, and uploads.
-- Static assets get cache headers from the Node server and can also be cached by Apache.
-
-For a classroom with many students, keep admin dashboards open only when needed. Admin reporting must not be used as a live polling screen during high-volume lab work.
-
-## Published Lab Safety
-
-Published labs are treated as classroom content. Do not edit labs, questions, answers, hints, alert references, or evidence mappings during an active session.
-
-Admin content APIs now block direct edits to labs that already have trainee progress. For content changes, create a new lab/version and publish between sessions. `update.sh` is for canonical sync and migrations; it preserves analyst progress, answers, badges, closures, and scores.
-
-## Service Commands
-
-```bash
-sudo systemctl status diaas-sec
-sudo systemctl start diaas-sec
-sudo systemctl stop diaas-sec
-sudo systemctl restart diaas-sec
-sudo journalctl -u diaas-sec -f
-sudo journalctl -u diaas-sec -n 50
-```
-
-Do not run `node server.js` for normal production use. The service owns port `3000`; Apache exposes the classroom URL.
 
 ## Safe Production Update
 
@@ -225,18 +197,37 @@ bash update.sh
 sudo systemctl restart diaas-sec
 ```
 
-If only `package-lock.json` changed:
+`update.sh` preserves analyst progress, answers, badges, alert decisions, uploads, and scores.
+
+## Full Cleanup / Uninstall
+
+Use this only when you want to remove the platform from the machine.
 
 ```bash
-git stash push -m pre-update-package-lock package-lock.json
-git pull --ff-only origin main
-bash update.sh
-sudo systemctl restart diaas-sec
+cd /var/www/diaas-sec
+bash install.sh --uninstall
 ```
 
-Never run `node database/seed.js` against a live classroom database unless you intentionally want a clean reseed and have confirmed the data guard allows it.
+The cleanup command removes:
 
-## Manual Debug Run
+- `diaas-sec` systemd service or macOS launch agent
+- Apache `diaas-sec.conf` site
+- `/var/www/diaas-sec`
+
+It does not remove system packages such as Node.js, Git, SQLite headers, or Apache because those may be used by other applications.
+
+## Service Commands
+
+```bash
+sudo systemctl status diaas-sec
+sudo systemctl start diaas-sec
+sudo systemctl stop diaas-sec
+sudo systemctl restart diaas-sec
+sudo journalctl -u diaas-sec -f
+sudo journalctl -u diaas-sec -n 50
+```
+
+For manual debugging:
 
 ```bash
 sudo systemctl stop diaas-sec
@@ -245,38 +236,6 @@ node server.js
 # Ctrl+C when finished
 sudo systemctl start diaas-sec
 ```
-
-## The Sudo Rule
-
-Only service management needs `sudo`.
-
-| Command | Use sudo? |
-|---|---|
-| `sudo systemctl restart diaas-sec` | Yes |
-| `git pull` | No |
-| `bash update.sh` | No |
-| `npm install` | No |
-| `node server.js` | No |
-
-If permissions were changed accidentally:
-
-```bash
-sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
-```
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| 503 Service Unavailable | `sudo systemctl restart diaas-sec` and check `sudo journalctl -u diaas-sec -n 50` |
-| Port 3000 in use | Stop the service before manual debug: `sudo systemctl stop diaas-sec` |
-| Pull blocked by local files | Stash intentionally, then pull and run `bash update.sh` |
-| Login fails after update | Restart service and verify `/api/version` |
-| Account locked | Admin -> Manage Users -> Unlock |
-| Labs or alerts missing | Run `bash update.sh`, then restart the service |
-| Correct answers still mark wrong | Run `bash update.sh`, restart, and verify the lab slug/question mapping |
-| Browser cannot reach hostname | Check DNS or `/etc/hosts`, Apache vhost, and firewall |
-| HTTPS redirects fail | Confirm `X-Forwarded-Proto` and `APP_BASE_URL` are correct |
 
 ## Important Paths
 
@@ -290,20 +249,48 @@ sudo chown -R $(whoami):$(whoami) /var/www/diaas-sec
 /etc/apache2/sites-available/diaas-sec.conf
 ```
 
-## Development Checks
+## Security And Performance
+
+- Admin APIs require server-side authorization.
+- Analyst APIs require authentication.
+- Sessions use HttpOnly cookie support with SameSite=Lax.
+- Route parameters are validated server-side.
+- Uploaded evidence has file type, count, and size limits.
+- Large uploads are stored on disk, not in SQLite.
+- Badge images and static assets are local and cacheable.
+- Artifacts load on demand.
+- Admin reports run on demand and should not be used as high-frequency live polling screens.
+- Published labs should not be edited during active classroom sessions.
+
+## Verification
 
 ```bash
 npm test
 node --check server.js
+curl -s http://127.0.0.1:3000/api/version
 ```
 
-Before pushing classroom changes, verify:
+Before a live class, verify:
 
-- `/api/version` responds.
-- `/analyst`, `/analyst/alerts`, and `/analyst/labs/<slug>` load through Apache.
-- `/admin`, `/admin/live-classroom`, and `/admin/reports` require admin auth.
-- Evidence downloads require auth.
+- `/` shows the login page.
+- `/analyst`, `/analyst/alerts`, and `/analyst/labs` require analyst login.
+- `/admin` requires admin login.
+- Evidence downloads require authentication.
 - Badge images load from `/badges/webp` with PNG fallback.
-- Static database/source files cannot be fetched.
+- Static database, environment, backup, and source-like files cannot be fetched.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| 503 Service Unavailable | Restart service and check `sudo journalctl -u diaas-sec -n 50` |
+| Port 3000 in use | Stop the service before manual debug |
+| Pull blocked by local files | Stash or commit intentionally, then pull with `--ff-only` |
+| Login fails after update | Restart service and verify `/api/version` |
+| Account locked | Admin -> Manage Users -> Unlock |
+| Labs or alerts missing | Run `bash update.sh`, then restart |
+| Correct answers mark wrong | Run `bash update.sh`, restart, and verify lab/question mapping |
+| Browser cannot reach hostname | Check DNS or `/etc/hosts`, Apache vhost, and firewall |
+| HTTPS redirects fail | Confirm `X-Forwarded-Proto`, `APP_BASE_URL`, and cookie settings |
 
 © 2026 Diaas. All rights reserved.

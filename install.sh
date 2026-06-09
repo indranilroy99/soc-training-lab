@@ -12,7 +12,8 @@ set -e
 
 REPO="https://github.com/indranilroy99/soc-training-lab"
 INSTALL_DIR="/var/www/diaas-sec"
-NODE_MIN=18
+APP_VERSION="3.0.1"
+NODE_MIN=20
 PORT=3000
 
 # ── Colours ───────────────────────────────────────────────
@@ -37,8 +38,66 @@ cat << 'BANNER'
 BANNER
 echo -e "${RESET}"
 echo -e "  ${BOLD}Security Operations Training Platform${RESET}"
-echo -e "  Installer v3.0 — Ubuntu 24.04 LTS primary"
+echo -e "  Installer v${APP_VERSION} — Ubuntu 24.04 LTS primary"
 echo ""
+
+show_usage() {
+  cat << EOF
+Usage:
+  bash install.sh              Install or repair DIAAS-SEC
+  bash install.sh --uninstall  Remove service, Apache site, and application files
+
+Run as a regular sudo-capable user. Do not run as root.
+EOF
+}
+
+uninstall_platform() {
+  echo ""
+  warn "This will remove the DIAAS-SEC service, Apache site, and $INSTALL_DIR."
+  read -r -p "Continue with full cleanup? Type REMOVE to continue: " CONFIRM
+  if [ "$CONFIRM" != "REMOVE" ]; then
+    info "Cleanup cancelled."
+    exit 0
+  fi
+
+  if command -v systemctl &>/dev/null; then
+    sudo systemctl stop diaas-sec 2>/dev/null || true
+    sudo systemctl disable diaas-sec 2>/dev/null || true
+    sudo rm -f /etc/systemd/system/diaas-sec.service
+    sudo systemctl daemon-reload 2>/dev/null || true
+    success "Removed systemd service"
+  fi
+
+  if command -v apache2 &>/dev/null; then
+    sudo a2dissite diaas-sec.conf 2>/dev/null || true
+    sudo rm -f /etc/apache2/sites-available/diaas-sec.conf
+    sudo systemctl reload apache2 2>/dev/null || sudo systemctl restart apache2 2>/dev/null || true
+    success "Removed Apache site"
+  fi
+
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+    PLIST_PATH="$HOME/Library/LaunchAgents/com.diaas-sec.plist"
+    launchctl unload "$PLIST_PATH" 2>/dev/null || true
+    rm -f "$PLIST_PATH"
+    success "Removed macOS launch agent"
+  fi
+
+  sudo rm -rf "$INSTALL_DIR"
+  success "Removed application directory"
+  echo ""
+  success "DIAAS-SEC cleanup complete. System service and Apache site have been restored to pre-install state."
+  exit 0
+}
+
+case "${1:-}" in
+  --uninstall|cleanup|clean)
+    uninstall_platform
+    ;;
+  -h|--help)
+    show_usage
+    exit 0
+    ;;
+esac
 
 # ── Detect OS ─────────────────────────────────────────────
 detect_os() {
@@ -174,20 +233,20 @@ check_git() {
 # ── Clone or update ───────────────────────────────────────
 setup_repo() {
   if [ -d "$INSTALL_DIR/.git" ]; then
-    info "Existing install found at $INSTALL_DIR — pulling latest..."
-    # Fix: use safe.directory and reset hard to avoid merge conflicts
-    sudo git config --global --add safe.directory "$INSTALL_DIR"
-    sudo git -C "$INSTALL_DIR" reset --hard origin/main
-    sudo git -C "$INSTALL_DIR" pull origin main
+    info "Existing install found at $INSTALL_DIR — updating with fast-forward only..."
+    sudo chown -R "$USER":"$USER" "$INSTALL_DIR"
+    sudo git config --global --add safe.directory "$INSTALL_DIR" 2>/dev/null || true
+    if ! git -C "$INSTALL_DIR" diff --quiet || ! git -C "$INSTALL_DIR" diff --cached --quiet; then
+      error "Local changes exist in $INSTALL_DIR. Commit, stash, or back them up before updating."
+    fi
+    git -C "$INSTALL_DIR" fetch origin main
+    git -C "$INSTALL_DIR" pull --ff-only origin main
   else
     info "Cloning repository to $INSTALL_DIR ..."
     sudo mkdir -p "$INSTALL_DIR"
     sudo git clone "$REPO" "$INSTALL_DIR"
   fi
-  # Fix: give current user ownership so npm install works without sudo
   sudo chown -R "$USER":"$USER" "$INSTALL_DIR"
-  # But keep .git owned by root to avoid dubious ownership issues on sudo git pull
-  sudo chown -R root:root "$INSTALL_DIR/.git"
   success "Repository ready at $INSTALL_DIR"
 }
 
@@ -271,16 +330,21 @@ setup_apache_proxy() {
 
   info "Configuring Apache2 reverse proxy on port 80..."
 
-  # Enable proxy modules
-  sudo a2enmod proxy proxy_http 2>/dev/null || true
+  # Enable proxy and header modules
+  sudo a2enmod proxy proxy_http headers 2>/dev/null || true
 
   # Write virtual host config
   sudo tee /etc/apache2/sites-available/diaas-sec.conf > /dev/null << 'APACHECONF'
 <VirtualHost *:80>
-    ServerName diaas-sec
+    ServerName training.diaas.local
+    ServerAlias diaas-sec
     ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "http"
     ProxyPass / http://127.0.0.1:3000/
     ProxyPassReverse / http://127.0.0.1:3000/
+    <LocationMatch "^/(assets|badges|evidence|css)/">
+        Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+    </LocationMatch>
     ErrorLog ${APACHE_LOG_DIR}/diaas-sec-error.log
     CustomLog ${APACHE_LOG_DIR}/diaas-sec-access.log combined
 </VirtualHost>
@@ -433,9 +497,10 @@ main() {
   echo -e "   stop     ${CYAN}sudo systemctl stop diaas-sec${RESET}"
   echo -e "   start    ${CYAN}sudo systemctl start diaas-sec${RESET}"
   echo -e "   restart  ${CYAN}sudo systemctl restart diaas-sec${RESET}"
-  echo -e "   update   ${CYAN}cd $INSTALL_DIR && git pull && bash update.sh${RESET}"
+  echo -e "   update   ${CYAN}cd $INSTALL_DIR && git pull --ff-only origin main && bash update.sh${RESET}"
   echo -e "   logs     ${CYAN}sudo journalctl -u diaas-sec -f${RESET}"
   echo -e "   manual   ${CYAN}cd $INSTALL_DIR && node server.js${RESET}  (debug only)"
+  echo -e "   cleanup  ${CYAN}bash install.sh --uninstall${RESET}  (removes service, Apache site, and app files)"
   echo -e "   db path  ${INSTALL_DIR}/database/diaas.db"
   echo ""
   echo -e "  ${YELLOW}⚠  Always cd to $INSTALL_DIR before running node server.js${RESET}"
