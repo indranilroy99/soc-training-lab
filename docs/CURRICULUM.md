@@ -53,11 +53,7 @@ Every curriculum lab carries a session tag:
 | `S3-D2-L7` | Stack 3 · Day 7 · Lab 7 (Network Security Monitoring) |
 | `S3-D4-L14` | Stack 3 · Day 9 · Lab 14 (Phishing + Threat Intelligence) |
 
-Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence. Supplemental, specialized, CVE, and advanced practice scenarios are grouped under `Additional Labs` using the `ADD-LAB-*` sequence.
-
-For the full session-by-session lab catalog mapping with exact lab titles, IDs, evidence references, question counts, and supplemental labs, use `docs/DIAAS-SEC_Curriculum_Lab_Mapping_v2.4.3.xlsx`.
-
-For the user-provided Stack 2 / Stack 3 teaching structure mapped back to exact platform lab IDs and titles, use `docs/DIAAS-SEC_Curriculum_Mapped_To_Provided_Structure_v2.4.3.xlsx`.
+Every visible lab now carries a `lab_id` and `session_tag`. The core curriculum uses the `S2-*` and `S3-*` sequence. Supplemental, specialized, CVE, and advanced practice scenarios are grouped under `Additional Labs` using the `ADD-LAB-*` sequence. The authoritative lab, question, alert, evidence, and achievement content is seeded from `database/seed.js`; rerun `bash update.sh` after pulling a release to sync the runtime database without resetting analyst progress.
 
 ---
 
