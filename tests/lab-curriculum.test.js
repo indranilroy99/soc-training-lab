@@ -571,8 +571,9 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /toggleTheme/, 'analyst shell should wire the theme toggle action');
   assert.match(analystHtml, /id="profile-earned-badges"/, 'profile should render earned badge artwork in the main profile column');
   assert.doesNotMatch(analystHtml, /id="profile-badge-strip"/, 'profile should not render the old cramped left-column badge strip');
-  assert.match(loginHtml, /class="login-bg-particles"/, 'login should render subtle live background particles');
-  assert.match(loginHtml, /particleDrift/, 'login background particles should animate');
+  assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
+  assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
+  assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
   assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');
@@ -622,9 +623,52 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(analystHtml, /How do I avoid guessing answers\?/, 'help page should include evidence-first answering guidance');
   assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
 
-  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should use the darker v3.0.2 follow-up gradient');
-  assert.match(loginHtml, /linear-gradient\(135deg, #0F3F75 0%, #1F5FA8 48%, #F59E0B 140%\)/, 'login sign-in button should use the calmer DIAAS brand gradient');
+  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should keep the darker v3.0.2 base gradient');
+  assert.match(loginHtml, /linear-gradient\(100deg, #0F3F75 0%, #1F5FA8 48%, #FF8C00 100%\)/, 'login sign-in button should use the stronger DIAAS blue-to-orange gradient');
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
+});
+
+test('admin CSV import and gradebook export controls cover QA reporting formats', () => {
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+
+  assert.match(adminHtml, /id="scores-export-format"/, 'gradebook should expose export format selection');
+  for (const format of ['Excel report', 'PDF / Print report', 'Word report', 'CSV data', 'JSON data']) {
+    assert.match(adminHtml, new RegExp(format.replace(/[/.]/g, '\\$&')), `gradebook should offer ${format}`);
+  }
+  for (const fn of ['exportSelected', 'exportExcel', 'exportPDF', 'exportWord', 'exportCSV', 'exportJSON']) {
+    assert.match(adminHtml, new RegExp(`${fn}\\(`), `gradebook should implement ${fn}`);
+  }
+  for (const field of ['Evaluation Notes', 'Recommended Action', 'IR Report Status', 'Curriculum Labs %', 'Alert Triage %']) {
+    assert.match(adminHtml, new RegExp(field.replace('%', '\\%')), `gradebook exports should include ${field}`);
+  }
+
+  assert.match(adminHtml, /_parseCSVText\(text\)/, 'analyst import should parse full CSV text, not single lines only');
+  assert.match(adminHtml, /CSV has an unterminated quoted field/, 'analyst import should report malformed quoted CSV');
+  assert.doesNotMatch(adminHtml, /text\.trim\(\)\.split\(\/\\r\?\\n\//, 'analyst import should not split CSV rows before parsing quoted fields');
+});
+
+test('guided tours persist completion per user and role', () => {
+  const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+  const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
+
+  assert.match(analystHtml, /completionFlag:\s*'analystTourCompleted'/, 'analyst tour should store the analyst completion flag');
+  assert.match(adminHtml, /completionFlag:\s*'adminTourCompleted'/, 'admin tour should store the admin completion flag');
+  assert.match(analystHtml + adminHtml, /diaassec_tour_completed_\$\{role\}_\$\{userId\}/, 'tour storage key should be user-specific and role-specific');
+  assert.match(analystHtml, /App\.meData\?\.id \|\| user\.id \|\| user\.username/, 'analyst tour should prefer a stable user id when available');
+  assert.match(adminHtml, /user\.id \|\| user\.username \|\| user\.email/, 'admin tour should scope fallback storage to the current admin');
+  assert.match(analystHtml, /GuidedTour\.maybeStart\(\)/, 'analyst shell should evaluate first-login tour after navigation');
+  assert.match(adminHtml, /GuidedTour\.maybeStart\(\)/, 'admin shell should evaluate first-login tour after navigation');
+  assert.match(analystHtml + adminHtml, /data-tour-action="skip"[\s\S]*markCompleted\(\)/, 'Skip should save completion before closing the tour');
+  assert.match(analystHtml + adminHtml, /data-tour-action="\$\{isLast \? 'finish' : 'next'\}"[\s\S]*markCompleted\(\)/, 'Finish should save completion before closing the tour');
+  assert.match(analystHtml + adminHtml, /e\.key === 'Escape'[\s\S]*this\.skip\(\)/, 'Escape should close the tour through the same persisted skip path');
+  assert.match(analystHtml, /Dashboard Overview/, 'analyst tour should include the dashboard overview step');
+  assert.match(analystHtml, /Achievements and Milestones/, 'analyst tour should include achievements guidance');
+  assert.match(adminHtml, /Command Center/, 'admin tour should include command center guidance');
+  assert.match(adminHtml, /Grading and Assessment/, 'admin tour should include grading guidance');
+  assert.match(analystHtml + adminHtml, /Restart Tour/, 'Help or Profile should expose a manual restart control');
+  assert.match(analystHtml + adminHtml, /guided-tour-popover/, 'tour should render a styled popover');
+  assert.doesNotMatch(loginHtml, /GuidedTour|guided-tour/, 'guided tour should not touch the login page');
 });
 
 test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
