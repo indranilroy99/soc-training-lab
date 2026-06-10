@@ -58,7 +58,23 @@ const MIME = {
   '.woff2':'font/woff2', '.woff':'font/woff', '.webp':'image/webp',
   '.eml':'message/rfc822', '.pcap':'application/vnd.tcpdump.pcap',
   '.log':'text/plain', '.txt':'text/plain',
+  '.pdf':'application/pdf',
   '.exe':'application/octet-stream', '.xlsm':'application/vnd.ms-excel.sheet.macroenabled.12',
+  '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
+const EVIDENCE_TYPE_RE = /^[a-z0-9-]{1,40}$/;
+const EVIDENCE_FILE_RE = /^[A-Za-z0-9._ -]{1,180}$/;
+const EVIDENCE_DOWNLOAD_MIME = {
+  '.json':'application/json; charset=utf-8',
+  '.pdf':'application/pdf',
+  '.txt':'text/plain; charset=utf-8',
+  '.log':'text/plain; charset=utf-8',
+  '.pcap':'application/vnd.tcpdump.pcap',
+  '.pcapng':'application/vnd.tcpdump.pcap',
+  '.eml':'application/octet-stream',
+  '.exe':'application/octet-stream',
+  '.xlsm':'application/vnd.ms-excel.sheet.macroenabled.12',
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
@@ -117,6 +133,54 @@ function serveFile(res, filePath, opts = {}) {
   });
 }
 
+function evidenceSegment(part, re) {
+  const decoded = decodePathPart(part);
+  if (!decoded || decoded.includes('/') || decoded.includes('\\') || decoded.includes('..')) return null;
+  return re.test(decoded) ? decoded : null;
+}
+
+function attachmentName(name) {
+  return String(name || 'download').replace(/["\r\n]/g, '_');
+}
+
+function serveEvidenceDownload(req, res, rawType, rawFilename) {
+  const { requireAuth } = require('../middleware/auth');
+  const user = requireAuth(req, res);
+  if (!user) return;
+
+  const type = evidenceSegment(rawType, EVIDENCE_TYPE_RE);
+  const filename = evidenceSegment(rawFilename, EVIDENCE_FILE_RE);
+  if (!type || !filename) return invalidParam(res);
+
+  const evidenceRoot = path.resolve(cfg.PUBLIC, 'evidence');
+  const resolved = path.resolve(evidenceRoot, type, filename);
+  if (!resolved.startsWith(evidenceRoot + path.sep)) {
+    res.writeHead(403); res.end('Forbidden'); return;
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  const mime = EVIDENCE_DOWNLOAD_MIME[ext] || 'application/octet-stream';
+  fs.stat(resolved, (err, stat) => {
+    if (err || !stat.isFile()) { res.writeHead(404); res.end('Not found'); return; }
+    const headers = {
+      'Content-Type': mime,
+      'Content-Disposition': `attachment; filename="${attachmentName(path.basename(resolved))}"`,
+      'Content-Length': stat.size,
+      'Last-Modified': stat.mtime.toUTCString(),
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': 'sandbox',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    };
+    res.writeHead(200, headers);
+    if (req.method.toUpperCase() === 'HEAD') {
+      res.end();
+      return;
+    }
+    fs.createReadStream(resolved).pipe(res);
+  });
+}
+
 function serveAnalystApp(res, opts = {}) {
   return serveFile(res, path.join(cfg.PUBLIC, 'analyst', 'index.html'), opts);
 }
@@ -168,6 +232,11 @@ async function router(req, res) {
 
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
+
+  const artifactDownloadMatch = url.match(/^\/api\/artifacts\/([^/]+)\/([^/]+)\/download$/);
+  if ((method === 'GET' || method === 'HEAD') && artifactDownloadMatch) {
+    return serveEvidenceDownload(req, res, artifactDownloadMatch[1], artifactDownloadMatch[2]);
+  }
 
   // Capstone submission routes
   const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
