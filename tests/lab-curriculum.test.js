@@ -458,6 +458,27 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.match(html, /id="bc-cur">Learning Console<\/span>/, 'topbar should use stable app context instead of duplicating page titles');
 });
 
+test('analyst dashboard KPI cards expose drill-down panels backed by live data', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  assert.match(html, /const KpiDetails = \{/, 'expected KPI detail controller');
+  for (const type of ['score', 'completed', 'in-progress', 'alerts', 'accuracy']) {
+    assert.match(html, new RegExp(`KpiDetails\\.open\\('${type}'\\)`), `expected ${type} KPI card to open detail panel`);
+  }
+  assert.match(html, /aria-label="Open score activity details"/, 'score KPI should be keyboard/screen-reader addressable');
+  assert.match(html, /role="dialog" aria-modal="true"/, 'KPI details should render as a modal dialog');
+  assert.match(html, /document\.addEventListener\('keydown', this\._escHandler\)/, 'KPI dialog should support Escape close');
+  assert.match(html, /App\.loadMe\(\)/, 'KPI panel should refetch authenticated profile data');
+  assert.match(html, /App\.loadLabs\(\)/, 'KPI panel should refetch lab progress data');
+  assert.match(html, /App\.loadDashboardAlerts\(\)/, 'KPI panel should refetch triage data');
+  assert.match(html, /API\.get\('\/api\/achievements'\)/, 'KPI panel should include achievement bonus context');
+  assert.match(html, /Score Activity/, 'score drill-down should be present');
+  assert.match(html, /Completed Labs/, 'completed labs drill-down should be present');
+  assert.match(html, /In-Progress Labs/, 'in-progress labs drill-down should be present');
+  assert.match(html, /Triaged Alerts/, 'triaged alerts drill-down should be present');
+  assert.match(html, /Accuracy Breakdown/, 'accuracy drill-down should be present');
+  assert.match(html, /Detailed incorrect-answer review is limited to review-safe submissions/, 'accuracy panel should avoid exposing answer keys');
+});
+
 test('achievement collection and unlock modal stay responsive', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /\.ach-grid \{[\s\S]*repeat\(auto-fit, minmax\(min\(100%, 250px\), 1fr\)\)/, 'achievement grid should use fluid tracks that fill available width');
@@ -536,7 +557,8 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /class="official-logo-chip"/, 'login should use the official Diaas logo treatment');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Sans/, 'frontends should load the professional IBM Plex Sans font');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Mono/, 'frontends should load the professional IBM Plex Mono font');
-  assert.match(loginHtml, /\/assets\/diaas-logo\.png/, 'login should load the official Diaas logo asset');
+  assert.match(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo-dark\.svg/, 'frontends should load the dark-compatible Diaas logo asset');
+  assert.doesNotMatch(loginHtml, /\/assets\/diaas-logo\.png/, 'login should not use the old white logo sticker asset');
   assert.match(analystHtml + adminHtml + loginHtml, /\/favicon\.png/, 'frontends should use the official favicon asset');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /brand-ascii-mark|login-brand-ascii-mark/, 'ASCII marks should not render');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /class="(?:login-)?brand-mark"/, 'old boxed logo mark should not render');
