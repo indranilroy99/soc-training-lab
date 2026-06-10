@@ -73,13 +73,12 @@ input, select, textarea { font-family: var(--font); }
 .brand-lockup { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .brand-wordmark {
   flex-shrink: 0; display: inline-flex; align-items: center;
-  line-height: 1; padding: 5px 8px; border-radius: 8px;
-  background: rgba(242,242,242,0.98);
-  border: 1px solid rgba(242,242,242,0.16);
-  box-shadow: 0 14px 28px rgba(0,0,0,0.34);
+  line-height: 1; padding: 0; border-radius: 0;
+  background: transparent;
+  border: 0; box-shadow: none;
 }
 .brand-wordmark img {
-  width: 104px;
+  width: 128px;
   height: auto;
   display: block;
 }
@@ -1159,7 +1158,7 @@ body::before {
   <aside id="sidebar">
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
-        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-official.png" alt="Diaas SEC"></div>
+        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v3.0.2</span>
