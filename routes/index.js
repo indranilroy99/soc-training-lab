@@ -3,9 +3,10 @@
 const path   = require('path');
 const fs     = require('fs');
 const cfg    = require('../config');
-const { healthCheck } = require('../db');
+const { healthCheck, db } = require('../db');
 const { jsonRes }     = require('../middleware/response');
 const { apiLimiter, submitLimiter } = require('../middleware/rateLimit');
+const { getRequestToken } = require('../middleware/auth');
 
 const authRoutes   = require('./auth');
 const userRoutes   = require('./user');
@@ -187,6 +188,44 @@ function serveAnalystApp(res, opts = {}) {
 
 function serveAdminApp(res, opts = {}) {
   return serveFile(res, path.join(cfg.PUBLIC, 'admin', 'index.html'), opts);
+}
+
+function getStaticSessionUser(req) {
+  const token = getRequestToken(req);
+  if (!token) return null;
+
+  const now = new Date().toISOString();
+  try {
+    return db.prepare(
+      `SELECT u.id, u.username, u.role, u.is_active
+         FROM sessions s
+         JOIN users u ON u.id = s.user_id
+        WHERE s.token = ? AND s.expires_at > ? AND u.is_active = 1`
+    ).get(token, now) || null;
+  } catch {
+    return null;
+  }
+}
+
+function redirectStatic(res, location) {
+  res.writeHead(302, {
+    Location: location,
+    'Cache-Control': 'no-store',
+  });
+  res.end();
+}
+
+function serveProtectedAnalystApp(req, res, opts = {}) {
+  const user = getStaticSessionUser(req);
+  if (!user) return redirectStatic(res, '/');
+  return serveAnalystApp(res, opts);
+}
+
+function serveProtectedAdminApp(req, res, opts = {}) {
+  const user = getStaticSessionUser(req);
+  if (!user) return redirectStatic(res, '/');
+  if (user.role !== 'admin') return redirectStatic(res, '/analyst');
+  return serveAdminApp(res, opts);
 }
 
 async function router(req, res) {
@@ -501,21 +540,21 @@ async function router(req, res) {
     if (url === '/' || url === '/login' || url === '/login.html')
       return serveFile(res, path.join(cfg.PUBLIC, 'login.html'), { headOnly });
     if (url === '/analyst' || url === '/analyst/')
-      return serveAnalystApp(res, { headOnly });
+      return serveProtectedAnalystApp(req, res, { headOnly });
     if (url === '/admin' || url === '/admin/')
-      return serveAdminApp(res, { headOnly });
+      return serveProtectedAdminApp(req, res, { headOnly });
 
     const analystPathMatch = url.match(/^\/analyst\/(.+)$/);
     if (analystPathMatch) {
       const subPath = analystPathMatch[1].replace(/\/+$/, '');
       if (/^(dashboard|alerts|soc|labs|artefacts|achievements|leaderboard|profile|help)$/.test(subPath)) {
-        return serveAnalystApp(res, { headOnly });
+        return serveProtectedAnalystApp(req, res, { headOnly });
       }
       const labPathMatch = subPath.match(/^labs\/([^/]+)$/);
       if (labPathMatch) {
         const slug = validSlug(labPathMatch[1]);
         if (!slug) return invalidParam(res);
-        return serveAnalystApp(res, { headOnly });
+        return serveProtectedAnalystApp(req, res, { headOnly });
       }
     }
 
@@ -523,19 +562,23 @@ async function router(req, res) {
     if (adminPathMatch) {
       const subPath = adminPathMatch[1].replace(/\/+$/, '');
       if (/^(overview|live-classroom|students|users|progress|alerts|grading|content|reports|settings|help|performance|leaderboard|exam-results|analyst-scores|labs|inventory)$/.test(subPath)) {
-        return serveAdminApp(res, { headOnly });
+        return serveProtectedAdminApp(req, res, { headOnly });
       }
       const analystProfilePath = subPath.match(/^analyst-profile\/(\d+)$/);
       if (analystProfilePath) {
         const id = validNumericId(analystProfilePath[1]);
         if (!id) return invalidParam(res);
-        return serveAdminApp(res, { headOnly });
+        return serveProtectedAdminApp(req, res, { headOnly });
       }
     }
 
     let normalised;
     try { normalised = path.posix.normalize(decodeURIComponent(url)).replace(/^\/+/, ''); }
     catch { return jsonRes(res, 400, { ok: false, error: 'Invalid path' }); }
+
+    if (normalised === 'evidence' || normalised.startsWith('evidence/')) {
+      res.writeHead(404); res.end('Not found'); return;
+    }
 
     const filePath = path.join(cfg.PUBLIC, normalised);
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
