@@ -598,10 +598,14 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /startCanvasSmokeFallback/, 'login smoke background should provide a Firefox-safe canvas fallback');
   assert.match(loginHtml, /canvas\.getContext\('2d'/, 'login smoke fallback should use 2D canvas when WebGL is unavailable');
   assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
-  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(5,8,13,0\.58\)[\s\S]*backdrop-filter: blur\(24px\) saturate\(1\.18\)/, 'login card should use a refined translucent glass surface');
+  assert.match(loginHtml, /Welcome Back/, 'login hero copy should match the glass reference heading');
+  assert.match(loginHtml, /Sign in to continue/, 'login hero copy should match the glass reference subheading');
+  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(5,8,13,0\.16\)[\s\S]*backdrop-filter: blur\(9px\) saturate\(1\.55\)/, 'login card should use a highly translucent glass surface');
   assert.match(loginHtml, /\.login-card \{[\s\S]*max-height: calc\(100svh - 76px\)[\s\S]*overflow-y: auto/, 'login card should stay scroll-safe on smaller laptop screens');
   assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: clamp\(340px, 26vw, 390px\)/, 'login card should auto-size between laptop and large desktop widths');
-  assert.match(loginHtml, /\.form-input \{[\s\S]*background: transparent[\s\S]*border-bottom: 1px solid rgba\(242,242,242,0\.54\)/, 'login inputs should use the refined underline field style');
+  assert.match(loginHtml, /\.form-input \{[\s\S]*background: transparent[\s\S]*border-bottom: 2px solid rgba\(242,242,242,0\.64\)/, 'login inputs should use the refined underline field style');
+  assert.match(loginHtml, /class="field-icon"/, 'login fields should include compact line icons like the glass reference');
+  assert.match(loginHtml, /class="btn-arrow"[\s\S]*&rarr;/, 'login button should include the reference-style arrow cue');
   assert.match(loginHtml, /@media \(max-height: 820px\)[\s\S]*\.login-wrap \{[\s\S]*max-width: 360px/, 'login card should compact on short laptop viewports');
   assert.doesNotMatch(loginHtml, /Google|Sign Up|Forgot Password|OR CONTINUE WITH/i, 'login should not render alternate auth or signup options');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
@@ -654,7 +658,7 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
 
   assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should keep the darker v3.0.2 base gradient');
-  assert.match(loginHtml, /\.btn-login \{[\s\S]*background: #254482/, 'login sign-in button should use one solid DIAAS brand color');
+  assert.match(loginHtml, /\.btn-login \{[\s\S]*background: rgb\(47,125,246\)/, 'login sign-in button should use one solid reference blue color');
   assert.doesNotMatch(loginHtml, /\.btn-login \{[\s\S]*linear-gradient\(100deg/, 'login sign-in button should not use a multi-color gradient');
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
 });
