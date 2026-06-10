@@ -190,20 +190,33 @@ input, textarea, select { font-family: var(--font); }
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 7px;
   padding: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--brand-light);
+  color: var(--brand-white);
   line-height: 1;
   border: 0;
   box-shadow: none;
 }
-.brand-wordmark img {
-  width: 120px;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.48));
+.brand-wordmark .diaas-word {
+  position: relative;
+  color: currentColor;
+  font-size: 30px;
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 0.9;
+}
+.brand-wordmark .diaas-word::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: -5px;
+  width: 74%;
+  height: 3px;
+  background: var(--brand-orange);
+  transform: skewX(-14deg);
+  box-shadow: 22px 0 16px rgba(255,140,0,0.14);
 }
 .brand-favicon {
   width: 34px;
@@ -215,20 +228,19 @@ input, textarea, select { font-family: var(--font); }
   border: 1px solid rgba(37,68,130,0.22);
 }
 .brand-wordmark .brand-sec {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+  font-size: 11px;
+  font-weight: 800;
+  color: #1F5FA8;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding-top: 2px;
 }
 :root[data-theme="light"] .sidebar-logo-name,
 :root[data-theme="light"] .sidebar-logo-name .diaas-word {
   color: var(--brand-black);
 }
 :root[data-theme="light"] .brand-wordmark {
-  background: transparent;
-  border-color: transparent;
-  filter: drop-shadow(0 8px 18px rgba(255,255,255,0.74));
+  color: var(--brand-black);
 }
 :root[data-theme="light"] .brand-wordmark .brand-sec,
 :root[data-theme="light"] .sidebar-logo-name .diaas-sec {
@@ -483,9 +495,6 @@ input, textarea, select { font-family: var(--font); }
   border-radius: 18px; padding: 14px 15px; min-height: 88px; position: relative; overflow: hidden;
   box-shadow: 0 14px 34px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.04);
   transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
-  text-align: left;
-  font-family: var(--font);
-  color: inherit;
 }
 .dashboard-stat::before {
   content: ''; position: absolute; inset: 0;
@@ -498,24 +507,6 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-stat:hover {
   border-color: rgba(128,128,128,0.22);
   transform: translateY(-1px);
-}
-.dashboard-stat.is-clickable {
-  cursor: pointer;
-}
-.dashboard-stat.is-clickable:hover,
-.dashboard-stat.is-clickable:focus-visible {
-  border-color: rgba(148,163,184,0.28);
-  background:
-    radial-gradient(circle at 24% 34%, rgba(37,68,130,0.16), transparent 32%),
-    var(--dashboard-stat-surface);
-  box-shadow:
-    0 18px 44px rgba(0,0,0,0.34),
-    0 0 0 1px rgba(255,140,0,0.10),
-    inset 0 1px 0 rgba(255,255,255,0.06);
-}
-.dashboard-stat.is-clickable:focus-visible {
-  outline: 2px solid rgba(255,140,0,0.42);
-  outline-offset: 3px;
 }
 .dashboard-stat[data-tone="score"] { --dash-accent: #38BDF8; }
 .dashboard-stat[data-tone="completed"] { --dash-accent: #22C55E; }
@@ -558,191 +549,6 @@ input, textarea, select { font-family: var(--font); }
   display: grid; grid-template-columns: minmax(286px, 0.95fr) minmax(390px, 1.18fr) minmax(270px, 0.78fr);
   gap: 12px; flex: 0 0 auto; min-height: 0; align-items: stretch;
 }
-.kpi-detail-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 8200;
-  display: flex;
-  justify-content: flex-end;
-  padding: 18px;
-  background: rgba(0,0,0,0.62);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-.kpi-detail-panel {
-  width: min(820px, calc(100vw - 36px));
-  max-height: calc(100svh - 36px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 12% 0%, rgba(37,68,130,0.16), transparent 34%),
-    linear-gradient(180deg, rgba(6,16,31,0.98), rgba(1,3,7,0.98));
-  border: 1px solid rgba(148,163,184,0.16);
-  box-shadow: 0 24px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-}
-.kpi-detail-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 24px 18px;
-  border-bottom: 1px solid rgba(148,163,184,0.12);
-}
-.kpi-detail-kicker {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  color: var(--brand-orange);
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.kpi-detail-title {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.12;
-}
-.kpi-detail-subtitle {
-  margin-top: 7px;
-  font-size: 13px;
-  color: var(--muted);
-  max-width: 620px;
-}
-.kpi-detail-close {
-  flex: 0 0 auto;
-  min-width: 72px;
-  height: 34px;
-  border: 1px solid rgba(148,163,184,0.18);
-  border-radius: 999px;
-  background: rgba(0,0,0,0.34);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-.kpi-detail-close:hover,
-.kpi-detail-close:focus-visible {
-  color: var(--text);
-  border-color: rgba(255,140,0,0.34);
-  outline: none;
-}
-.kpi-detail-body {
-  padding: 18px 24px 24px;
-  overflow: auto;
-}
-.kpi-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.kpi-summary-card {
-  min-width: 0;
-  border: 1px solid rgba(148,163,184,0.14);
-  border-radius: 18px;
-  padding: 13px 14px;
-  background:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.12), transparent 42%),
-    rgba(255,255,255,0.035);
-}
-.kpi-summary-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.kpi-summary-value {
-  margin-top: 5px;
-  font-size: 24px;
-  font-weight: 850;
-  font-family: var(--mono);
-  color: var(--text);
-  line-height: 1;
-}
-.kpi-list {
-  display: grid;
-  gap: 9px;
-}
-.kpi-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  text-align: left;
-  border: 1px solid rgba(148,163,184,0.12);
-  border-radius: 16px;
-  padding: 12px 13px;
-  background: rgba(0,0,0,0.26);
-  color: var(--text);
-  font-family: var(--font);
-}
-.kpi-row.is-action { cursor: pointer; }
-.kpi-row.is-action:hover,
-.kpi-row.is-action:focus-visible {
-  border-color: rgba(255,140,0,0.28);
-  background: rgba(37,68,130,0.12);
-  outline: none;
-}
-.kpi-row-title {
-  font-size: 13px;
-  font-weight: 750;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.kpi-row-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 5px;
-  font-size: 11px;
-  color: var(--dim);
-}
-.kpi-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(148,163,184,0.14);
-  background: rgba(255,255,255,0.035);
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 700;
-}
-.kpi-row-points {
-  justify-self: end;
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 850;
-  color: var(--brand-orange);
-  white-space: nowrap;
-}
-.kpi-progress {
-  height: 6px;
-  margin-top: 9px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(128,128,128,0.18);
-}
-.kpi-progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand-navy), var(--brand-orange));
-}
-.kpi-empty,
-.kpi-loading,
-.kpi-error {
-  border: 1px dashed rgba(148,163,184,0.20);
-  border-radius: 18px;
-  padding: 24px;
-  color: var(--muted);
-  background: rgba(0,0,0,0.24);
-}
-.kpi-error { color: var(--brand-orange); }
 .dash-panel {
   min-width: 0;
   background: var(--dashboard-panel-surface);
@@ -1447,12 +1253,6 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top { border-radius: 18px; padding: 18px; }
   .dashboard-stat { padding: 10px; }
   .dashboard-stat-value { font-size: 24px; }
-  .kpi-detail-overlay { align-items: flex-end; padding: 12px; }
-  .kpi-detail-panel { width: 100%; max-height: calc(100svh - 24px); border-radius: 20px; }
-  .kpi-detail-head { padding: 18px; }
-  .kpi-detail-body { padding: 14px 18px 18px; }
-  .kpi-row { grid-template-columns: 1fr; }
-  .kpi-row-points { justify-self: start; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: auto; min-height: auto; }
   .dash-panel-body,
@@ -2682,7 +2482,7 @@ input, textarea, select { font-family: var(--font); }
   <aside id="sidebar">
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
-        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark.svg" alt="Diaas SEC"><span class="brand-sec">Sec</span></div>
+        <div class="brand-wordmark" aria-label="Diaas Sec"><span class="diaas-word">Diaas</span><span class="brand-sec">Sec</span></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v3.0.2</span>
@@ -2817,46 +2617,46 @@ input, textarea, select { font-family: var(--font); }
         </div>
 
         <div class="dashboard-stats">
-          <button type="button" class="dashboard-stat is-clickable" data-tone="score" data-kpi="score" aria-label="Open score activity details" onclick="KpiDetails.open('score')">
+          <div class="dashboard-stat" data-tone="score">
             <div class="dashboard-stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.45 4.96 5.48.8-3.97 3.87.94 5.46L12 15.51 7.1 18.09l.94-5.46-3.97-3.87 5.48-.8L12 3z"/></svg>
             </div>
             <div class="dashboard-stat-label">Score</div>
             <div class="dashboard-stat-value" id="ds-score">–</div>
             <div class="dashboard-stat-sub">points earned</div>
-          </button>
-          <button type="button" class="dashboard-stat is-clickable" data-tone="completed" data-kpi="completed" aria-label="Open completed labs details" onclick="KpiDetails.open('completed')">
+          </div>
+          <div class="dashboard-stat" data-tone="completed">
             <div class="dashboard-stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 12.5l2.7 2.7L16.5 9"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
             </div>
             <div class="dashboard-stat-label">Labs Completed</div>
             <div class="dashboard-stat-value" id="ds-done">–</div>
             <div class="dashboard-stat-sub" id="ds-done-sub">of – labs</div>
-          </button>
-          <button type="button" class="dashboard-stat is-clickable" data-tone="active" data-kpi="in-progress" aria-label="Open in-progress labs details" onclick="KpiDetails.open('in-progress')">
+          </div>
+          <div class="dashboard-stat" data-tone="active">
             <div class="dashboard-stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 5v14l11-7-11-7z"/><path d="M4 5v14"/></svg>
             </div>
             <div class="dashboard-stat-label">In Progress</div>
             <div class="dashboard-stat-value" id="ds-progress">–</div>
             <div class="dashboard-stat-sub" id="ds-progress-sub">active labs</div>
-          </button>
-          <button type="button" class="dashboard-stat is-clickable" data-tone="alert" data-kpi="alerts" aria-label="Open triaged alerts details" onclick="KpiDetails.open('alerts')">
+          </div>
+          <div class="dashboard-stat" data-tone="alert">
             <div class="dashboard-stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.5 18a2 2 0 0 0 1.75 3h15.5a2 2 0 0 0 1.75-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
             </div>
             <div class="dashboard-stat-label">Alerts Triaged</div>
             <div class="dashboard-stat-value" id="ds-alerts-triaged">–</div>
             <div class="dashboard-stat-sub" id="ds-alerts-triaged-sub">loading triage</div>
-          </button>
-          <button type="button" class="dashboard-stat is-clickable" data-tone="accuracy" data-kpi="accuracy" aria-label="Open accuracy breakdown details" onclick="KpiDetails.open('accuracy')">
+          </div>
+          <div class="dashboard-stat" data-tone="accuracy">
             <div class="dashboard-stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
             </div>
             <div class="dashboard-stat-label">Accuracy</div>
             <div class="dashboard-stat-value" id="ds-accuracy">–</div>
             <div class="dashboard-stat-sub">answered correctly</div>
-          </button>
+          </div>
         </div>
 
         <div class="dashboard-grid">
@@ -4283,17 +4083,16 @@ const App = {
         }).join('');
       }
       // Streak in sidebar
-	      if (me.streak) {
-	        const sw = document.getElementById('streak-widget');
-	        if (sw && me.streak.current_streak > 0) {
-	          sw.style.display = 'flex';
-	          document.getElementById('streak-count').textContent = me.streak.current_streak;
-	        }
-	      }
-	      if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
-	    } catch(e) {
-	      console.error('[loadMe error]', e);
-	      // Show visible error on dashboard so we can debug
+      if (me.streak) {
+        const sw = document.getElementById('streak-widget');
+        if (sw && me.streak.current_streak > 0) {
+          sw.style.display = 'flex';
+          document.getElementById('streak-count').textContent = me.streak.current_streak;
+        }
+      }
+    } catch(e) {
+      console.error('[loadMe error]', e);
+      // Show visible error on dashboard so we can debug
       const wt = document.getElementById('welcome-title');
       if (wt) wt.textContent = 'Load error: ' + e.message;
     }
@@ -5217,10 +5016,9 @@ const Pages = {
     }
 
 	    Pages.renderDashboardAlerts();
-		    Pages.renderDashboardRecommendations(labs);
-		    Pages.renderDashboardCompleted(labs);
-		    if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
-		  },
+	    Pages.renderDashboardRecommendations(labs);
+	    Pages.renderDashboardCompleted(labs);
+	  },
 
   renderDashboardRecommendations(labs = App.labsData || []) {
     const recEl = document.getElementById('dash-recommended');
@@ -5322,10 +5120,9 @@ const Pages = {
       return;
     }
 
-	    if (statEl) statEl.textContent = closures.length;
-	    if (statSub) statSub.textContent = active.length === 1 ? '1 alert ready for practice' : `${active.length} alerts ready for practice`;
-	    if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
-	  },
+    if (statEl) statEl.textContent = closures.length;
+    if (statSub) statSub.textContent = active.length === 1 ? '1 alert ready for practice' : `${active.length} alerts ready for practice`;
+  },
 
   _statusLabel(status) {
     const key = String(status || 'open');
@@ -7374,390 +7171,11 @@ const SocDash = {
       }
     } catch(e) { toast('Network error', 'error'); }
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Escalate to L2'; } }
-	  }
-	};
+  }
+};
 
-	// ── KPI DETAIL PANELS ───────────────────────────────────
-	const KpiDetails = {
-	  type: null,
-	  loading: false,
-	  error: '',
-	  _achievements: null,
-	  _lastFocus: null,
-	  _escHandler: null,
-
-	  config: {
-	    score: {
-	      kicker: 'Analyst KPI',
-	      title: 'Score Activity',
-	      subtitle: 'Points earned from completed labs, alert decisions, and achievement bonuses.'
-	    },
-	    completed: {
-	      kicker: 'Analyst KPI',
-	      title: 'Completed Labs',
-	      subtitle: 'Finished training labs with available completion, score, and category context.'
-	    },
-	    'in-progress': {
-	      kicker: 'Analyst KPI',
-	      title: 'In-Progress Labs',
-	      subtitle: 'Active lab work that can be resumed from the current curriculum route.'
-	    },
-	    alerts: {
-	      kicker: 'Analyst KPI',
-	      title: 'Triaged Alerts',
-	      subtitle: 'Authenticated alert closure records submitted by this analyst.'
-	    },
-	    accuracy: {
-	      kicker: 'Analyst KPI',
-	      title: 'Accuracy Breakdown',
-	      subtitle: 'Correct-answer performance and review-safe improvement signals.'
-	    }
-	  },
-
-	  async open(type) {
-	    if (!this.config[type]) return;
-	    this.type = type;
-	    this.error = '';
-	    this.loading = true;
-	    this._lastFocus = document.activeElement;
-	    this.ensureOverlay();
-	    this.renderLoading();
-	    try {
-	      await this.refreshData();
-	      this.loading = false;
-	      this.renderCurrent();
-	    } catch (e) {
-	      this.loading = false;
-	      this.error = e?.message || 'Unable to load KPI details right now.';
-	      this.renderCurrent();
-	    }
-	  },
-
-	  ensureOverlay() {
-	    let overlay = document.getElementById('kpi-detail-overlay');
-	    if (!overlay) {
-	      overlay = document.createElement('div');
-	      overlay.id = 'kpi-detail-overlay';
-	      overlay.className = 'kpi-detail-overlay';
-	      overlay.addEventListener('click', e => { if (e.target === overlay) this.close(); });
-	      document.body.appendChild(overlay);
-	    }
-	    if (this._escHandler) document.removeEventListener('keydown', this._escHandler);
-	    this._escHandler = e => { if (e.key === 'Escape') this.close(); };
-	    document.addEventListener('keydown', this._escHandler);
-	  },
-
-	  close() {
-	    const overlay = document.getElementById('kpi-detail-overlay');
-	    if (overlay) overlay.remove();
-	    if (this._escHandler) document.removeEventListener('keydown', this._escHandler);
-	    this._escHandler = null;
-	    const focusTarget = this._lastFocus;
-	    this.type = null;
-	    if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
-	  },
-
-	  async refreshData() {
-	    const achievementRequest = API.get('/api/achievements').catch(() => null);
-	    await Promise.all([
-	      App.loadMe(),
-	      App.loadLabs(),
-	      App.loadDashboardAlerts(),
-	      achievementRequest.then(data => { this._achievements = data; })
-	    ]);
-	  },
-
-	  renderLoading() {
-	    const cfg = this.config[this.type] || this.config.score;
-	    this.renderShell(cfg, '<div class="kpi-loading"><div class="spinner"></div><span>Loading KPI details...</span></div>');
-	  },
-
-	  renderCurrent() {
-	    if (!this.type) return;
-	    const cfg = this.config[this.type] || this.config.score;
-	    if (this.error) {
-	      this.renderShell(cfg, `<div class="kpi-error">
-	        <div>${escapeHtml(this.error)}</div>
-	        <button type="button" class="btn btn-outline btn-sm" onclick="KpiDetails.open(KpiDetails.type)">Retry</button>
-	      </div>`);
-	      return;
-	    }
-	    const body = this.bodyFor(this.type);
-	    this.renderShell(cfg, body);
-	  },
-
-	  renderShell(cfg, body) {
-	    const overlay = document.getElementById('kpi-detail-overlay');
-	    if (!overlay) return;
-	    overlay.innerHTML = `<section class="kpi-detail-panel" role="dialog" aria-modal="true" aria-labelledby="kpi-detail-title">
-	      <div class="kpi-detail-head">
-	        <div>
-	          <div class="kpi-detail-kicker">${escapeHtml(cfg.kicker)}</div>
-	          <div class="kpi-detail-title" id="kpi-detail-title">${escapeHtml(cfg.title)}</div>
-	          <div class="kpi-detail-subtitle">${escapeHtml(cfg.subtitle)}</div>
-	        </div>
-	        <div class="row gap-2">
-	          <button type="button" class="kpi-detail-close" onclick="KpiDetails.open(KpiDetails.type)">Refresh</button>
-	          <button type="button" class="kpi-detail-close" onclick="KpiDetails.close()">Close</button>
-	        </div>
-	      </div>
-	      <div class="kpi-detail-body">${body}</div>
-	    </section>`;
-	    const closeBtn = overlay.querySelector('.kpi-detail-close:last-child');
-	    if (closeBtn) setTimeout(() => closeBtn.focus(), 0);
-	  },
-
-	  bodyFor(type) {
-	    if (type === 'score') return this.scoreBody();
-	    if (type === 'completed') return this.completedBody();
-	    if (type === 'in-progress') return this.inProgressBody();
-	    if (type === 'alerts') return this.alertsBody();
-	    if (type === 'accuracy') return this.accuracyBody();
-	    return this.empty('No detail view is available for this KPI.');
-	  },
-
-	  scoreBody() {
-	    const me = App.meData || {};
-	    const labs = this.completedLabs();
-	    const closures = this.closures();
-	    const achievements = this.earnedAchievements();
-	    const labPoints = labs.reduce((sum, l) => sum + Number(l.score || 0), 0);
-	    const alertPoints = closures.reduce((sum, c) => sum + Number(c.points || c.investigation_score || 0), 0);
-	    const badgePoints = achievements.reduce((sum, a) => sum + Number(a.points || 0), 0);
-	    const events = [
-	      ...labs.filter(l => Number(l.score || 0) > 0).map(l => ({
-	        title: l.title || 'Completed lab',
-	        meta: [l.lab_id || 'Lab', l.category || 'Uncategorised', this.formatDate(l.completed_at)].filter(Boolean),
-	        points: Number(l.score || 0),
-	        date: l.completed_at,
-	        action: `KpiDetails.openLab(${this.jsonArg(l.slug)})`
-	      })),
-	      ...closures.map(c => ({
-	        title: c.alert_title || c.alert_id || 'Alert decision',
-	        meta: [c.alert_id || 'Alert', this.closureOutcome(c), this.formatDate(c.closed_at)].filter(Boolean),
-	        points: Number(c.points || c.investigation_score || 0),
-	        date: c.closed_at,
-	        action: c.alert_id ? `KpiDetails.openAlert(${this.jsonArg(c.alert_id)})` : ''
-	      })),
-	      ...achievements.filter(a => Number(a.points || 0) > 0).map(a => ({
-	        title: a.title || 'Achievement earned',
-	        meta: ['Achievement', a.category || 'Badge', this.formatDate(a.earned_at)].filter(Boolean),
-	        points: Number(a.points || 0),
-	        date: a.earned_at,
-	        action: 'KpiDetails.openAchievements()'
-	      }))
-	    ].sort((a, b) => this.dateMs(b.date) - this.dateMs(a.date));
-	    return `${this.summaryGrid([
-	      ['Current Score', this.number(me.score || 0)],
-	      ['Lab Points', this.number(labPoints)],
-	      ['Alert Points', this.number(alertPoints)],
-	      ['Badge Bonus', this.number(badgePoints)]
-	    ])}${events.length ? `<div class="kpi-list">${events.slice(0, 20).map(e => this.row(e)).join('')}</div>` : this.empty('No score activity is available yet. Complete labs, triage alerts, or earn badges to build a record.')}`;
-	  },
-
-	  completedBody() {
-	    const labs = this.completedLabs();
-	    const totalLabs = Array.isArray(App.labsData) ? App.labsData.length : 0;
-	    const points = labs.reduce((sum, l) => sum + Number(l.score || 0), 0);
-	    return `${this.summaryGrid([
-	      ['Completed', `${labs.length} / ${totalLabs || '-'}`],
-	      ['Completion Rate', totalLabs ? `${Math.round((labs.length / totalLabs) * 100)}%` : '-'],
-	      ['Total Lab Score', this.number(points)]
-	    ])}${labs.length ? `<div class="kpi-list">${labs.map(l => {
-	      const totalQ = Number(l.questions_total || 0);
-	      const doneQ = Number(l.questions_done || 0);
-	      const pct = totalQ ? Math.round((doneQ / totalQ) * 100) : 100;
-	      return this.row({
-	        title: l.title || 'Untitled lab',
-	        meta: [l.lab_id || 'Lab', l.category || 'Uncategorised', this.formatDate(l.completed_at)].filter(Boolean),
-	        points: Number(l.score || 0),
-	        pills: totalQ ? [`${doneQ}/${totalQ} questions`, `${pct}%`] : [],
-	        action: `KpiDetails.openLab(${this.jsonArg(l.slug)})`
-	      });
-	    }).join('')}</div>` : this.empty('No completed labs yet. Finished labs will appear here with score and completion context.')}`;
-	  },
-
-	  inProgressBody() {
-	    const labs = this.inProgressLabs();
-	    return `${this.summaryGrid([
-	      ['Active Labs', this.number(labs.length)],
-	      ['Last Activity', this.formatDate((App.meData || {}).last_active_at) || '-']
-	    ])}${labs.length ? `<div class="kpi-list">${labs.map(l => {
-	      const totalQ = Number(l.questions_total || 0);
-	      const doneQ = Number(l.questions_done || 0);
-	      const pct = totalQ ? Math.round((doneQ / totalQ) * 100) : 0;
-	      const isLast = l.slug && l.slug === (App.meData || {}).last_lab_slug;
-	      return this.row({
-	        title: l.title || 'Untitled lab',
-	        meta: [l.lab_id || 'Lab', l.category || 'Uncategorised', isLast ? `Last active ${this.formatDate((App.meData || {}).last_active_at)}` : this.formatDate(l.started_at)].filter(Boolean),
-	        pills: totalQ ? [`${doneQ}/${totalQ} questions`, `${pct}% complete`] : ['Resume available'],
-	        progress: pct,
-	        action: `KpiDetails.openLab(${this.jsonArg(l.slug)})`
-	      });
-	    }).join('')}</div>` : this.empty('No labs are currently in progress. Start a lab to create a resume point.')}`;
-	  },
-
-	  alertsBody() {
-	    const closures = this.closures();
-	    const correct = closures.filter(c => c.is_correct === 1 || c.is_correct === true).length;
-	    const points = closures.reduce((sum, c) => sum + Number(c.points || c.investigation_score || 0), 0);
-	    return `${this.summaryGrid([
-	      ['Triaged', this.number(closures.length)],
-	      ['Correct Decisions', this.number(correct)],
-	      ['Alert Points', this.number(points)],
-	      ['Decision Accuracy', closures.length ? `${Math.round((correct / closures.length) * 100)}%` : '-']
-	    ])}${closures.length ? `<div class="kpi-list">${closures.map(c => this.row({
-	      title: c.alert_title || c.alert_id || 'Alert decision',
-	      meta: [c.alert_id || 'Alert', this.closureOutcome(c), this.formatDate(c.closed_at)].filter(Boolean),
-	      points: Number(c.points || c.investigation_score || 0),
-	      pills: [c.classification, c.is_correct === 1 || c.is_correct === true ? 'Correct' : c.is_correct === 0 || c.is_correct === false ? 'Review' : 'Submitted'].filter(Boolean),
-	      action: c.alert_id ? `KpiDetails.openAlert(${this.jsonArg(c.alert_id)})` : ''
-	    })).join('')}</div>` : this.empty('No alert closures are available for this analyst yet. Submitted triage decisions will appear here.')}`;
-	  },
-
-	  accuracyBody() {
-	    const me = App.meData || {};
-	    const total = Number(me.total_answered || 0);
-	    const correct = Number(me.correct_answered || 0);
-	    const incorrect = Math.max(0, total - correct);
-	    const accuracy = total ? Math.round((correct / total) * 100) : Number(me.accuracy || 0);
-	    const rows = this.categoryRows();
-	    const body = rows.length
-	      ? `<div class="kpi-list">${rows.map(r => this.row({
-	          title: r.category,
-	          meta: [`${r.completed}/${r.total} labs completed`, `${r.active} active`],
-	          pills: [`${r.pct}% complete`],
-	          progress: r.pct,
-	          action: "KpiDetails.openLabsPage()"
-	        })).join('')}</div>`
-	      : this.empty('Accuracy appears after questions are answered. Detailed incorrect-answer review is limited to review-safe submissions and does not expose answer keys.');
-	    return `${this.summaryGrid([
-	      ['Accuracy', total ? `${accuracy}%` : '-'],
-	      ['Correct', this.number(correct)],
-	      ['Incorrect', this.number(incorrect)],
-	      ['Answered', this.number(total)]
-	    ])}${body}`;
-	  },
-
-	  completedLabs() {
-	    return (Array.isArray(App.labsData) ? App.labsData : [])
-	      .filter(l => l.status === 'completed')
-	      .sort((a, b) => this.dateMs(b.completed_at) - this.dateMs(a.completed_at));
-	  },
-
-	  inProgressLabs() {
-	    return (Array.isArray(App.labsData) ? App.labsData : [])
-	      .filter(l => l.status === 'in_progress')
-	      .sort((a, b) => this.dateMs(b.started_at) - this.dateMs(a.started_at));
-	  },
-
-	  closures() {
-	    return (Array.isArray(App.dashboardClosures) ? App.dashboardClosures : [])
-	      .slice()
-	      .sort((a, b) => this.dateMs(b.closed_at) - this.dateMs(a.closed_at));
-	  },
-
-	  earnedAchievements() {
-	    const items = Array.isArray(this._achievements?.achievements) ? this._achievements.achievements : [];
-	    return items.filter(a => a.earned || a.unlocked).sort((a, b) => this.dateMs(b.earned_at) - this.dateMs(a.earned_at));
-	  },
-
-	  categoryRows() {
-	    const byCategory = new Map();
-	    for (const lab of Array.isArray(App.labsData) ? App.labsData : []) {
-	      const category = lab.category || 'Uncategorised';
-	      if (!byCategory.has(category)) byCategory.set(category, { category, total: 0, completed: 0, active: 0 });
-	      const row = byCategory.get(category);
-	      row.total += 1;
-	      if (lab.status === 'completed') row.completed += 1;
-	      if (lab.status === 'in_progress') row.active += 1;
-	    }
-	    return [...byCategory.values()]
-	      .map(row => ({ ...row, pct: row.total ? Math.round((row.completed / row.total) * 100) : 0 }))
-	      .filter(row => row.active > 0 || row.completed > 0)
-	      .sort((a, b) => (a.pct - b.pct) || b.active - a.active || a.category.localeCompare(b.category))
-	      .slice(0, 8);
-	  },
-
-	  summaryGrid(items) {
-	    return `<div class="kpi-summary-grid">${items.map(([label, value]) => `<div class="kpi-summary-card">
-	      <div class="kpi-summary-label">${escapeHtml(label)}</div>
-	      <div class="kpi-summary-value">${escapeHtml(String(value))}</div>
-	    </div>`).join('')}</div>`;
-	  },
-
-	  row({ title, meta = [], points = null, pills = [], progress = null, action = '' }) {
-	    const tag = action ? 'button' : 'div';
-	    const actionAttrs = action ? ` type="button" onclick='${action}'` : '';
-	    const pointText = points !== null && points !== undefined && Number.isFinite(Number(points)) ? `${Number(points) >= 0 ? '+' : ''}${this.number(points)} pts` : '';
-	    return `<${tag} class="kpi-row ${action ? 'is-action' : ''}"${actionAttrs}>
-	      <div style="min-width:0">
-	        <div class="kpi-row-title">${escapeHtml(title || 'Untitled')}</div>
-	        ${meta.length ? `<div class="kpi-row-meta">${meta.map(m => `<span>${escapeHtml(String(m))}</span>`).join('')}</div>` : ''}
-	        ${pills.length ? `<div class="kpi-pill-row">${pills.map(p => `<span class="kpi-pill">${escapeHtml(String(p))}</span>`).join('')}</div>` : ''}
-	        ${Number.isFinite(Number(progress)) ? `<div class="kpi-progress" aria-label="${escapeHtml(String(progress))}% complete"><span style="width:${Math.max(0, Math.min(100, Number(progress)))}%"></span></div>` : ''}
-	      </div>
-	      ${pointText ? `<div class="kpi-row-points">${escapeHtml(pointText)}</div>` : '<div class="kpi-row-points">Open</div>'}
-	    </${tag}>`;
-	  },
-
-	  empty(message) {
-	    return `<div class="kpi-empty">${escapeHtml(message)}</div>`;
-	  },
-
-	  openLab(slug) {
-	    if (!slug) return;
-	    this.close();
-	    App.openLab(slug);
-	  },
-
-	  openAlert(alertId) {
-	    if (!alertId) return;
-	    this.close();
-	    App.navigate('soc');
-	    setTimeout(() => SocDash.openDetail(alertId), 150);
-	  },
-
-	  openAchievements() {
-	    this.close();
-	    App.navigate('achievements');
-	  },
-
-	  openLabsPage() {
-	    this.close();
-	    App.navigate('labs');
-	  },
-
-	  closureOutcome(c) {
-	    if (c.is_correct === 1 || c.is_correct === true) return 'Correct decision';
-	    if (c.is_correct === 0 || c.is_correct === false) return 'Needs review';
-	    return c.classification || 'Submitted';
-	  },
-
-	  formatDate(value) {
-	    if (!value) return '';
-	    const d = new Date(value);
-	    if (Number.isNaN(d.getTime())) return '';
-	    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-	  },
-
-	  dateMs(value) {
-	    const d = value ? new Date(value) : null;
-	    return d && !Number.isNaN(d.getTime()) ? d.getTime() : 0;
-	  },
-
-	  jsonArg(value) {
-	    return escapeHtml(JSON.stringify(String(value || '')));
-	  },
-
-	  number(value) {
-	    const n = Number(value || 0);
-	    return Number.isFinite(n) ? n.toLocaleString() : '0';
-	  }
-	};
-
-	// ── ACHIEVEMENT POPUP ──────────────────────────────────
-	const AchPopup = {
+// ── ACHIEVEMENT POPUP ──────────────────────────────────
+const AchPopup = {
   _queue: [],
   _showing: false,
 
@@ -7987,7 +7405,6 @@ const Notes = {
 window.App     = App;
 window.Pages   = Pages;
 window.SocDash = SocDash;
-window.KpiDetails = KpiDetails;
 window.AchPopup = AchPopup;
 window.Notes   = Notes;
 // ─── Certificate HTML builder (global) ──────────────────────────────────────
