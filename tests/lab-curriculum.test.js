@@ -605,6 +605,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
   assert.match(loginHtml, /Welcome back/, 'login hero copy should use premium sentence-case heading');
   assert.match(loginHtml, /Sign in to continue/, 'login hero copy should match the glass reference subheading');
+  assert.match(loginHtml, /\.tagline \{[\s\S]*font-size: clamp\(18px, 1\.2vw, 20px\)[\s\S]*font-weight: 500[\s\S]*color: rgba\(229,237,247,0\.86\)/, 'login heading should stay quiet and not compete with the Diaas logo');
   assert.match(loginHtml, /\.login-card \{[\s\S]*background: rgba\(5,8,13,0\.42\)[\s\S]*backdrop-filter: blur\(12px\) saturate\(1\.28\)/, 'login card should use a darker uniform translucent glass surface');
   assert.match(loginHtml, /\.login-card::before \{[\s\S]*content: none[\s\S]*display: none/, 'login card should not render uneven internal highlight overlays');
   assert.match(loginHtml, /\.login-card \{[\s\S]*max-height: calc\(100svh - 76px\)[\s\S]*overflow-y: auto/, 'login card should stay scroll-safe on smaller laptop screens');
