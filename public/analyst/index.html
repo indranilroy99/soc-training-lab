@@ -1784,20 +1784,20 @@ input, textarea, select { font-family: var(--font); }
 
 .ach-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 16px;
-  justify-content: start;
+  justify-content: stretch;
   align-items: stretch;
   width: 100%;
 }
 @media (min-width: 1600px) {
-  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 310px)); }
+  .ach-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
 }
 @media (max-width: 1100px) {
-  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .ach-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 }
 @media (max-width: 900px) {
-  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .ach-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 }
 @media (max-width: 560px) {
   .ach-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1826,7 +1826,7 @@ input, textarea, select { font-family: var(--font); }
   overflow: hidden;
   cursor: default;
   min-height: 310px;
-  max-width: 320px;
+  max-width: none;
   width: 100%;
   isolation: isolate;
 }
@@ -2173,6 +2173,8 @@ input, textarea, select { font-family: var(--font); }
   display: flex; align-items: center; justify-content: center;
   background: rgba(0,0,0,0); pointer-events: none;
   transition: background .3s ease;
+  padding: clamp(16px, 4vw, 40px);
+  overflow-y: auto;
 }
 #ach-unlock-overlay.visible {
   background: rgba(0,0,0,.75); pointer-events: all;
@@ -2182,14 +2184,15 @@ input, textarea, select { font-family: var(--font); }
   background: linear-gradient(145deg, #000000 0%, #000000 60%, #000000 100%);
   border: 1px solid rgba(37,68,130,.3);
   border-radius: 16px;
-  padding: 40px 36px 32px;
-  width: 420px;
+  padding: clamp(24px, 4vw, 40px) clamp(18px, 4vw, 36px) clamp(22px, 4vw, 32px);
+  width: min(420px, 100%);
+  max-height: calc(100svh - 32px);
   text-align: center;
   box-shadow: 0 0 0 1px rgba(37,68,130,.1), 0 32px 80px rgba(0,0,0,.8), 0 0 120px rgba(37,68,130,.06);
   transform: scale(.7) translateY(30px);
   opacity: 0;
   transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
-  overflow: hidden;
+  overflow: auto;
 }
 #ach-unlock-overlay.visible #ach-unlock-modal {
   transform: scale(1) translateY(0);
@@ -2212,9 +2215,22 @@ input, textarea, select { font-family: var(--font); }
 }
 .ach-unlock-label::after { transform: scaleX(-1); }
 #ach-unlock-badge-wrap {
-  width: 110px; height: 110px; margin: 0 auto 20px;
+  width: clamp(88px, 18vw, 118px);
+  height: clamp(88px, 18vw, 118px);
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
   animation: badgePop .6s cubic-bezier(.34,1.56,.64,1) .2s both;
   filter: drop-shadow(0 0 20px rgba(37,68,130,.4));
+}
+#ach-unlock-badge-wrap svg,
+#ach-unlock-badge-wrap img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
 }
 @keyframes badgePop {
   from { transform: scale(0) rotate(-20deg); opacity: 0; }
@@ -2228,10 +2244,12 @@ input, textarea, select { font-family: var(--font); }
 #ach-unlock-name {
   font-size: 22px; font-weight: 800; color: var(--text);
   margin-bottom: 6px; line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 #ach-unlock-desc {
   font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 16px;
   max-width: 320px; margin-left: auto; margin-right: auto;
+  overflow-wrap: anywhere;
 }
 #ach-unlock-pts {
   display: inline-flex; align-items: center; gap: 6px;
@@ -2244,7 +2262,7 @@ input, textarea, select { font-family: var(--font); }
   font-size: 12px; color: var(--dim); font-style: italic;
   line-height: 1.6; margin-bottom: 24px; padding: 0 8px;
   border-left: 2px solid rgba(37,68,130,.3); text-align: left;
-  margin-left: 20px; margin-right: 20px;
+  margin-left: clamp(0px, 4vw, 20px); margin-right: clamp(0px, 4vw, 20px);
 }
 #ach-unlock-close {
   width: 100%; padding: 10px; border-radius: 8px;
@@ -2254,6 +2272,16 @@ input, textarea, select { font-family: var(--font); }
   font-family: var(--font);
 }
 #ach-unlock-close:hover { background: rgba(37,68,130,.2); }
+@media (max-height: 560px) {
+  #ach-unlock-overlay { align-items: flex-start; }
+  #ach-unlock-badge-wrap {
+    width: clamp(76px, 16vh, 96px);
+    height: clamp(76px, 16vh, 96px);
+    margin-bottom: 14px;
+  }
+  .ach-unlock-label { margin-bottom: 16px; }
+  #ach-unlock-quote { margin-bottom: 16px; }
+}
 /* Particle canvas */
 #ach-particles { position:absolute; inset:0; pointer-events:none; border-radius:16px; }
 
@@ -2365,7 +2393,7 @@ input, textarea, select { font-family: var(--font); }
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.2</span>
         </div>
       </div>
     </div>
@@ -3393,6 +3421,10 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function evidenceDownloadUrl(type, filename) {
+  return `/api/artifacts/${encodeURIComponent(type || '')}/${encodeURIComponent(filename || '')}/download`;
 }
 
 function normalizeSearchText(value) {
@@ -4875,7 +4907,7 @@ const Pages = {
       const ext   = (ef.filename||'').split('.').pop().toLowerCase();
       const icon  = extIcons[ext] || 'FILE';
       const label = ef.label || extLabels[ext] || ef.filename;
-      const url   = `/evidence/${ef.type}/${ef.filename}`;
+      const url   = evidenceDownloadUrl(ef.type, ef.filename);
       const hint  = ef.hint || 'Download · open in Wireshark, text editor, or mail client · analyse · answer questions below';
       return `<a href="${escapeHtml(url)}" download="${escapeHtml(ef.filename)}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--text);transition:border-color .15s" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">
         <span style="font-size:22px;flex-shrink:0">${icon}</span>
@@ -5030,7 +5062,7 @@ const Pages = {
 
     const renderCard = a => {
       const tm = typeMeta[a.type] || typeMeta.phishing;
-      const url = `/evidence/${a.type}/${a.filename}`;
+      const url = evidenceDownloadUrl(a.type, a.filename);
       const sel = Pages._artefactSelected.has(a.filename);
       const ext = a.filename.split('.').pop().toUpperCase();
 
@@ -5131,7 +5163,7 @@ const Pages = {
       const entry = cat.find(a => a.filename === filename);
       if (!entry) return;
       const a = document.createElement('a');
-      a.href = `/evidence/${entry.type}/${filename}`;
+      a.href = evidenceDownloadUrl(entry.type, filename);
       a.download = filename;
       a.style.display = 'none';
       document.body.appendChild(a);
@@ -5690,7 +5722,8 @@ const Pages = {
             ${App.currentLabData.evidence_files.map(ef => {
               const ext = (ef.filename||'').split('.').pop().toLowerCase();
               const icon = {eml:'EML',pcap:'PCAP',json:'JSON',txt:'TXT'}[ext]||'FILE';
-              return `<a href="/evidence/${ef.type}/${ef.filename}" download="${ef.filename}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)" title="${ef.hint||ef.filename}">${icon} ${ef.filename} <span style="opacity:.6">↓</span></a>`;
+              const url = evidenceDownloadUrl(ef.type, ef.filename);
+              return `<a href="${escapeHtml(url)}" download="${escapeHtml(ef.filename)}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)" title="${escapeHtml(ef.hint||ef.filename)}">${icon} ${escapeHtml(ef.filename)} <span style="opacity:.6">↓</span></a>`;
             }).join('')}
           </div>
         </div>` : ''}
