@@ -338,7 +338,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .nav-item:focus-visible,
 .admin-tab:focus-visible {
   outline: none;
-  border-color: rgba(56,189,248,0.62);
+  border-color: rgba(245,158,11,0.58);
   box-shadow: 0 0 0 3px rgba(37,68,130,0.22);
 }
 .live-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -592,21 +592,21 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
 /* ── Instructor Command Center polish ─────────────────────────────────── */
 :root {
-  --admin-bg: #000000;
-  --admin-surface: #000000;
-  --admin-surface-2: #000000;
+  --admin-bg: #030507;
+  --admin-surface: #05080D;
+  --admin-surface-2: #06101F;
   --admin-surface-3: #254482;
-  --admin-border: rgba(128,128,128, 0.12);
-  --admin-border-strong: rgba(128,128,128, 0.22);
-  --admin-text: #FFFFFF;
-  --admin-muted: rgba(242,242,242,0.78);
-  --admin-subtle: rgba(242,242,242,0.52);
+  --admin-border: rgba(148,163,184, 0.12);
+  --admin-border-strong: rgba(148,163,184, 0.18);
+  --admin-text: #E5EDF7;
+  --admin-muted: rgba(229,237,247,0.72);
+  --admin-subtle: rgba(229,237,247,0.48);
   --admin-blue: #254482;
-  --admin-cyan: #38BDF8;
   --admin-green: #22C55E;
-  --admin-amber: #FBBF24;
+  --admin-amber: #F59E0B;
   --admin-red: #F43F5E;
   --admin-purple: #A855F7;
+  --admin-accent: #F59E0B;
   --admin-panel:
     radial-gradient(circle at 20% 0%, rgba(37,68,130,0.08), transparent 36%),
     linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
@@ -626,7 +626,7 @@ body::before {
   pointer-events: none;
   background:
     radial-gradient(circle at 58% 14%, rgba(37,68,130,0.18), transparent 34%),
-    radial-gradient(circle at 24% 72%, rgba(56,189,248,0.08), transparent 36%),
+    radial-gradient(circle at 24% 72%, rgba(245,158,11,0.055), transparent 36%),
     linear-gradient(135deg, rgba(37,68,130,0.12), transparent 40%, rgba(0,0,0,0.22));
   opacity: 0.95;
 }
@@ -676,7 +676,7 @@ body::before {
   margin-bottom: 18px;
 }
 .page-kicker {
-  color: var(--admin-cyan);
+  color: var(--admin-accent);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -704,7 +704,7 @@ body::before {
   margin-bottom: 18px;
   background:
     radial-gradient(circle at 18% 0%, rgba(37,68,130,0.12), transparent 36%),
-    radial-gradient(circle at 92% 10%, rgba(56,189,248,0.07), transparent 32%),
+    radial-gradient(circle at 92% 10%, rgba(245,158,11,0.055), transparent 32%),
     linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
   box-shadow: var(--admin-soft-shadow);
 }
@@ -880,7 +880,7 @@ body::before {
   height: 100%;
   width: var(--pct, 0%);
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--admin-blue), var(--admin-cyan));
+  background: linear-gradient(90deg, var(--admin-blue), var(--admin-accent));
 }
 .attention-list,
 .timeline-list {
@@ -919,7 +919,7 @@ body::before {
 }
 .mini-card-title { color: var(--admin-text); font-size: 15px; font-weight: 800; margin-bottom: 7px; }
 .mini-card-copy { color: var(--admin-muted); font-size: 13px; line-height: 1.5; }
-.mini-card-link { color: var(--admin-cyan); font-size: 12px; font-weight: 800; margin-top: 14px; }
+.mini-card-link { color: var(--admin-accent); font-size: 12px; font-weight: 800; margin-top: 14px; }
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1029,6 +1029,11 @@ body::before {
 .btn-warn:hover { background: rgba(251,191,36,0.16); color: var(--admin-amber); }
 .btn-green { background: rgba(34,197,94,0.12); color: var(--admin-green); border: 1px solid rgba(34,197,94,0.34); }
 .btn-green:hover { background: rgba(34,197,94,0.18); color: var(--admin-green); }
+.settings-card-wrap { max-width: min(520px, 100%); padding-bottom: 36px; }
+.password-settings-card { overflow: visible; }
+.password-settings-card .card-body { padding-bottom: 22px; overflow: visible; }
+.password-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 4px; }
+.password-form-actions .btn { min-height: 38px; }
 .command-hidden-page { display: none !important; }
 @media (max-width: 1240px) {
   .command-main-grid { grid-template-columns: 1fr; }
@@ -1314,7 +1319,7 @@ body::before {
         </div>
         <div class="grid-2col">
           <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Snapshot</span></div><div class="panel-body flush" id="grading-leaders"><div class="loading-state"><div class="spinner"></div>Loading...</div></div></div>
-          <div class="panel"><div class="panel-head"><span class="panel-title">Manual Review Signals</span></div><div class="panel-body" id="grading-alert-summary"><div class="loading-state"><div class="spinner"></div>Loading...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Manual Review Signals</span><button class="btn btn-outline btn-sm" onclick="Pages.loadGrading()">Refresh</button></div><div class="panel-body" id="grading-alert-summary"><div class="loading-state"><div class="spinner"></div>Loading...</div></div></div>
         </div>
       </div>
 
@@ -1722,8 +1727,8 @@ body::before {
             <p class="page-sub">Manage your admin account and password settings.</p>
           </div>
         </div>
-        <div style="max-width:440px">
-          <div class="card">
+        <div class="settings-card-wrap">
+          <div class="card password-settings-card">
             <div class="card-hdr"><span class="card-title">Password Settings</span></div>
             <div class="card-body">
               <div class="form-group">
@@ -1738,7 +1743,9 @@ body::before {
                 <label class="form-label">Confirm New Password</label>
                 <input class="form-input" type="password" id="sp-confirm-pw" placeholder="Repeat new password">
               </div>
-              <button class="btn btn-green" onclick="Pages.changeAdminPassword()">Update Password</button>
+              <div class="password-form-actions">
+                <button class="btn btn-green" onclick="Pages.changeAdminPassword()">Update Password</button>
+              </div>
               <div id="sp-result" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:4px"></div>
             </div>
           </div>
@@ -2688,24 +2695,36 @@ const Pages = {
     const summary = document.getElementById('grading-summary');
     const leaders = document.getElementById('grading-leaders');
     const alerts = document.getElementById('grading-alert-summary');
-    try {
-      const [stats, board, activity] = await Promise.all([
-        API.get('/api/admin/stats').catch(() => ({})),
-        API.get('/api/leaderboard').catch(() => []),
-        API.get('/api/admin/alerts/activity').catch(() => ({}))
-      ]);
-      if (summary) {
-        summary.innerHTML = `
-          <div class="metric-card"><div class="metric-label">Analysts</div><div class="metric-value">${Number(stats.total_users || 0)}</div><div class="metric-caption">enrolled accounts</div></div>
-          <div class="metric-card"><div class="metric-label">Labs Complete</div><div class="metric-value">${Number(stats.labs_completed || 0)}</div><div class="metric-caption">cohort total</div></div>
-          <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value">${Number(stats.alerts_triaged || 0)}</div><div class="metric-caption">submitted decisions</div></div>
-          <div class="metric-card"><div class="metric-label">Average Score</div><div class="metric-value">${Number(stats.avg_score || 0)}</div><div class="metric-caption">points</div></div>`;
+    if (leaders) leaders.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading leaderboard...</div>';
+    if (alerts) alerts.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading review signals...</div>';
+    const safeGet = endpoint => API.get(endpoint).then(data => ({ ok: true, data })).catch(error => ({ ok: false, error }));
+    const [statsRes, boardRes, activityRes] = await Promise.all([
+      safeGet('/api/admin/stats'),
+      safeGet('/api/leaderboard'),
+      safeGet('/api/admin/alerts/activity')
+    ]);
+    const stats = statsRes.ok ? (statsRes.data || {}) : {};
+    if (summary) {
+      summary.innerHTML = `
+        <div class="metric-card"><div class="metric-label">Analysts</div><div class="metric-value">${Number(stats.total_users || 0)}</div><div class="metric-caption">${statsRes.ok ? 'enrolled accounts' : 'stats unavailable'}</div></div>
+        <div class="metric-card"><div class="metric-label">Labs Complete</div><div class="metric-value">${Number(stats.labs_completed || 0)}</div><div class="metric-caption">cohort total</div></div>
+        <div class="metric-card"><div class="metric-label">Alerts Triaged</div><div class="metric-value">${Number(stats.alerts_triaged || 0)}</div><div class="metric-caption">submitted decisions</div></div>
+        <div class="metric-card"><div class="metric-label">Average Score</div><div class="metric-value">${Number(stats.avg_score || 0)}</div><div class="metric-caption">points</div></div>`;
+    }
+    if (leaders) {
+      if (!boardRes.ok) {
+        leaders.innerHTML = '<div class="empty-state"><div class="empty-title">Leaderboard unavailable</div><div>Refresh after the leaderboard API is reachable.</div></div>';
+      } else {
+        const board = Array.isArray(boardRes.data) ? boardRes.data : [];
+        leaders.innerHTML = board.length
+          ? `<table class="data-tbl"><thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs</th></tr></thead><tbody>${board.slice(0, 8).map(r => `<tr><td>${r.rank > 0 ? '#' + r.rank : '–'}</td><td>${escapeHtml(r.username)}</td><td>${Number(r.score || 0)}</td><td>${Number(r.labs_done || 0)}</td></tr>`).join('')}</tbody></table>`
+          : '<div class="empty-state"><div class="empty-title">No leaderboard data yet</div><div>Scores appear after analysts complete labs.</div></div>';
       }
-      if (leaders) {
-        leaders.innerHTML = `<table class="data-tbl"><thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs</th></tr></thead><tbody>${(board || []).slice(0, 8).map(r => `<tr><td>${r.rank > 0 ? '#' + r.rank : '–'}</td><td>${escapeHtml(r.username)}</td><td>${Number(r.score || 0)}</td><td>${Number(r.labs_done || 0)}</td></tr>`).join('')}</tbody></table>`;
-      }
-      if (alerts) Pages.renderAlertOpsOverview(activity || {});
-    } catch(e) { toast('Failed to load grading dashboard', 'error'); }
+    }
+    if (alerts) {
+      if (activityRes.ok) Pages.renderManualReviewSignals(activityRes.data || {});
+      else Pages.renderManualReviewSignals(null, true);
+    }
   },
 
   async loadContent() {
@@ -2893,6 +2912,53 @@ const Pages = {
         <div class="live-metrics"><span>${escapeHtml(r.kind === 'escalation' ? Pages._decisionLabel(r.level || 'L2') : Pages._decisionLabel(r.classification))}</span></div>
       </div>`;
     }).join('');
+  },
+
+  renderManualReviewSignals(activity, hasError = false) {
+    const el = document.getElementById('grading-alert-summary');
+    if (!el) return;
+    if (hasError || !activity) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-title">Unable to load manual review signals.</div><div>Refresh this panel after the alert activity API is reachable.</div><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="Pages.loadGrading()">Retry</button></div>`;
+      return;
+    }
+    const closures = Array.isArray(activity.recent_closures) ? activity.recent_closures : [];
+    const escalations = Array.isArray(activity.recent_escalations) ? activity.recent_escalations : [];
+    Pages._alertActivityRows = { closures, escalations };
+    const closureSignals = closures.map((r, index) => {
+      const feedback = (() => { try { return JSON.parse(r.scoring_feedback || '[]'); } catch { return []; } })();
+      const lowInvestigation = r.investigation_score != null && Number(r.investigation_score) > 0 && Number(r.investigation_score) < 70;
+      const needsReview = !r.is_correct || Number(r.points_awarded || 0) === 0 || lowInvestigation || feedback.length > 0;
+      if (!needsReview) return null;
+      return {
+        ...r,
+        kind: 'closure',
+        index,
+        severity: !r.is_correct ? 'Incorrect decision' : lowInvestigation ? 'Low investigation score' : 'Scoring feedback',
+        when: r.closed_at,
+        note: r.note || r.triage_reason || r.fp_reason || (feedback[0] ? String(feedback[0]) : '')
+      };
+    }).filter(Boolean);
+    const escalationSignals = escalations
+      .map((r, index) => ({ ...r, kind: 'escalation', index, severity: `${Pages._decisionLabel(r.level || 'L2')} escalation`, when: r.created_at, note: r.justification || '' }));
+    const signals = [...escalationSignals, ...closureSignals]
+      .sort((a, b) => Date.parse(b.when || 0) - Date.parse(a.when || 0))
+      .slice(0, 8);
+    if (!signals.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No manual review signals yet.</div><div>Escalations, incorrect triage, and low-confidence scoring signals will appear here.</div></div>';
+      return;
+    }
+    el.innerHTML = `<div class="attention-list">${signals.map(r => {
+      const type = r.kind === 'escalation' ? 'escalation' : 'closure';
+      const title = r.kind === 'escalation' ? `Escalated ${r.alert_id}` : `${Pages._decisionLabel(r.classification || 'resolved')} ${r.alert_id}`;
+      return `<div class="attention-item clickable" onclick="Pages.openAlertActivity('${type}',${Number(r.index)})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')Pages.openAlertActivity('${type}',${Number(r.index)})">
+        <div>
+          <div class="item-title">${escapeHtml(title)} · ${escapeHtml(r.analyst || r.username || 'Analyst')}</div>
+          <div class="item-meta">${escapeHtml(r.severity)} · ${escapeHtml(r.alert_title || 'Alert')} · ${Pages._relativeTime(r.when)}</div>
+          ${r.note ? `<div class="item-meta">${escapeHtml(String(r.note).slice(0, 180))}</div>` : ''}
+        </div>
+        <span class="status-chip ${r.kind === 'escalation' ? 'idle' : 'risk'}">${r.kind === 'escalation' ? 'Review' : 'Check'}</span>
+      </div>`;
+    }).join('')}</div>`;
   },
 
   async loadAlertOps() {
@@ -3189,7 +3255,7 @@ const Pages = {
             <td class="td text-text font-semibold">${escapeHtml(r.username)}</td>
             <td style="padding:10px 14px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue)">${r.dps}</td>
             <td class="td"><span class="mono-bold">${r.breakdown.lab_accuracy.score}%</span>${bar(r.breakdown.lab_accuracy.score,'var(--blue)')}</td>
-            <td class="td"><span class="mono-bold">${r.breakdown.alert_quality.score}%</span>${bar(r.breakdown.alert_quality.score,'var(--cyan)')}</td>
+            <td class="td"><span class="mono-bold">${r.breakdown.alert_quality.score}%</span>${bar(r.breakdown.alert_quality.score,'var(--orange)')}</td>
             <td class="td"><span class="mono-bold">${r.breakdown.efficiency.score}%</span>${bar(r.breakdown.efficiency.score,'var(--green)')}</td>
             <td class="td"><span class="mono-bold">${r.breakdown.coverage.score}%</span>${bar(r.breakdown.coverage.score,'var(--muted)')}</td>
             <td class="td-muted">${r.raw.questions_correct}/${r.raw.questions_attempted}</td>
