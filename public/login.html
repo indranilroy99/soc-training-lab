@@ -130,18 +130,18 @@
   .login-card {
     position: relative;
     background:
-      radial-gradient(circle at 18% 0%, rgba(242,242,242,0.12), rgba(0,0,0,0) 32%),
-      linear-gradient(145deg, rgba(255,255,255,0.14), rgba(37,68,130,0.24) 46%, rgba(0,0,0,0.38)),
-      rgba(5,8,13,0.58);
-    border: 1px solid rgba(242,242,242,0.20);
+      radial-gradient(circle at 12% 0%, rgba(242,242,242,0.18), rgba(0,0,0,0) 30%),
+      linear-gradient(145deg, rgba(242,242,242,0.12), rgba(37,68,130,0.10) 40%, rgba(0,0,0,0.18)),
+      rgba(5,8,13,0.16);
+    border: 1px solid rgba(242,242,242,0.34);
     border-radius: 18px;
     padding: clamp(24px, 3.2vh, 32px) clamp(26px, 3vw, 34px);
     box-shadow:
-      0 24px 80px rgba(0,0,0,0.56),
-      0 0 42px rgba(37,68,130,0.12),
-      inset 0 1px 0 rgba(255,255,255,0.12);
-    backdrop-filter: blur(24px) saturate(1.18);
-    -webkit-backdrop-filter: blur(24px) saturate(1.18);
+      0 24px 80px rgba(0,0,0,0.50),
+      0 0 42px rgba(37,68,130,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.18);
+    backdrop-filter: blur(9px) saturate(1.55);
+    -webkit-backdrop-filter: blur(9px) saturate(1.55);
     max-height: calc(100svh - 76px);
     overflow-y: auto;
     overflow-x: hidden;
@@ -153,9 +153,9 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(132deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 34%, rgba(37,68,130,0.24) 70%, rgba(0,0,0,0.18)),
-      radial-gradient(circle at 50% 0%, rgba(242,242,242,0.10), rgba(0,0,0,0) 36%);
-    opacity: 0.74;
+      linear-gradient(132deg, rgba(242,242,242,0.16), rgba(242,242,242,0) 32%, rgba(37,68,130,0.10) 68%, rgba(0,0,0,0.08)),
+      radial-gradient(circle at 50% 0%, rgba(242,242,242,0.12), rgba(0,0,0,0) 38%);
+    opacity: 0.45;
   }
 
   .login-card::-webkit-scrollbar {
@@ -208,7 +208,7 @@
     z-index: 1;
     text-align: center;
     font-size: clamp(22px, 2.1vw, 28px);
-    font-weight: 800;
+    font-weight: 900;
     color: var(--brand-white);
     margin: 0 0 7px;
     letter-spacing: 0;
@@ -227,7 +227,7 @@
     position: relative;
     z-index: 1;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(245,158,11,0.22), transparent);
+    background: linear-gradient(90deg, transparent, rgba(242,242,242,0.12), transparent);
     margin-bottom: clamp(18px, 3vh, 26px);
   }
 
@@ -236,23 +236,37 @@
   .form-group { margin-bottom: clamp(18px, 2.4vh, 24px); }
 
   .form-label {
-    display: block;
-    font-size: 10.5px;
+    font-size: 14px;
     font-weight: 700;
     color: rgba(242,242,242,0.86);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 2px;
+    letter-spacing: 0;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .field-icon {
+    width: 14px;
+    height: 14px;
+    color: rgba(242,242,242,0.82);
+    flex: 0 0 14px;
+  }
+
+  .field-icon svg {
+    width: 14px;
+    height: 14px;
+    display: block;
   }
 
   .form-input {
     width: 100%;
-    height: 44px;
+    height: 34px;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid rgba(242,242,242,0.54);
+    border-bottom: 2px solid rgba(242,242,242,0.64);
     border-radius: 0;
-    padding: 0;
+    padding: 0 0 4px 24px;
     font-size: 14px;
     color: var(--text);
     font-family: var(--font);
@@ -264,7 +278,7 @@
     background: transparent;
     box-shadow: 0 10px 18px -18px rgba(245,158,11,0.72);
   }
-  .form-input::placeholder { color: rgba(242,242,242,0.48); }
+  .form-input::placeholder { color: transparent; }
 
   .password-wrap { position: relative; }
   .password-wrap .form-input { padding-right: 58px; }
@@ -297,7 +311,7 @@
     width: 100%;
     height: 48px;
     padding: 0 16px;
-    background: #254482;
+    background: rgb(47,125,246);
     color: #FFFFFF;
     font-size: 15px;
     font-weight: 800;
@@ -310,6 +324,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     box-shadow:
       0 16px 34px rgba(37,68,130,0.38),
       inset 0 1px 0 rgba(255,255,255,0.18);
@@ -339,7 +354,13 @@
     margin: 0 auto;
   }
   .btn-login.loading .btn-text { display: none; }
+  .btn-login.loading .btn-arrow { display: none; }
   .btn-login.loading .spinner { display: block; }
+
+  .btn-arrow {
+    font-size: 18px;
+    line-height: 1;
+  }
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -414,7 +435,7 @@
       margin-bottom: 18px;
     }
     .form-input {
-      height: 40px;
+      height: 32px;
     }
     .btn-login {
       height: 46px;
@@ -448,18 +469,34 @@
         <img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC">
       </div>
     </div>
-    <div class="tagline">Sign in</div>
-    <div class="login-subtitle">Security operations training platform</div>
+    <div class="tagline">Welcome Back</div>
+    <div class="login-subtitle">Sign in to continue</div>
     <div class="divider"></div>
 
     <form id="login-form" autocomplete="off">
       <div class="form-group">
-        <label class="form-label" for="username">Username</label>
+        <label class="form-label" for="username">
+          <span class="field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span>Username</span>
+        </label>
         <input class="form-input" type="text" id="username" name="username"
                placeholder="Enter your username" autocomplete="username" required>
       </div>
       <div class="form-group">
-        <label class="form-label" for="password">Password</label>
+        <label class="form-label" for="password">
+          <span class="field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+          </span>
+          <span>Password</span>
+        </label>
         <div class="password-wrap">
           <input class="form-input" type="password" id="password" name="password"
                  placeholder="Enter your password" autocomplete="current-password" required>
@@ -468,6 +505,7 @@
       </div>
       <button class="btn-login" type="submit" id="login-btn">
         <span class="btn-text">Sign In</span>
+        <span class="btn-arrow" aria-hidden="true">&rarr;</span>
         <div class="spinner"></div>
       </button>
       <div class="error-banner" id="login-error" aria-live="polite"></div>
