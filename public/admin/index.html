@@ -1083,7 +1083,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.2</span>
         </div>
       </div>
     </div>
@@ -2414,47 +2414,72 @@ const Pages = {
   showPage(name) { App.navigate(name); },   // alias — navigate() handles history
 
   async loadOverview() {
-    try {
-      const [stats, board, progress, users, alertActivity] = await Promise.all([
-        API.get('/api/admin/stats'),
-        API.get('/api/leaderboard'),
-        API.get('/api/admin/progress'),
-        API.get('/api/admin/users'),
-        API.get('/api/admin/alerts/activity')
-      ]);
-      document.getElementById('st-users').textContent  = stats.total_users;
-      const online = (users || []).filter(u => Number(u.is_online) === 1).length;
-      document.getElementById('st-active').textContent = online;
-      document.getElementById('st-locked').textContent = stats.locked_accounts || 0;
-      document.getElementById('st-labs').textContent   = stats.labs_completed;
-      document.getElementById('st-triage').textContent = stats.alerts_triaged || 0;
-      document.getElementById('st-score').textContent  = stats.avg_score;
-      Pages.renderLiveMonitor(users || []);
-      Pages.renderAlertOpsOverview(alertActivity || {});
+    const safeGet = endpoint => API.get(endpoint).then(data => ({ ok: true, data })).catch(error => ({ ok: false, error }));
+    const [statsRes, boardRes, progressRes, usersRes, alertRes, labRes] = await Promise.all([
+      safeGet('/api/admin/stats'),
+      safeGet('/api/leaderboard'),
+      safeGet('/api/admin/progress'),
+      safeGet('/api/admin/users'),
+      safeGet('/api/admin/alerts/activity'),
+      safeGet('/api/admin/labs')
+    ]);
 
-      // Top performers table
-      const topEl = document.getElementById('overview-top');
-      const top5 = board.slice(0, 5);
-      topEl.innerHTML = `<table class="lb-table">
+    const stats = statsRes.ok ? (statsRes.data || {}) : {};
+    const users = usersRes.ok && Array.isArray(usersRes.data) ? usersRes.data : [];
+    const analysts = users.filter(u => u.role !== 'admin');
+    const isOnline = u => Number(u.is_online || 0) === 1;
+    const isActive = u => isOnline(u) && (String(u.current_lab || '').trim() || Number(u.labs_in_progress || 0) > 0);
+    const isIdle = u => isOnline(u) && !isActive(u);
+    const isRisk = u => Number(u.is_locked || 0) === 1 || Number(u.stuck_status || 0) === 1 || Number(u.failed_attempts || 0) >= 5;
+    const pending = alertRes.ok ? Number(alertRes.data?.totals?.escalations || alertRes.data?.recent_escalations?.length || 0) : 0;
+    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+
+    set('st-users', stats.total_users ?? analysts.length ?? 0);
+    set('st-active', usersRes.ok ? analysts.filter(isOnline).length : '–');
+    set('st-in-labs', usersRes.ok ? analysts.filter(isActive).length : '–');
+    set('st-idle', usersRes.ok ? analysts.filter(isIdle).length : '–');
+    set('st-risk', usersRes.ok ? analysts.filter(isRisk).length : '–');
+    set('st-locked', stats.locked_accounts ?? (usersRes.ok ? analysts.filter(u => Number(u.is_locked || 0) === 1).length : '–'));
+    set('st-labs', stats.labs_completed ?? 0);
+    set('st-triage', stats.alerts_triaged ?? 0);
+    set('st-pending', pending);
+    set('st-score', stats.avg_score ?? 0);
+
+    if (usersRes.ok) Pages.renderLiveMonitor(users);
+    else {
+      Pages._overviewError('overview-live-users', 'Live classroom unavailable', 'Refresh once the admin users API is reachable.');
+      set('overview-live-count', 'unavailable');
+    }
+    Pages.renderOverviewAttention(usersRes.ok ? users : [], progressRes.ok ? progressRes.data : null, alertRes.ok ? alertRes.data : {});
+    Pages.renderOverviewActivity(usersRes.ok ? users : [], alertRes.ok ? alertRes.data : {});
+    if (alertRes.ok) Pages.renderAlertOpsOverview(alertRes.data || {});
+    else Pages._overviewError('overview-alert-ops', 'Grading queue unavailable', 'Alert activity could not be loaded.');
+
+    const topEl = document.getElementById('overview-top');
+    if (topEl) {
+      const board = boardRes.ok && Array.isArray(boardRes.data) ? boardRes.data : [];
+      topEl.innerHTML = board.length ? `<table class="lb-table">
         <thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th></tr></thead>
-        <tbody>${top5.map(r => `<tr>
+        <tbody>${board.slice(0, 5).map(r => `<tr>
           <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${r.rank > 0 ? '#'+r.rank : '–'}</td>
-          <td class="text-text font-medium">${r.username}</td>
-          <td class="mono-score">${r.score}</td>
-          <td>${r.labs_done}</td>
+          <td class="text-text font-medium">${escapeHtml(r.username)}</td>
+          <td class="mono-score">${Number(r.score || 0)}</td>
+          <td>${Number(r.labs_done || 0)}</td>
         </tr>`).join('')}</tbody>
-      </table>`;
+      </table>` : '<div class="empty-state"><div class="empty-title">No leaderboard data yet</div><div>Scores appear after analysts complete questions.</div></div>';
+    }
 
-      // Lab completion rates
-      const labsEl = document.getElementById('overview-labs');
-      if (progress.labs && progress.users) {
+    const labsEl = document.getElementById('overview-labs');
+    if (labsEl) {
+      const progress = progressRes.ok ? progressRes.data : null;
+      if (progress?.labs && progress?.users) {
         labsEl.innerHTML = progress.labs.map(lab => {
           const done = progress.users.filter(u => u.labs[lab.slug]?.status === 'completed').length;
           const total = progress.users.length;
           const pct = total > 0 ? Math.round(done/total*100) : 0;
           return `<div class="mb-5">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
-              <span class="text-text">${lab.title}</span>
+              <span class="text-text">${escapeHtml(lab.title)}</span>
               <span style="color:var(--dim);font-family:var(--mono)">${done}/${total}</span>
             </div>
             <div style="height:4px;background:var(--input-bg);border-radius:2px;overflow:hidden">
@@ -2462,8 +2487,78 @@ const Pages = {
             </div>
           </div>`;
         }).join('');
+      } else {
+        Pages._overviewError('overview-labs', 'Progress unavailable', 'Class progress will appear after the progress API responds.');
       }
-    } catch(e) { console.error(e); toast('Failed to load overview', 'error'); }
+    }
+
+    Pages.renderOverviewContentHealth(labRes.ok ? labRes.data : [], progressRes.ok ? progressRes.data : null);
+    if (![statsRes, boardRes, progressRes, usersRes, alertRes, labRes].every(r => r.ok)) {
+      toast('Overview loaded with partial data', 'info', 2500);
+    }
+  },
+
+  _overviewError(id, title, detail) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `<div class="empty-state"><div class="empty-title">${escapeHtml(title)}</div><div>${escapeHtml(detail)}</div></div>`;
+  },
+
+  renderOverviewAttention(users, progress, activity) {
+    const el = document.getElementById('overview-attention');
+    if (!el) return;
+    const analysts = (users || []).filter(u => u.role !== 'admin');
+    const items = [
+      ...analysts.filter(u => Number(u.is_locked || 0) === 1).slice(0, 3).map(u => ({ title: `${Pages._displayName(u)} is locked`, meta: `${u.username || ''} needs account unlock`, chip: 'Locked', cls: 'chip-red' })),
+      ...analysts.filter(u => Number(u.stuck_status || 0) === 1 || Number(u.failed_attempts || 0) >= 5).slice(0, 3).map(u => ({ title: `${Pages._displayName(u)} may be stuck`, meta: `${Number(u.failed_attempts || 0)} failed attempts · ${u.current_lab || 'no active lab'}`, chip: 'Review', cls: 'chip-red' })),
+      ...analysts.filter(u => Number(u.is_online || 0) === 1 && !String(u.current_lab || '').trim() && Number(u.labs_in_progress || 0) === 0).slice(0, 2).map(u => ({ title: `${Pages._displayName(u)} is idle`, meta: `Online · last seen ${Pages._relativeTime(u.last_seen)}`, chip: 'Idle', cls: 'chip-dim' })),
+    ].slice(0, 6);
+    const pending = Number(activity?.totals?.escalations || 0);
+    if (pending) items.unshift({ title: `${pending} escalation${pending === 1 ? '' : 's'} pending review`, meta: 'Open grading queue for senior review.', chip: 'Queue', cls: 'chip-red' });
+    if (!items.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No urgent signals</div><div>Locked, stuck, idle, and escalation signals will appear here.</div></div>';
+      return;
+    }
+    el.innerHTML = `<div class="attention-list">${items.map(item => `<div class="attention-item"><div><div class="item-title">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(item.meta)}</div></div><span class="chip ${item.cls}">${escapeHtml(item.chip)}</span></div>`).join('')}</div>`;
+  },
+
+  renderOverviewActivity(users, activity) {
+    const el = document.getElementById('overview-activity-feed');
+    if (!el) return;
+    const alertItems = [
+      ...(activity?.recent_escalations || []).slice(0, 3).map(r => ({ title: `Escalated ${r.alert_id || 'alert'}`, meta: `${r.analyst || r.username || 'Analyst'} · ${Pages._relativeTime(r.created_at)}`, chip: 'Escalation', cls: 'chip-red' })),
+      ...(activity?.recent_closures || []).slice(0, 3).map(r => ({ title: `${Pages._decisionLabel(r.classification)} ${r.alert_id || 'alert'}`, meta: `${r.analyst || r.username || 'Analyst'} · ${Pages._relativeTime(r.closed_at || r.created_at)}`, chip: 'Triage', cls: 'chip-online' })),
+    ];
+    const userItems = (users || []).filter(u => u.role !== 'admin' && u.last_seen).sort((a, b) => Date.parse(b.last_seen || 0) - Date.parse(a.last_seen || 0)).slice(0, 3)
+      .map(u => ({ title: `${Pages._displayName(u)} active`, meta: `${u.current_lab || 'Learning console'} · ${Pages._relativeTime(u.last_seen)}`, chip: Number(u.is_online || 0) === 1 ? 'Online' : 'Seen', cls: Number(u.is_online || 0) === 1 ? 'chip-online' : 'chip-dim' }));
+    const items = [...alertItems, ...userItems].slice(0, 6);
+    if (!items.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">No recent activity</div><div>Classroom and alert events will appear as analysts work.</div></div>';
+      return;
+    }
+    el.innerHTML = `<div class="attention-list">${items.map(item => `<div class="attention-item"><div><div class="item-title">${escapeHtml(item.title)}</div><div class="item-meta">${escapeHtml(item.meta)}</div></div><span class="chip ${item.cls}">${escapeHtml(item.chip)}</span></div>`).join('')}</div>`;
+  },
+
+  renderOverviewContentHealth(labs, progress) {
+    const el = document.getElementById('overview-content-health');
+    if (!el) return;
+    const rows = Array.isArray(labs) ? labs : [];
+    const liveLabs = rows.length ? rows : (progress?.labs || []);
+    if (!liveLabs.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-title">Content health unavailable</div><div>Lab metadata will appear once content APIs respond.</div></div>';
+      return;
+    }
+    const noQuestions = rows.filter(l => Number(l.question_count || 0) === 0).length;
+    const hidden = rows.filter(l => Number(l.is_visible || 0) === 0).length;
+    const withEvidence = rows.filter(l => {
+      try { return JSON.parse(l.evidence_files || '[]').length > 0; }
+      catch { return false; }
+    }).length;
+    el.innerHTML = `<div class="attention-list">
+      <div class="attention-item"><div><div class="item-title">${liveLabs.length} labs indexed</div><div class="item-meta">Loaded from live content APIs.</div></div><span class="status-chip online">Synced</span></div>
+      <div class="attention-item"><div><div class="item-title">${withEvidence} evidence-backed labs</div><div class="item-meta">Artifact-led exercises have mapped downloadable files.</div></div><span class="status-chip completed">Mapped</span></div>
+      <div class="attention-item"><div><div class="item-title">${noQuestions} labs with no questions</div><div class="item-meta">${hidden} hidden or draft labs are currently in the catalog.</div></div><span class="status-chip ${noQuestions ? 'warn' : 'online'}">${noQuestions ? 'Review' : 'Clean'}</span></div>
+    </div>`;
   },
 
   _displayName(u) {

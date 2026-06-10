@@ -87,7 +87,7 @@ function loadSeedContent() {
   const labs = applyCurriculumMetadataToLabs(evalSeedArray(source, 'const labs ='));
   const questions = evalSeedArray(source, 'const questions =');
   const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
-  return { alerts, labs, questions: questions.concat(newLabQuestions) };
+  return { alerts, labs, questions: questions.concat(newLabQuestions).map(rebalanceChoiceQuestion) };
 }
 
 function hasOwn(obj, key) {
@@ -105,6 +105,64 @@ function jsonish(value) {
 function optionsValue(value) {
   if (value === undefined || value === null || value === 'null') return null;
   return jsonish(value);
+}
+
+function parseChoiceOptions(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map(opt => String(opt));
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.map(opt => String(opt)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function stripChoiceLabel(value) {
+  return String(value || '').trim().replace(/^[A-Z](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+}
+
+function explicitChoiceLetter(value) {
+  const text = String(value || '').trim();
+  if (/^[a-d]$/i.test(text)) return text.toUpperCase();
+  const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  return labelled ? labelled[1].toUpperCase() : null;
+}
+
+function normalizedChoiceText(value) {
+  return stripChoiceLabel(value).toLowerCase().replace(/\s+/g, ' ');
+}
+
+function deterministicChoiceOffset(slug) {
+  return String(slug || '').split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+}
+
+function rebalanceChoiceQuestion(question) {
+  const q = { ...question };
+  if (q.answer_type !== 'choice') return q;
+  const options = parseChoiceOptions(q.options);
+  if (options.length < 2 || options.length > 4) return q;
+
+  const letter = explicitChoiceLetter(q.correct_answer);
+  let correctIdx = letter ? letter.charCodeAt(0) - 65 : -1;
+  if (correctIdx < 0 || correctIdx >= options.length) {
+    const wanted = normalizedChoiceText(q.correct_answer);
+    correctIdx = options.findIndex(opt => normalizedChoiceText(opt) === wanted);
+  }
+  if (correctIdx < 0 || correctIdx >= options.length) return q;
+
+  const targetIdx = (deterministicChoiceOffset(q.lab_slug) + Number(q.order_index || 0) - 1) % options.length;
+  const plainOptions = options.map(stripChoiceLabel);
+  const correctText = plainOptions[correctIdx];
+  const remaining = plainOptions.filter((_, idx) => idx !== correctIdx);
+  const arranged = [];
+  for (let idx = 0; idx < options.length; idx++) {
+    arranged[idx] = idx === targetIdx ? correctText : remaining.shift();
+  }
+  const labelled = arranged.map((text, idx) => `${String.fromCharCode(65 + idx)}) ${text}`);
+  q.options = JSON.stringify(labelled);
+  q.correct_answer = labelled[targetIdx];
+  return q;
 }
 
 function maskAnswer(answer) {
@@ -133,6 +191,7 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
   const { alerts, labs, questions } = loadSeedContent();
   const db = new DB(dbPath);
   db.pragma('journal_mode = WAL');
+  try { db.prepare('ALTER TABLE labs ADD COLUMN reference TEXT').run(); } catch {}
 
   const upsertAlert = db.prepare(`INSERT INTO soc_alerts
     (id,severity,category,title,source,host,src_ip,dst_ip,username,process,event_id,
@@ -161,8 +220,8 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
       recommendations=excluded.recommendations`);
 
   const insertLab = db.prepare(`INSERT INTO labs
-    (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible,evidence,evidence_files,tools,is_exam)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    (slug,title,lab_id,session_tag,description,difficulty,category,points,alert_refs,order_index,is_visible,evidence,reference,evidence_files,tools,is_exam)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 
   const updateQuestion = db.prepare(`UPDATE questions SET
       points=?, difficulty=?, answer_type=?, question=?, options=?, correct_answer=?,
@@ -222,7 +281,7 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
           values.push(field === 'alert_refs' ? jsonish(lab[field]) : lab[field]);
         }
       }
-      for (const field of ['evidence', 'evidence_files', 'tools', 'is_exam']) {
+      for (const field of ['evidence', 'reference', 'evidence_files', 'tools', 'is_exam']) {
         if (hasOwn(lab, field)) {
           fields.push(`${field}=?`);
           values.push(['evidence_files', 'tools'].includes(field) ? jsonish(lab[field]) : lab[field]);
@@ -249,6 +308,7 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
           lab.order_index || 0,
           hasOwn(lab, 'is_visible') ? lab.is_visible : 1,
           hasOwn(lab, 'evidence') ? lab.evidence : null,
+          hasOwn(lab, 'reference') ? lab.reference : null,
           hasOwn(lab, 'evidence_files') ? jsonish(lab.evidence_files) : null,
           hasOwn(lab, 'tools') ? jsonish(lab.tools) : null,
           hasOwn(lab, 'is_exam') ? lab.is_exam : 0
