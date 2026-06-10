@@ -477,6 +477,12 @@ test('analyst dashboard KPI cards expose drill-down panels backed by live data',
   assert.match(html, /Triaged Alerts/, 'triaged alerts drill-down should be present');
   assert.match(html, /Accuracy Breakdown/, 'accuracy drill-down should be present');
   assert.match(html, /Detailed incorrect-answer review is limited to review-safe submissions/, 'accuracy panel should avoid exposing answer keys');
+  assert.match(html, /\.kpi-detail-overlay \{[\s\S]*overflow-y: auto/, 'KPI overlay should scroll safely on short viewports');
+  assert.match(html, /\.kpi-detail-panel \{[\s\S]*max-height: calc\(100svh - 36px\)[\s\S]*min-height: 0[\s\S]*overflow: hidden/, 'KPI panel should stay within the viewport');
+  assert.match(html, /\.kpi-detail-body \{[\s\S]*flex: 1 1 auto[\s\S]*min-height: 0[\s\S]*overflow-y: auto[\s\S]*overflow-x: hidden/, 'KPI detail body should be the scrollable region for large result sets');
+  assert.match(html, /\.kpi-row-points \{[\s\S]*max-width: 14ch[\s\S]*white-space: normal[\s\S]*overflow-wrap: anywhere/, 'large KPI point values should wrap inside their row');
+  assert.match(html, /class="kpi-detail-actions"/, 'KPI dialog header actions should wrap independently from the title');
+  assert.match(html, /class="kpi-row-main"/, 'KPI rows should keep text content in a shrinkable column');
 });
 
 test('achievement collection and unlock modal stay responsive', () => {
@@ -553,13 +559,22 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
   const officialLogoPng = fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'diaas-logo-official.png'));
+  const darkLogoPng = fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'diaas-logo-dark-transparent.png'));
   assert.match(analystHtml, /class="brand-wordmark"/, 'analyst sidebar should use the Diaas Sec wordmark');
   assert.match(adminHtml, /class="brand-wordmark"/, 'admin sidebar should use the Diaas Sec wordmark');
   assert.match(loginHtml, /class="official-logo-chip"/, 'login should use the official Diaas logo treatment');
-  assert.match(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo-official\.png/, 'frontends should render the exact supplied Diaas logo PNG asset');
+  assert.match(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo-official\.png/, 'light frontends should render the exact supplied Diaas logo PNG asset');
+  assert.match(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo-dark-transparent\.png/, 'dark frontends should render the transparent dark-compatible Diaas logo asset');
   assert.equal(officialLogoPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'official Diaas logo should be a PNG');
+  assert.equal(darkLogoPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'dark Diaas logo should be a PNG');
   assert.equal(officialLogoPng.readUInt32BE(16), 200, 'official Diaas logo should keep the supplied 200px width');
   assert.equal(officialLogoPng.readUInt32BE(20), 109, 'official Diaas logo should keep the supplied 109px height');
+  assert.equal(darkLogoPng.readUInt32BE(16), 297, 'dark Diaas logo should be cropped to the supplied visible width');
+  assert.equal(darkLogoPng.readUInt32BE(20), 121, 'dark Diaas logo should be cropped to the supplied visible height');
+  assert.match(loginHtml, /\.official-logo-chip \{[\s\S]*background: transparent[\s\S]*border: 0[\s\S]*box-shadow: none/, 'login logo should render transparent, not as a white sticker');
+  assert.match(analystHtml + adminHtml, /\.brand-wordmark \{[\s\S]*background: transparent[\s\S]*border: 0[\s\S]*box-shadow: none/, 'dashboard logos should render transparent, not inside a plate');
+  assert.match(loginHtml, /Need help signing in\? Contact your administrator\./, 'login support copy should be short and professional');
+  assert.doesNotMatch(loginHtml, /Platform Online|Secure Training Environment/, 'login should not render the old platform status line');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Sans/, 'frontends should load the professional IBM Plex Sans font');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Mono/, 'frontends should load the professional IBM Plex Mono font');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo\.png/, 'frontends should not render the old white logo sticker asset');
@@ -580,6 +595,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
+  assert.match(loginHtml, /startCanvasSmokeFallback/, 'login smoke background should provide a Firefox-safe canvas fallback');
+  assert.match(loginHtml, /canvas\.getContext\('2d'/, 'login smoke fallback should use 2D canvas when WebGL is unavailable');
+  assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
+  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(0,0,0,0\.64\)[\s\S]*backdrop-filter: blur\(22px\) saturate\(1\.16\)/, 'login card should use a balanced translucent glass surface');
   assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: 430px/, 'login card should use a tighter production sign-in width');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');

@@ -130,8 +130,9 @@
   .login-card {
     position: relative;
     background:
-      radial-gradient(circle at 50% -12%, rgba(37,68,130,0.18), rgba(0,0,0,0) 42%),
-      rgba(0,0,0,0.86);
+      radial-gradient(circle at 50% -12%, rgba(37,68,130,0.24), rgba(0,0,0,0) 46%),
+      linear-gradient(150deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018) 42%, rgba(0,0,0,0.30)),
+      rgba(0,0,0,0.64);
     border: 1px solid rgba(128,128,128,0.24);
     border-radius: 8px;
     padding: 34px 42px 34px;
@@ -139,8 +140,8 @@
       0 28px 90px rgba(0,0,0,0.62),
       0 0 46px rgba(37,68,130,0.10),
       inset 0 1px 0 rgba(255,255,255,0.06);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(22px) saturate(1.16);
+    -webkit-backdrop-filter: blur(22px) saturate(1.16);
     overflow: hidden;
   }
 
@@ -165,19 +166,19 @@
   }
 
   .official-logo-chip {
-    min-height: 76px;
+    min-height: 64px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 14px;
-    border-radius: 10px;
-    background: rgba(242,242,242,0.96);
-    border: 1px solid rgba(242,242,242,0.16);
-    box-shadow: 0 18px 36px rgba(0,0,0,0.28);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
   }
 
   .official-logo-chip img {
-    width: 150px;
+    width: 192px;
     height: auto;
     display: block;
   }
@@ -362,34 +363,6 @@
     line-height: 1.6;
   }
 
-  .status-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 18px;
-    font-size: 11.5px;
-    color: rgba(242,242,242,0.70);
-  }
-  .status-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: #22C55E;
-    box-shadow: 0 0 16px rgba(34,197,94,0.72);
-    animation: pulse 2s infinite;
-  }
-  .status-separator {
-    width: 3px;
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(242,242,242,0.34);
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-
   @media (max-width: 560px) {
     body {
       padding: 18px 16px;
@@ -403,10 +376,9 @@
       border-radius: 8px;
     }
     .official-logo-chip {
-      min-height: 68px;
-      padding: 7px 12px;
+      min-height: 56px;
     }
-    .official-logo-chip img { width: 136px; }
+    .official-logo-chip img { width: 168px; }
     .tagline { font-size: 24px; }
   }
 
@@ -431,7 +403,7 @@
   <div class="login-card">
     <div class="logo">
       <div class="official-logo-chip" aria-label="Diaas Sec">
-        <img src="/assets/diaas-logo-official.png" alt="Diaas SEC">
+        <img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC">
       </div>
     </div>
     <div class="tagline">Sign in</div>
@@ -457,15 +429,8 @@
         <div class="spinner"></div>
       </button>
       <div class="error-banner" id="login-error" aria-live="polite"></div>
-      <div class="access-note">Need access or a password reset? Contact your training administrator.</div>
+      <div class="access-note">Need help signing in? Contact your administrator.</div>
     </form>
-  </div>
-
-  <div class="status-bar" aria-label="Platform status">
-    <div class="status-dot"></div>
-    <span>Platform Online</span>
-    <span class="status-separator"></span>
-    <span>Secure Training Environment</span>
   </div>
 
   <div class="footer-text">
@@ -477,8 +442,71 @@
   function initSmokeBackground() {
     const canvas = document.getElementById('smoke-canvas');
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false });
-    if (!gl) return;
+
+    const startCanvasSmokeFallback = () => {
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+      let width = 1;
+      let height = 1;
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      const started = performance.now();
+
+      const resizeFallback = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+        height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+      };
+
+      const drawSmokeBlob = (x, y, radius, blueAlpha, amberAlpha) => {
+        const gradient = ctx.createRadialGradient(x, y, radius * 0.05, x, y, radius);
+        gradient.addColorStop(0, `rgba(31,95,168,${blueAlpha})`);
+        gradient.addColorStop(0.52, `rgba(37,68,130,${blueAlpha * 0.42})`);
+        gradient.addColorStop(0.78, `rgba(255,140,0,${amberAlpha})`);
+        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      window.addEventListener('pointermove', event => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+      }, { passive: true });
+      window.addEventListener('resize', resizeFallback);
+
+      const renderFallback = now => {
+        resizeFallback();
+        const t = (now - started) / 1000;
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalCompositeOperation = 'lighter';
+        const parallaxX = ((mouseX / Math.max(1, window.innerWidth)) - 0.5) * width * 0.035;
+        const parallaxY = ((mouseY / Math.max(1, window.innerHeight)) - 0.5) * height * 0.028;
+        for (let i = 0; i < 7; i += 1) {
+          const phase = t * (0.18 + i * 0.025) + i * 1.73;
+          const x = width * (0.12 + i * 0.14) + Math.sin(phase) * width * 0.055 + parallaxX;
+          const y = height * (0.28 + (i % 3) * 0.18) + Math.cos(phase * 0.82) * height * 0.065 + parallaxY;
+          drawSmokeBlob(x, y, width * (0.18 + (i % 2) * 0.05), 0.105, 0.014);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(renderFallback);
+      };
+
+      canvas.classList.add('is-live');
+      requestAnimationFrame(renderFallback);
+    };
+
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false })
+      || canvas.getContext('experimental-webgl', { alpha: true, antialias: false, depth: false, stencil: false });
+    if (!gl) {
+      startCanvasSmokeFallback();
+      return;
+    }
 
     const vertexSmokeySource = `
       attribute vec2 a_position;
@@ -561,13 +589,19 @@
     };
     const vertexShader = compileShader(gl.VERTEX_SHADER, vertexSmokeySource);
     const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSmokeySource);
-    if (!vertexShader || !fragmentShader) return;
+    if (!vertexShader || !fragmentShader) {
+      startCanvasSmokeFallback();
+      return;
+    }
 
     const program = gl.createProgram();
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      startCanvasSmokeFallback();
+      return;
+    }
     gl.useProgram(program);
 
     const buffer = gl.createBuffer();
