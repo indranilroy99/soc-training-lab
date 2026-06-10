@@ -534,9 +534,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /class="brand-wordmark"/, 'analyst sidebar should use the Diaas Sec wordmark');
   assert.match(adminHtml, /class="brand-wordmark"/, 'admin sidebar should use the Diaas Sec wordmark');
   assert.match(loginHtml, /class="official-logo-chip"/, 'login should use the official Diaas logo treatment');
+  assert.match(analystHtml + adminHtml + loginHtml, /class="diaas-word">Diaas<\/span>/, 'frontends should render the transparent Diaas wordmark text');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Sans/, 'frontends should load the professional IBM Plex Sans font');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Mono/, 'frontends should load the professional IBM Plex Mono font');
-  assert.match(loginHtml, /\/assets\/diaas-logo\.png/, 'login should load the official Diaas logo asset');
+  assert.doesNotMatch(loginHtml, /\/assets\/diaas-logo\.png/, 'login should not render the old white logo sticker asset');
   assert.match(analystHtml + adminHtml + loginHtml, /\/favicon\.png/, 'frontends should use the official favicon asset');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /brand-ascii-mark|login-brand-ascii-mark/, 'ASCII marks should not render');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /class="(?:login-)?brand-mark"/, 'old boxed logo mark should not render');
@@ -552,6 +553,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
+  assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: 430px/, 'login card should use a tighter production sign-in width');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
   assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');
@@ -602,7 +604,8 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
 
   assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should keep the darker v3.0.2 base gradient');
-  assert.match(loginHtml, /linear-gradient\(100deg, #0F3F75 0%, #1F5FA8 48%, #FF8C00 100%\)/, 'login sign-in button should use the stronger DIAAS blue-to-orange gradient');
+  assert.match(loginHtml, /\.btn-login \{[\s\S]*background: #254482/, 'login sign-in button should use one solid DIAAS brand color');
+  assert.doesNotMatch(loginHtml, /\.btn-login \{[\s\S]*linear-gradient\(100deg/, 'login sign-in button should not use a multi-color gradient');
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
 });
 
