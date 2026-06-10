@@ -322,6 +322,57 @@ test('S2-D3-L4 exposes reverse shell process context for its first questions', (
   assert.match(lab.reference || '', /www-data/);
 });
 
+test('evidence-driven labs expose visible reference alert or artifact context', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+  const labs = db.prepare(`SELECT id, slug, lab_id, title, category, description, alert_refs, evidence, reference, evidence_files
+    FROM labs
+    WHERE is_visible=1 OR is_visible IS NULL
+    ORDER BY order_index`).all();
+  const questions = db.prepare(`SELECT lab_id, question, hint, explanation, alert_ref FROM questions ORDER BY order_index`).all();
+  const questionsByLab = new Map();
+  for (const row of questions) {
+    if (!questionsByLab.has(row.lab_id)) questionsByLab.set(row.lab_id, []);
+    questionsByLab.get(row.lab_id).push(row);
+  }
+  const hasVisibleContext = value => {
+    if (!value || String(value).trim() === '' || String(value).trim() === '[]') return false;
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.length > 0 : !!parsed;
+    } catch {
+      return true;
+    }
+  };
+  const evidenceCue = /log|alert|event|sysmon|auth\.log|nginx|apache|process|command|header|email|eml|artifact|artefact|pcap|json|cloudtrail|windows|linux|host|ip address|source ip|destination|file|registry|powershell|bash|ssh|cron|sudo|auditd|netstat|packet|uri|user-agent|ioc|hash|mitre|severity/i;
+  const exemptPureKnowledge = /what is yara|port and protocol speed round|ip addressing/i;
+  const missingContext = labs.filter(lab => {
+    const qs = questionsByLab.get(lab.id) || [];
+    const text = [lab.title, lab.category, lab.description, ...qs.flatMap(q => [q.question, q.hint, q.explanation, q.alert_ref])].filter(Boolean).join('\n');
+    const needsContext = evidenceCue.test(text) && !exemptPureKnowledge.test(`${lab.title} ${lab.description}`);
+    const hasContext = hasVisibleContext(lab.alert_refs) || hasVisibleContext(lab.evidence) || hasVisibleContext(lab.reference) || hasVisibleContext(lab.evidence_files);
+    return qs.length > 0 && needsContext && !hasContext;
+  }).map(lab => `${lab.lab_id || 'NO-ID'} ${lab.slug}`);
+
+  assert.deepEqual(missingContext, [], 'evidence-driven labs should expose visible alert, artifact, evidence, or reference material');
+
+  const fixedReferenceSlugs = [
+    's2-d1-l6-http-request-analysis',
+    's2-d1-l7-firewall-rule-analysis',
+    's2-d3-l9-linux-vs-windows-artefacts',
+    's2-d3-l1-linux-filesystem-forensics',
+    's2-d3-l4-b-linux-log-anatomy',
+    's2-d3-l5-linux-command-challenge',
+    's2-d4-l1-aws-service-identification',
+    's2-d5-l1-python-script-reading',
+    's2-d5-l3-log-format-recognition',
+  ];
+  for (const slug of fixedReferenceSlugs) {
+    const row = db.prepare('SELECT reference FROM labs WHERE slug=?').get(slug);
+    assert.ok(String(row?.reference || '').length > 120, `${slug} should have visible reference material`);
+  }
+});
+
 test('reported labs accept their seeded correct answers through the scoring API', async () => {
   const { db } = require('../db');
   syncLabContent({ quiet: true });
@@ -452,11 +503,14 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   ];
   const allowedHex = new Set([
     '#FF8C00', '#254482', '#FFFFFF', '#000000', '#F2F2F2', '#808080',
-    '#38BDF8', '#14B8A6', '#22C55E', '#FBBF24', '#F43F5E', '#A855F7', '#475569'
+    '#38BDF8', '#14B8A6', '#22C55E', '#FBBF24', '#F43F5E', '#A855F7', '#475569',
+    '#030507', '#05080D', '#06101F', '#E5EDF7', '#F59E0B', '#010307', '#0F3F75', '#1F5FA8'
   ]);
   const allowedRgb = new Set([
     '255,140,0', '37,68,130', '255,255,255', '0,0,0', '242,242,242', '128,128,128',
-    '56,189,248', '20,184,166', '34,197,94', '251,191,36', '244,63,94', '168,85,247', '71,85,105'
+    '56,189,248', '20,184,166', '34,197,94', '251,191,36', '244,63,94', '168,85,247', '71,85,105',
+    '1,3,7', '3,5,7', '5,8,13', '6,16,31', '15,63,117', '31,95,168', '47,125,246',
+    '148,163,184', '229,237,247', '245,158,11'
   ]);
 
   for (const file of files) {
@@ -515,11 +569,40 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /dashboard-stat\[data-tone="accuracy"\] \{ --dash-accent: var\(--blue\); \}/, 'dashboard accuracy stat should use the blue dashboard accent');
   assert.match(adminHtml, /id="sidebar-toggle"/, 'admin shell should expose sidebar toggle');
   assert.match(adminHtml, /diaas_admin_sidebar_collapsed/, 'admin sidebar collapsed state should persist');
+  assert.doesNotMatch(adminHtml, /admin-cyan|var\(--cyan\)|#38BDF8|56,189,248/, 'admin console should not use bright cyan/turquoise accents');
+  assert.match(adminHtml, /\.page-kicker \{\s*color: var\(--admin-accent\);/, 'admin page eyebrow labels should use the shared brand accent');
+  assert.match(adminHtml, /\.mini-card-link \{ color: var\(--admin-accent\);/, 'admin action links should use the shared brand accent');
   assert.match(analystHtml, /\.alerts-table td \{[\s\S]*color: var\(--muted\)/, 'alert rows should remain readable on dark backgrounds');
 
   const indexRoutes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'index.js'), 'utf8');
   const adminRoutes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'admin.js'), 'utf8');
   assert.doesNotMatch(indexRoutes + adminRoutes, /api\/admin\/report|getReportCard/, 'admin report API should not be exposed');
+});
+
+test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', () => {
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+  const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
+
+  assert.match(adminHtml, /renderManualReviewSignals/, 'grading page should have a dedicated manual review renderer');
+  assert.match(adminHtml, /No manual review signals yet\./, 'manual review panel should expose an empty state');
+  assert.match(adminHtml, /Unable to load manual review signals\./, 'manual review panel should expose an error state');
+  assert.match(adminHtml, /Loading review signals/, 'manual review panel should reset loading before refresh');
+  assert.match(adminHtml, /safeGet\('\/api\/admin\/alerts\/activity'\)/, 'grading alert activity fetch should be partial-safe');
+  assert.match(adminHtml, /password-settings-card/, 'admin password card should use the unclipped password layout');
+  assert.match(analystHtml, /password-settings-card/, 'analyst password card should use the unclipped password layout');
+  assert.match(analystHtml, /max-height:calc\(100svh - 32px\)/, 'forced password modal should be viewport constrained and scrollable');
+
+  for (const label of ['Artifacts', 'Troubleshooting', 'Best Practices']) {
+    assert.match(analystHtml, new RegExp(`<span class="card-title">${label}</span>`), `help page should include ${label}`);
+  }
+  assert.match(analystHtml, /What file types might I see in artefacts\?/, 'help page should explain artifact file types');
+  assert.match(analystHtml, /How do I avoid guessing answers\?/, 'help page should include evidence-first answering guidance');
+  assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
+
+  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should use the darker v3.0.2 follow-up gradient');
+  assert.match(loginHtml, /linear-gradient\(135deg, #0F3F75 0%, #1F5FA8 48%, #F59E0B 140%\)/, 'login sign-in button should use the calmer DIAAS brand gradient');
+  assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
 });
 
 test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
