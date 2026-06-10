@@ -64,8 +64,12 @@ CREATE TABLE IF NOT EXISTS labs (
   points      INTEGER DEFAULT 100,
   alert_refs  TEXT DEFAULT '[]',
   evidence    TEXT,
+  reference   TEXT,
+  evidence_files TEXT,
+  tools       TEXT,
   order_index INTEGER DEFAULT 0,
-  is_visible  INTEGER DEFAULT 1
+  is_visible  INTEGER DEFAULT 1,
+  is_exam     INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS questions (
@@ -314,6 +318,7 @@ CREATE TABLE IF NOT EXISTS capstone_submissions (
   lab_slug    TEXT    NOT NULL,
   report_text TEXT,
   status      TEXT    NOT NULL DEFAULT 'submitted',  -- submitted | reviewed | passed | failed
+  ir_score    INTEGER DEFAULT NULL,
   admin_notes TEXT,
   reviewed_by INTEGER REFERENCES users(id),
   reviewed_at TEXT,

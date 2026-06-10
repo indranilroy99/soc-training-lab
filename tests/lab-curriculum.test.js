@@ -73,6 +73,10 @@ function normalizedOption(value) {
   return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+function stripChoiceLabel(value) {
+  return String(value || '').trim().replace(/^[a-d](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+}
+
 function explicitChoiceLetter(value) {
   const text = String(value || '').trim();
   if (/^[a-d]$/i.test(text)) return text.toLowerCase();
@@ -95,6 +99,17 @@ function frontendAnswerFor(row) {
   }
 
   return options.find(opt => normalizedOption(opt) === normalizedOption(row.correct_answer)) || row.correct_answer;
+}
+
+function correctChoiceLetterFor(row) {
+  if (row.answer_type !== 'choice' || !row.options) return null;
+  let options = [];
+  try { options = JSON.parse(row.options); } catch {}
+  if (!Array.isArray(options) || options.length === 0) return null;
+  const direct = explicitChoiceLetter(row.correct_answer);
+  if (direct) return direct.toUpperCase();
+  const idx = options.findIndex(opt => normalizedOption(stripChoiceLabel(opt)) === normalizedOption(stripChoiceLabel(row.correct_answer)));
+  return idx >= 0 ? String.fromCharCode(65 + idx) : null;
 }
 
 test.before(async () => {
@@ -250,22 +265,61 @@ test('production content sync repairs stale question rows for reported labs', ()
   assert.deepEqual(refs, ['ALT-001', 'ALT-002', 'ALT-007']);
 
   const expectations = [
-    ['lab-s2-01', 1, '185.220.101.47'],
-    ['soc-fundamentals', 2, 'root'],
-    ['s2-d1-l6-http-request-analysis', 1, 'B) Active attack — path traversal (T1083) attempting to read /etc/passwd by escaping the web root with ../ sequences'],
-    ['lab-s2-05', 1, 'SecurityUpdate'],
-    ['lab-s2-06', 1, 'helpdesk_svc2'],
-    ['lab-s2-12', 1, '1102'],
-    ['lab-s2-19', 1, 'B) Masscan: 20000 ports/sec vs Nmap: approximately 320 ports/sec'],
-    ['lab-s3c-08', 1, '.enc1'],
+    ['lab-s2-01', 1, /185\.220\.101\.47/],
+    ['soc-fundamentals', 2, /root/],
+    ['s2-d1-l6-http-request-analysis', 1, /path traversal .*\/etc\/passwd/i],
+    ['lab-s2-05', 1, /SecurityUpdate/],
+    ['lab-s2-06', 1, /helpdesk_svc2/],
+    ['lab-s2-12', 1, /1102/],
+    ['lab-s2-19', 1, /Masscan: 20000 ports\/sec vs Nmap: approximately 320 ports\/sec/],
+    ['lab-s3c-08', 1, /\.enc1/],
   ];
 
-  for (const [slug, orderIndex, answer] of expectations) {
+  for (const [slug, orderIndex, answerPattern] of expectations) {
     const row = db.prepare(`SELECT q.correct_answer
       FROM labs l JOIN questions q ON q.lab_id=l.id
       WHERE l.slug=? AND q.order_index=?`).get(slug, orderIndex);
-    assert.equal(row?.correct_answer, answer, `${slug} q${orderIndex} should be synced from seed content`);
+    assert.match(row?.correct_answer || '', answerPattern, `${slug} q${orderIndex} should be synced from seed content`);
   }
+});
+
+test('reported MCQ labs have balanced correct-answer positions after content sync', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+  const reportedSlugs = [
+    's2-d1-l7-firewall-rule-analysis',
+    's2-d1-l6-http-request-analysis',
+    's2-d1-l10-network-attack-types',
+    'lab-s2-19',
+    's2-d2-l1-windows-architecture',
+    's2-d3-l9-linux-vs-windows-artefacts',
+    's2-d3-l1-linux-filesystem-forensics',
+  ];
+
+  for (const slug of reportedSlugs) {
+    const rows = db.prepare(`SELECT q.answer_type, q.options, q.correct_answer
+      FROM labs l JOIN questions q ON q.lab_id=l.id
+      WHERE l.slug=? AND q.answer_type='choice'
+      ORDER BY q.order_index`).all(slug);
+    assert.ok(rows.length >= 4, `${slug} should have multiple MCQs to audit`);
+    const letters = rows.map(correctChoiceLetterFor).filter(Boolean);
+    assert.equal(letters.length, rows.length, `${slug} should expose a resolvable correct option for every MCQ`);
+    const counts = letters.reduce((acc, letter) => ({ ...acc, [letter]: (acc[letter] || 0) + 1 }), {});
+    const max = Math.max(...Object.values(counts));
+    assert.ok(max <= Math.ceil(rows.length / 2), `${slug} correct answers are still too concentrated: ${JSON.stringify(counts)}`);
+  }
+});
+
+test('S2-D3-L4 exposes reverse shell process context for its first questions', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+  const lab = db.prepare(`SELECT id, reference FROM labs WHERE lab_id='S2-D3-L4'`).get();
+  assert.ok(lab, 'expected S2-D3-L4 to exist');
+  assert.match(lab.reference || '', /S2-D3-L4-A01/);
+  assert.match(lab.reference || '', /python3 -c/);
+  assert.match(lab.reference || '', /185\.220\.101\.47/);
+  assert.match(lab.reference || '', /4444/);
+  assert.match(lab.reference || '', /www-data/);
 });
 
 test('reported labs accept their seeded correct answers through the scoring API', async () => {
@@ -351,6 +405,42 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.doesNotMatch(html, /SOC Dashboard/, 'visible navigation should use Alerts naming');
   assert.match(html, /<span class="nav-label">Alerts<\/span>/, 'alert workspace should be named Alerts');
   assert.match(html, /id="bc-cur">Learning Console<\/span>/, 'topbar should use stable app context instead of duplicating page titles');
+});
+
+test('achievement collection and unlock modal stay responsive', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  assert.match(html, /\.ach-grid \{[\s\S]*repeat\(auto-fit, minmax\(min\(100%, 250px\), 1fr\)\)/, 'achievement grid should use fluid tracks that fill available width');
+  assert.match(html, /\.ach-grid \{[\s\S]*justify-content: stretch/, 'achievement grid should stretch tracks instead of pinning cards left');
+  assert.match(html, /\.ach-card \{[\s\S]*max-width: none/, 'achievement cards should not retain a narrow fixed max-width');
+  assert.match(html, /#ach-unlock-overlay \{[\s\S]*padding: clamp\(16px, 4vw, 40px\)/, 'unlock overlay should preserve viewport padding');
+  assert.match(html, /#ach-unlock-modal \{[\s\S]*max-height: calc\(100svh - 32px\)/, 'unlock modal should fit small viewport heights');
+  assert.match(html, /#ach-unlock-badge-wrap svg,[\s\S]*#ach-unlock-badge-wrap img \{[\s\S]*object-fit: contain/, 'unlock badge art should scale inside its frame');
+  assert.match(html, /@media \(max-height: 560px\)/, 'unlock modal should have a compact height mode');
+});
+
+test('analyst evidence downloads use the authenticated artifact route', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const routes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'index.js'), 'utf8');
+  assert.match(html, /function evidenceDownloadUrl\(type, filename\)/, 'analyst shell should centralize evidence download URLs');
+  assert.match(html, /\/api\/artifacts\/\$\{encodeURIComponent\(type \|\| ''\)\}\/\$\{encodeURIComponent\(filename \|\| ''\)\}\/download/, 'download helper should use the API artifact route');
+  assert.doesNotMatch(html, /href="\/evidence\/|`\/evidence\/\$\{|href='\/evidence\//, 'analyst shell should not link evidence files directly');
+  assert.match(routes, /serveEvidenceDownload/, 'router should expose a controlled evidence download handler');
+  assert.match(routes, /X-Content-Type-Options': 'nosniff'/, 'artifact downloads should prevent MIME sniffing');
+  assert.match(routes, /Content-Security-Policy': 'sandbox'/, 'artifact downloads should use a sandbox CSP');
+});
+
+test('admin overview resolves every loading panel independently', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+  assert.match(html, /const safeGet = endpoint => API\.get\(endpoint\)[\s\S]*catch\(error => \(\{ ok: false, error \}\)\)/, 'overview should wrap each API call');
+  assert.match(html, /renderOverviewAttention\(usersRes\.ok/, 'overview should render needs-attention panel even on partial data');
+  assert.match(html, /renderOverviewActivity\(usersRes\.ok/, 'overview should render activity panel even on partial data');
+  assert.match(html, /renderOverviewContentHealth\(labRes\.ok/, 'overview should render content health panel');
+  assert.match(html, /_overviewError\('overview-labs'/, 'overview lab progress should resolve to an error state instead of spinning');
+  assert.match(html, /_overviewError\('overview-alert-ops'/, 'overview grading queue should resolve to an error state instead of spinning');
+  assert.match(html, /id="st-in-labs"/, 'overview active-in-labs metric should be populated by loadOverview');
+  assert.match(html, /id="st-idle"/, 'overview idle metric should be populated by loadOverview');
+  assert.match(html, /id="st-risk"/, 'overview at-risk metric should be populated by loadOverview');
+  assert.match(html, /id="st-pending"/, 'overview pending metric should be populated by loadOverview');
 });
 
 test('frontend shell enforces the DIAAS brand palette and collapsible navigation', () => {

@@ -179,6 +179,28 @@ test('reference data is available after server startup', async () => {
   assert.equal(paths.data.length, 6, 'expected all learning paths to be seeded');
 });
 
+test('artifact downloads serve EML JSON and PDF evidence with safe attachment headers', async () => {
+  const token = await login('analyst_01', 'Analyst@2024');
+  const targets = [
+    ['/api/artifacts/phishing/microsoft-cred-capture.eml/download', 'application/octet-stream', 'microsoft-cred-capture.eml'],
+    ['/api/artifacts/capstone/nightfall-cloudtrail.json/download', 'application/json', 'nightfall-cloudtrail.json'],
+    ['/api/artifacts/malware/suspicious-pdf-link.pdf/download', 'application/pdf', 'suspicious-pdf-link.pdf'],
+  ];
+
+  for (const [pathname, contentType, filename] of targets) {
+    const res = await fetch(baseUrl + pathname, {
+      method: 'HEAD',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.status, 200, `${pathname} should be downloadable`);
+    assert.ok(res.headers.get('content-type')?.startsWith(contentType), `${pathname} content type should be ${contentType}`);
+    assert.match(res.headers.get('content-disposition') || '', new RegExp(`attachment; filename="${filename}"`));
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('content-security-policy'), 'sandbox');
+    assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-origin');
+  }
+});
+
 test('seeded alerts start clean and keep false-positive metadata separate from labels', async () => {
   const bad = db.prepare(`
     SELECT id, title, category, status
