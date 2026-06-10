@@ -244,6 +244,70 @@ test('admin inventory parser imports CSV and XLSX assets', async () => {
   assert.equal(xlsxData.rows[0].owner, 'Platform Team');
 });
 
+test('admin analyst CSV import and export create usable analyst roster data', async () => {
+  const adminToken = await login('admin', 'Admin@2024');
+  const rows = [
+    {
+      first_name: 'Csv',
+      last_name: 'Importone',
+      email: 'csv.importone@example.com',
+      password: 'CsvImport@2026',
+      role: 'analyst',
+      institution: 'DIAAS QA',
+      username: 'csv.importone',
+    },
+    {
+      first_name: 'Csv',
+      last_name: 'Importtwo',
+      email: 'csv.importtwo@example.com',
+      password: 'CsvImport@2026',
+      role: 'analyst',
+      institution: 'DIAAS QA',
+      username: 'csv.importtwo',
+    },
+  ];
+
+  const imported = await api('/api/admin/users/import', {
+    method: 'POST',
+    token: adminToken,
+    body: { rows },
+  });
+  assert.equal(imported.status, 200, JSON.stringify(imported.data));
+  assert.equal(imported.data.created, 2);
+  assert.deepEqual(imported.data.errors, []);
+
+  const created = db.prepare(`
+    SELECT username, email, role, institution, force_pw_change
+      FROM users
+     WHERE username IN ('csv.importone','csv.importtwo')
+     ORDER BY username
+  `).all();
+  assert.equal(created.length, 2);
+  assert.ok(created.every(u => u.role === 'analyst'));
+  assert.ok(created.every(u => u.institution === 'DIAAS QA'));
+  assert.ok(created.every(u => u.force_pw_change === 1), 'imported analysts should change temporary passwords at first login');
+
+  const duplicate = await api('/api/admin/users/import', {
+    method: 'POST',
+    token: adminToken,
+    body: { rows: [rows[0]] },
+  });
+  assert.equal(duplicate.status, 200, JSON.stringify(duplicate.data));
+  assert.equal(duplicate.data.created, 0);
+  assert.match(duplicate.data.errors[0].error, /already exists/i);
+
+  const exported = await fetch(baseUrl + '/api/admin/users/export', {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  const csv = await exported.text();
+  assert.equal(exported.status, 200);
+  assert.match(exported.headers.get('content-type') || '', /^text\/csv/);
+  assert.match(exported.headers.get('content-disposition') || '', /filename="diaas-users\.csv"/);
+  assert.match(csv.split('\n')[0], /^first_name,last_name,email,password,role,institution,username$/);
+  assert.match(csv, /"Csv","Importone","csv\.importone@example\.com","","analyst","DIAAS QA","csv\.importone"/);
+  assert.doesNotMatch(csv, /,"admin",/, 'admin accounts should not be exported in the analyst roster CSV');
+});
+
 test('capstone submit route is wired and validates upload content type', async () => {
   const token = await login('analyst_08', 'Analyst@2024');
   const res = await api('/api/labs/lab-s2-20/capstone/submit', {

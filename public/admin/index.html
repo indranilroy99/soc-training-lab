@@ -1687,13 +1687,20 @@ body::before {
         <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
           <div>
             <h2 class="page-title">Analyst Scores</h2>
-            <p class="page-subtitle">Graduation Capstone — theory + practical scores for all analysts</p>
+            <p class="page-subtitle">Graduation Capstone — theory, practical, final score, and evaluation exports for all analysts</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <label style="font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;cursor:pointer">
               <input type="checkbox" id="scores-select-all" onchange="AnalystScores.toggleAll(this.checked)"> Select all
             </label>
-            <button class="btn btn-outline btn-sm" onclick="AnalystScores.exportCSV()" id="scores-export-btn">↓ Export CSV</button>
+            <select id="scores-export-format" class="form-input" style="height:32px;width:auto;min-width:152px;font-size:12px;padding:0 10px">
+              <option value="excel">Excel report</option>
+              <option value="pdf">PDF / Print report</option>
+              <option value="word">Word report</option>
+              <option value="csv">CSV data</option>
+              <option value="json">JSON data</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="AnalystScores.exportSelected()" id="scores-export-btn">Export</button>
             <button class="btn btn-outline btn-sm" onclick="AnalystScores.load()">↺ Refresh</button>
           </div>
         </div>
@@ -4788,10 +4795,16 @@ const AdminCSV = {
   },
 
   parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) { toast('CSV must have a header row and at least one data row', 'warn'); return; }
+    let matrix;
+    try {
+      matrix = this._parseCSVText(text);
+    } catch (e) {
+      toast(e.message || 'CSV could not be parsed', 'error');
+      return;
+    }
+    if (matrix.length < 2) { toast('CSV must have a header row and at least one data row', 'warn'); return; }
 
-    const header = lines[0].toLowerCase().replace(/\s/g,'').split(',');
+    const header = matrix[0].map(h => String(h || '').toLowerCase().replace(/\s/g,''));
     const cols   = { first_name: header.indexOf('first_name'), last_name: header.indexOf('last_name'),
                      email: header.indexOf('email'), password: header.indexOf('password'),
                      role: header.indexOf('role'), institution: header.indexOf('institution'),
@@ -4801,8 +4814,7 @@ const AdminCSV = {
       toast('CSV must include first_name, email, and password columns', 'error'); return;
     }
 
-    this._rows = lines.slice(1).map((line, i) => {
-      const vals = this._parseCSVLine(line);
+    this._rows = matrix.slice(1).map((vals, i) => {
       const get  = col => cols[col] >= 0 ? (vals[cols[col]] || '').trim() : '';
       const row  = { first_name: get('first_name'), last_name: get('last_name'), email: get('email').toLowerCase(),
                      password: get('password'), role: get('role') || 'analyst', institution: get('institution'),
@@ -4843,15 +4855,29 @@ const AdminCSV = {
   },
 
   _parseCSVLine(line) {
-    const result = []; let current = ''; let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i];
-      if (c === '"') { if (inQuotes && line[i+1] === '"') { current += '"'; i++; } else inQuotes = !inQuotes; }
-      else if (c === ',' && !inQuotes) { result.push(current); current = ''; }
+    return this._parseCSVText(line)[0] || [];
+  },
+
+  _parseCSVText(text) {
+    let current = ''; let inQuotes = false;
+    const rows = []; let row = [];
+    const source = String(text || '').replace(/^\uFEFF/, '');
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
+      if (c === '"') { if (inQuotes && source[i+1] === '"') { current += '"'; i++; } else inQuotes = !inQuotes; }
+      else if (c === ',' && !inQuotes) { row.push(current); current = ''; }
+      else if ((c === '\n' || c === '\r') && !inQuotes) {
+        row.push(current); current = '';
+        if (row.some(v => String(v).trim() !== '')) rows.push(row);
+        row = [];
+        if (c === '\r' && source[i + 1] === '\n') i++;
+      }
       else current += c;
     }
-    result.push(current);
-    return result;
+    if (inQuotes) throw new Error('CSV has an unterminated quoted field');
+    row.push(current);
+    if (row.some(v => String(v).trim() !== '')) rows.push(row);
+    return rows;
   },
 
   _cleanPart(value) {
@@ -5147,51 +5173,224 @@ const AnalystScores = {
     el.style.display = cnt > 0 ? 'block' : 'none';
   },
 
-  exportCSV() {
-    const toExport = AnalystScores._selected.size > 0
+  _rowsForExport() {
+    return AnalystScores._selected.size > 0
       ? AnalystScores._data.filter(r => AnalystScores._selected.has(r.user_id))
       : AnalystScores._data;
+  },
 
-    if (!toExport.length) { alert('No data to export.'); return; }
+  _pct(score, max) {
+    return max > 0 ? Math.round((Number(score || 0) / Number(max || 0)) * 100) : 0;
+  },
 
-    const headers = [
-      'Analyst','Theory Score','Theory Max','Theory Correct','Theory Questions',
-      'Theory %','Part 2 Started','Part 2 Complete','Practical Score',
-      'Practical Max','Practical Correct','Practical Questions',
-      'Total Score','Total Max','Overall %',
-      'Primary Score','Grade','Bonus Points','Extra Labs Completed','Extra Alerts Correct','IR Report Scored'
+  _part2Status(r) {
+    if (r.part2_complete) return 'Complete';
+    if (r.part2_started) return 'In progress';
+    return 'Not started';
+  },
+
+  _irStatus(r) {
+    if (!r._final) return 'Final score pending';
+    return r._final.ir_pending ? 'Pending manual review' : 'Scored';
+  },
+
+  _evaluationNotes(r) {
+    const notes = [];
+    if (r._final?.ir_pending) notes.push('IR report pending manual review');
+    if (!r.part2_started) notes.push('Practical assessment not started');
+    else if (!r.part2_complete) notes.push('Practical assessment in progress');
+    if (this._pct(r.theory_score, r.theory_max) < 55) notes.push('Theory score below pass threshold');
+    if (this._pct(r.practical_score, r.practical_max) < 55) notes.push('Practical score below pass threshold');
+    return notes.length ? notes.join('; ') : 'No blocking issues recorded';
+  },
+
+  _recommendedAction(r) {
+    const primary = Number(r._final?.primary_score ?? this._pct(r.total_score, r.total_max));
+    if (r._final?.ir_pending) return 'Complete IR report review before certification decision';
+    if (!r.part2_complete) return 'Complete practical assessment';
+    if (primary >= 85) return 'Ready for distinction-level sign-off';
+    if (primary >= 70) return 'Ready for certification review';
+    if (primary >= 55) return 'Pass threshold met; review weak areas';
+    return 'Refer for remediation';
+  },
+
+  _reportColumns() {
+    return [
+      { label:'Analyst', value:r => r.username },
+      { label:'Joined', value:r => r.joined || '' },
+      { label:'Theory Score', value:r => r.theory_score },
+      { label:'Theory Max', value:r => r.theory_max },
+      { label:'Theory Correct', value:r => r.theory_correct },
+      { label:'Theory Questions', value:r => r.theory_total },
+      { label:'Theory %', value:r => this._pct(r.theory_score, r.theory_max) },
+      { label:'Part 2 Status', value:r => this._part2Status(r) },
+      { label:'Practical Score', value:r => r.practical_score },
+      { label:'Practical Max', value:r => r.practical_max },
+      { label:'Practical Correct', value:r => r.practical_correct },
+      { label:'Practical Questions', value:r => r.practical_total },
+      { label:'Practical %', value:r => this._pct(r.practical_score, r.practical_max) },
+      { label:'Total Score', value:r => r.total_score },
+      { label:'Total Max', value:r => r.total_max },
+      { label:'Overall %', value:r => this._pct(r.total_score, r.total_max) },
+      { label:'Primary Score', value:r => r._final?.primary_score ?? 'Pending' },
+      { label:'Final Score', value:r => r._final?.final_score ?? 'Pending' },
+      { label:'Grade', value:r => r._final?.grade ?? 'Pending' },
+      { label:'Bonus Points', value:r => r._final?.bonus_points ?? 0 },
+      { label:'Curriculum Labs %', value:r => r._final?.components?.curriculum_labs?.pct ?? 'Pending' },
+      { label:'Alert Triage %', value:r => r._final?.components?.alert_triage?.pct ?? 'Pending' },
+      { label:'IR Report Status', value:r => this._irStatus(r) },
+      { label:'IR Report Score', value:r => r._final?.components?.ir_report?.score ?? 'Pending' },
+      { label:'Extra Labs Completed', value:r => r._final?.bonus?.extra_labs_completed ?? 0 },
+      { label:'Extra Labs Available', value:r => r._final?.bonus?.extra_labs_total ?? 0 },
+      { label:'Extra Alerts Correct', value:r => r._final?.bonus?.extra_alerts_correct ?? 0 },
+      { label:'Evaluation Notes', value:r => this._evaluationNotes(r) },
+      { label:'Recommended Action', value:r => this._recommendedAction(r) },
     ];
+  },
 
-    const escCSV = v => {
-      const s = String(v ?? '');
-      return s.includes(',') || s.includes('"') || s.includes('\n')
-        ? '"' + s.replace(/"/g,'""') + '"' : s;
+  _reportMatrix(rows) {
+    const columns = this._reportColumns();
+    return {
+      headers: columns.map(c => c.label),
+      rows: rows.map(r => columns.map(c => c.value(r))),
     };
+  },
 
-    const rows = toExport.map(r => [
-      r.username,
-      r.theory_score, r.theory_max, r.theory_correct, r.theory_total,
-      r.theory_max > 0 ? Math.round((r.theory_score / r.theory_max) * 100) : 0,
-      r.part2_started ? 'Yes' : 'No',
-      r.part2_complete ? 'Yes' : 'No',
-      r.practical_score, r.practical_max, r.practical_correct, r.practical_total,
-      r.total_score, r.total_max,
-      r.total_max > 0 ? Math.round((r.total_score / r.total_max) * 100) : 0,
-      r._final?.primary_score ?? 'Pending',
-      r._final?.grade ?? 'Pending',
-      r._final?.bonus_points ?? 0,
-      r._final?.bonus?.extra_labs_completed ?? 0,
-      r._final?.bonus?.extra_alerts_correct ?? 0,
-      r._final?.ir_pending === false ? 'Yes' : 'No',
-    ].map(escCSV).join(','));
+  _reportObjects(rows) {
+    const matrix = this._reportMatrix(rows);
+    return matrix.rows.map(values => Object.fromEntries(matrix.headers.map((h, i) => [h, values[i]])));
+  },
 
-    const csv  = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+  _csvCell(v) {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  },
+
+  _htmlCell(v) {
+    return escapeHtml(String(v ?? ''));
+  },
+
+  _downloadFile(filename, mime, content) {
+    const blob = new Blob([content], { type: mime });
     const a    = document.createElement('a');
     a.href     = URL.createObjectURL(blob);
-    a.download = `analyst-scores-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
+  },
+
+  _filename(ext) {
+    return `diaas-gradebook-${new Date().toISOString().slice(0,10)}.${ext}`;
+  },
+
+  _summary(rows) {
+    const finalRows = rows.filter(r => r._final);
+    const avgPrimary = finalRows.length
+      ? Math.round(finalRows.reduce((sum, r) => sum + Number(r._final.primary_score || 0), 0) / finalRows.length)
+      : 0;
+    const pendingIr = rows.filter(r => r._final?.ir_pending).length;
+    const completedPractical = rows.filter(r => r.part2_complete).length;
+    return { count: rows.length, avgPrimary, pendingIr, completedPractical };
+  },
+
+  _reportHTML(rows) {
+    const matrix = this._reportMatrix(rows);
+    const summary = this._summary(rows);
+    const generatedAt = new Date().toLocaleString();
+    const scope = AnalystScores._selected.size > 0 ? `${rows.length} selected analyst(s)` : 'All analysts';
+    const head = matrix.headers.map(h => `<th>${this._htmlCell(h)}</th>`).join('');
+    const body = matrix.rows.map(row => '<tr>' + row.map(v => `<td>${this._htmlCell(v)}</td>`).join('') + '</tr>').join('');
+    return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>DIAAS-SEC Gradebook Report</title>
+<style>
+body{font-family:"IBM Plex Sans","Segoe UI",sans-serif;color:#000000;background:#FFFFFF;margin:28px;}
+h1{font-size:24px;margin:0 0 4px;color:#254482;}
+.meta{font-size:12px;color:#808080;margin-bottom:18px;}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px;}
+.metric{border:1px solid #808080;padding:10px 12px;min-width:140px;background:#F2F2F2;}
+.metric strong{display:block;font-size:18px;color:#000000;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{background:#254482;color:#FFFFFF;text-align:left;padding:7px;border:1px solid #808080;}
+td{padding:7px;border:1px solid #808080;vertical-align:top;}
+tr:nth-child(even) td{background:#F2F2F2;}
+.brand-line{height:3px;background:#FF8C00;margin:12px 0 18px;}
+@media print{body{margin:14mm}.no-print{display:none}}
+</style>
+</head>
+<body>
+<h1>DIAAS-SEC Gradebook Report</h1>
+<div class="brand-line"></div>
+<div class="meta">Generated ${this._htmlCell(generatedAt)} · Scope: ${this._htmlCell(scope)}</div>
+<div class="summary">
+  <div class="metric"><strong>${summary.count}</strong>Analysts exported</div>
+  <div class="metric"><strong>${summary.avgPrimary}</strong>Average primary score</div>
+  <div class="metric"><strong>${summary.completedPractical}</strong>Practical complete</div>
+  <div class="metric"><strong>${summary.pendingIr}</strong>IR reviews pending</div>
+</div>
+<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
+</body>
+</html>`;
+  },
+
+  exportSelected(format) {
+    const selectedFormat = format || document.getElementById('scores-export-format')?.value || 'excel';
+    const rows = this._rowsForExport();
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    if (selectedFormat === 'csv') return this.exportCSV(rows);
+    if (selectedFormat === 'json') return this.exportJSON(rows);
+    if (selectedFormat === 'word') return this.exportWord(rows);
+    if (selectedFormat === 'pdf') return this.exportPDF(rows);
+    return this.exportExcel(rows);
+  },
+
+  exportCSV(rows = this._rowsForExport()) {
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    const matrix = this._reportMatrix(rows);
+    const csv = '\uFEFF' + [matrix.headers, ...matrix.rows]
+      .map(row => row.map(v => this._csvCell(v)).join(','))
+      .join('\n');
+    this._downloadFile(this._filename('csv'), 'text/csv;charset=utf-8;', csv);
+  },
+
+  exportJSON(rows = this._rowsForExport()) {
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    const payload = {
+      report: 'DIAAS-SEC Gradebook Report',
+      generated_at: new Date().toISOString(),
+      scope: AnalystScores._selected.size > 0 ? 'selected' : 'all',
+      summary: this._summary(rows),
+      analysts: this._reportObjects(rows),
+    };
+    this._downloadFile(this._filename('json'), 'application/json;charset=utf-8;', JSON.stringify(payload, null, 2));
+  },
+
+  exportExcel(rows = this._rowsForExport()) {
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    this._downloadFile(this._filename('xls'), 'application/vnd.ms-excel;charset=utf-8;', '\uFEFF' + this._reportHTML(rows));
+  },
+
+  exportWord(rows = this._rowsForExport()) {
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    this._downloadFile(this._filename('doc'), 'application/msword;charset=utf-8;', '\uFEFF' + this._reportHTML(rows));
+  },
+
+  exportPDF(rows = this._rowsForExport()) {
+    if (!rows.length) { toast('No gradebook data to export', 'warn'); return; }
+    const popup = window.open('', '_blank');
+    if (!popup) {
+      toast('Pop-up blocked. Downloading printable report instead.', 'warn');
+      this._downloadFile(this._filename('html'), 'text/html;charset=utf-8;', this._reportHTML(rows));
+      return;
+    }
+    popup.opener = null;
+    popup.document.open();
+    popup.document.write(this._reportHTML(rows));
+    popup.document.close();
+    popup.focus();
+    setTimeout(() => popup.print(), 350);
   },
 };
 

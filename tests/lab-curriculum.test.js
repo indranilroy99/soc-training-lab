@@ -605,6 +605,25 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
 });
 
+test('admin CSV import and gradebook export controls cover QA reporting formats', () => {
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+
+  assert.match(adminHtml, /id="scores-export-format"/, 'gradebook should expose export format selection');
+  for (const format of ['Excel report', 'PDF / Print report', 'Word report', 'CSV data', 'JSON data']) {
+    assert.match(adminHtml, new RegExp(format.replace(/[/.]/g, '\\$&')), `gradebook should offer ${format}`);
+  }
+  for (const fn of ['exportSelected', 'exportExcel', 'exportPDF', 'exportWord', 'exportCSV', 'exportJSON']) {
+    assert.match(adminHtml, new RegExp(`${fn}\\(`), `gradebook should implement ${fn}`);
+  }
+  for (const field of ['Evaluation Notes', 'Recommended Action', 'IR Report Status', 'Curriculum Labs %', 'Alert Triage %']) {
+    assert.match(adminHtml, new RegExp(field.replace('%', '\\%')), `gradebook exports should include ${field}`);
+  }
+
+  assert.match(adminHtml, /_parseCSVText\(text\)/, 'analyst import should parse full CSV text, not single lines only');
+  assert.match(adminHtml, /CSV has an unterminated quoted field/, 'analyst import should report malformed quoted CSV');
+  assert.doesNotMatch(adminHtml, /text\.trim\(\)\.split\(\/\\r\?\\n\//, 'analyst import should not split CSV rows before parsing quoted fields');
+});
+
 test('Alerts workspace filters canonical states and searches analyst evidence fields', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   assert.match(html, /<option value="resolved">Resolved<\/option>/, 'expected resolved status filter');
