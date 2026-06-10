@@ -166,6 +166,45 @@ test('login returns token and api/me returns analyst profile', async () => {
   assert.equal(typeof me.data.score, 'number');
 });
 
+test('protected app shells require an authenticated role-specific session', async () => {
+  const unauthAnalyst = await fetch(baseUrl + '/analyst', { redirect: 'manual' });
+  assert.equal(unauthAnalyst.status, 302);
+  assert.equal(unauthAnalyst.headers.get('location'), '/');
+
+  const unauthAdmin = await fetch(baseUrl + '/admin/grading', { redirect: 'manual' });
+  assert.equal(unauthAdmin.status, 302);
+  assert.equal(unauthAdmin.headers.get('location'), '/');
+
+  const analystToken = await login('analyst_10', 'Analyst@2024');
+  const analystShell = await fetch(baseUrl + '/analyst/labs/soc-fundamentals', {
+    headers: { Authorization: `Bearer ${analystToken}` },
+  });
+  assert.equal(analystShell.status, 200);
+  assert.match(await analystShell.text(), /id="app"/);
+
+  const analystAdmin = await fetch(baseUrl + '/admin', {
+    redirect: 'manual',
+    headers: { Authorization: `Bearer ${analystToken}` },
+  });
+  assert.equal(analystAdmin.status, 302);
+  assert.equal(analystAdmin.headers.get('location'), '/analyst');
+
+  const loginRes = await fetch(baseUrl + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: 'Admin@2024' }),
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get('set-cookie');
+  assert.ok(cookie, 'login should set the browser session cookie');
+
+  const adminShell = await fetch(baseUrl + '/admin/analyst-scores', {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(adminShell.status, 200);
+  assert.match(await adminShell.text(), /id="app"/);
+});
+
 test('reference data is available after server startup', async () => {
   const token = await login('analyst_01', 'Analyst@2024');
 
@@ -199,6 +238,20 @@ test('artifact downloads serve EML JSON and PDF evidence with safe attachment he
     assert.equal(res.headers.get('content-security-policy'), 'sandbox');
     assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-origin');
   }
+
+  const unauthenticated = await fetch(baseUrl + targets[0][0], { method: 'HEAD' });
+  assert.equal(unauthenticated.status, 401, 'artifact API downloads should require authentication');
+
+  const traversal = await fetch(baseUrl + '/api/artifacts/phishing/..%2F..%2Fconfig.js/download', {
+    method: 'HEAD',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal(traversal.status, 400, 'artifact filenames should reject encoded path traversal');
+
+  const directStatic = await fetch(baseUrl + '/evidence/phishing/microsoft-cred-capture.eml', {
+    method: 'HEAD',
+  });
+  assert.equal(directStatic.status, 404, 'evidence files should not be served through the public static path');
 });
 
 test('seeded alerts start clean and keep false-positive metadata separate from labels', async () => {
