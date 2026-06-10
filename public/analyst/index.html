@@ -759,6 +759,10 @@ input, textarea, select { font-family: var(--font); }
 .card-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .card-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); }
 .card-body { padding: 16px; }
+.password-settings-card { overflow: visible; }
+.password-settings-card .card-body { padding-bottom: 24px; overflow: visible; }
+.password-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 4px; }
+.password-form-actions .btn { min-height: 38px; }
 
 /* ── STAT CARDS ── */
 .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 24px; width: 100%; }
@@ -2796,7 +2800,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <div class="profile-layout">
           <div>
-            <div class="card">
+            <div class="card password-settings-card">
               <div class="card-body">
                 <div class="profile-avatar" id="profile-avatar">A</div>
                 <div class="profile-username" id="profile-username">–</div>
@@ -2870,7 +2874,9 @@ input, textarea, select { font-family: var(--font); }
                   <label class="form-label">Confirm New Password</label>
                   <input type="password" class="form-input" id="pw-confirm" placeholder="Confirm new password">
                 </div>
-                <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
+                <div class="password-form-actions">
+                  <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
+                </div>
                 <div id="pw-msg" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:5px"></div>
               </div>
             </div>
@@ -2972,6 +2978,30 @@ input, textarea, select { font-family: var(--font); }
                 <div class="help-step"><span class="help-step-index">UI</span><div><div class="help-step-title">Broken Content</div><div class="help-step-copy">If a lab, alert, evidence file, or UI action looks wrong, include the exact page, lab, and alert ID in feedback.</div></div></div>
               </div>
             </div>
+            <div class="card help-doc-card">
+              <div class="card-hdr"><span class="card-title">Artifacts</span></div>
+              <div class="card-body help-step-list">
+                <div class="help-step"><span class="help-step-index">EML</span><div><div class="help-step-title">Email Evidence</div><div class="help-step-copy">Open message headers, sender domains, reply-to fields, links, and attachment names before answering phishing questions.</div></div></div>
+                <div class="help-step"><span class="help-step-index">JSON</span><div><div class="help-step-title">Structured Events</div><div class="help-step-copy">Use keys like eventName, sourceIPAddress, userIdentity, EventID, host, process, and timestamp to support your conclusion.</div></div></div>
+                <div class="help-step"><span class="help-step-index">LOG</span><div><div class="help-step-title">Training Files Only</div><div class="help-step-copy">Download artifacts from the platform route, open them with safe local tools, and report the lab ID if a file will not open.</div></div></div>
+              </div>
+            </div>
+            <div class="card help-doc-card">
+              <div class="card-hdr"><span class="card-title">Troubleshooting</span></div>
+              <div class="card-body help-step-list">
+                <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Button Disabled</div><div class="help-step-copy">Check required fields, selected answer, lab lock state, and whether a hint is required after repeated wrong attempts.</div></div></div>
+                <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Missing Context</div><div class="help-step-copy">Re-read the scenario, reference panel, alert, artifacts, and current question. If evidence is still missing, send feedback with the question number.</div></div></div>
+                <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Stale Page</div><div class="help-step-copy">Refresh once after saving or submitting. If the problem remains, include the browser, page, and action in feedback.</div></div></div>
+              </div>
+            </div>
+            <div class="card help-doc-card">
+              <div class="card-hdr"><span class="card-title">Best Practices</span></div>
+              <div class="card-body help-step-list">
+                <div class="help-step"><span class="help-step-index">EV</span><div><div class="help-step-title">Evidence First</div><div class="help-step-copy">Do not guess by answer position. Compare alert fields, logs, timestamps, source IPs, users, and process names carefully.</div></div></div>
+                <div class="help-step"><span class="help-step-index">IOC</span><div><div class="help-step-title">Track Reasoning</div><div class="help-step-copy">Use notes to record IOCs, assumptions, commands, and why you ruled options in or out.</div></div></div>
+                <div class="help-step"><span class="help-step-index">XP</span><div><div class="help-step-title">Scores And Badges</div><div class="help-step-copy">Points, rank, bonus XP, and achievements reflect saved lab answers and triage activity. Accuracy matters more than speed.</div></div></div>
+              </div>
+            </div>
           </div>
 
           <div class="card help-faq-section">
@@ -2994,6 +3024,7 @@ input, textarea, select { font-family: var(--font); }
                   <button class="help-faq-chip" type="button" data-help-category="alerts" onclick="Pages.setHelpFaqCategory('alerts')">Alerts</button>
                   <button class="help-faq-chip" type="button" data-help-category="progress" onclick="Pages.setHelpFaqCategory('progress')">Progress</button>
                   <button class="help-faq-chip" type="button" data-help-category="troubleshooting" onclick="Pages.setHelpFaqCategory('troubleshooting')">Troubleshooting</button>
+                  <button class="help-faq-chip" type="button" data-help-category="best-practices" onclick="Pages.setHelpFaqCategory('best-practices')">Best Practices</button>
                   <button class="help-faq-chip" type="button" data-help-category="security" onclick="Pages.setHelpFaqCategory('security')">Security</button>
                 </div>
               </div>
@@ -3062,6 +3093,14 @@ input, textarea, select { font-family: var(--font); }
                   <summary><span>What are artefacts and downloads?</span><span class="help-faq-caret">⌄</span></summary>
                   <div class="help-faq-answer">Artefacts are investigation files such as logs, PCAPs, EML files, screenshots, cloud events, Windows events, or other evidence. Download only what the lab asks you to inspect.</div>
                 </details>
+                <details class="help-faq-item" data-help-category="evidence troubleshooting">
+                  <summary><span>What file types might I see in artefacts?</span><span class="help-faq-caret">⌄</span></summary>
+                  <div class="help-faq-answer">Common training artefacts include EML email samples, JSON cloud or Windows events, PDF reports, text logs, macro documents, and PCAP-like network evidence. Inspect the fields the lab names, not unrelated file content.</div>
+                </details>
+                <details class="help-faq-item" data-help-category="evidence troubleshooting">
+                  <summary><span>What should I do if an artefact download fails?</span><span class="help-faq-caret">⌄</span></summary>
+                  <div class="help-faq-answer">Refresh once, try the Artefacts page, then report the lab ID, artifact filename, browser, and exact error. Do not replace missing evidence with guesses.</div>
+                </details>
                 <details class="help-faq-item" data-help-category="evidence security">
                   <summary><span>Can I upload files or evidence?</span><span class="help-faq-caret">⌄</span></summary>
                   <div class="help-faq-answer">Only upload files when the lab explicitly asks for evidence submission. Use the provided upload controls and never upload unrelated personal, private, or unsafe files.</div>
@@ -3073,6 +3112,10 @@ input, textarea, select { font-family: var(--font); }
                 <details class="help-faq-item" data-help-category="progress">
                   <summary><span>How do achievements unlock?</span><span class="help-faq-caret">⌄</span></summary>
                   <div class="help-faq-answer">Badges unlock from real milestones such as first answer, completed labs, score milestones, streaks, triage quality, and specialist tracks. Earned badge artwork is preserved in your profile and achievements page.</div>
+                </details>
+                <details class="help-faq-item" data-help-category="progress scoring">
+                  <summary><span>How do bonus XP and rank work?</span><span class="help-faq-caret">⌄</span></summary>
+                  <div class="help-faq-answer">Your visible score comes from saved lab and triage results. Bonus XP is awarded by achievements, while rank compares your current score and progress with the rest of the cohort.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="progress labs">
                   <summary><span>Why does the lab count differ from completed labs?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3101,6 +3144,14 @@ input, textarea, select { font-family: var(--font); }
                 <details class="help-faq-item" data-help-category="troubleshooting labs evidence">
                   <summary><span>What should I check before asking the instructor?</span><span class="help-faq-caret">⌄</span></summary>
                   <div class="help-faq-answer">Check the lab description, referenced alert, raw log, artefacts page, notes, search filters, current question, and this FAQ. Then ask with the exact lab and evidence reference.</div>
+                </details>
+                <details class="help-faq-item" data-help-category="best-practices labs scoring">
+                  <summary><span>How do I avoid guessing answers?</span><span class="help-faq-caret">⌄</span></summary>
+                  <div class="help-faq-answer">Find the field or log line that proves the answer before choosing. Do not rely on option position, familiar-looking wording, or speed. If two options look close, compare timestamps, source, host, user, and process details.</div>
+                </details>
+                <details class="help-faq-item" data-help-category="best-practices alerts evidence">
+                  <summary><span>What should I capture in notes?</span><span class="help-faq-caret">⌄</span></summary>
+                  <div class="help-faq-answer">Capture IOCs, affected assets, user names, commands, event IDs, hashes, domains, reasoning, and open questions. Good notes make triage decisions easier to defend.</div>
                 </details>
               </div>
               <div class="help-faq-empty" id="help-faq-empty">No matching help articles. Try a broader keyword or send feedback with the page and lab where you are stuck.</div>
@@ -7436,8 +7487,8 @@ window.irUpdateStatusBadge = function(newStatus) {
 </script>
 
 <!-- FORCE PASSWORD CHANGE MODAL -->
-<div id="force-pw-modal" style="display:none;position:fixed;inset:0;background:var(--overlay-action);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:99999;align-items:center;justify-content:center;overflow-y:auto;padding:20px">
-  <div style="background:var(--modal-surface);border:1px solid var(--border-strong);border-radius:10px;padding:32px;width:100%;max-width:460px;margin:auto;color:var(--text);box-shadow:0 34px 100px rgba(0,0,0,0.92),inset 0 1px 0 rgba(242,242,242,0.08)">
+<div id="force-pw-modal" style="display:none;position:fixed;inset:0;background:var(--overlay-action);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:99999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:clamp(14px,3vh,28px) 20px">
+  <div style="background:var(--modal-surface);border:1px solid var(--border-strong);border-radius:10px;padding:clamp(22px,4vw,32px);width:100%;max-width:460px;max-height:calc(100svh - 32px);overflow-y:auto;margin:auto;color:var(--text);box-shadow:0 34px 100px rgba(0,0,0,0.92),inset 0 1px 0 rgba(242,242,242,0.08);padding-bottom:calc(clamp(22px,4vw,32px) + env(safe-area-inset-bottom,0px))">
     <!-- Header -->
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
       <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,140,0,.12);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:var(--mono);color:var(--brand-orange);flex-shrink:0">SEC</div>
