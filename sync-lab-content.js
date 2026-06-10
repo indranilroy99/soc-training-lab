@@ -84,7 +84,12 @@ function loadSeedContent() {
   const seedPath = path.join(__dirname, 'database', 'seed.js');
   const source = fs.readFileSync(seedPath, 'utf8');
   const alerts = evalSeedArray(source, 'const alerts =');
-  const labs = applyCurriculumMetadataToLabs(evalSeedArray(source, 'const labs ='));
+  const referenceMaterials = evalSeedArray(source, 'const labReferenceMaterials =', { required: false });
+  const referenceBySlug = new Map(referenceMaterials.map(item => [item.slug, item.reference]));
+  const labs = applyCurriculumMetadataToLabs(evalSeedArray(source, 'const labs =')).map(lab => ({
+    ...lab,
+    reference: lab.reference || referenceBySlug.get(lab.slug) || lab.reference,
+  }));
   const questions = evalSeedArray(source, 'const questions =');
   const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
   return { alerts, labs, questions: questions.concat(newLabQuestions).map(rebalanceChoiceQuestion) };
