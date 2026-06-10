@@ -549,8 +549,9 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /toggleTheme/, 'analyst shell should wire the theme toggle action');
   assert.match(analystHtml, /id="profile-earned-badges"/, 'profile should render earned badge artwork in the main profile column');
   assert.doesNotMatch(analystHtml, /id="profile-badge-strip"/, 'profile should not render the old cramped left-column badge strip');
-  assert.match(loginHtml, /class="login-bg-particles"/, 'login should render subtle live background particles');
-  assert.match(loginHtml, /particleDrift/, 'login background particles should animate');
+  assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
+  assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
+  assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
   assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');
@@ -600,8 +601,8 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(analystHtml, /How do I avoid guessing answers\?/, 'help page should include evidence-first answering guidance');
   assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
 
-  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should use the darker v3.0.2 follow-up gradient');
-  assert.match(loginHtml, /linear-gradient\(135deg, #0F3F75 0%, #1F5FA8 48%, #F59E0B 140%\)/, 'login sign-in button should use the calmer DIAAS brand gradient');
+  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 42%, #010307 100%\)/, 'login background should keep the darker v3.0.2 base gradient');
+  assert.match(loginHtml, /linear-gradient\(100deg, #0F3F75 0%, #1F5FA8 48%, #FF8C00 100%\)/, 'login sign-in button should use the stronger DIAAS blue-to-orange gradient');
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
 });
 
