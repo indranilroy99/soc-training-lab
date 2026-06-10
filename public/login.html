@@ -52,7 +52,7 @@
     color: var(--text);
     display: grid;
     place-items: center;
-    padding: 28px 16px;
+    padding: clamp(18px, 4vh, 32px) 16px;
     overflow-x: hidden;
     isolation: isolate;
     position: relative;
@@ -123,26 +123,28 @@
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 430px;
+    max-width: clamp(340px, 26vw, 390px);
     padding: 0;
   }
 
   .login-card {
     position: relative;
     background:
-      radial-gradient(circle at 50% -12%, rgba(37,68,130,0.24), rgba(0,0,0,0) 46%),
-      linear-gradient(150deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018) 42%, rgba(0,0,0,0.30)),
-      rgba(0,0,0,0.64);
-    border: 1px solid rgba(128,128,128,0.24);
-    border-radius: 8px;
-    padding: 34px 42px 34px;
+      radial-gradient(circle at 18% 0%, rgba(242,242,242,0.12), rgba(0,0,0,0) 32%),
+      linear-gradient(145deg, rgba(255,255,255,0.14), rgba(37,68,130,0.24) 46%, rgba(0,0,0,0.38)),
+      rgba(5,8,13,0.58);
+    border: 1px solid rgba(242,242,242,0.20);
+    border-radius: 18px;
+    padding: clamp(24px, 3.2vh, 32px) clamp(26px, 3vw, 34px);
     box-shadow:
-      0 28px 90px rgba(0,0,0,0.62),
-      0 0 46px rgba(37,68,130,0.10),
-      inset 0 1px 0 rgba(255,255,255,0.06);
-    backdrop-filter: blur(22px) saturate(1.16);
-    -webkit-backdrop-filter: blur(22px) saturate(1.16);
-    overflow: hidden;
+      0 24px 80px rgba(0,0,0,0.56),
+      0 0 42px rgba(37,68,130,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+    backdrop-filter: blur(24px) saturate(1.18);
+    -webkit-backdrop-filter: blur(24px) saturate(1.18);
+    max-height: calc(100svh - 76px);
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .login-card::before {
@@ -151,9 +153,18 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(120deg, rgba(255,255,255,0.055), transparent 24%, transparent 72%, rgba(245,158,11,0.025)),
-      radial-gradient(circle at 50% 0%, rgba(255,255,255,0.07), transparent 34%);
-    opacity: 0.72;
+      linear-gradient(132deg, rgba(255,255,255,0.12), rgba(255,255,255,0) 34%, rgba(37,68,130,0.24) 70%, rgba(0,0,0,0.18)),
+      radial-gradient(circle at 50% 0%, rgba(242,242,242,0.10), rgba(0,0,0,0) 36%);
+    opacity: 0.74;
+  }
+
+  .login-card::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .login-card::-webkit-scrollbar-thumb {
+    background: rgba(242,242,242,0.18);
+    border-radius: 999px;
   }
 
   .logo {
@@ -162,7 +173,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 28px;
+    margin-bottom: clamp(14px, 2.2vh, 22px);
   }
 
   .official-logo-chip {
@@ -178,7 +189,7 @@
   }
 
   .official-logo-chip img {
-    width: 192px;
+    width: clamp(148px, 13vw, 176px);
     height: auto;
     display: block;
   }
@@ -196,10 +207,10 @@
     position: relative;
     z-index: 1;
     text-align: center;
-    font-size: 28px;
+    font-size: clamp(22px, 2.1vw, 28px);
     font-weight: 800;
     color: var(--brand-white);
-    margin: 0 0 8px;
+    margin: 0 0 7px;
     letter-spacing: 0;
   }
 
@@ -207,9 +218,9 @@
     position: relative;
     z-index: 1;
     text-align: center;
-    font-size: 14px;
+    font-size: clamp(12px, 1.1vw, 14px);
     color: rgba(242,242,242,0.72);
-    margin: 0 0 30px;
+    margin: 0 0 clamp(18px, 2.8vh, 26px);
   }
 
   .divider {
@@ -217,50 +228,49 @@
     z-index: 1;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(245,158,11,0.22), transparent);
-    margin-bottom: 28px;
+    margin-bottom: clamp(18px, 3vh, 26px);
   }
 
   form { position: relative; z-index: 1; }
 
-  .form-group { margin-bottom: 18px; }
+  .form-group { margin-bottom: clamp(18px, 2.4vh, 24px); }
 
   .form-label {
     display: block;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: rgba(242,242,242,0.86);
     text-transform: uppercase;
-    letter-spacing: 0.9px;
-    margin-bottom: 8px;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
   }
 
   .form-input {
     width: 100%;
-    height: 54px;
-    background: rgba(0,0,0,.82);
-    border: 1px solid rgba(128,128,128,.24);
-    border-radius: 10px;
-    padding: 0 20px;
-    font-size: 15px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(242,242,242,0.54);
+    border-radius: 0;
+    padding: 0;
+    font-size: 14px;
     color: var(--text);
     font-family: var(--font);
     outline: none;
-    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s, transform 0.16s;
+    transition: border-color 0.16s, box-shadow 0.16s, color 0.16s;
   }
   .form-input:focus {
     border-color: rgba(245,158,11,0.68);
-    background: rgba(0,0,0,0.94);
-    box-shadow:
-      0 0 0 3px rgba(245,158,11,0.12),
-      0 0 24px rgba(37,68,130,0.20);
+    background: transparent;
+    box-shadow: 0 10px 18px -18px rgba(245,158,11,0.72);
   }
   .form-input::placeholder { color: rgba(242,242,242,0.48); }
 
   .password-wrap { position: relative; }
-  .password-wrap .form-input { padding-right: 64px; }
+  .password-wrap .form-input { padding-right: 58px; }
   .password-toggle {
     position: absolute;
-    right: 13px;
+    right: 0;
     top: 50%;
     transform: translateY(-50%);
     height: 30px;
@@ -285,17 +295,17 @@
 
   .btn-login {
     width: 100%;
-    height: 54px;
+    height: 48px;
     padding: 0 16px;
     background: #254482;
     color: #FFFFFF;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     cursor: pointer;
     transition: transform 0.16s, box-shadow 0.16s, filter 0.16s;
-    margin-top: 18px;
+    margin-top: 6px;
     font-family: var(--font);
     display: flex;
     align-items: center;
@@ -348,7 +358,7 @@
   .error-banner.visible { display: block; }
 
   .access-note {
-    margin-top: 22px;
+    margin-top: 18px;
     font-size: 12px;
     color: rgba(242,242,242,0.72);
     text-align: center;
@@ -369,17 +379,49 @@
       overflow-y: auto;
     }
     .login-wrap {
-      width: calc(100vw - 32px);
+      max-width: min(100%, 360px);
     }
     .login-card {
-      padding: 28px 22px 24px;
-      border-radius: 8px;
+      padding: 24px 24px 26px;
+      border-radius: 16px;
     }
     .official-logo-chip {
       min-height: 56px;
     }
-    .official-logo-chip img { width: 168px; }
-    .tagline { font-size: 24px; }
+    .official-logo-chip img { width: 148px; }
+    .tagline { font-size: 22px; }
+  }
+
+  @media (max-height: 820px) {
+    body {
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    .login-wrap {
+      max-width: 360px;
+    }
+    .login-card {
+      padding: 22px 30px;
+    }
+    .official-logo-chip {
+      min-height: 48px;
+    }
+    .official-logo-chip img {
+      width: 148px;
+    }
+    .login-subtitle,
+    .divider {
+      margin-bottom: 18px;
+    }
+    .form-input {
+      height: 40px;
+    }
+    .btn-login {
+      height: 46px;
+    }
+    .access-note {
+      margin-top: 14px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
