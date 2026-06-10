@@ -595,13 +595,13 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
-  assert.match(loginHtml, /vec3 cloudNavy = vec3\(0\.059, 0\.247, 0\.459\)/, 'login smoke should use a dark DIAAS navy cloud base');
-  assert.match(loginHtml, /vec3 brandNavy = vec3\(0\.145, 0\.267, 0\.510\)/, 'login smoke should use the DIAAS navy brand color');
-  assert.match(loginHtml, /emberBand \* 0\.045/, 'login smoke should keep orange as a tiny brand accent only');
+  assert.match(loginHtml, /vec3 cloudNavy = vec3\(0\.035, 0\.145, 0\.294\)/, 'login smoke should use a deep DIAAS navy cloud base');
+  assert.match(loginHtml, /vec3 brandNavy = vec3\(0\.090, 0\.180, 0\.340\)/, 'login smoke should use a darker DIAAS navy brand color');
+  assert.match(loginHtml, /emberBand \* 0\.025/, 'login smoke should keep orange as a tiny brand accent only');
   assert.match(loginHtml, /startCanvasSmokeFallback/, 'login smoke background should provide a Firefox-safe canvas fallback');
   assert.match(loginHtml, /canvas\.getContext\('2d'/, 'login smoke fallback should use 2D canvas when WebGL is unavailable');
-  assert.match(loginHtml, /rgba\(37,68,130,0\.34\)/, 'login fallback smoke should use brand navy clouds');
-  assert.match(loginHtml, /rgba\(255,140,0,0\.035\)/, 'login fallback smoke should keep orange subtle');
+  assert.match(loginHtml, /rgba\(37,68,130,0\.32\)/, 'login fallback smoke should use restrained brand navy clouds');
+  assert.match(loginHtml, /rgba\(255,140,0,0\.024\)/, 'login fallback smoke should keep orange subtle');
   assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
   assert.match(loginHtml, /Welcome back/, 'login hero copy should use premium sentence-case heading');
   assert.match(loginHtml, /Sign in to continue/, 'login hero copy should match the glass reference subheading');
@@ -664,7 +664,7 @@ test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(analystHtml, /How do I avoid guessing answers\?/, 'help page should include evidence-first answering guidance');
   assert.match(analystHtml, /How do bonus XP and rank work\?/, 'help page should explain achievements and rank');
 
-  assert.match(loginHtml, /linear-gradient\(135deg, #010307 0%, #06101F 48%, #030507 100%\)/, 'login background should keep the darker DIAAS navy base gradient');
+  assert.match(loginHtml, /linear-gradient\(135deg, #000000 0%, #010307 48%, #000000 100%\)/, 'login background should keep the darker DIAAS black-navy base gradient');
   assert.match(loginHtml, /\.btn-login \{[\s\S]*background: #254482[\s\S]*border: 1px solid rgba\(255,140,0,0\.24\)/, 'login sign-in button should use a solid DIAAS navy surface with a controlled orange accent');
   assert.doesNotMatch(loginHtml, /\.btn-login \{[\s\S]*linear-gradient\(100deg/, 'login sign-in button should not use a multi-color gradient');
   assert.doesNotMatch(loginHtml, /linear-gradient\(135deg,#000000 0%,#254482 42%,#000000 100%\)/, 'login should not use the old bright blue page background');
