@@ -598,8 +598,12 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /startCanvasSmokeFallback/, 'login smoke background should provide a Firefox-safe canvas fallback');
   assert.match(loginHtml, /canvas\.getContext\('2d'/, 'login smoke fallback should use 2D canvas when WebGL is unavailable');
   assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
-  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(0,0,0,0\.64\)[\s\S]*backdrop-filter: blur\(22px\) saturate\(1\.16\)/, 'login card should use a balanced translucent glass surface');
-  assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: 430px/, 'login card should use a tighter production sign-in width');
+  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(5,8,13,0\.58\)[\s\S]*backdrop-filter: blur\(24px\) saturate\(1\.18\)/, 'login card should use a refined translucent glass surface');
+  assert.match(loginHtml, /\.login-card \{[\s\S]*max-height: calc\(100svh - 76px\)[\s\S]*overflow-y: auto/, 'login card should stay scroll-safe on smaller laptop screens');
+  assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: clamp\(340px, 26vw, 390px\)/, 'login card should auto-size between laptop and large desktop widths');
+  assert.match(loginHtml, /\.form-input \{[\s\S]*background: transparent[\s\S]*border-bottom: 1px solid rgba\(242,242,242,0\.54\)/, 'login inputs should use the refined underline field style');
+  assert.match(loginHtml, /@media \(max-height: 820px\)[\s\S]*\.login-wrap \{[\s\S]*max-width: 360px/, 'login card should compact on short laptop viewports');
+  assert.doesNotMatch(loginHtml, /Google|Sign Up|Forgot Password|OR CONTINUE WITH/i, 'login should not render alternate auth or signup options');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
   assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');
