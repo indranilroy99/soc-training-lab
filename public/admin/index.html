@@ -73,17 +73,23 @@ input, select, textarea { font-family: var(--font); }
 .brand-lockup { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 .brand-wordmark {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
-  line-height: 1; padding: 5px 8px; border-radius: 7px;
-  background: var(--brand-white);
-  border: 1px solid rgba(242,242,242,0.32);
-  box-shadow: 0 12px 34px rgba(0,0,0,0.34), 0 0 0 1px rgba(37,68,130,0.10);
+  line-height: 1; padding: 0; border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
-.brand-wordmark img { width: 82px; height: auto; display: block; }
+.brand-wordmark img {
+  width: 120px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.48));
+}
 .brand-wordmark .brand-sec {
-  display: inline-flex; align-items: center; height: 22px; padding-left: 8px;
-  border-left: 1px solid rgba(37,68,130,0.20);
-  color: var(--brand-navy); font-size: 10px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: 0.7px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 .brand-favicon {
   display: none; width: 34px; height: 34px; border-radius: 8px;
@@ -1161,7 +1167,7 @@ body::before {
   <aside id="sidebar">
     <div class="sidebar-logo">
       <div class="brand-lockup" title="Diaas Sec">
-        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo.png" alt="Diaas"><span class="brand-sec">Sec</span></div>
+        <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark.svg" alt="Diaas SEC"><span class="brand-sec">Sec</span></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
           <span class="sidebar-logo-ver" id="app-version-badge">v3.0.2</span>
