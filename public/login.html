@@ -165,58 +165,21 @@
   }
 
   .official-logo-chip {
-    min-height: 58px;
+    min-height: 64px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 11px;
     padding: 0;
     border-radius: 0;
     background: transparent;
     border: 0;
     box-shadow: none;
-    color: var(--brand-white);
   }
 
-  .diaas-word {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    color: currentColor;
-    font-size: 44px;
-    font-weight: 450;
-    letter-spacing: 0;
-    line-height: 0.86;
-  }
-
-  .diaas-word::after {
-    content: '';
-    position: absolute;
-    left: 3px;
-    bottom: -8px;
-    width: 76%;
-    height: 4px;
-    background: var(--brand-orange);
-    transform: skewX(-14deg);
-    box-shadow: 34px 0 22px rgba(255,140,0,0.16);
-  }
-
-  .sec-word {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: auto;
+  .official-logo-chip img {
+    width: 188px;
     height: auto;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    border: 0;
-    color: #1F5FA8;
-    font-size: 15px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    line-height: 1;
+    display: block;
   }
 
   .logo-text {
@@ -440,10 +403,9 @@
       border-radius: 8px;
     }
     .official-logo-chip {
-      min-height: 50px;
+      min-height: 56px;
     }
-    .diaas-word { font-size: 38px; }
-    .sec-word { font-size: 13px; }
+    .official-logo-chip img { width: 164px; }
     .tagline { font-size: 24px; }
   }
 
@@ -468,8 +430,7 @@
   <div class="login-card">
     <div class="logo">
       <div class="official-logo-chip" aria-label="Diaas Sec">
-        <span class="diaas-word">Diaas</span>
-        <span class="sec-word">SEC</span>
+        <img src="/assets/diaas-logo-dark.svg" alt="Diaas SEC">
       </div>
     </div>
     <div class="tagline">Sign in</div>

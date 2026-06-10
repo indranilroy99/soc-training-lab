@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 82" role="img" aria-label="Diaas SEC">
+  <defs>
+    <filter id="softLift" x="-20%" y="-30%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#808080" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#softLift)">
+    <text x="8" y="54" fill="#000000" font-family="IBM Plex Sans, Segoe UI, Arial, sans-serif" font-size="54" font-weight="400" letter-spacing="0">Diaas</text>
+    <path d="M10 61H96L69 66H10Z" fill="#FF8C00"/>
+    <text x="184" y="48" fill="#1F5FA8" font-family="IBM Plex Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="2.4">SEC</text>
+  </g>
+</svg>
