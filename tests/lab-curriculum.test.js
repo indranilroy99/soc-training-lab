@@ -569,10 +569,12 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.equal(darkLogoPng.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'dark Diaas logo should be a PNG');
   assert.equal(officialLogoPng.readUInt32BE(16), 200, 'official Diaas logo should keep the supplied 200px width');
   assert.equal(officialLogoPng.readUInt32BE(20), 109, 'official Diaas logo should keep the supplied 109px height');
-  assert.equal(darkLogoPng.readUInt32BE(16), 200, 'dark Diaas logo should keep the supplied 200px width');
-  assert.equal(darkLogoPng.readUInt32BE(20), 109, 'dark Diaas logo should keep the supplied 109px height');
+  assert.equal(darkLogoPng.readUInt32BE(16), 297, 'dark Diaas logo should be cropped to the supplied visible width');
+  assert.equal(darkLogoPng.readUInt32BE(20), 121, 'dark Diaas logo should be cropped to the supplied visible height');
   assert.match(loginHtml, /\.official-logo-chip \{[\s\S]*background: transparent[\s\S]*border: 0[\s\S]*box-shadow: none/, 'login logo should render transparent, not as a white sticker');
   assert.match(analystHtml + adminHtml, /\.brand-wordmark \{[\s\S]*background: transparent[\s\S]*border: 0[\s\S]*box-shadow: none/, 'dashboard logos should render transparent, not inside a plate');
+  assert.match(loginHtml, /Need help signing in\? Contact your administrator\./, 'login support copy should be short and professional');
+  assert.doesNotMatch(loginHtml, /Platform Online|Secure Training Environment/, 'login should not render the old platform status line');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Sans/, 'frontends should load the professional IBM Plex Sans font');
   assert.match(analystHtml + adminHtml + loginHtml, /IBM\+Plex\+Mono/, 'frontends should load the professional IBM Plex Mono font');
   assert.doesNotMatch(analystHtml + adminHtml + loginHtml, /\/assets\/diaas-logo\.png/, 'frontends should not render the old white logo sticker asset');
@@ -593,6 +595,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
+  assert.match(loginHtml, /startCanvasSmokeFallback/, 'login smoke background should provide a Firefox-safe canvas fallback');
+  assert.match(loginHtml, /canvas\.getContext\('2d'/, 'login smoke fallback should use 2D canvas when WebGL is unavailable');
+  assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
+  assert.match(loginHtml, /\.login-card \{[\s\S]*rgba\(0,0,0,0\.64\)[\s\S]*backdrop-filter: blur\(22px\) saturate\(1\.16\)/, 'login card should use a balanced translucent glass surface');
   assert.match(loginHtml, /\.login-wrap \{[\s\S]*max-width: 430px/, 'login card should use a tighter production sign-in width');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
