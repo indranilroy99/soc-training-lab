@@ -468,9 +468,73 @@ test('alert list status and search filters include default-open and evidence fie
   assert.equal(altSearch.data.alerts[0]?.id, 'ALT-002', 'exact alert ID search should prioritize ALT-002');
 });
 
+test('admin can create, update, list, and delete SOC alerts', async () => {
+  const adminToken = await login('admin', 'Admin@2024');
+  const alertId = `ALT-${String(900000 + (Date.now() % 99999)).slice(0, 6)}`;
+  db.prepare('DELETE FROM soc_alerts WHERE id=?').run(alertId);
+
+  const create = await api('/api/admin/alerts', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      id: alertId,
+      severity: 'high',
+      category: 'Windows Security',
+      title: 'Regression suspicious PowerShell execution',
+      source: 'Sysmon',
+      host: 'WS-REG-01',
+      src_ip: '10.20.30.40',
+      process: 'powershell.exe',
+      event_id: 4688,
+      mitre_tactic: 'Execution',
+      mitre_technique: 'T1059.001 PowerShell',
+      description: 'Regression alert created from admin console API.',
+      raw_log: 'EventID=4688 Image=powershell.exe CommandLine=-enc AAAA',
+      iocs: { host: 'WS-REG-01', process: 'powershell.exe' },
+      network_flow: { src_ip: '10.20.30.40' },
+      recommendations: 'Validate parent process and script block context.',
+      is_true_positive: true
+    }
+  });
+  assert.equal(create.status, 201, JSON.stringify(create.data));
+  assert.equal(create.data.id, alertId);
+
+  const listed = await api(`/api/admin/alerts?q=${encodeURIComponent(alertId)}`, { token: adminToken });
+  assert.equal(listed.status, 200, JSON.stringify(listed.data));
+  assert.ok(listed.data.alerts.some(a => a.id === alertId), 'created alert missing from admin catalog');
+
+  const update = await api(`/api/admin/alerts/${alertId}`, {
+    method: 'PUT',
+    token: adminToken,
+    body: { severity: 'critical', title: 'Regression updated PowerShell execution' }
+  });
+  assert.equal(update.status, 200, JSON.stringify(update.data));
+  const updated = db.prepare('SELECT severity, title FROM soc_alerts WHERE id=?').get(alertId);
+  assert.equal(updated.severity, 'critical');
+  assert.match(updated.title, /updated/);
+
+  const remove = await api(`/api/admin/alerts/${alertId}`, { method: 'DELETE', token: adminToken });
+  assert.equal(remove.status, 200, JSON.stringify(remove.data));
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM soc_alerts WHERE id=?').get(alertId).c, 0);
+});
+
 test('admin can create a lab with evidence and progressive hint questions in one request', async () => {
   const adminToken = await login('admin', 'Admin@2024');
   const uniqueTitle = `Regression Lab ${Date.now()}`;
+  const form = new FormData();
+  form.append('label', 'Regression Proxy Evidence');
+  form.append('hint', 'Review the outbound request line.');
+  form.append('file', new Blob(['timestamp,src_ip,dst_ip,path\n2026-06-11T10:00:00Z,10.0.0.5,45.33.32.156,/update/check\n'], { type: 'text/plain' }), 'regression-proxy-log.txt');
+  const uploadRes = await fetch(baseUrl + '/api/admin/evidence/upload?type=logs', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminToken}` },
+    body: form,
+  });
+  const uploadData = await uploadRes.json();
+  assert.equal(uploadRes.status, 201, JSON.stringify(uploadData));
+  assert.equal(uploadData.files.length, 1);
+  const evidenceFile = uploadData.files[0];
+
   const create = await api('/api/admin/labs', {
     method: 'POST',
     token: adminToken,
@@ -485,6 +549,7 @@ test('admin can create a lab with evidence and progressive hint questions in one
         { type: 'log', title: 'Proxy Log', content: 'GET /update/check from 203.0.113.101' },
         { type: 'note', title: 'Analyst Note', content: 'Investigate python-requests beaconing.' }
       ],
+      evidence_files: [evidenceFile],
       questions: [
         {
           question: 'Which external IP is beaconing?',
@@ -513,6 +578,9 @@ test('admin can create a lab with evidence and progressive hint questions in one
   assert.equal(createdLab.category, 'Additional Labs');
   assert.deepEqual(createdLab.alert_refs, ['ALT-003']);
   assert.equal(createdLab.evidence.length, 2);
+  assert.equal(createdLab.evidence_files.length, 1);
+  assert.equal(createdLab.evidence_files[0].filename, evidenceFile.filename);
+  assert.ok(fs.existsSync(path.join(repoRoot, 'public', 'evidence', evidenceFile.type, evidenceFile.filename)));
 
   const createdQuestions = await api(`/api/admin/labs/${create.data.id}/questions`, { token: adminToken });
   assert.equal(createdQuestions.status, 200);
@@ -527,6 +595,7 @@ test('admin can create a lab with evidence and progressive hint questions in one
     db.prepare('DELETE FROM labs WHERE id = ?').run(labId);
   });
   cleanupCreatedLab(create.data.id);
+  try { fs.unlinkSync(path.join(repoRoot, 'public', 'evidence', evidenceFile.type, evidenceFile.filename)); } catch {}
 });
 
 test('guided hints reduce points progressively without revealing the full answer', async () => {
