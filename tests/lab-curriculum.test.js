@@ -643,7 +643,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.doesNotMatch(indexRoutes + adminRoutes, /api\/admin\/report|getReportCard/, 'admin report API should not be exposed');
 });
 
-test('v3.0.2 follow-up UI fixes are encoded in admin analyst and login shells', () => {
+test('v3.0.3 follow-up UI fixes are encoded in admin analyst and login shells', () => {
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
