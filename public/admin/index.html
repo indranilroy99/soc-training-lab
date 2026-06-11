@@ -545,6 +545,19 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .q-meta { display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim); }
 .q-meta span { display:flex;align-items:center;gap:4px; }
 .q-actions { display:flex;gap:6px;flex-shrink:0;margin-top:2px; }
+.evidence-file-list { display:grid;gap:8px;margin-bottom:12px; }
+.evidence-file-chip { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--admin-bubble-border);border-radius:10px;background:rgba(255,255,255,0.025);padding:10px 12px; }
+.evidence-file-title { font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.evidence-file-meta { margin-top:2px;font-size:11px;color:var(--dim);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.evidence-upload-box { border:1px dashed var(--admin-bubble-border-strong);border-radius:12px;background:rgba(0,0,0,0.24);padding:12px;display:grid;gap:10px; }
+.evidence-upload-box input[type="file"] { width:100%;font-size:12px;color:var(--muted); }
+.alert-catalog-toolbar { display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+.alert-catalog-toolbar .search-wrap { width:min(320px,100%); }
+.alert-id-pill { font-family:var(--mono);font-size:11px;font-weight:800;color:var(--admin-accent); }
+.alert-form-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.alert-form-grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.alert-form-grid .span-2 { grid-column:span 2; }
+.alert-form-grid .span-3 { grid-column:1 / -1; }
 .diff-chip { display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;font-family:var(--mono); }
 .diff-easy   { color:#254482; } .diff-medium { color:var(--blue); }
 .diff-hard   { color:var(--orange); } .diff-expert { color:var(--red); }
@@ -627,6 +640,14 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 
 @media (max-width: 560px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
 @media (max-width: 980px) { .admin-overview-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .alert-form-grid,
+  .alert-form-grid.two,
+  .form-row-2 { grid-template-columns: 1fr; }
+  .alert-form-grid .span-2,
+  .alert-form-grid .span-3 { grid-column: 1; }
+  .evidence-file-chip { grid-template-columns: 1fr; }
+}
 /* ── Graduation Review Surface ────────────────────────────────────────── */
 .rc-overlay { position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(12px);z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px; }
 .rc-modal   { background:var(--admin-bubble);border:1px solid var(--admin-bubble-border);border-radius:22px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:0 28px 90px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.04); }
@@ -1456,6 +1477,24 @@ body::before {
           <div class="stat-card"><div class="stat-label">False Positives</div><div class="stat-val" id="alert-op-fp">–</div><div class="stat-sub">documented as FP</div></div>
           <div class="stat-card warn"><div class="stat-label">Escalations</div><div class="stat-val" id="alert-op-esc">–</div><div class="stat-sub">sent to senior review</div></div>
         </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hdr">
+            <span class="card-title">Alert Catalog</span>
+            <div class="ml-auto alert-catalog-toolbar">
+              <div class="search-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="search-input" type="text" id="alert-catalog-search" placeholder="Search alerts..." oninput="Pages.filterAlertCatalog()">
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="Pages.openAlertForm()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Alert
+              </button>
+            </div>
+          </div>
+          <div class="tbl-wrap" id="alert-catalog-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading alert catalog...</div>
+          </div>
+        </div>
         <div class="admin-overview-grid">
           <div class="card">
             <div class="card-hdr"><span class="card-title">Recent Escalations</span></div>
@@ -1996,6 +2035,38 @@ body::before {
         <div class="form-hint">Add logs, SIEM snippets, IOC lists, or investigation notes analysts should reference.</div>
       </div>
       <div class="form-group">
+        <label class="form-label">Downloadable Evidence Files</label>
+        <div id="lf-file-builder"></div>
+        <div class="evidence-upload-box">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Evidence Type</label>
+              <select class="form-select" id="lf-upload-type">
+                <option value="general">General</option>
+                <option value="logs">Logs</option>
+                <option value="network">Network</option>
+                <option value="phishing">Phishing</option>
+                <option value="malware">Malware</option>
+                <option value="capstone">Capstone</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">File Label</label>
+              <input type="text" class="form-input" id="lf-upload-label" placeholder="e.g. Firewall export, PCAP, email sample">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Analyst Hint <span class="text-dim">(optional)</span></label>
+            <input type="text" class="form-input" id="lf-upload-hint" placeholder="Short instruction shown near the evidence file">
+          </div>
+          <div class="row gap-3" style="align-items:center;flex-wrap:wrap">
+            <input type="file" id="lf-upload-file" accept=".txt,.log,.json,.csv,.eml,.pcap,.pcapng,.pdf,.doc,.docx,.xlsx,.xlsm,.png,.jpg,.jpeg,.gif,.webp">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-upload-evidence" onclick="LabBuilder.uploadEvidenceFile()">Upload Evidence File</button>
+          </div>
+        </div>
+        <div class="form-hint">Uploaded files are stored under public/evidence and attached to this lab when you save.</div>
+      </div>
+      <div class="form-group">
         <label class="form-label">Questions, Hints &amp; Answers</label>
         <div id="lf-question-builder"></div>
         <button type="button" class="btn btn-outline btn-sm mt-2" onclick="LabBuilder.addQuestion()">Add Question</button>
@@ -2141,6 +2212,125 @@ body::before {
   </div>
 </div>
 
+<!-- ADD/EDIT ALERT MODAL -->
+<div class="modal-overlay" id="modal-alert-form">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <span class="modal-title" id="alert-form-title">Create Alert</span>
+      <button class="modal-close" onclick="LabModals.close('modal-alert-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="af-mode" value="create">
+      <div class="alert-form-grid">
+        <div class="form-group">
+          <label class="form-label">Alert ID</label>
+          <input type="text" class="form-input" id="af-id" placeholder="ALT-240">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity</label>
+          <select class="form-select" id="af-severity">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+            <option value="info">Info</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="af-status">
+            <option value="open">Open</option>
+            <option value="resolved">Resolved</option>
+            <option value="false_positive">False Positive</option>
+          </select>
+        </div>
+        <div class="form-group span-3">
+          <label class="form-label">Title</label>
+          <input type="text" class="form-input" id="af-title" placeholder="Suspicious PowerShell download from external host">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" class="form-input" id="af-category" placeholder="Windows Security">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source</label>
+          <input type="text" class="form-input" id="af-source" placeholder="Wazuh / Sysmon / SIEM">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Timestamp</label>
+          <input type="text" class="form-input" id="af-timestamp" placeholder="2026-06-11T10:30:00Z">
+        </div>
+      </div>
+      <div class="alert-form-grid" style="margin-top:12px">
+        <div class="form-group">
+          <label class="form-label">Host</label>
+          <input type="text" class="form-input" id="af-host" placeholder="WS-ACCT-02">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source IP</label>
+          <input type="text" class="form-input" id="af-src-ip" placeholder="10.10.20.15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Destination IP</label>
+          <input type="text" class="form-input" id="af-dst-ip" placeholder="203.0.113.15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-input" id="af-username" placeholder="svc-backup">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Process</label>
+          <input type="text" class="form-input" id="af-process" placeholder="powershell.exe">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Event ID</label>
+          <input type="number" class="form-input" id="af-event-id" placeholder="4688">
+        </div>
+      </div>
+      <div class="alert-form-grid two" style="margin-top:12px">
+        <div class="form-group">
+          <label class="form-label">MITRE Tactic</label>
+          <input type="text" class="form-input" id="af-mitre-tactic" placeholder="Execution">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MITRE Technique</label>
+          <input type="text" class="form-input" id="af-mitre-technique" placeholder="T1059.001 PowerShell">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" rows="3" id="af-description" placeholder="Explain the alert context and what the analyst should investigate."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Raw Log</label>
+        <textarea class="form-textarea" rows="5" id="af-raw-log" placeholder="Paste raw SIEM, EDR, firewall, CloudTrail, or Windows event content here."></textarea>
+      </div>
+      <div class="alert-form-grid two">
+        <div class="form-group">
+          <label class="form-label">IOCs / Entities</label>
+          <textarea class="form-textarea" rows="3" id="af-iocs" placeholder='JSON or text, e.g. {"ip":"203.0.113.15"}'></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Network Flow / Timeline</label>
+          <textarea class="form-textarea" rows="3" id="af-network-flow" placeholder="Timeline, flow summary, or JSON evidence."></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Recommendations</label>
+        <textarea class="form-textarea" rows="3" id="af-recommendations" placeholder="Recommended triage, containment, or escalation guidance."></textarea>
+      </div>
+      <label class="row gap-3" style="font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="af-true-positive" checked>
+        Expected answer is true positive
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="LabModals.close('modal-alert-form')">Cancel</button>
+      <button class="btn btn-primary" id="btn-save-alert" onclick="Pages.saveAlert()">Create Alert</button>
+    </div>
+  </div>
+</div>
+
 
 
 <div id="toasts"></div>
@@ -2169,6 +2359,12 @@ const API = {
   },
   async post(path, body) {
     const r = await fetch(path, { method: 'POST', headers: this.headers(), body: JSON.stringify(body) });
+    if (r.status === 401) { App.logout(); throw new Error('Unauthorized'); }
+    const d = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data: d };
+  },
+  async upload(path, formData) {
+    const r = await fetch(path, { method: 'POST', headers: { 'Authorization': 'Bearer ' + this.token() }, body: formData });
     if (r.status === 401) { App.logout(); throw new Error('Unauthorized'); }
     const d = await r.json().catch(() => ({}));
     return { ok: r.ok, status: r.status, data: d };
@@ -2754,6 +2950,7 @@ const App = {
 // ── PAGES ───────────────────────────────────────────────
 const Pages = {
   _usersRaw: [],
+  _alertsRaw: [],
   _filterQ: '',
   _alertActivityRows: { closures: [], escalations: [] },
 
@@ -3302,7 +3499,10 @@ const Pages = {
 
   async loadAlertOps() {
     try {
-      const data = await API.get('/api/admin/alerts/activity');
+      const [data] = await Promise.all([
+        API.get('/api/admin/alerts/activity'),
+        Pages.loadAlertCatalog()
+      ]);
       const totals = data.totals || {};
       const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value ?? 0; };
       set('alert-op-closures', totals.closures || 0);
@@ -3334,6 +3534,165 @@ const Pages = {
         </div>`).join('') : '<div class="empty-state"><div class="empty-title">No closures yet</div></div>';
     } catch(e) {
       toast('Failed to load alert activity', 'error');
+    }
+  },
+
+  async loadAlertCatalog() {
+    const wrap = document.getElementById('alert-catalog-wrap');
+    if (wrap) wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading alert catalog...</div>';
+    try {
+      const data = await API.get('/api/admin/alerts?limit=500');
+      this._alertsRaw = data.alerts || [];
+      this.renderAlertCatalog(this._alertsRaw);
+    } catch(e) {
+      if (wrap) wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Alert catalog unavailable</div></div>';
+    }
+  },
+
+  filterAlertCatalog() {
+    const q = String(document.getElementById('alert-catalog-search')?.value || '').toLowerCase();
+    const filtered = q ? this._alertsRaw.filter(a => [
+      a.id, a.title, a.category, a.severity, a.source, a.host, a.src_ip, a.dst_ip, a.username, a.process, a.mitre_tactic, a.mitre_technique
+    ].some(v => String(v || '').toLowerCase().includes(q))) : this._alertsRaw;
+    this.renderAlertCatalog(filtered);
+  },
+
+  renderAlertCatalog(alerts) {
+    const wrap = document.getElementById('alert-catalog-wrap');
+    if (!wrap) return;
+    if (!alerts.length) {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No alerts found</div><div>Create an alert, then reference its ID in a lab or question.</div></div>';
+      return;
+    }
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Alert</th><th>Severity</th><th>Entity</th><th>MITRE</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${alerts.map(a => `
+        <tr>
+          <td class="td-main">
+            <div><span class="alert-id-pill">${escapeHtml(a.id)}</span> · ${escapeHtml(a.title || 'Untitled alert')}</div>
+            <div class="th-note">${escapeHtml(a.category || 'Uncategorised')} · ${escapeHtml(a.source || 'source not set')}</div>
+          </td>
+          <td><span class="status-chip ${Pages._alertSeverityClass(a.severity)}">${escapeHtml(a.severity || 'low')}</span></td>
+          <td class="text-base text-muted">${escapeHtml(a.host || a.username || a.src_ip || a.dst_ip || '–')}</td>
+          <td class="text-base text-muted">${escapeHtml(a.mitre_technique || a.mitre_tactic || '–')}</td>
+          <td class="text-base text-muted">${escapeHtml(a.status || 'open')}</td>
+          <td>
+            <div class="flex gap-2">
+              <button class="btn btn-outline btn-xs" onclick='Pages.editAlert(${JSON.stringify(a).replace(/'/g,"&#39;")})'>Edit</button>
+              <button class="btn btn-red btn-xs" onclick="Pages.deleteAlert('${escapeHtml(a.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')}</tbody>
+    </table>`;
+  },
+
+  _alertSeverityClass(severity) {
+    const s = String(severity || '').toLowerCase();
+    if (s === 'critical' || s === 'high') return 'risk';
+    if (s === 'medium') return 'warn';
+    if (s === 'info') return 'completed';
+    return 'online';
+  },
+
+  openAlertForm() {
+    const now = new Date().toISOString();
+    const fields = ['id','title','category','source','timestamp','host','src-ip','dst-ip','username','process','event-id','mitre-tactic','mitre-technique','description','raw-log','iocs','network-flow','recommendations'];
+    fields.forEach(id => { const el = document.getElementById('af-' + id); if (el) el.value = ''; });
+    document.getElementById('af-mode').value = 'create';
+    document.getElementById('af-id').disabled = false;
+    document.getElementById('af-severity').value = 'medium';
+    document.getElementById('af-status').value = 'open';
+    document.getElementById('af-timestamp').value = now;
+    document.getElementById('af-true-positive').checked = true;
+    document.getElementById('alert-form-title').textContent = 'Create Alert';
+    document.getElementById('btn-save-alert').textContent = 'Create Alert';
+    LabModals.open('modal-alert-form');
+    setTimeout(() => document.getElementById('af-id').focus(), 100);
+  },
+
+  editAlert(alert) {
+    document.getElementById('af-mode').value = 'edit';
+    document.getElementById('af-id').value = alert.id || '';
+    document.getElementById('af-id').disabled = true;
+    document.getElementById('af-severity').value = String(alert.severity || 'medium').toLowerCase();
+    document.getElementById('af-status').value = String(alert.status || 'open').toLowerCase();
+    document.getElementById('af-title').value = alert.title || '';
+    document.getElementById('af-category').value = alert.category || '';
+    document.getElementById('af-source').value = alert.source || '';
+    document.getElementById('af-timestamp').value = alert.timestamp || '';
+    document.getElementById('af-host').value = alert.host || '';
+    document.getElementById('af-src-ip').value = alert.src_ip || '';
+    document.getElementById('af-dst-ip').value = alert.dst_ip || '';
+    document.getElementById('af-username').value = alert.username || '';
+    document.getElementById('af-process').value = alert.process || '';
+    document.getElementById('af-event-id').value = alert.event_id || '';
+    document.getElementById('af-mitre-tactic').value = alert.mitre_tactic || '';
+    document.getElementById('af-mitre-technique').value = alert.mitre_technique || '';
+    document.getElementById('af-description').value = alert.description || '';
+    document.getElementById('af-raw-log').value = alert.raw_log || '';
+    document.getElementById('af-iocs').value = alert.iocs || '';
+    document.getElementById('af-network-flow').value = alert.network_flow || alert.timeline || '';
+    document.getElementById('af-recommendations').value = alert.recommendations || '';
+    document.getElementById('af-true-positive').checked = Number(alert.is_true_positive) !== 0;
+    document.getElementById('alert-form-title').textContent = 'Edit Alert';
+    document.getElementById('btn-save-alert').textContent = 'Save Alert';
+    LabModals.open('modal-alert-form');
+  },
+
+  _alertPayload() {
+    return {
+      id: document.getElementById('af-id').value.trim().toUpperCase(),
+      severity: document.getElementById('af-severity').value,
+      status: document.getElementById('af-status').value,
+      title: document.getElementById('af-title').value.trim(),
+      category: document.getElementById('af-category').value.trim(),
+      source: document.getElementById('af-source').value.trim(),
+      timestamp: document.getElementById('af-timestamp').value.trim(),
+      host: document.getElementById('af-host').value.trim(),
+      src_ip: document.getElementById('af-src-ip').value.trim(),
+      dst_ip: document.getElementById('af-dst-ip').value.trim(),
+      username: document.getElementById('af-username').value.trim(),
+      process: document.getElementById('af-process').value.trim(),
+      event_id: document.getElementById('af-event-id').value,
+      mitre_tactic: document.getElementById('af-mitre-tactic').value.trim(),
+      mitre_technique: document.getElementById('af-mitre-technique').value.trim(),
+      description: document.getElementById('af-description').value.trim(),
+      raw_log: document.getElementById('af-raw-log').value.trim(),
+      iocs: document.getElementById('af-iocs').value.trim(),
+      network_flow: document.getElementById('af-network-flow').value.trim(),
+      recommendations: document.getElementById('af-recommendations').value.trim(),
+      is_true_positive: document.getElementById('af-true-positive').checked
+    };
+  },
+
+  async saveAlert() {
+    const payload = this._alertPayload();
+    if (!/^ALT-\d{3,6}$/.test(payload.id)) { toast('Alert ID must look like ALT-240', 'error'); return; }
+    if (!payload.title) { toast('Alert title is required', 'error'); return; }
+    const mode = document.getElementById('af-mode').value;
+    const btn = document.getElementById('btn-save-alert');
+    btn.disabled = true; btn.textContent = mode === 'edit' ? 'Saving...' : 'Creating...';
+    const res = mode === 'edit'
+      ? await API.put('/api/admin/alerts/' + encodeURIComponent(payload.id), payload)
+      : await API.post('/api/admin/alerts', payload);
+    btn.disabled = false; btn.textContent = mode === 'edit' ? 'Save Alert' : 'Create Alert';
+    if (res.ok) {
+      toast(mode === 'edit' ? 'Alert updated' : 'Alert created', 'success');
+      LabModals.close('modal-alert-form');
+      await this.loadAlertCatalog();
+    } else {
+      toast(res.data.error || 'Failed to save alert', 'error');
+    }
+  },
+
+  async deleteAlert(id) {
+    if (!confirm(`Delete ${id}? This is blocked automatically if any labs or analyst activity still reference it.`)) return;
+    const res = await API.del('/api/admin/alerts/' + encodeURIComponent(id));
+    if (res.ok) {
+      toast('Alert deleted', 'success');
+      await this.loadAlertCatalog();
+    } else {
+      toast(res.data.error || 'Failed to delete alert', 'error');
     }
   },
 
@@ -4108,6 +4467,7 @@ const Pages = {
     const id          = document.getElementById('lf-id').value;
     const alert_refs  = document.getElementById('lf-alert-refs').value.split(',').map(s => s.trim()).filter(Boolean);
     const evidence    = LabBuilder.collectEvidence();
+    const evidence_files = LabBuilder.collectEvidenceFiles();
     const questions   = LabBuilder.collectQuestions();
 
     if (!title) { toast('Title is required', 'error'); document.getElementById('lf-title').focus(); return; }
@@ -4122,9 +4482,9 @@ const Pages = {
 
     let res;
     if (id) {
-      res = await API.put('/api/admin/labs/' + id, { title, description, category, difficulty, points, is_visible, alert_refs, evidence });
+      res = await API.put('/api/admin/labs/' + id, { title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files });
     } else {
-      res = await API.post('/api/admin/labs', { title, description, category, difficulty, points, is_visible, alert_refs, evidence, questions });
+      res = await API.post('/api/admin/labs', { title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files, questions });
     }
 
     btn.disabled = false; btn.textContent = id ? 'Save Changes' : 'Create Lab';
@@ -4336,12 +4696,15 @@ const Pages = {
 
 const LabBuilder = {
   evidence: [],
+  evidenceFiles: [],
   questions: [],
 
   reset() {
     this.evidence = [];
+    this.evidenceFiles = [];
     this.questions = [];
     this.renderEvidence();
+    this.renderEvidenceFiles();
     this.renderQuestions();
   },
 
@@ -4351,8 +4714,19 @@ const LabBuilder = {
       type: item.type || 'log',
       content: item.content || ''
     })) : [];
+    this.evidenceFiles = Array.isArray(lab.evidence_files) ? lab.evidence_files.map(file => ({
+      type: file.type || 'general',
+      filename: file.filename || '',
+      label: file.label || file.original_name || file.filename || '',
+      hint: file.hint || '',
+      original_name: file.original_name || file.filename || '',
+      mime_type: file.mime_type || '',
+      size: file.size || 0,
+      uploaded_at: file.uploaded_at || ''
+    })).filter(file => file.filename) : [];
     this.questions = [];
     this.renderEvidence();
+    this.renderEvidenceFiles();
     this.renderQuestions();
   },
 
@@ -4402,6 +4776,61 @@ const LabBuilder = {
         <button type="button" class="btn btn-red btn-xs" onclick="LabBuilder.removeEvidence(${idx})">Remove Evidence</button>
       </div>
     `).join('');
+  },
+
+  renderEvidenceFiles() {
+    const wrap = document.getElementById('lf-file-builder');
+    if (!wrap) return;
+    if (!this.evidenceFiles.length) {
+      wrap.innerHTML = '<div class="form-hint">No downloadable evidence files attached yet.</div>';
+      return;
+    }
+    wrap.innerHTML = `<div class="evidence-file-list">${this.evidenceFiles.map((file, idx) => {
+      const size = Number(file.size || 0);
+      const sizeLabel = size ? `${Math.max(1, Math.round(size / 1024))} KB` : 'stored';
+      const url = `/api/artifacts/${encodeURIComponent(file.type)}/${encodeURIComponent(file.filename)}/download`;
+      return `<div class="evidence-file-chip">
+        <div>
+          <div class="evidence-file-title">${esc(file.label || file.original_name || file.filename)}</div>
+          <div class="evidence-file-meta">${esc(file.type)} / ${esc(file.filename)} · ${sizeLabel}${file.hint ? ` · ${esc(file.hint)}` : ''}</div>
+        </div>
+        <div class="flex gap-2">
+          <a class="btn btn-outline btn-xs" href="${url}" target="_blank" rel="noopener">Open</a>
+          <button type="button" class="btn btn-red btn-xs" onclick="LabBuilder.removeEvidenceFile(${idx})">Remove</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  },
+
+  removeEvidenceFile(idx) {
+    this.evidenceFiles.splice(idx, 1);
+    this.renderEvidenceFiles();
+  },
+
+  async uploadEvidenceFile() {
+    const fileInput = document.getElementById('lf-upload-file');
+    const file = fileInput?.files?.[0];
+    if (!file) { toast('Choose an evidence file first', 'error'); return; }
+    const type = document.getElementById('lf-upload-type').value || 'general';
+    const form = new FormData();
+    form.append('file', file);
+    form.append('label', document.getElementById('lf-upload-label').value || file.name);
+    form.append('hint', document.getElementById('lf-upload-hint').value || '');
+    const btn = document.getElementById('btn-upload-evidence');
+    btn.disabled = true; btn.textContent = 'Uploading...';
+    const res = await API.upload('/api/admin/evidence/upload?type=' + encodeURIComponent(type), form);
+    btn.disabled = false; btn.textContent = 'Upload Evidence File';
+    if (res.ok) {
+      const files = res.data.files || res.data.data?.files || [];
+      this.evidenceFiles.push(...files);
+      this.renderEvidenceFiles();
+      document.getElementById('lf-upload-label').value = '';
+      document.getElementById('lf-upload-hint').value = '';
+      fileInput.value = '';
+      toast(`${files.length || 1} evidence file uploaded`, 'success');
+    } else {
+      toast(res.data.error || 'Evidence upload failed', 'error');
+    }
   },
 
   addQuestion() {
@@ -4539,6 +4968,21 @@ const LabBuilder = {
         content: String(item.content || '').trim()
       }))
       .filter(item => item.label || item.content);
+  },
+
+  collectEvidenceFiles() {
+    return this.evidenceFiles
+      .map(file => ({
+        type: String(file.type || 'general').trim(),
+        filename: String(file.filename || '').trim(),
+        label: String(file.label || file.original_name || file.filename || '').trim(),
+        hint: String(file.hint || '').trim(),
+        original_name: String(file.original_name || file.filename || '').trim(),
+        mime_type: String(file.mime_type || '').trim(),
+        size: Number(file.size || 0) || undefined,
+        uploaded_at: String(file.uploaded_at || '').trim()
+      }))
+      .filter(file => file.type && file.filename);
   },
 
   collectQuestions() {
@@ -4684,7 +5128,7 @@ const LabModals = {
 };
 
 // Close new modals on overlay click
-['modal-lab-form','modal-question-form','modal-delete-lab','modal-delete-question','modal-bulk-import'].forEach(id => {
+['modal-lab-form','modal-question-form','modal-delete-lab','modal-delete-question','modal-bulk-import','modal-alert-form'].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
 });
@@ -4836,6 +5280,7 @@ const LabPages = {
     const id          = document.getElementById('lf-id').value;
     const alert_refs  = document.getElementById('lf-alert-refs').value.split(',').map(s => s.trim()).filter(Boolean);
     const evidence    = LabBuilder.collectEvidence();
+    const evidence_files = LabBuilder.collectEvidenceFiles();
     const questions   = LabBuilder.collectQuestions();
 
     if (!title) { toast('Title is required', 'error'); document.getElementById('lf-title').focus(); return; }
@@ -4850,9 +5295,9 @@ const LabPages = {
 
     let res;
     if (id) {
-      res = await API.put('/api/admin/labs/' + id, { title, description, category, difficulty, points, is_visible, alert_refs, evidence });
+      res = await API.put('/api/admin/labs/' + id, { title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files });
     } else {
-      res = await API.post('/api/admin/labs', { title, description, category, difficulty, points, is_visible, alert_refs, evidence, questions });
+      res = await API.post('/api/admin/labs', { title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files, questions });
     }
 
     btn.disabled = false; btn.textContent = id ? 'Save Changes' : 'Create Lab';
