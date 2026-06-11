@@ -24,7 +24,7 @@ const MAX_TOTAL_BYTES = 30 * 1024 * 1024;  // 30 MB total payload
 const MAX_FILES       = 5;
 const UPLOAD_DIR      = path.join(__dirname, '..', 'uploads', 'capstone');
 
-// Allowed file types — extension + MIME + magic bytes all must match
+// Allowed capstone file types — extension + MIME + magic bytes all must match
 const ALLOWED = [
   { ext: '.pdf',  mime: 'application/pdf',           magic: [0x25, 0x50, 0x44, 0x46] },
   { ext: '.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', magic: [0x50, 0x4B, 0x03, 0x04] },
@@ -38,25 +38,32 @@ const ALLOWED = [
   { ext: '.webp', mime: 'image/webp',                magic: null },
 ];
 
-const ALLOWED_EXTS  = new Set(ALLOWED.map(a => a.ext));
-const ALLOWED_MIMES = new Set(ALLOWED.map(a => a.mime));
+const EVIDENCE_ALLOWED = [
+  ...ALLOWED,
+  { ext: '.csv',   mime: 'text/csv',                         magic: null },
+  { ext: '.json',  mime: 'application/json',                  magic: null },
+  { ext: '.log',   mime: 'text/plain',                        magic: null },
+  { ext: '.eml',   mime: 'message/rfc822',                    magic: null },
+  { ext: '.pcap',  mime: 'application/vnd.tcpdump.pcap',      magic: [[0xD4,0xC3,0xB2,0xA1], [0xA1,0xB2,0xC3,0xD4], [0x4D,0x3C,0xB2,0xA1], [0xA1,0xB2,0x3C,0x4D]] },
+  { ext: '.pcapng', mime: 'application/vnd.tcpdump.pcap',     magic: [0x0A,0x0D,0x0D,0x0A] },
+  { ext: '.xlsx',  mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', magic: [0x50, 0x4B, 0x03, 0x04] },
+  { ext: '.xlsm',  mime: 'application/vnd.ms-excel.sheet.macroenabled.12', magic: [0x50, 0x4B, 0x03, 0x04] },
+];
 
 // Ensure upload directory exists
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // ── Magic-byte validation ──────────────────────────────────────────────────────
-function validateMagicBytes(buf, ext) {
-  const entry = ALLOWED.find(a => a.ext === ext);
+function validateMagicBytes(buf, ext, allowed = ALLOWED) {
+  const entry = allowed.find(a => a.ext === ext);
   if (!entry) return false;
   if (!entry.magic) return true;  // text files — no strict magic
-  for (let i = 0; i < entry.magic.length; i++) {
-    if (buf[i] !== entry.magic[i]) return false;
-  }
-  return true;
+  const signatures = Array.isArray(entry.magic[0]) ? entry.magic : [entry.magic];
+  return signatures.some(sig => sig.every((byte, i) => buf[i] === byte));
 }
 
 // ── Filename sanitisation ──────────────────────────────────────────────────────
-function sanitiseFilename(name) {
+function sanitiseFilename(name, allowedExts = new Set(ALLOWED.map(a => a.ext))) {
   if (!name || typeof name !== 'string') return 'upload';
   // Remove null bytes, path separators, and dangerous chars
   let safe = name
@@ -65,9 +72,10 @@ function sanitiseFilename(name) {
     .replace(/\.{2,}/g, '.')               // consecutive dots (path traversal)
     .replace(/^\s+|\s+$/g, '')             // leading/trailing whitespace
     .substring(0, 200);                    // max length
-  // Must have a recognised extension
+  // Extension is validated by the caller. Missing extension becomes a safe text
+  // default; unknown extensions are left intact so validation rejects them.
   const ext = path.extname(safe).toLowerCase();
-  if (!ALLOWED_EXTS.has(ext)) safe = safe.replace(/\.[^.]*$/, '') + '.txt';
+  if (!ext) safe += '.txt';
   return safe || 'upload.txt';
 }
 
@@ -134,8 +142,17 @@ function parseMultipart(buf, boundary) {
  * Returns { fields: {key:value}, files: [{originalName, storedName, mimeType, size, path}] }
  * Throws with .status and .code on validation failure.
  */
-function parseUpload(req) {
+function parseUpload(req, opts = {}) {
   return new Promise((resolve, reject) => {
+    const allowed = opts.allowed || ALLOWED;
+    const allowedExts = new Set(allowed.map(a => a.ext));
+    const allowedMimes = new Set(allowed.map(a => a.mime));
+    const uploadDir = opts.uploadDir || UPLOAD_DIR;
+    const maxFiles = opts.maxFiles || MAX_FILES;
+    const maxFileBytes = opts.maxFileBytes || MAX_FILE_BYTES;
+    const maxTotalBytes = opts.maxTotalBytes || MAX_TOTAL_BYTES;
+    if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
     const ct = req.headers['content-type'] || '';
     if (!ct.includes('multipart/form-data')) {
       return reject(Object.assign(new Error('Expected multipart/form-data'), { status: 400, code: 'INVALID_CONTENT_TYPE' }));
@@ -155,7 +172,7 @@ function parseUpload(req) {
 
     req.on('data', chunk => {
       totalBytes += chunk.length;
-      if (totalBytes > MAX_TOTAL_BYTES) {
+      if (totalBytes > maxTotalBytes) {
         clearTimeout(timer);
         req.destroy();
         return reject(Object.assign(new Error('Payload too large'), { status: 413, code: 'PAYLOAD_TOO_LARGE' }));
@@ -182,12 +199,12 @@ function parseUpload(req) {
         }
 
         // File field — validate
-        if (savedFiles.length >= MAX_FILES) {
-          errors.push(`Too many files (max ${MAX_FILES})`);
+        if (savedFiles.length >= maxFiles) {
+          errors.push(`Too many files (max ${maxFiles})`);
           continue;
         }
-        if (part.data.length > MAX_FILE_BYTES) {
-          errors.push(`File "${part.filename}" exceeds 10MB limit`);
+        if (part.data.length > maxFileBytes) {
+          errors.push(`File "${part.filename}" exceeds ${Math.round(maxFileBytes / 1024 / 1024)}MB limit`);
           continue;
         }
         if (part.data.length === 0) {
@@ -195,32 +212,32 @@ function parseUpload(req) {
           continue;
         }
 
-        const safeName = sanitiseFilename(part.filename);
+        const safeName = sanitiseFilename(part.filename, allowedExts);
         const ext      = path.extname(safeName).toLowerCase();
 
-        if (!ALLOWED_EXTS.has(ext)) {
+        if (!allowedExts.has(ext)) {
           errors.push(`File type "${ext}" not allowed`);
           continue;
         }
 
         // Magic byte check
-        if (!validateMagicBytes(part.data, ext)) {
+        if (!validateMagicBytes(part.data, ext, allowed)) {
           errors.push(`File "${safeName}" failed content validation — file content does not match its extension`);
           continue;
         }
 
         // Determine MIME — use server-side extension lookup, not client-supplied
-        const entry   = ALLOWED.find(a => a.ext === ext);
+        const entry   = allowed.find(a => a.ext === ext);
         const mimeType = entry ? entry.mime : 'application/octet-stream';
 
-        if (!ALLOWED_MIMES.has(mimeType)) {
+        if (!allowedMimes.has(mimeType)) {
           errors.push(`MIME type "${mimeType}" not permitted`);
           continue;
         }
 
         // Generate random storage name — never use original name on disk
         const storedName = crypto.randomUUID() + ext;
-        const storedPath = path.join(UPLOAD_DIR, storedName);
+        const storedPath = path.join(uploadDir, storedName);
 
         try {
           fs.writeFileSync(storedPath, part.data, { mode: 0o640 });
@@ -247,4 +264,4 @@ function parseUpload(req) {
   });
 }
 
-module.exports = { parseUpload, UPLOAD_DIR, MAX_FILE_BYTES, MAX_FILES };
+module.exports = { parseUpload, UPLOAD_DIR, MAX_FILE_BYTES, MAX_FILES, EVIDENCE_ALLOWED };

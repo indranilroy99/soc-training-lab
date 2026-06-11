@@ -59,8 +59,10 @@ const MIME = {
   '.woff2':'font/woff2', '.woff':'font/woff', '.webp':'image/webp',
   '.eml':'message/rfc822', '.pcap':'application/vnd.tcpdump.pcap',
   '.log':'text/plain', '.txt':'text/plain',
+  '.csv':'text/csv; charset=utf-8',
   '.pdf':'application/pdf',
   '.exe':'application/octet-stream', '.xlsm':'application/vnd.ms-excel.sheet.macroenabled.12',
+  '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
@@ -71,11 +73,13 @@ const EVIDENCE_DOWNLOAD_MIME = {
   '.pdf':'application/pdf',
   '.txt':'text/plain; charset=utf-8',
   '.log':'text/plain; charset=utf-8',
+  '.csv':'text/csv; charset=utf-8',
   '.pcap':'application/vnd.tcpdump.pcap',
   '.pcapng':'application/vnd.tcpdump.pcap',
   '.eml':'application/octet-stream',
   '.exe':'application/octet-stream',
   '.xlsm':'application/vnd.ms-excel.sheet.macroenabled.12',
+  '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
@@ -455,11 +459,34 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/admin/stats')    return adminRoutes.getStats(req, res);
   if (method === 'GET'  && url === '/api/admin/users')    return adminRoutes.listUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users')    return adminRoutes.createUser(req, res);
+  if (method === 'GET'  && url === '/api/admin/alerts')   return adminRoutes.listAdminAlerts(req, res);
+  if (method === 'POST' && url === '/api/admin/alerts')   return adminRoutes.createAlert(req, res);
   if (method === 'GET'  && url === '/api/admin/alerts/activity') return adminRoutes.getAlertActivity(req, res);
+  if (method === 'POST' && url === '/api/admin/evidence/upload') return adminRoutes.uploadEvidenceFile(req, res);
   if (method === 'GET'  && url === '/api/admin/feedback') return adminRoutes.getFeedback(req, res);
   if (method === 'GET'  && url === '/api/admin/progress') return adminRoutes.getProgress(req, res);
   if (method === 'GET'  && url === '/api/admin/labs')     return adminRoutes.listAdminLabs(req, res);
   if (method === 'POST' && url === '/api/admin/labs')     return adminRoutes.createLab(req, res);
+
+  const adminAlertMatch = url.match(/^\/api\/admin\/alerts\/([^/]+)$/);
+  if (method === 'PUT' && adminAlertMatch) {
+    const id = validAlertId(adminAlertMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.updateAlert(req, res, id);
+  }
+  if (method === 'DELETE' && adminAlertMatch) {
+    const id = validAlertId(adminAlertMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.deleteAlert(req, res, id);
+  }
+
+  const adminEvidenceMatch = url.match(/^\/api\/admin\/evidence\/([^/]+)\/([^/]+)$/);
+  if (method === 'DELETE' && adminEvidenceMatch) {
+    const type = decodePathPart(adminEvidenceMatch[1]);
+    const filename = decodePathPart(adminEvidenceMatch[2]);
+    if (!type || !filename) return invalidParam(res);
+    return adminRoutes.deleteEvidenceFile(req, res, type, filename);
+  }
 
   const userUnlockMatch = url.match(/^\/api\/admin\/users\/(\d+)\/unlock$/);
   if (method === 'POST' && userUnlockMatch) {
