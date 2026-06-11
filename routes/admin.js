@@ -2,9 +2,12 @@
 
 const bcrypt         = require('bcryptjs');
 const crypto         = require('crypto');
+const path           = require('path');
+const fs             = require('fs');
 const { db }         = require('../db');
 const { requireAdmin } = require('../middleware/auth');
 const { parseBody }    = require('../middleware/security');
+const { parseUpload, EVIDENCE_ALLOWED } = require('../middleware/upload');
 const { ok, created, notFound, badRequest } = require('../middleware/response');
 const { validateNewPassword, sanitize } = require('../middleware/validate');
 const { getAnalystProfile } = require('../services/analyst_profile');
@@ -40,6 +43,141 @@ function cleanNamePart(value) {
 
 function cleanText(value, max = 2000) {
   return sanitize(String(value || '')).slice(0, max);
+}
+
+const ALERT_ID_RE = /^ALT-\d{3,6}$/;
+const ALERT_SEVERITIES = new Set(['informational', 'info', 'low', 'medium', 'high', 'critical']);
+const ALERT_STATUSES = new Set(['open', 'resolved', 'closed', 'false_positive']);
+const EVIDENCE_TYPE_RE = /^[a-z0-9-]{1,40}$/;
+const EVIDENCE_FILE_RE = /^[A-Za-z0-9._ -]{1,180}$/;
+const EVIDENCE_ROOT = path.join(__dirname, '..', 'public', 'evidence');
+
+function cleanAlertId(value) {
+  const id = String(value || '').trim().toUpperCase();
+  return ALERT_ID_RE.test(id) ? id : null;
+}
+
+function cleanEvidenceType(value) {
+  const type = String(value || 'general').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  return EVIDENCE_TYPE_RE.test(type) ? type : null;
+}
+
+function cleanEvidenceFilename(value) {
+  const name = String(value || '').trim();
+  return EVIDENCE_FILE_RE.test(name) && !name.includes('..') ? name : null;
+}
+
+function jsonText(value, max = 12000) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value === 'object') return JSON.stringify(value).slice(0, max);
+  const cleaned = cleanText(value, max);
+  if (!cleaned) return null;
+  try {
+    JSON.parse(cleaned);
+    return cleaned;
+  } catch {
+    return JSON.stringify(cleaned).slice(0, max);
+  }
+}
+
+function normalizeAlertPayload(body, { partial = false } = {}) {
+  const payload = {};
+  const textFields = {
+    category: 120, title: 240, source: 120, host: 160, src_ip: 80, dst_ip: 80,
+    username: 120, process: 240, mitre_tactic: 160, mitre_technique: 200,
+    description: 5000, raw_log: 20000, recommendations: 5000,
+  };
+
+  if (!partial || body.id !== undefined) {
+    const id = cleanAlertId(body.id);
+    if (!id) return { error: 'Alert ID must use ALT-### format, for example ALT-240' };
+    payload.id = id;
+  }
+
+  if (!partial || body.title !== undefined) {
+    payload.title = cleanText(body.title, 240);
+    if (!payload.title) return { error: 'title is required' };
+  }
+
+  if (body.severity !== undefined || !partial) {
+    const severity = cleanText(body.severity || 'medium', 40).toLowerCase();
+    payload.severity = ALERT_SEVERITIES.has(severity) ? (severity === 'informational' ? 'info' : severity) : 'medium';
+  }
+
+  if (body.status !== undefined || !partial) {
+    const status = cleanText(body.status || 'open', 40).toLowerCase();
+    payload.status = ALERT_STATUSES.has(status) ? status : 'open';
+  }
+
+  if (body.is_true_positive !== undefined || !partial) {
+    payload.is_true_positive = body.is_true_positive === false || body.is_true_positive === 0 || body.is_true_positive === '0' ? 0 : 1;
+  }
+
+  for (const [field, max] of Object.entries(textFields)) {
+    if (body[field] !== undefined) payload[field] = cleanText(body[field], max);
+  }
+  if (body.event_id !== undefined) {
+    const eventId = parseInt(body.event_id, 10);
+    payload.event_id = Number.isFinite(eventId) ? eventId : null;
+  }
+  if (body.timestamp !== undefined || !partial) payload.timestamp = cleanText(body.timestamp || new Date().toISOString(), 80);
+  for (const field of ['iocs', 'timeline', 'network_flow']) {
+    if (body[field] !== undefined) payload[field] = jsonText(body[field], 12000);
+  }
+  return { payload };
+}
+
+function alertReferenceSummary(alertId) {
+  const refs = [];
+  const scalarChecks = [
+    ['alert_closures', 'alert decisions'],
+    ['user_alert_state', 'analyst alert state'],
+    ['escalations', 'escalations'],
+    ['incidents', 'incidents'],
+  ];
+  for (const [table, label] of scalarChecks) {
+    const count = db.prepare(`SELECT COUNT(*) AS c FROM ${table} WHERE alert_id=?`).get(alertId).c;
+    if (count) refs.push(`${count} ${label}`);
+  }
+  const questionCount = db.prepare(`SELECT COUNT(*) AS c FROM questions WHERE alert_ref=?`).get(alertId).c;
+  if (questionCount) refs.push(`${questionCount} linked questions`);
+  const labRows = db.prepare(`SELECT slug, alert_refs FROM labs`).all();
+  const labCount = labRows.filter(l => {
+    try { return JSON.parse(l.alert_refs || '[]').includes(alertId); }
+    catch { return false; }
+  }).length;
+  if (labCount) refs.push(`${labCount} linked labs`);
+  return refs;
+}
+
+function evidenceReferenceSummary(type, filename) {
+  const refs = [];
+  const labs = db.prepare(`SELECT slug, evidence_files FROM labs WHERE evidence_files IS NOT NULL AND evidence_files != ''`).all();
+  for (const lab of labs) {
+    let files = [];
+    try { files = JSON.parse(lab.evidence_files || '[]'); } catch {}
+    if (Array.isArray(files) && files.some(f => f && f.type === type && f.filename === filename)) refs.push(lab.slug);
+  }
+  return refs;
+}
+
+function normalizeEvidenceFiles(files) {
+  if (!Array.isArray(files)) return [];
+  return files.map(file => {
+    const type = cleanEvidenceType(file?.type);
+    const filename = cleanEvidenceFilename(file?.filename);
+    if (!type || !filename) return null;
+    return {
+      type,
+      filename,
+      label: cleanText(file.label || file.original_name || filename, 180),
+      hint: cleanText(file.hint || '', 500),
+      original_name: cleanText(file.original_name || filename, 180),
+      mime_type: cleanText(file.mime_type || '', 120),
+      size: Number.isFinite(Number(file.size)) ? Number(file.size) : undefined,
+      uploaded_at: cleanText(file.uploaded_at || '', 80),
+    };
+  }).filter(Boolean);
 }
 
 function labHasTraineeWork(labId) {
@@ -111,6 +249,148 @@ function getStats(req, res) {
   ).get();
   const total_answers = db.prepare(`SELECT COUNT(*) as c FROM user_answers`).get().c;
   return ok(res, { total_users, active_users, locked_accounts, labs_completed, total_labs, total_alerts, alerts_triaged, avg_score: Math.round(avg_row.avg), total_answers });
+}
+
+// ── GET /api/admin/alerts ────────────────────────────────────────────────
+function listAdminAlerts(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const qs = new URLSearchParams(String(req.url || '').split('?')[1] || '');
+  const search = cleanText(qs.get('q') || '', 120);
+  const requestedLimit = parseInt(qs.get('limit') || '200', 10);
+  const limit = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 200, 1), 500);
+  const offset = Math.max(0, parseInt(qs.get('offset') || '0', 10));
+  const where = [];
+  const args = [];
+  if (search) {
+    where.push(`(id LIKE ? OR title LIKE ? OR category LIKE ? OR severity LIKE ? OR source LIKE ?
+      OR host LIKE ? OR username LIKE ? OR src_ip LIKE ? OR dst_ip LIKE ? OR process LIKE ?
+      OR mitre_tactic LIKE ? OR mitre_technique LIKE ? OR raw_log LIKE ?)`);
+    const q = `%${search}%`;
+    args.push(q, q, q, q, q, q, q, q, q, q, q, q, q);
+  }
+  const whereStr = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const rows = db.prepare(
+    `SELECT id, severity, category, title, source, host, src_ip, dst_ip, username, process,
+            event_id, mitre_tactic, mitre_technique, status, is_true_positive, timestamp,
+            description, raw_log, iocs, timeline, network_flow, recommendations
+       FROM soc_alerts ${whereStr}
+      ORDER BY
+        CASE LOWER(COALESCE(severity,''))
+          WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 WHEN 'low' THEN 4 ELSE 5
+        END,
+        timestamp DESC
+      LIMIT ? OFFSET ?`
+  ).all(...args, limit, offset);
+  const total = db.prepare(`SELECT COUNT(*) AS c FROM soc_alerts ${whereStr}`).get(...args).c;
+  return ok(res, { alerts: rows, total });
+}
+
+// ── POST /api/admin/alerts ───────────────────────────────────────────────
+async function createAlert(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const body = await parseBody(req);
+  const { payload, error } = normalizeAlertPayload(body);
+  if (error) return badRequest(res, error);
+  if (db.prepare(`SELECT id FROM soc_alerts WHERE id=?`).get(payload.id)) {
+    return badRequest(res, 'Alert ID already exists');
+  }
+  db.prepare(
+    `INSERT INTO soc_alerts
+      (id, severity, category, title, source, host, src_ip, dst_ip, username, process, event_id,
+       mitre_tactic, mitre_technique, status, is_true_positive, timestamp, description,
+       raw_log, iocs, timeline, network_flow, recommendations)
+     VALUES (@id, @severity, @category, @title, @source, @host, @src_ip, @dst_ip, @username, @process,
+       @event_id, @mitre_tactic, @mitre_technique, @status, @is_true_positive, @timestamp, @description,
+       @raw_log, @iocs, @timeline, @network_flow, @recommendations)`
+  ).run({
+    category: '', source: '', host: '', src_ip: '', dst_ip: '', username: '', process: '',
+    event_id: null, mitre_tactic: '', mitre_technique: '', description: '', raw_log: '',
+    iocs: null, timeline: null, network_flow: null, recommendations: '',
+    ...payload,
+  });
+  return created(res, { id: payload.id });
+}
+
+// ── PUT /api/admin/alerts/:id ────────────────────────────────────────────
+async function updateAlert(req, res, alertId) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const id = cleanAlertId(alertId);
+  if (!id) return badRequest(res, 'Invalid alert ID');
+  if (!db.prepare(`SELECT id FROM soc_alerts WHERE id=?`).get(id)) return notFound(res, 'Alert not found');
+  const body = await parseBody(req);
+  const { payload, error } = normalizeAlertPayload({ ...body, id }, { partial: true });
+  if (error) return badRequest(res, error);
+  delete payload.id;
+  const fields = Object.keys(payload);
+  if (!fields.length) return ok(res);
+  const vals = fields.map(f => payload[f]);
+  vals.push(id);
+  db.prepare(`UPDATE soc_alerts SET ${fields.map(f => `${f}=?`).join(', ')} WHERE id=?`).run(...vals);
+  return ok(res);
+}
+
+// ── DELETE /api/admin/alerts/:id ─────────────────────────────────────────
+function deleteAlert(req, res, alertId) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const id = cleanAlertId(alertId);
+  if (!id) return badRequest(res, 'Invalid alert ID');
+  if (!db.prepare(`SELECT id FROM soc_alerts WHERE id=?`).get(id)) return notFound(res, 'Alert not found');
+  const refs = alertReferenceSummary(id);
+  if (refs.length) return badRequest(res, `Alert is in use: ${refs.join(', ')}`);
+  db.prepare(`DELETE FROM soc_alerts WHERE id=?`).run(id);
+  return ok(res);
+}
+
+// ── POST /api/admin/evidence/upload?type=network ─────────────────────────
+async function uploadEvidenceFile(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const qs = new URLSearchParams(String(req.url || '').split('?')[1] || '');
+  const type = cleanEvidenceType(qs.get('type') || req.headers['x-evidence-type'] || 'general');
+  if (!type) return badRequest(res, 'Invalid evidence type');
+  const uploadDir = path.join(EVIDENCE_ROOT, type);
+  const resolvedRoot = path.resolve(EVIDENCE_ROOT);
+  const resolvedDir = path.resolve(uploadDir);
+  if (!resolvedDir.startsWith(resolvedRoot + path.sep)) return badRequest(res, 'Invalid evidence type');
+
+  try {
+    const parsed = await parseUpload(req, {
+      uploadDir,
+      allowed: EVIDENCE_ALLOWED,
+      maxFiles: 5,
+      maxFileBytes: 25 * 1024 * 1024,
+      maxTotalBytes: 60 * 1024 * 1024,
+    });
+    const files = parsed.files.map(file => ({
+      type,
+      filename: file.storedName,
+      original_name: file.originalName,
+      label: cleanText(parsed.fields.label || file.originalName, 180),
+      hint: cleanText(parsed.fields.hint || '', 500),
+      mime_type: file.mimeType,
+      size: file.size,
+      uploaded_at: new Date().toISOString(),
+      url: `/api/artifacts/${type}/${encodeURIComponent(file.storedName)}/download`,
+    }));
+    return created(res, { files, warnings: parsed.warnings || [] });
+  } catch (e) {
+    return badRequest(res, e.message || 'Evidence upload failed');
+  }
+}
+
+// ── DELETE /api/admin/evidence/:type/:filename ───────────────────────────
+function deleteEvidenceFile(req, res, typePart, filenamePart) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const type = cleanEvidenceType(typePart);
+  const filename = cleanEvidenceFilename(filenamePart);
+  if (!type || !filename) return badRequest(res, 'Invalid evidence file');
+  const refs = evidenceReferenceSummary(type, filename);
+  if (refs.length) return badRequest(res, `Evidence file is linked to labs: ${refs.join(', ')}`);
+  const resolvedRoot = path.resolve(EVIDENCE_ROOT);
+  const resolved = path.resolve(EVIDENCE_ROOT, type, filename);
+  if (!resolved.startsWith(resolvedRoot + path.sep)) return badRequest(res, 'Invalid evidence file');
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return notFound(res, 'Evidence file not found');
+  fs.unlinkSync(resolved);
+  return ok(res);
 }
 
 // ── GET /api/admin/users ─────────────────────────────────────────────────
@@ -371,6 +651,7 @@ function listAdminLabs(req, res) {
     ...l,
     alert_refs: (() => { try { return JSON.parse(l.alert_refs || '[]'); } catch { return []; } })(),
     evidence:   (() => { if (!l.evidence) return []; try { return JSON.parse(l.evidence); } catch { return l.evidence; } })(),
+    evidence_files: (() => { if (!l.evidence_files) return []; try { return JSON.parse(l.evidence_files); } catch { return []; } })(),
   }));
   return ok(res, labs);
 }
@@ -379,7 +660,7 @@ function listAdminLabs(req, res) {
 async function createLab(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const body = await parseBody(req);
-  const { title, description, category, difficulty, points, is_visible, alert_refs, evidence, questions: qs } = body;
+  const { title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files, questions: qs } = body;
   if (!title) return badRequest(res, 'title is required');
   const safeTitle = cleanText(title, 200);
   const slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -388,11 +669,11 @@ async function createLab(req, res) {
   if (existing) return badRequest(res, 'A lab with this title already exists');
   const maxOrder = db.prepare(`SELECT COALESCE(MAX(order_index),0) as m FROM labs`).get().m;
   const info = db.prepare(
-    `INSERT INTO labs (slug, title, description, category, difficulty, points, is_visible, alert_refs, evidence, order_index)
-     VALUES (?,?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO labs (slug, title, description, category, difficulty, points, is_visible, alert_refs, evidence, evidence_files, order_index)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
   ).run(slug, safeTitle, cleanText(description, 5000), cleanText(category || 'SOC Operations', 100), cleanText(difficulty || 'intermediate', 50),
     parseInt(points) || 100, is_visible !== false ? 1 : 0,
-    JSON.stringify(alert_refs || []), JSON.stringify(evidence || []), maxOrder + 1);
+    JSON.stringify(alert_refs || []), JSON.stringify(evidence || []), JSON.stringify(normalizeEvidenceFiles(evidence_files)), maxOrder + 1);
   const labId = info.lastInsertRowid;
   // Bulk-insert questions if provided
   if (Array.isArray(qs) && qs.length > 0) {
@@ -426,6 +707,7 @@ async function updateLab(req, res, labId) {
   });
   if (body.alert_refs !== undefined) { setClauses.push('alert_refs=?'); vals.push(JSON.stringify(body.alert_refs)); }
   if (body.evidence   !== undefined) { setClauses.push('evidence=?');   vals.push(JSON.stringify(body.evidence));   }
+  if (body.evidence_files !== undefined) { setClauses.push('evidence_files=?'); vals.push(JSON.stringify(normalizeEvidenceFiles(body.evidence_files))); }
   if (setClauses.length > 0) { vals.push(id); db.prepare(`UPDATE labs SET ${setClauses.join(',')} WHERE id=?`).run(...vals); }
   return ok(res);
 }
@@ -1023,6 +1305,7 @@ function getFeedback(req, res) {
 module.exports = {
   getStats, listUsers, createUser, updateUser, unlockUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, parseInventory, batchHistory,
+  listAdminAlerts, createAlert, updateAlert, deleteAlert, uploadEvidenceFile, deleteEvidenceFile,
   getProgress, listAdminLabs, createLab, updateLab, deleteLab,
   getLabQuestions, addQuestion, updateQuestion, deleteQuestion,
   getAnalystActivity, getGraduationExamResults, getAnalystScores, getFinalScores, getAlertActivity, getFeedback,
