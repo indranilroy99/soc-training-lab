@@ -48,7 +48,7 @@
     min-height: 100svh;
     width: 100%;
     font-family: var(--font);
-    background: linear-gradient(135deg, #010307 0%, #06101F 48%, #030507 100%);
+    background: linear-gradient(135deg, #000000 0%, #010307 48%, #000000 100%);
     color: var(--text);
     display: grid;
     place-items: center;
@@ -69,20 +69,20 @@
   body::before {
     z-index: 0;
     background:
-      radial-gradient(circle at 18% 24%, rgba(37,68,130,0.30), transparent 32rem),
-      radial-gradient(circle at 86% 58%, rgba(15,63,117,0.22), transparent 35rem),
-      radial-gradient(circle at 52% 94%, rgba(31,95,168,0.10), transparent 31rem),
-      radial-gradient(circle at 50% 100%, rgba(255,140,0,0.025), transparent 28rem);
-    opacity: 0.78;
+      radial-gradient(circle at 18% 24%, rgba(37,68,130,0.30), transparent 34rem),
+      radial-gradient(circle at 86% 58%, rgba(15,63,117,0.24), transparent 37rem),
+      radial-gradient(circle at 52% 94%, rgba(31,95,168,0.14), transparent 32rem),
+      radial-gradient(circle at 50% 100%, rgba(255,140,0,0.018), transparent 28rem);
+    opacity: 0.76;
   }
 
   body::after {
     z-index: 1;
     background:
-      radial-gradient(circle at 50% 43%, rgba(37,68,130,0.12), transparent 24rem),
-      radial-gradient(circle at 50% 58%, rgba(6,16,31,0.16), transparent 34rem),
-      radial-gradient(circle at 50% 50%, transparent 0%, rgba(0,0,0,0.45) 70%, rgba(0,0,0,0.82) 100%);
-    opacity: 0.9;
+      radial-gradient(circle at 50% 43%, rgba(37,68,130,0.10), transparent 24rem),
+      radial-gradient(circle at 50% 58%, rgba(6,16,31,0.14), transparent 34rem),
+      radial-gradient(circle at 50% 50%, transparent 0%, rgba(0,0,0,0.40) 68%, rgba(0,0,0,0.78) 100%);
+    opacity: 0.84;
   }
 
   .smoke-canvas,
@@ -97,19 +97,19 @@
 
   .smoke-canvas {
     display: block;
-    opacity: 0.88;
+    opacity: 0.82;
     mix-blend-mode: screen;
-    filter: saturate(1.12) contrast(1.08);
+    filter: saturate(1.08) contrast(1.02);
   }
 
   .smoke-fallback {
-    opacity: 0.38;
+    opacity: 0.36;
     background:
-      radial-gradient(ellipse at 18% 34%, rgba(37,68,130,0.34), transparent 28rem),
-      radial-gradient(ellipse at 82% 42%, rgba(15,63,117,0.30), transparent 32rem),
-      radial-gradient(ellipse at 52% 78%, rgba(31,95,168,0.20), transparent 30rem),
-      radial-gradient(ellipse at 50% 88%, rgba(255,140,0,0.035), transparent 28rem);
-    filter: blur(34px);
+      radial-gradient(ellipse at 18% 34%, rgba(37,68,130,0.32), transparent 30rem),
+      radial-gradient(ellipse at 82% 42%, rgba(15,63,117,0.28), transparent 34rem),
+      radial-gradient(ellipse at 52% 78%, rgba(31,95,168,0.16), transparent 32rem),
+      radial-gradient(ellipse at 50% 88%, rgba(255,140,0,0.024), transparent 28rem);
+    filter: blur(42px);
     animation: smokeFallbackDrift 18s ease-in-out infinite alternate;
   }
 
@@ -126,21 +126,21 @@
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: clamp(340px, 26vw, 390px);
+    max-width: clamp(420px, 31vw, 460px);
     padding: 0;
   }
 
   .login-card {
     position: relative;
-    background: rgba(5,8,13,0.18);
-    border: 1px solid rgba(242,242,242,0.34);
+    background: rgba(5,8,13,0.42);
+    border: 1px solid rgba(242,242,242,0.18);
     border-radius: 18px;
-    padding: clamp(24px, 3.2vh, 32px) clamp(26px, 3vw, 34px);
+    padding: clamp(30px, 3.8vh, 38px) clamp(34px, 3.1vw, 42px);
     box-shadow:
-      0 24px 80px rgba(0,0,0,0.50),
-      0 0 42px rgba(37,68,130,0.08);
-    backdrop-filter: blur(9px) saturate(1.55);
-    -webkit-backdrop-filter: blur(9px) saturate(1.55);
+      0 26px 82px rgba(0,0,0,0.52),
+      0 0 34px rgba(37,68,130,0.06);
+    backdrop-filter: blur(12px) saturate(1.28);
+    -webkit-backdrop-filter: blur(12px) saturate(1.28);
     max-height: calc(100svh - 76px);
     overflow-y: auto;
     overflow-x: hidden;
@@ -166,7 +166,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: clamp(12px, 1.8vh, 18px);
+    margin-bottom: clamp(16px, 2vh, 20px);
   }
 
   .official-logo-chip {
@@ -200,10 +200,10 @@
     position: relative;
     z-index: 1;
     text-align: center;
-    font-size: clamp(26px, 2vw, 28px);
-    font-weight: 700;
+    font-size: clamp(18px, 1.2vw, 20px);
+    font-weight: 500;
     line-height: 1.1;
-    color: var(--brand-white);
+    color: rgba(229,237,247,0.86);
     margin: 0;
     letter-spacing: 0;
   }
@@ -214,27 +214,27 @@
     text-align: center;
     font-size: 14px;
     color: rgba(229,237,247,0.72);
-    margin: 6px 0 clamp(20px, 2.8vh, 26px);
+    margin: 7px 0 clamp(22px, 3vh, 30px);
   }
 
   .divider {
     position: relative;
     z-index: 1;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(242,242,242,0.12), transparent);
-    margin-bottom: clamp(18px, 3vh, 26px);
+    background: linear-gradient(90deg, transparent, rgba(242,242,242,0.10), transparent);
+    margin-bottom: clamp(20px, 3vh, 28px);
   }
 
   form { position: relative; z-index: 1; }
 
-  .form-group { margin-bottom: clamp(18px, 2.4vh, 24px); }
+  .form-group { margin-bottom: 18px; }
 
   .form-label {
-    font-size: 14px;
-    font-weight: 700;
-    color: rgba(242,242,242,0.86);
+    font-size: 13px;
+    font-weight: 650;
+    color: rgba(242,242,242,0.84);
     letter-spacing: 0;
-    margin-bottom: 0;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -255,40 +255,41 @@
 
   .form-input {
     width: 100%;
-    height: 34px;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid rgba(242,242,242,0.64);
-    border-radius: 0;
-    padding: 0 0 4px 24px;
-    font-size: 14px;
+    height: 48px;
+    background: rgba(0,0,0,0.64);
+    border: 1px solid rgba(242,242,242,0.18);
+    border-radius: 12px;
+    padding: 0 16px;
+    font-size: 15px;
     color: var(--text);
     font-family: var(--font);
     outline: none;
-    transition: border-color 0.16s, box-shadow 0.16s, color 0.16s;
+    transition: border-color 0.16s, box-shadow 0.16s, background 0.16s, color 0.16s;
   }
   .form-input:focus {
-    border-color: rgba(245,158,11,0.68);
-    background: transparent;
-    box-shadow: 0 10px 18px -18px rgba(245,158,11,0.72);
+    border-color: rgba(255,140,0,0.42);
+    background: rgba(0,0,0,0.72);
+    box-shadow:
+      0 0 0 3px rgba(255,140,0,0.10),
+      0 14px 26px rgba(0,0,0,0.22);
   }
-  .form-input::placeholder { color: transparent; }
+  .form-input::placeholder { color: rgba(242,242,242,0.44); }
 
   .password-wrap { position: relative; }
-  .password-wrap .form-input { padding-right: 58px; }
+  .password-wrap .form-input { padding-right: 72px; }
   .password-toggle {
     position: absolute;
-    right: 0;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    height: 30px;
-    padding: 0 4px;
+    height: 32px;
+    padding: 0 6px;
     border-radius: 6px;
     border: 0;
     background: transparent;
-    color: rgba(242,242,242,0.72);
+    color: rgba(242,242,242,0.76);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: color .16s, text-shadow .16s;
   }
@@ -305,31 +306,34 @@
     width: 100%;
     height: 48px;
     padding: 0 16px;
-    background: rgb(47,125,246);
+    background: #254482;
     color: #FFFFFF;
     font-size: 15px;
-    font-weight: 800;
-    border: none;
+    font-weight: 750;
+    border: 1px solid rgba(255,140,0,0.24);
     border-radius: 9px;
     cursor: pointer;
-    transition: transform 0.16s, box-shadow 0.16s, filter 0.16s;
-    margin-top: 6px;
+    transition: transform 0.16s, box-shadow 0.16s, filter 0.16s, background 0.16s, border-color 0.16s;
+    margin-top: 8px;
     font-family: var(--font);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     box-shadow:
-      0 16px 34px rgba(37,68,130,0.38),
-      inset 0 1px 0 rgba(255,255,255,0.18);
+      0 16px 34px rgba(0,0,0,0.34),
+      inset 0 1px 0 rgba(255,255,255,0.13),
+      inset 0 -2px 0 rgba(255,140,0,0.30);
   }
   .btn-login:hover {
     transform: translateY(-1px);
     background: #1F5FA8;
+    border-color: rgba(255,140,0,0.32);
     filter: none;
     box-shadow:
       0 18px 42px rgba(37,68,130,0.48),
-      inset 0 1px 0 rgba(255,255,255,0.20);
+      inset 0 1px 0 rgba(255,255,255,0.16),
+      inset 0 -2px 0 rgba(255,140,0,0.34);
   }
   .btn-login:active { transform: translateY(0); }
   .btn-login:focus-visible {
@@ -373,9 +377,9 @@
   .error-banner.visible { display: block; }
 
   .access-note {
-    margin-top: 18px;
+    margin-top: 20px;
     font-size: 12px;
-    color: rgba(242,242,242,0.72);
+    color: rgba(242,242,242,0.70);
     text-align: center;
     line-height: 1.5;
   }
@@ -383,8 +387,8 @@
   .footer-text {
     text-align: center;
     font-size: 11px;
-    color: rgba(242,242,242,0.58);
-    margin-top: 18px;
+    color: rgba(242,242,242,0.66);
+    margin-top: 22px;
     line-height: 1.6;
   }
 
@@ -394,17 +398,17 @@
       overflow-y: auto;
     }
     .login-wrap {
-      max-width: min(100%, 360px);
+      max-width: min(100%, 390px);
     }
     .login-card {
-      padding: 24px 24px 26px;
+      padding: 26px 24px 28px;
       border-radius: 16px;
     }
     .official-logo-chip {
       min-height: 56px;
     }
     .official-logo-chip img { width: 148px; }
-    .tagline { font-size: 22px; }
+    .tagline { font-size: 18px; }
   }
 
   @media (max-height: 820px) {
@@ -412,11 +416,8 @@
       padding-top: 18px;
       padding-bottom: 18px;
     }
-    .login-wrap {
-      max-width: 360px;
-    }
     .login-card {
-      padding: 22px 30px;
+      padding: 24px 34px;
     }
     .official-logo-chip {
       min-height: 48px;
@@ -429,7 +430,7 @@
       margin-bottom: 18px;
     }
     .form-input {
-      height: 32px;
+      height: 46px;
     }
     .btn-login {
       height: 46px;
@@ -539,8 +540,8 @@
       const drawSmokeBlob = (x, y, radius, blueAlpha, amberAlpha) => {
         const gradient = ctx.createRadialGradient(x, y, radius * 0.05, x, y, radius);
         gradient.addColorStop(0, `rgba(37,68,130,${blueAlpha})`);
-        gradient.addColorStop(0.46, `rgba(31,95,168,${blueAlpha * 0.45})`);
-        gradient.addColorStop(0.74, `rgba(15,63,117,${blueAlpha * 0.34})`);
+        gradient.addColorStop(0.46, `rgba(31,95,168,${blueAlpha * 0.30})`);
+        gradient.addColorStop(0.74, `rgba(15,63,117,${blueAlpha * 0.22})`);
         gradient.addColorStop(0.92, `rgba(255,140,0,${amberAlpha})`);
         gradient.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = gradient;
@@ -637,20 +638,20 @@
         float ribbonMid = smoothstep(0.36, 0.94, plumeB) * smoothstep(0.82, 0.08, abs(p.y - 0.04 - 0.28 * sin(p.x * 1.65 - t * 1.8)));
         float ribbonLow = smoothstep(0.42, 0.98, plumeA + plumeB * 0.34) * smoothstep(0.86, 0.10, abs(p.y - 0.55 - 0.20 * sin(p.x * 2.1 + t)));
 
-        float smoke = max(max(ribbonTop * 0.84, ribbonMid), ribbonLow * 0.62);
+        float smoke = max(max(ribbonTop * 0.82, ribbonMid * 0.90), ribbonLow * 0.62);
         float edgeFade = smoothstep(1.28, 0.18, length(p * vec2(0.74, 1.0)));
-        smoke *= edgeFade;
+        smoke *= edgeFade * 0.95;
 
-        vec3 cloudNavy = vec3(0.059, 0.247, 0.459);
-        vec3 brandNavy = vec3(0.145, 0.267, 0.510);
-        vec3 highlightBlue = vec3(0.122, 0.373, 0.659);
+        vec3 cloudNavy = vec3(0.035, 0.145, 0.294);
+        vec3 brandNavy = vec3(0.090, 0.180, 0.340);
+        vec3 highlightBlue = vec3(0.100, 0.285, 0.510);
         vec3 amber = vec3(1.0, 0.549, 0.0);
         float emberBand = smoothstep(0.72, 1.04, uv.y) * smoothstep(0.36, 0.96, plumeB);
-        vec3 color = mix(cloudNavy, brandNavy, 0.55 + plumeA * 0.30);
-        color = mix(color, highlightBlue, plumeB * 0.18);
-        color = mix(color, amber, emberBand * 0.045);
+        vec3 color = mix(cloudNavy, brandNavy, 0.44 + plumeA * 0.22);
+        color = mix(color, highlightBlue, plumeB * 0.15);
+        color = mix(color, amber, emberBand * 0.025);
 
-        gl_FragColor = vec4(color * smoke, smoke * 0.78);
+        gl_FragColor = vec4(color * smoke, smoke * 0.72);
       }
     `;
 
