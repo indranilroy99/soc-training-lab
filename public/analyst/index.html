@@ -453,6 +453,25 @@ input, textarea, select { font-family: var(--font); }
 }
 .dashboard-title { font-size: clamp(26px, 2.35vw, 34px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
 .dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.training-access-banner {
+  display: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 22px 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(37, 68, 130, 0.34);
+  border-radius: 8px;
+  background: rgba(37, 68, 130, 0.10);
+  color: var(--text);
+}
+.training-access-banner.is-live { border-color: rgba(34, 197, 94, 0.34); background: rgba(34, 197, 94, 0.08); }
+.training-access-banner.is-grace { border-color: rgba(255, 140, 0, 0.42); background: rgba(255, 140, 0, 0.09); }
+.training-access-banner.is-locked { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
+.training-access-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.training-access-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+.training-access-copy { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--text); padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.18); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
   gap: 10px; flex-shrink: 0;
@@ -1432,6 +1451,7 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top { align-items: flex-start; flex-direction: column; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
+  .training-access-banner { margin: 0 12px 14px; flex-direction: column; }
 }
 @media (max-width: 760px) {
   html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
@@ -2727,7 +2747,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.3</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.4</span>
         </div>
       </div>
     </div>
@@ -2856,6 +2876,15 @@ input, textarea, select { font-family: var(--font); }
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Start Training
           </button>
+        </div>
+
+        <div class="training-access-banner" id="training-access-banner" aria-live="polite">
+          <div>
+            <div class="training-access-kicker">Training access</div>
+            <div class="training-access-title" id="training-access-title">Checking access window</div>
+            <div class="training-access-copy" id="training-access-copy">Loading instructor controls...</div>
+          </div>
+          <div class="training-access-state" id="training-access-state">Checking</div>
         </div>
 
         <div class="dashboard-stats">
@@ -3784,11 +3813,13 @@ const API = {
     const r = await fetch(path, { method: 'POST', headers: this.headers(), body: JSON.stringify(body) });
     if (r.status === 401) { App.logout(); throw new Error('Unauthorized'); }
     const d = await r.json().catch(() => ({}));
+    if (r.status === 423 && d.training_access) renderTrainingAccess(d.training_access);
     return { ok: r.ok, status: r.status, data: d };
   },
   async put(path, body) {
     const r = await fetch(path, { method: 'PUT', headers: this.headers(), body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
+    if (r.status === 423 && d.training_access) renderTrainingAccess(d.training_access);
     return { ok: r.ok, status: r.status, data: d };
   },
   async del(path) {
@@ -3821,6 +3852,35 @@ function formatRankLabel(row) {
   const rank = Number(row?.rank || 0);
   if (!rank) return '–';
   return `#${rank}${row?.is_tied ? ' tied' : ''}`;
+}
+
+function renderTrainingAccess(access) {
+  if (!access) return;
+  App.trainingAccess = access;
+  const banner = document.getElementById('training-access-banner');
+  const title = document.getElementById('training-access-title');
+  const copy = document.getElementById('training-access-copy');
+  const state = document.getElementById('training-access-state');
+  const cta = document.getElementById('dash-cta-btn');
+  const currentState = String(access.state || 'live');
+  const locked = !access.can_submit;
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.className = 'training-access-banner ' + (locked ? 'is-locked' : currentState === 'grace' ? 'is-grace' : 'is-live');
+  }
+  if (title) title.textContent = locked ? 'Submissions locked' : (currentState === 'grace' ? 'Grace period active' : 'Training is open');
+  if (copy) copy.textContent = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
+  if (state) state.textContent = access.state_label || currentState;
+  if (cta) {
+    cta.disabled = !access.can_view_labs;
+    cta.style.opacity = access.can_view_labs ? '' : '.55';
+    cta.style.cursor = access.can_view_labs ? '' : 'not-allowed';
+    cta.innerHTML = access.can_submit
+      ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Start Training'
+      : access.can_view_labs
+        ? 'Review Labs'
+        : 'Training Locked';
+  }
 }
 
 function evidenceDownloadUrl(type, filename) {
@@ -4242,6 +4302,7 @@ const App = {
     try {
       const me = await API.get('/api/me');
       App.meData = me;
+      renderTrainingAccess(me.training_access);
       // Basic stats
       document.getElementById('sidebar-score').textContent  = me.score;
       document.getElementById('topbar-score').textContent   = me.score;
@@ -5939,6 +6000,7 @@ const Pages = {
   renderLabView(lab) {
     // Handle locked lab (prerequisites not met)
     if (lab.locked) {
+      const isTrainingLock = !!lab.training_locked;
       document.getElementById('lab-breadcrumb').textContent = lab.title;
       document.getElementById('lab-view-title').textContent = lab.title;
       document.getElementById('lab-view-desc').textContent  = lab.description || '';
@@ -5950,9 +6012,9 @@ const Pages = {
       document.getElementById('questions-panel').innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:48px 32px;text-align:center">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">Final Assessment Locked</div>
-          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:360px;line-height:1.6">Complete all Stack 2 &amp; Stack 3 labs to unlock the Operation Nightfall Final Assessment.</div>
-          <div style="width:100%;max-width:320px;margin-bottom:8px">
+          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">${isTrainingLock ? 'Training Window Locked' : 'Final Assessment Locked'}</div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:420px;line-height:1.6">${escapeHtml(isTrainingLock ? (lab.message || lab.lock_message || 'Training is not open for submissions yet.') : 'Complete all Stack 2 & Stack 3 labs to unlock the Operation Nightfall Final Assessment.')}</div>
+          <div style="width:100%;max-width:320px;margin-bottom:8px;display:${isTrainingLock ? 'none' : 'block'}">
             <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px">
               <span>Progress</span><span style="color:var(--text);font-weight:600">${lab.prereq?.completed_count || 0} / ${lab.prereq?.required_count || 84} labs</span>
             </div>
@@ -5960,7 +6022,7 @@ const Pages = {
               <div style="height:100%;background:var(--blue);width:${pct}%;border-radius:3px;transition:width .5s"></div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--dim)">${100 - pct}% remaining</div>
+          <div style="font-size:11px;color:var(--dim);display:${isTrainingLock ? 'none' : 'block'}">${100 - pct}% remaining</div>
           <button class="btn btn-primary btn-sm" style="margin-top:24px" onclick="App.navigate('labs')">← Back to Labs</button>
         </div>`;
       return;
@@ -6034,6 +6096,8 @@ const Pages = {
     // All required alerts viewed — render normally
     Pages._activeLabSlug = lab.slug;
     App.currentLabData = lab; // make evidence_files accessible inside renderQuestion
+    if (lab.training_access) renderTrainingAccess(lab.training_access);
+    const labWriteLocked = !!lab.training_locked && !(lab.training_access && lab.training_access.can_submit);
     Pages._activeLabQuestionIds = lab.questions.map(q => q.id);
     Pages._labDraftAnswers = {};
     Pages._draftAnswers = Pages._draftAnswers || {}; // From server
@@ -6066,7 +6130,7 @@ const Pages = {
     // Standard rendering — works for all labs including graduation-capstone
     const evidenceHtml = Pages.renderEvidenceFiles(lab);
     panel.innerHTML = referenceHtml + evidenceHtml + lab.questions.map((q, i) => {
-      return Pages._renderQuestion(q, i, lab.slug, false, lab.questions.length);
+      return Pages._renderQuestion(q, i, lab.slug, labWriteLocked, lab.questions.length);
     }).join('');
 
     // Scroll to first unsolved question OR last known position

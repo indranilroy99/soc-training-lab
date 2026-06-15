@@ -331,6 +331,41 @@ function runMigrations() {
     created_at          TEXT DEFAULT (datetime('now')),
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
   )`).run();
+
+  db.prepare(`CREATE TABLE IF NOT EXISTS training_windows (
+    id                   INTEGER PRIMARY KEY CHECK(id = 1),
+    name                 TEXT NOT NULL DEFAULT 'Default training window',
+    state                TEXT NOT NULL DEFAULT 'live',
+    start_at             TEXT,
+    end_at               TEXT,
+    grace_minutes        INTEGER NOT NULL DEFAULT 0,
+    review_until         TEXT,
+    submissions_locked   INTEGER NOT NULL DEFAULT 0,
+    leaderboard_frozen   INTEGER NOT NULL DEFAULT 0,
+    leaderboard_snapshot TEXT,
+    freeze_at            TEXT,
+    paused_at            TEXT,
+    updated_by           INTEGER,
+    created_at           TEXT DEFAULT (datetime('now')),
+    updated_at           TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
+  )`).run();
+
+  db.prepare(`CREATE TABLE IF NOT EXISTS training_user_overrides (
+    user_id      INTEGER PRIMARY KEY,
+    access_until TEXT NOT NULL,
+    reason       TEXT,
+    created_by   INTEGER,
+    created_at   TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY(user_id)    REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
+  )`).run();
+
+  db.prepare(
+    `INSERT OR IGNORE INTO training_windows
+       (id, name, state, grace_minutes, submissions_locked, leaderboard_frozen)
+     VALUES (1, 'Default training window', 'live', 0, 0, 0)`
+  ).run();
 }
 
 // ── Performance indexes (CREATE IF NOT EXISTS — idempotent) ───────────────
@@ -379,6 +414,7 @@ function ensureIndexes() {
     // platform feedback: instructor dashboard aggregation
     `CREATE INDEX IF NOT EXISTS idx_feedback_user        ON platform_feedback(user_id, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_feedback_created     ON platform_feedback(created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_training_overrides_until ON training_user_overrides(access_until)`,
     // capstone evidence uploads and review queues
     `CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_status_created      ON capstone_submissions(status, created_at)`,

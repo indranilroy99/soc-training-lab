@@ -4,6 +4,7 @@ const { db }          = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { parseBody }   = require('../middleware/security');
 const { ok, notFound, badRequest } = require('../middleware/response');
+const { requireTrainingWriteAccess } = require('../services/training_window');
 
 // GET /api/labs/:slug/notes
 function getNotes(req, res, slug) {
@@ -19,6 +20,7 @@ function getNotes(req, res, slug) {
 // PUT /api/labs/:slug/notes
 async function saveNotes(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const lab  = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
   const { content } = await parseBody(req);

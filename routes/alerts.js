@@ -9,6 +9,7 @@ const { getUserAlertStatus, setUserAlertStatus } = require('../services/users');
 const { scoreIRAnswers, pointsFromScore }         = require('../services/scoring');
 const { checkAchievements } = require('../services/achievements');
 const { updateStreak }       = require('../services/streaks');
+const { requireTrainingWriteAccess } = require('../services/training_window');
 
 function isTruePositive(alert) {
   if (alert && alert.is_true_positive !== undefined && alert.is_true_positive !== null) {
@@ -121,6 +122,7 @@ function getAlert(req, res, alertId) {
 // POST /api/alerts/:id/status
 async function updateAlertStatus(req, res, alertId) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const body = await parseBody(req);
   const status = String(body.status || '').trim();
   const triage_reason = cleanTriageText(body.triage_reason);
@@ -226,6 +228,7 @@ function getIncident(req, res, alertId) {
 
 async function upsertIncident(req, res, alertId) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const body = await parseBody(req);
   const stage = String(body.stage || '').trim();
   const notes = cleanTriageText(body.notes);
@@ -259,6 +262,7 @@ async function upsertIncident(req, res, alertId) {
 // POST /api/alerts/:id/escalate
 async function escalateAlert(req, res, alertId) {
   const user  = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const alert = db.prepare(`SELECT id FROM soc_alerts WHERE id=?`).get(alertId);
   if (!alert) return notFound(res, 'Alert not found');
   const body = await parseBody(req);

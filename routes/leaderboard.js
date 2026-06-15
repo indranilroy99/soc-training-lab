@@ -5,6 +5,7 @@ const cfg     = require('../config');
 const { requireAuth } = require('../middleware/auth');
 const { ok }          = require('../middleware/response');
 const { assignCompetitionRanks } = require('../services/ranking');
+const { getFrozenLeaderboard } = require('../services/training_window');
 
 // ── Short leaderboard cache ───────────────────────────────────────────────
 // 60 students refreshing simultaneously = 1 DB query, not 60.
@@ -19,6 +20,11 @@ function invalidateLeaderboardCache() {
 // GET /api/leaderboard
 function getLeaderboard(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  const frozen = getFrozenLeaderboard();
+  if (frozen) {
+    return ok(res, frozen.map(r => ({ ...r, is_me: r.id === user.id, frozen: true })));
+  }
+
   const now  = Date.now();
 
   if (!_lbCache || (now - _lbCacheTs) > cfg.LB_CACHE_TTL_MS) {
