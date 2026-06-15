@@ -74,13 +74,13 @@ function normalizedOption(value) {
 }
 
 function stripChoiceLabel(value) {
-  return String(value || '').trim().replace(/^[a-d](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+  return String(value || '').trim().replace(/^[a-d](?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i, '').trim();
 }
 
 function explicitChoiceLetter(value) {
   const text = String(value || '').trim();
   if (/^[a-d]$/i.test(text)) return text.toLowerCase();
-  const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  const labelled = text.match(/^([a-d])(?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i);
   return labelled ? labelled[1].toLowerCase() : null;
 }
 
@@ -290,6 +290,64 @@ test('all choice questions resolve to one seeded option', () => {
   assert.deepEqual(unresolved, [], 'every MCQ correct_answer should match a visible option');
 });
 
+test('path-based MCQs do not mistake Windows drive letters for option labels', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const row = db.prepare(`SELECT l.slug, q.order_index, q.answer_type, q.options, q.correct_answer
+    FROM questions q
+    JOIN labs l ON l.id=q.lab_id
+    WHERE l.lab_id='ADD-LAB-003' AND q.order_index=2`).get();
+
+  assert.ok(row, 'expected ADD-LAB-003 question 2');
+  assert.match(row.correct_answer, /C:\\\\Users\\\\Public\\\\Documents\\\\svch0st\.exe/, 'ransomware parent path should remain the correct answer');
+  assert.doesNotMatch(row.correct_answer, /services\.exe/, 'Windows C: drive prefix must not be treated as option C');
+  assert.equal(correctChoiceLetterFor(row), 'A', 'rebalanced path answer should resolve to its displayed option');
+  assert.equal(frontendAnswerFor(row), row.correct_answer, 'frontend answer should submit the full path option');
+});
+
+test('underfilled visible labs are expanded to at least five questions', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const reportedSlugs = [
+    'soc-kerberoasting',
+    'soc-lolbin-certutil',
+    'soc-active-ransomware',
+    'soc-fp-nessus-scan',
+    'soc-proxylogon',
+    'soc-fp-cicd-bruteforce',
+    'soc-printspoofer',
+    'soc-insider-exfil',
+    'soc-sunburst',
+    'soc-fp-devops-ssh',
+  ];
+  const rows = db.prepare(`SELECT l.slug, l.lab_id, l.points AS lab_points,
+      COUNT(q.id) AS question_count, COALESCE(SUM(q.points), 0) AS question_points
+    FROM labs l
+    LEFT JOIN questions q ON q.lab_id=l.id
+    WHERE l.slug IN (${reportedSlugs.map(() => '?').join(',')})
+    GROUP BY l.id
+    ORDER BY l.slug`).all(...reportedSlugs);
+
+  assert.equal(rows.length, reportedSlugs.length, 'expected all reported underfilled labs to exist');
+  const failures = rows
+    .filter(row => row.question_count !== 5 || row.lab_points !== row.question_points)
+    .map(row => `${row.slug}: ${row.question_count} questions, lab=${row.lab_points}, questions=${row.question_points}`);
+  assert.deepEqual(failures, [], 'reported underfilled labs should have 5 questions and matching lab/question points');
+
+  const underfilledVisibleLabs = db.prepare(`SELECT l.lab_id, l.slug, l.points AS lab_points,
+      COUNT(q.id) AS question_count, COALESCE(SUM(q.points), 0) AS question_points
+    FROM labs l
+    LEFT JOIN questions q ON q.lab_id=l.id
+    WHERE l.is_visible=1 OR l.is_visible IS NULL
+    GROUP BY l.id
+    HAVING question_count BETWEEN 1 AND 4
+    ORDER BY l.order_index`).all()
+    .map(row => `${row.lab_id || 'NO-ID'} ${row.slug}: ${row.question_count} questions, ${row.question_points}/${row.lab_points} pts`);
+  assert.deepEqual(underfilledVisibleLabs, [], 'visible labs should not stop below 5 questions when they carry a lab score');
+});
+
 test('production content sync repairs stale question rows for reported labs', () => {
   const { db } = require('../db');
   const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
@@ -327,6 +385,7 @@ test('production content sync repairs stale question rows for reported labs', ()
     ['lab-s2-12', 1, /1102/],
     ['lab-s2-19', 1, /Masscan: 20000 ports\/sec vs Nmap: approximately 320 ports\/sec/],
     ['lab-s3c-08', 1, /\.enc1/],
+    ['ransomware-ir', 2, /svch0st\.exe/],
   ];
 
   for (const [slug, orderIndex, answerPattern] of expectations) {
@@ -429,6 +488,7 @@ test('evidence-driven labs expose visible reference alert or artifact context', 
 
 test('reported labs accept their seeded correct answers through the scoring API', async () => {
   const { db } = require('../db');
+  const { submitLimiter } = require('../middleware/rateLimit');
   syncLabContent({ quiet: true });
   ensureAnalyst('analyst_reported');
   const token = await login('analyst_reported', 'Analyst@2024');
@@ -442,6 +502,7 @@ test('reported labs accept their seeded correct answers through the scoring API'
     ['lab-s2-12', [3, 4, 5]],
     ['lab-s2-19', [1]],
     ['lab-s3c-08', [1, 2, 3, 4, 5]],
+    ['ransomware-ir', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
   ]);
 
   db.prepare(`DELETE FROM user_answers WHERE user_id=?`).run(userId);
@@ -458,6 +519,7 @@ test('reported labs accept their seeded correct answers through the scoring API'
 
     for (const row of targetedRows) {
       const answer = frontendAnswerFor(row);
+      submitLimiter.clear();
       const res = await api(`/api/labs/${slug}/submit`, {
         method: 'POST',
         token,
