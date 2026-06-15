@@ -6,6 +6,7 @@
 // compatible with SQLite 3.7+.
 
 const { db } = require('../db');
+const { findRankInfo } = require('./ranking');
 
 // Pre-compiled statements (avoids re-compiling on every profile load)
 const stmts = {};
@@ -49,9 +50,9 @@ function getAnalystProfile(userId) {
     FROM users u
     LEFT JOIN (SELECT user_id, SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) s FROM user_answers GROUP BY user_id) la ON la.user_id=u.id
     LEFT JOIN (SELECT user_id, SUM(points_awarded) s FROM alert_closures WHERE is_correct=1 GROUP BY user_id) al ON al.user_id=u.id
-    WHERE u.role='analyst' AND u.is_active=1 ORDER BY total DESC
+    WHERE u.role='analyst' AND u.is_active=1 ORDER BY total DESC, u.username ASC
   `).all(), []);
-  const rank = allScores.findIndex(r => r.id === userId) + 1;
+  const rankInfo = findRankInfo(allScores, userId, 'total');
 
   // Last session — use last_seen_at (actual activity time), not expires_at (7 days in future)
   const lastSession = safeGet(() =>
@@ -232,7 +233,11 @@ function getAnalystProfile(userId) {
   return {
     user:    { id: user.id, username: user.username, is_active: user.is_active, joined: user.created_at },
     stats:   {
-      score: totalScore, rank, accuracy,
+      score: totalScore,
+      rank: rankInfo.rank,
+      is_tied: rankInfo.is_tied,
+      tie_count: rankInfo.tie_count,
+      accuracy,
       labs_done: labsDone || 0, labs_progress: labsInProgress || 0,
       correct_answers: correctQ, total_answers: totalQ,
       alerts_closed: alertHistory.length,

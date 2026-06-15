@@ -2401,6 +2401,12 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function formatRankLabel(row) {
+  const rank = Number(row?.rank || 0);
+  if (!rank) return '–';
+  return `#${rank}${row?.is_tied ? ' tied' : ''}`;
+}
+
 const GuidedTour = {
   role: 'admin',
   completionFlag: 'adminTourCompleted',
@@ -3004,7 +3010,7 @@ const Pages = {
       topEl.innerHTML = board.length ? `<table class="lb-table">
         <thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th></tr></thead>
         <tbody>${board.slice(0, 5).map(r => `<tr>
-          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${r.rank > 0 ? '#'+r.rank : '–'}</td>
+          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${formatRankLabel(r)}</td>
           <td class="text-text font-medium">${escapeHtml(r.username)}</td>
           <td class="mono-score">${Number(r.score || 0)}</td>
           <td>${Number(r.labs_done || 0)}</td>
@@ -3253,7 +3259,7 @@ const Pages = {
       } else {
         const board = Array.isArray(boardRes.data) ? boardRes.data : [];
         leaders.innerHTML = board.length
-          ? `<table class="data-tbl"><thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs</th></tr></thead><tbody>${board.slice(0, 8).map(r => `<tr><td>${r.rank > 0 ? '#' + r.rank : '–'}</td><td>${escapeHtml(r.username)}</td><td>${Number(r.score || 0)}</td><td>${Number(r.labs_done || 0)}</td></tr>`).join('')}</tbody></table>`
+          ? `<table class="data-tbl"><thead><tr><th>Rank</th><th>Analyst</th><th>Score</th><th>Labs</th></tr></thead><tbody>${board.slice(0, 8).map(r => `<tr><td>${formatRankLabel(r)}</td><td>${escapeHtml(r.username)}</td><td>${Number(r.score || 0)}</td><td>${Number(r.labs_done || 0)}</td></tr>`).join('')}</tbody></table>`
           : '<div class="empty-state"><div class="empty-title">No leaderboard data yet</div><div>Scores appear after analysts complete labs.</div></div>';
       }
     }
@@ -3981,7 +3987,7 @@ const Pages = {
           <th>Correct Answers</th><th>Accuracy</th>
         </tr></thead>
         <tbody>${board.map(r => `<tr>
-          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${r.rank > 0 ? '#'+r.rank : '–'}</td>
+          <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${formatRankLabel(r)}</td>
           <td class="text-text font-medium">${r.username}</td>
           <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
@@ -4111,7 +4117,7 @@ const Pages = {
       setEl('ap-username',  d.user.username);
       setEl('ap-subtitle', `Analyst · Joined ${d.user.joined ? new Date(d.user.joined).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'unknown'}`);
       setEl('ap-score',    d.stats.score);
-      setEl('ap-rank',     d.stats.rank > 0 ? '#' + d.stats.rank : '–');
+      setEl('ap-rank',     formatRankLabel(d.stats));
       setEl('ap-labs',     d.stats.labs_done);
       setEl('ap-acc',      d.stats.accuracy + '%');
       setEl('ap-alerts',   d.stats.alerts_closed);

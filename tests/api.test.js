@@ -414,6 +414,66 @@ test('leaderboard score includes alert closure points', async () => {
   db.prepare('DELETE FROM alert_closures WHERE user_id = ? AND alert_id = ?').run(user.id, 'ALT-001');
 });
 
+test('leaderboard uses shared competition ranks for equal scores', async () => {
+  const { invalidateLeaderboardCache } = require('../routes/leaderboard');
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_01', 'Analyst@2024');
+  const users = db.prepare(`
+    SELECT id, username FROM users
+    WHERE username IN ('analyst_01', 'analyst_02', 'analyst_03')
+    ORDER BY username
+  `).all();
+  assert.equal(users.length, 3);
+
+  const question = db.prepare(`SELECT id, lab_id FROM questions ORDER BY id LIMIT 1`).get();
+  assert.ok(question, 'expected a seeded question');
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+  db.prepare(`DELETE FROM user_progress WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+  db.prepare(`DELETE FROM alert_closures WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+
+  const insertScore = db.prepare(`
+    INSERT INTO user_answers (user_id, lab_id, question_id, submitted_answer, is_correct, pts_awarded)
+    VALUES (?,?,?,?,1,?)
+  `);
+  insertScore.run(users[0].id, question.lab_id, question.id, 'test answer', 30);
+  insertScore.run(users[1].id, question.lab_id, question.id, 'test answer', 30);
+  insertScore.run(users[2].id, question.lab_id, question.id, 'test answer', 15);
+  invalidateLeaderboardCache();
+
+  const board = await api('/api/leaderboard', { token: analystToken });
+  assert.equal(board.status, 200, JSON.stringify(board.data));
+  const byId = new Map(board.data.map(row => [row.id, row]));
+  const analyst01 = byId.get(users[0].id);
+  const analyst02 = byId.get(users[1].id);
+  const analyst03 = byId.get(users[2].id);
+  assert.ok(analyst01 && analyst02 && analyst03, 'expected all scored analysts on the leaderboard');
+
+  assert.equal(analyst01.rank, 1);
+  assert.equal(analyst02.rank, 1);
+  assert.equal(analyst03.rank, 3);
+  assert.equal(analyst01.is_tied, true);
+  assert.equal(analyst02.tie_count, 2);
+  assert.equal(analyst03.is_tied, false);
+
+  const me = await api('/api/me', { token: analystToken });
+  assert.equal(me.status, 200, JSON.stringify(me.data));
+  assert.equal(me.data.rank, 1);
+  assert.equal(me.data.is_tied, true);
+  assert.equal(me.data.tie_count, 2);
+
+  const profile = await api(`/api/admin/analysts/${users[1].id}/profile`, { token: adminToken });
+  assert.equal(profile.status, 200, JSON.stringify(profile.data));
+  assert.equal(profile.data.stats.rank, 1);
+  assert.equal(profile.data.stats.is_tied, true);
+  assert.equal(profile.data.stats.tie_count, 2);
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+  db.prepare(`DELETE FROM user_progress WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+  db.prepare(`DELETE FROM alert_closures WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
+  invalidateLeaderboardCache();
+});
+
 test('alert state is isolated per analyst', async () => {
   const tokenA = await login('analyst_04', 'Analyst@2024');
   const tokenB = await login('analyst_05', 'Analyst@2024');
