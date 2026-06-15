@@ -7282,7 +7282,7 @@ const questions = [
   { lab_slug:'ransomware-ir', order_index:4, points:25, difficulty:'hard', answer_type:'choice',
     question:'During ransomware containment, should you immediately shut down all affected hosts? Why or why not?',
     options:JSON.stringify(['Yes — shutdown stops encryption immediately','No — shutdown destroys volatile memory evidence (encryption keys, running processes) needed for decryption and forensics','Yes — it prevents network spread','No — shutdown triggers ransom note display']),
-    correct_answer:'No — shutdown destroys volatile memory evidence (encryption keys, running processes) needed for forensics',
+    correct_answer:'No — shutdown destroys volatile memory evidence (encryption keys, running processes) needed for decryption and forensics',
     hint:'What is in RAM that is not on disk?',
     explanation:'Some ransomware variants hold encryption keys in memory before writing to disk. Memory forensics may recover decryption keys — impossible after shutdown. Take memory dump FIRST, then isolate network (pull cable/disable NIC). Shutdown is the last resort, not the first action. Always preserve volatile evidence.' },
 
@@ -8348,6 +8348,22 @@ function normalizedChoiceText(value) {
   return stripChoiceLabel(value).toLowerCase().replace(/\s+/g, ' ');
 }
 
+function answerTextForHint(question) {
+  if (question.answer_type !== 'choice') return question.correct_answer;
+  const options = parseChoiceOptions(question.options);
+  const letter = explicitChoiceLetter(question.correct_answer);
+  if (letter) {
+    const direct = options.find(opt => explicitChoiceLetter(opt) === letter);
+    if (direct) return stripChoiceLabel(direct);
+    const idx = letter.charCodeAt(0) - 65;
+    if (options[idx]) return stripChoiceLabel(options[idx]);
+  }
+
+  const wanted = normalizedChoiceText(question.correct_answer);
+  const matched = options.find(opt => normalizedChoiceText(opt) === wanted);
+  return stripChoiceLabel(matched || question.correct_answer);
+}
+
 function deterministicChoiceOffset(slug) {
   return String(slug || '').split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
 }
@@ -8379,24 +8395,48 @@ function rebalanceChoiceQuestion(q) {
   return q;
 }
 
+function maskAnswerForHint(answer) {
+  return String(answer || '').trim().split(/(\s+)/).map(token => {
+    if (/^\s+$/.test(token)) return token;
+    if (token.length <= 1) return token;
+    if (token.length === 2) return token[0] + '_';
+    return token[0] + ' ' + Array.from({ length: token.length - 1 }, () => '_').join(' ');
+  }).join('');
+}
+
+function normalizedHintText(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function derivedHintLevelsForQuestion(question) {
+  const primaryHint = normalizedHintText(question.hint);
+  const seen = new Set(primaryHint ? [primaryHint] : []);
+  const levels = [];
+
+  if (Array.isArray(question.hint_levels) && question.hint_levels.length) {
+    for (const hint of question.hint_levels) {
+      const text = String(hint || '').trim();
+      const key = normalizedHintText(text);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      levels.push(text);
+    }
+    return levels;
+  }
+
+  const answerForHint = answerTextForHint(question);
+  if (answerForHint) {
+    levels.push(`The correct answer matches this pattern: ${maskAnswerForHint(answerForHint)}`);
+  }
+  return levels;
+}
+
 let qCount = 0;
 for (const q of questions) {
   rebalanceChoiceQuestion(q);
   const labId = labMap[q.lab_slug];
   if (!labId) { console.warn('Unknown lab slug:', q.lab_slug); continue; }
-  const derivedHintLevels = Array.isArray(q.hint_levels) && q.hint_levels.length
-    ? q.hint_levels
-    : ((q.hint && q.correct_answer)
-      ? [
-          q.hint,
-          `The correct answer matches this pattern: ${String(q.correct_answer).trim().split(/(\\s+)/).map(token => {
-            if (/^\\s+$/.test(token)) return token;
-            if (token.length <= 1) return token;
-            if (token.length === 2) return token[0] + '_';
-            return token[0] + ' ' + Array.from({ length: token.length - 1 }, () => '_').join(' ');
-          }).join('')}`
-        ]
-      : []);
+  const derivedHintLevels = derivedHintLevelsForQuestion(q);
   const optionsVal = Array.isArray(q.options) ? JSON.stringify(q.options) : (q.options || null);
   insertQ.run(labId, q.order_index, q.points, q.difficulty, q.answer_type,
               q.question, optionsVal, q.correct_answer, q.hint || null,
@@ -8463,12 +8503,13 @@ for (const q of newLabQuestions) {
   rebalanceChoiceQuestion(q);
   const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(q.lab_slug);
   if (!lab) { console.warn(`[questions] Lab not found: ${q.lab_slug}`); continue; }
+  const derivedHintLevels = derivedHintLevelsForQuestion(q);
   db.prepare(`INSERT OR REPLACE INTO questions
-    (lab_id, order_index, question, answer_type, options, correct_answer, points, hint, explanation, difficulty)
-    VALUES (?,?,?,?,?,?,?,?,?,?)`)
+    (lab_id, order_index, question, answer_type, options, correct_answer, points, hint, hint_levels, explanation, difficulty)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     .run(lab.id, q.order_index, q.question, q.answer_type,
          Array.isArray(q.options) ? JSON.stringify(q.options) : (q.options || null),
-         q.correct_answer, q.points, q.hint, q.explanation, q.difficulty);
+         q.correct_answer, q.points, q.hint, JSON.stringify(derivedHintLevels), q.explanation, q.difficulty);
   qCount++;
 }
 
