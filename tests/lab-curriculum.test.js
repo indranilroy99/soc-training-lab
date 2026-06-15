@@ -236,6 +236,60 @@ test('visible labs have complete metadata, questions, alert refs, and evidence f
   assert.deepEqual(missingEvidence, [], 'all lab evidence_files should exist under public/evidence');
 });
 
+test('all lab questions expose three unique progressive hints', () => {
+  const { db } = require('../db');
+  const { getHintPlan } = require('../services/users');
+  syncLabContent({ quiet: true });
+
+  const rows = db.prepare(`SELECT l.slug, q.order_index, q.question, q.answer_type, q.options,
+      q.correct_answer, q.hint, q.hint_levels, q.alert_ref
+    FROM questions q
+    JOIN labs l ON l.id=q.lab_id
+    WHERE l.is_visible=1 OR l.is_visible IS NULL
+    ORDER BY l.order_index, q.order_index`).all();
+  assert.ok(rows.length > 700, 'expected the full visible curriculum question set');
+
+  const failures = [];
+  for (const row of rows) {
+    const label = `${row.slug}#${row.order_index}`;
+    const plan = getHintPlan(row);
+    if (!Array.isArray(plan) || plan.length !== 3) {
+      failures.push(`${label}: expected 3 hints, got ${Array.isArray(plan) ? plan.length : typeof plan}`);
+      continue;
+    }
+
+    const normalized = plan.map(normalizedOption);
+    if (normalized.some(hint => !hint)) failures.push(`${label}: blank hint in ${JSON.stringify(plan)}`);
+    if (new Set(normalized).size !== normalized.length) failures.push(`${label}: duplicate hints ${JSON.stringify(plan)}`);
+
+    for (const [idx, hint] of plan.entries()) {
+      if (String(hint).trim().length < 30) failures.push(`${label}: hint ${idx + 1} is too short: ${hint}`);
+      const answer = normalizedOption(row.correct_answer);
+      if (answer.length > 3 && normalizedOption(hint) === answer) {
+        failures.push(`${label}: hint ${idx + 1} reveals the exact answer`);
+      }
+    }
+  }
+
+  assert.deepEqual(failures, [], 'every question should have useful, non-duplicated hints');
+});
+
+test('all choice questions resolve to one seeded option', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const rows = db.prepare(`SELECT l.slug, q.order_index, q.answer_type, q.options, q.correct_answer
+    FROM questions q
+    JOIN labs l ON l.id=q.lab_id
+    WHERE (l.is_visible=1 OR l.is_visible IS NULL) AND q.answer_type='choice'
+    ORDER BY l.order_index, q.order_index`).all();
+  const unresolved = rows
+    .filter(row => !correctChoiceLetterFor(row))
+    .map(row => `${row.slug}#${row.order_index}: ${row.correct_answer}`);
+
+  assert.deepEqual(unresolved, [], 'every MCQ correct_answer should match a visible option');
+});
+
 test('production content sync repairs stale question rows for reported labs', () => {
   const { db } = require('../db');
   const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
