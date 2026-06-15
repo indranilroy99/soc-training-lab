@@ -177,7 +177,7 @@ async function submitAnswer(req, res, slug) {
   function explicitChoiceLetter(value) {
     const text = String(value || '').trim();
     if (/^[a-d]$/i.test(text)) return text.toLowerCase();
-    const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+    const labelled = text.match(/^([a-d])(?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i);
     return labelled ? labelled[1].toLowerCase() : null;
   }
 

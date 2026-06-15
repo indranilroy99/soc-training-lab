@@ -81,13 +81,13 @@ function parseQuestionOptions(raw) {
 }
 
 function stripChoiceLabel(value) {
-  return String(value || '').trim().replace(/^[a-z](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+  return String(value || '').trim().replace(/^[a-z](?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i, '').trim();
 }
 
 function explicitChoiceLetter(value) {
   const text = String(value || '').trim();
   if (/^[a-z]$/i.test(text)) return text.toLowerCase();
-  const labelled = text.match(/^([a-z])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  const labelled = text.match(/^([a-z])(?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i);
   return labelled ? labelled[1].toLowerCase() : null;
 }
 
