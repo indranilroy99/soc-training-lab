@@ -4,14 +4,74 @@ const path   = require('path');
 const fs     = require('fs');
 const { db } = require('../db');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
-const { ok, badRequest, notFound, unauthorized } = require('../middleware/response');
+const { ok, badRequest, notFound } = require('../middleware/response');
 const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
 const { requireTrainingWriteAccess } = require('../services/training_window');
 
-// Slugs that are capstone labs (submission-enabled)
+const SUBMISSION_SLOTS = [
+  {
+    slug: 'week-1-lab-report',
+    label: 'Week 1 Lab Report',
+    type: 'lab_report',
+    cadence: 'Week 1',
+    description: 'Upload the first weekly lab report or exercise evidence pack.',
+  },
+  {
+    slug: 'week-2-lab-report',
+    label: 'Week 2 Lab Report',
+    type: 'lab_report',
+    cadence: 'Week 2',
+    description: 'Upload the second weekly lab report or exercise evidence pack.',
+  },
+  {
+    slug: 'capstone-1',
+    label: 'Capstone 1',
+    type: 'capstone',
+    cadence: 'Capstone',
+    description: 'Upload the first capstone deliverable for instructor review.',
+  },
+  {
+    slug: 'capstone-2',
+    label: 'Capstone 2',
+    type: 'capstone',
+    cadence: 'Capstone',
+    description: 'Upload the second capstone deliverable for instructor review.',
+  },
+];
+
+const SLOT_BY_SLUG = new Map(SUBMISSION_SLOTS.map(slot => [slot.slug, slot]));
+
+// Slugs that accept trainee report/evidence submissions.
 const CAPSTONE_SLUGS = new Set([
-  'lab-s2-20', 'lab-s3c-14', 'lab-s3c-15', 'lab-sp-22', 'graduation-capstone'
+  'lab-s2-20',
+  'lab-s3c-14',
+  'lab-s3c-15',
+  'lab-sp-22',
+  'graduation-capstone',
+  ...SUBMISSION_SLOTS.map(slot => slot.slug),
 ]);
+
+function deleteSubmissionFiles(submissionId) {
+  const oldFiles = db.prepare(`SELECT stored_name FROM capstone_files WHERE submission_id=?`).all(submissionId);
+  oldFiles.forEach(f => {
+    const fp = path.join(UPLOAD_DIR, f.stored_name);
+    try { fs.unlinkSync(fp); } catch {}
+  });
+  db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(submissionId);
+}
+
+function hydrateSubmission(submission) {
+  if (!submission) return null;
+  const slot = SLOT_BY_SLUG.get(submission.lab_slug);
+  return {
+    ...submission,
+    lab_title: submission.lab_title || slot?.label || submission.lab_slug,
+    slot_label: slot?.label || null,
+    files: db.prepare(
+      `SELECT id, original_name, mime_type, file_size, uploaded_at FROM capstone_files WHERE submission_id=?`
+    ).all(submission.id),
+  };
+}
 
 // ── POST /api/labs/:slug/capstone/submit ──────────────────────────────────────
 async function submitCapstone(req, res, slug) {
@@ -28,6 +88,9 @@ async function submitCapstone(req, res, slug) {
   }
 
   const reportText = (fields.report_text || '').trim().substring(0, 50000);
+  if (!reportText && files.length === 0) {
+    return badRequest(res, 'Attach a file or add a short submission note');
+  }
 
   // Upsert submission row
   const existing = db.prepare(
@@ -40,13 +103,8 @@ async function submitCapstone(req, res, slug) {
       `UPDATE capstone_submissions SET report_text=?, status='submitted', updated_at=datetime('now') WHERE id=?`
     ).run(reportText, existing.id);
     submissionId = existing.id;
-    // Remove old files from disk + DB
-    const oldFiles = db.prepare(`SELECT stored_name FROM capstone_files WHERE submission_id=?`).all(existing.id);
-    oldFiles.forEach(f => {
-      const fp = path.join(UPLOAD_DIR, f.stored_name);
-      try { fs.unlinkSync(fp); } catch {}
-    });
-    db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(existing.id);
+    // Remove old files from disk + DB before replacing them.
+    deleteSubmissionFiles(existing.id);
   } else {
     const result = db.prepare(
       `INSERT INTO capstone_submissions (user_id, lab_slug, report_text) VALUES (?,?,?)`
@@ -80,11 +138,46 @@ async function getMySubmission(req, res, slug) {
 
   if (!sub) return ok(res, { submission: null });
 
-  const files = db.prepare(
-    `SELECT id, original_name, mime_type, file_size, uploaded_at FROM capstone_files WHERE submission_id=?`
-  ).all(sub.id);
+  return ok(res, { submission: hydrateSubmission({ ...sub, lab_slug: slug }) });
+}
 
-  return ok(res, { submission: { ...sub, files } });
+// ── GET /api/me/submissions ──────────────────────────────────────────────────
+async function listMySubmissionSlots(req, res) {
+  const user = requireAuth(req, res); if (!user) return;
+  const placeholders = SUBMISSION_SLOTS.map(() => '?').join(',');
+  const rows = db.prepare(`
+    SELECT id, lab_slug, report_text, status, admin_notes, ir_score, reviewed_at, created_at, updated_at
+    FROM capstone_submissions
+    WHERE user_id=? AND lab_slug IN (${placeholders})
+  `).all(user.id, ...SUBMISSION_SLOTS.map(slot => slot.slug));
+  const bySlug = new Map(rows.map(row => [row.lab_slug, hydrateSubmission(row)]));
+  return ok(res, {
+    slots: SUBMISSION_SLOTS.map((slot, index) => ({
+      ...slot,
+      order: index + 1,
+      submitted: bySlug.has(slot.slug),
+      submission: bySlug.get(slot.slug) || null,
+    })),
+  });
+}
+
+// ── DELETE /api/labs/:slug/capstone/submission ───────────────────────────────
+async function deleteMySubmission(req, res, slug) {
+  const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
+
+  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled lab');
+  const existing = db.prepare(
+    `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
+  ).get(user.id, slug);
+  if (!existing) return ok(res, { removed: false });
+
+  db.transaction(() => {
+    deleteSubmissionFiles(existing.id);
+    db.prepare(`DELETE FROM capstone_submissions WHERE id=?`).run(existing.id);
+  })();
+
+  return ok(res, { removed: true });
 }
 
 // ── GET /api/admin/analysts/:id/capstone-submissions ─────────────────────────
@@ -101,14 +194,22 @@ async function adminGetSubmissions(req, res, userId) {
     ORDER BY cs.created_at DESC
   `).all(userId);
 
-  const result = subs.map(s => ({
-    ...s,
-    files: db.prepare(
-      `SELECT id, original_name, mime_type, file_size, uploaded_at FROM capstone_files WHERE submission_id=?`
-    ).all(s.id)
-  }));
+  const result = subs.map(s => hydrateSubmission(s));
+  const slotSubmissions = new Map(
+    result
+      .filter(s => SLOT_BY_SLUG.has(s.lab_slug))
+      .map(s => [s.lab_slug, s])
+  );
 
-  return ok(res, { submissions: result });
+  return ok(res, {
+    submissions: result,
+    slots: SUBMISSION_SLOTS.map((slot, index) => ({
+      ...slot,
+      order: index + 1,
+      submitted: slotSubmissions.has(slot.slug),
+      submission: slotSubmissions.get(slot.slug) || null,
+    })),
+  });
 }
 
 // ── GET /api/admin/capstone-files/:id/download ───────────────────────────────
@@ -163,4 +264,14 @@ async function adminReviewSubmission(req, res, subId) {
   return ok(res, { updated: true });
 }
 
-module.exports = { submitCapstone, getMySubmission, adminGetSubmissions, adminDownloadFile, adminReviewSubmission, CAPSTONE_SLUGS };
+module.exports = {
+  submitCapstone,
+  getMySubmission,
+  listMySubmissionSlots,
+  deleteMySubmission,
+  adminGetSubmissions,
+  adminDownloadFile,
+  adminReviewSubmission,
+  CAPSTONE_SLUGS,
+  SUBMISSION_SLOTS,
+};

@@ -1361,6 +1361,111 @@ input, textarea, select { font-family: var(--font); }
   background: var(--surface-row);
   padding: 18px;
 }
+.profile-submissions-list {
+  display: grid;
+  gap: 10px;
+}
+.profile-submission-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-row);
+}
+.profile-submission-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.profile-submission-title span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-submission-meta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.profile-submission-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.profile-submission-file {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border: 1px solid rgba(128,128,128,0.24);
+  border-radius: 999px;
+  color: var(--dim);
+  background: var(--input-bg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.profile-submission-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.profile-submission-note {
+  width: 100%;
+  min-height: 56px;
+  resize: vertical;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+.submission-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(128,128,128,0.24);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.submission-chip.submitted {
+  border-color: rgba(34,197,94,0.38);
+  color: var(--green);
+  background: rgba(34,197,94,0.08);
+}
+.final-feedback-lock {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  background: var(--surface-row);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+@media (max-width: 680px) {
+  .profile-submission-item { grid-template-columns: 1fr; }
+  .profile-submission-actions { justify-content: flex-start; }
+}
 
 /* ── CHANGE PASSWORD ── */
 .form-group { margin-bottom: 14px; }
@@ -2747,7 +2852,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.4</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.5</span>
         </div>
       </div>
     </div>
@@ -3220,6 +3325,26 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
+            <div class="card profile-submissions-card">
+              <div class="card-hdr">
+                <span class="card-title">Required Submissions</span>
+                <span class="card-meta" id="profile-submission-count">0 / 4 submitted</span>
+              </div>
+              <div class="card-body">
+                <div id="profile-submissions-list" class="profile-submissions-list">
+                  <div class="profile-earned-empty"><div class="spinner"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="profile-final-feedback-card">
+              <div class="card-hdr">
+                <span class="card-title">Final Feedback</span>
+                <span class="card-meta" id="profile-feedback-status">Locked until final quiz</span>
+              </div>
+              <div class="card-body" id="profile-final-feedback-body">
+                <div class="final-feedback-lock">Final feedback unlocks after you complete the graduation quiz.</div>
+              </div>
+            </div>
             <div class="card">
               <div class="card-hdr"><span class="card-title">Change Password</span></div>
               <div class="card-body">
@@ -3314,7 +3439,7 @@ input, textarea, select { font-family: var(--font); }
                 <button class="btn btn-primary btn-sm" onclick="App.navigate('labs')">Open Labs</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('soc')">Open Alerts</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('artefacts')">Open Artefacts</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.focusFeedback()">Send Feedback</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.focusFeedback()">Final Feedback</button>
               </div>
             </div>
           </div>
@@ -3471,7 +3596,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="evidence troubleshooting">
                   <summary><span>What should I do if an artefact download fails?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Refresh once, try the Artefacts page, then report the lab ID, artifact filename, browser, and exact error. Do not replace missing evidence with guesses.</div>
+                  <div class="help-faq-answer">Refresh once, try the Artefacts page, then report the lab ID, artifact filename, browser, and exact error to your instructor. Do not replace missing evidence with guesses.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="evidence security">
                   <summary><span>Can I upload files or evidence?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3511,7 +3636,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting">
                   <summary><span>How do I report unclear labs or bugs?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Use the feedback form below. Include the lab ID, lab title, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
+                  <div class="help-faq-answer">Use final feedback after completing the graduation quiz, or contact your instructor during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting labs evidence">
                   <summary><span>What should I check before asking the instructor?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3531,59 +3656,6 @@ input, textarea, select { font-family: var(--font); }
           </div>
         </div>
 
-        <div class="feedback-panel">
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Share Feedback</span></div>
-            <div class="card-body">
-              <div class="feedback-rating-grid">
-                <div class="feedback-rating">
-                  <label for="feedback-overall">Overall Experience</label>
-                  <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-labs">Lab Quality</label>
-                  <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-alerts">Alert Realism</label>
-                  <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-usability">Ease Of Use</label>
-                  <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-sentiment">Current Sentiment</label>
-                  <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
-                </div>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-comments">What worked well?</label>
-                <textarea id="feedback-comments" maxlength="2000" placeholder="Tell us what helped you learn faster."></textarea>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-blockers">What blocked you?</label>
-                <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, slow pages, unclear wording, or anything else."></textarea>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-features">What should we improve next?</label>
-                <textarea id="feedback-features" maxlength="2000" placeholder="Suggest features, UI changes, reports, labs, or workflows."></textarea>
-              </div>
-              <div class="row gap-3 mt-4">
-                <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Feedback</button>
-                <div id="feedback-result" class="feedback-status"></div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Good Feedback Includes</span></div>
-            <div class="card-body help-step-list">
-              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Specific Page Or Lab</div><div class="help-step-copy">Mention the lab name, alert ID, artefact, or screen where you saw the issue.</div></div></div>
-              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">What You Expected</div><div class="help-step-copy">Tell us what you thought should happen versus what actually happened.</div></div></div>
-              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Impact</div><div class="help-step-copy">Share whether it blocked a lab, slowed investigation, or made the platform harder to use.</div></div></div>
-            </div>
-          </div>
-        </div>
       </div>
     </div><!-- end #content -->
 
@@ -5192,14 +5264,68 @@ const Pages = {
   },
 
   focusFeedback() {
-    App.navigate('help');
+    App.navigate('profile');
     setTimeout(() => {
-      const el = document.getElementById('feedback-comments');
+      const el = document.getElementById('profile-final-feedback-card');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.focus({ preventScroll: true });
       }
     }, 80);
+  },
+
+  renderFinalFeedbackGate(grad = {}) {
+    const body = document.getElementById('profile-final-feedback-body');
+    const status = document.getElementById('profile-feedback-status');
+    if (!body) return;
+    const unlocked = !!(grad.completed || (App.meData && App.meData.final_feedback_unlocked));
+    if (!unlocked) {
+      if (status) status.textContent = 'Locked until final quiz';
+      body.innerHTML = `
+        <div class="final-feedback-lock">
+          Final feedback unlocks after the graduation quiz is completed. This keeps end-of-program feedback tied to the final assessment.
+        </div>`;
+      return;
+    }
+    if (status) status.textContent = 'Unlocked';
+    body.innerHTML = `
+      <div class="feedback-rating-grid">
+        <div class="feedback-rating">
+          <label for="feedback-overall">Overall Experience</label>
+          <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-labs">Lab Quality</label>
+          <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-alerts">Alert Realism</label>
+          <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-usability">Ease Of Use</label>
+          <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-sentiment">Current Sentiment</label>
+          <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
+        </div>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-comments">What worked well?</label>
+        <textarea id="feedback-comments" maxlength="2000" placeholder="Share what helped your learning."></textarea>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-blockers">What blocked you?</label>
+        <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, unclear wording, or slow workflows."></textarea>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-features">What should improve next?</label>
+        <textarea id="feedback-features" maxlength="2000" placeholder="Suggest the highest-impact improvement."></textarea>
+      </div>
+      <div class="row gap-3 mt-4">
+        <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Final Feedback</button>
+        <div id="feedback-result" class="feedback-status"></div>
+      </div>`;
   },
 
   async submitFeedback() {
@@ -5251,9 +5377,137 @@ const Pages = {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Submit Feedback';
+        btn.textContent = 'Submit Final Feedback';
       }
     }
+  },
+
+  formatUploadSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  },
+
+  submissionStatusLabel(submission) {
+    const status = submission?.status || 'pending';
+    const labels = {
+      submitted: 'Submitted',
+      reviewed: 'Reviewed',
+      passed: 'Passed',
+      failed: 'Needs revision',
+      pending: 'Pending',
+    };
+    return labels[status] || status;
+  },
+
+  async renderProfileSubmissions() {
+    const list = document.getElementById('profile-submissions-list');
+    const count = document.getElementById('profile-submission-count');
+    if (!list) return;
+    try {
+      const data = await API.get('/api/me/submissions');
+      const slots = Array.isArray(data.slots) ? data.slots : [];
+      const submitted = slots.filter(slot => slot.submitted).length;
+      if (count) count.textContent = `${submitted} / ${slots.length || 4} submitted`;
+      if (!slots.length) {
+        list.innerHTML = '<div class="profile-earned-empty">No required submissions configured.</div>';
+        return;
+      }
+      list.innerHTML = slots.map(slot => this.renderSubmissionSlot(slot)).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="profile-earned-empty">Unable to load required submissions right now.</div>';
+    }
+  },
+
+  renderSubmissionSlot(slot) {
+    const sub = slot.submission || null;
+    const slug = slot.slug;
+    const files = Array.isArray(sub?.files) ? sub.files : [];
+    const statusClass = sub ? 'submitted' : '';
+    const statusLabel = sub ? this.submissionStatusLabel(sub) : 'Pending';
+    const updated = sub?.updated_at ? `Updated ${new Date(sub.updated_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Not submitted';
+    const adminNotes = sub?.admin_notes
+      ? `<div class="profile-submission-meta"><strong>Instructor note:</strong> ${escapeHtml(sub.admin_notes)}</div>`
+      : '';
+    const fileList = files.length
+      ? `<div class="profile-submission-files">${files.map(file => `<span class="profile-submission-file" title="${escapeHtml(file.original_name)}">${escapeHtml(file.original_name)} (${this.formatUploadSize(file.file_size)})</span>`).join('')}</div>`
+      : '';
+    return `
+      <div class="profile-submission-item" data-submission-slot="${escapeHtml(slug)}">
+        <div>
+          <div class="profile-submission-title">
+            <span>${escapeHtml(slot.label)}</span>
+            <span class="submission-chip ${statusClass}">${escapeHtml(statusLabel)}</span>
+          </div>
+          <div class="profile-submission-meta">${escapeHtml(slot.description || '')} ${escapeHtml(updated)}</div>
+          ${fileList}
+          ${adminNotes}
+          <textarea class="profile-submission-note" id="submission-note-${escapeHtml(slug)}" maxlength="1200" placeholder="Optional note for your instructor">${sub ? escapeHtml(sub.report_text || '') : ''}</textarea>
+          <input type="file" id="submission-file-${escapeHtml(slug)}" multiple accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp" style="display:none" onchange="Pages.updateSubmissionFileName('${escapeHtml(slug)}')">
+          <div class="profile-submission-meta" id="submission-file-name-${escapeHtml(slug)}">${files.length ? 'Existing files will be replaced if you submit new files.' : 'No file selected.'}</div>
+        </div>
+        <div class="profile-submission-actions">
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('submission-file-${escapeHtml(slug)}').click()">Choose File</button>
+          <button class="btn btn-primary btn-sm" type="button" id="submission-submit-${escapeHtml(slug)}" onclick="Pages.submitSubmissionSlot('${escapeHtml(slug)}')">${sub ? 'Replace' : 'Submit'}</button>
+          ${sub ? `<button class="btn btn-outline btn-sm" type="button" onclick="Pages.removeSubmissionSlot('${escapeHtml(slug)}')">Remove</button>` : ''}
+        </div>
+      </div>`;
+  },
+
+  updateSubmissionFileName(slug) {
+    const input = document.getElementById('submission-file-' + slug);
+    const label = document.getElementById('submission-file-name-' + slug);
+    if (!input || !label) return;
+    const files = Array.from(input.files || []);
+    label.textContent = files.length ? files.map(file => file.name).join(', ') : 'No file selected.';
+  },
+
+  async submitSubmissionSlot(slug) {
+    const btn = document.getElementById('submission-submit-' + slug);
+    const note = document.getElementById('submission-note-' + slug);
+    const fileInput = document.getElementById('submission-file-' + slug);
+    const files = Array.from(fileInput?.files || []);
+    const reportText = (note?.value || '').trim();
+    if (!reportText && files.length === 0) {
+      toast('Choose a file or add a short note before submitting.', 'error');
+      return;
+    }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+    }
+    const fd = new FormData();
+    fd.append('report_text', reportText);
+    files.forEach(file => fd.append('files', file));
+    try {
+      const resp = await fetch('/api/labs/' + encodeURIComponent(slug) + '/capstone/submit', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + API.token() },
+        body: fd,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data.ok === false) throw new Error(data.error || 'Submission failed');
+      toast('Submission saved', 'success');
+      await this.renderProfileSubmissions();
+    } catch (e) {
+      toast(e.message || 'Submission failed', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = files.length ? 'Retry' : 'Submit';
+      }
+    }
+  },
+
+  async removeSubmissionSlot(slug) {
+    if (!confirm('Remove this submission? You can upload a replacement later.')) return;
+    const res = await API.del('/api/labs/' + encodeURIComponent(slug) + '/capstone/submission');
+    if (!res.ok) {
+      toast(res.data?.error || 'Unable to remove submission', 'error');
+      return;
+    }
+    toast('Submission removed', 'success');
+    await this.renderProfileSubmissions();
   },
 
   renderDashboardLabs() {
@@ -6757,16 +7011,20 @@ const Pages = {
         if (avatarEl) avatarEl.style.display = 'none';
       }
     }
-    // Load graduation status and show certificate button if graduated
+    // Load graduation status and show final certificate/feedback gates.
 	    API.get('/api/graduation/status').then(grad => {
 	      const certArea = document.getElementById('prof-cert-area');
 	      // Only show certificate section when graduation capstone is completed with a verdict
 	      if (certArea && grad && grad.completed && grad.verdict) {
 	        certArea.style.display = '';
 	      }
-	    }).catch(() => {});
+      Pages.renderFinalFeedbackGate(grad || {});
+	    }).catch(() => {
+      Pages.renderFinalFeedbackGate({});
+    });
 
 		    Pages.renderProfileProgress();
+    Pages.renderProfileSubmissions();
 
     // Load triage history
     fetch('/api/me/closures', { headers: API.headers() })
