@@ -708,6 +708,14 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /toggleTheme/, 'analyst shell should wire the theme toggle action');
   assert.match(analystHtml, /id="profile-earned-badges"/, 'profile should render earned badge artwork in the main profile column');
   assert.doesNotMatch(analystHtml, /id="profile-badge-strip"/, 'profile should not render the old cramped left-column badge strip');
+  assert.match(analystHtml, /id="profile-submissions-list"/, 'profile should expose required submission tracking');
+  assert.match(analystHtml, /Required Submissions/, 'profile should label trainee report and capstone uploads');
+  assert.match(analystHtml, /renderProfileSubmissions/, 'profile should load submission slots dynamically');
+  assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
+  assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
+  assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
+  assert.match(analystHtml, /Final feedback unlocks after/, 'final feedback should be locked behind graduation completion');
+  assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');
@@ -877,6 +885,19 @@ test('alert action modals use opaque focus layers over alert details', () => {
   assert.match(html, /id="ir-fp-modal"[\s\S]*Close as False Positive/, 'false positive close workflow should still be present');
   assert.match(html, /id="ir-resolve-modal"[\s\S]*Resolve Incident/, 'resolved workflow should still be present');
   assert.match(html, /id="modal-escalate"[\s\S]*Escalate Alert/, 'escalation workflow should still be present');
+});
+
+test('training window controls are surfaced in admin and analyst shells', () => {
+  const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+
+  assert.match(analystHtml, /id="training-access-banner"/, 'analyst dashboard should show training access status');
+  assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
+  assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
+  assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
+  assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
+  assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
 });
 
 test('cluster entrypoint seeds reference data before forking workers', () => {

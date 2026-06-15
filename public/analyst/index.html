@@ -453,6 +453,25 @@ input, textarea, select { font-family: var(--font); }
 }
 .dashboard-title { font-size: clamp(26px, 2.35vw, 34px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
 .dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.training-access-banner {
+  display: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 22px 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(37, 68, 130, 0.34);
+  border-radius: 8px;
+  background: rgba(37, 68, 130, 0.10);
+  color: var(--text);
+}
+.training-access-banner.is-live { border-color: rgba(34, 197, 94, 0.34); background: rgba(34, 197, 94, 0.08); }
+.training-access-banner.is-grace { border-color: rgba(255, 140, 0, 0.42); background: rgba(255, 140, 0, 0.09); }
+.training-access-banner.is-locked { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
+.training-access-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.training-access-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+.training-access-copy { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--text); padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.18); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
   gap: 10px; flex-shrink: 0;
@@ -1342,6 +1361,111 @@ input, textarea, select { font-family: var(--font); }
   background: var(--surface-row);
   padding: 18px;
 }
+.profile-submissions-list {
+  display: grid;
+  gap: 10px;
+}
+.profile-submission-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-row);
+}
+.profile-submission-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.profile-submission-title span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-submission-meta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.profile-submission-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.profile-submission-file {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border: 1px solid rgba(128,128,128,0.24);
+  border-radius: 999px;
+  color: var(--dim);
+  background: var(--input-bg);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.profile-submission-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.profile-submission-note {
+  width: 100%;
+  min-height: 56px;
+  resize: vertical;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+.submission-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(128,128,128,0.24);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.submission-chip.submitted {
+  border-color: rgba(34,197,94,0.38);
+  color: var(--green);
+  background: rgba(34,197,94,0.08);
+}
+.final-feedback-lock {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  background: var(--surface-row);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+@media (max-width: 680px) {
+  .profile-submission-item { grid-template-columns: 1fr; }
+  .profile-submission-actions { justify-content: flex-start; }
+}
 
 /* ── CHANGE PASSWORD ── */
 .form-group { margin-bottom: 14px; }
@@ -1432,6 +1556,7 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top { align-items: flex-start; flex-direction: column; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
+  .training-access-banner { margin: 0 12px 14px; flex-direction: column; }
 }
 @media (max-width: 760px) {
   html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
@@ -2727,7 +2852,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.3</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.5</span>
         </div>
       </div>
     </div>
@@ -2856,6 +2981,15 @@ input, textarea, select { font-family: var(--font); }
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Start Training
           </button>
+        </div>
+
+        <div class="training-access-banner" id="training-access-banner" aria-live="polite">
+          <div>
+            <div class="training-access-kicker">Training access</div>
+            <div class="training-access-title" id="training-access-title">Checking access window</div>
+            <div class="training-access-copy" id="training-access-copy">Loading instructor controls...</div>
+          </div>
+          <div class="training-access-state" id="training-access-state">Checking</div>
         </div>
 
         <div class="dashboard-stats">
@@ -3191,6 +3325,26 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
+            <div class="card profile-submissions-card">
+              <div class="card-hdr">
+                <span class="card-title">Required Submissions</span>
+                <span class="card-meta" id="profile-submission-count">0 / 4 submitted</span>
+              </div>
+              <div class="card-body">
+                <div id="profile-submissions-list" class="profile-submissions-list">
+                  <div class="profile-earned-empty"><div class="spinner"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="profile-final-feedback-card">
+              <div class="card-hdr">
+                <span class="card-title">Final Feedback</span>
+                <span class="card-meta" id="profile-feedback-status">Locked until final quiz</span>
+              </div>
+              <div class="card-body" id="profile-final-feedback-body">
+                <div class="final-feedback-lock">Final feedback unlocks after you complete the graduation quiz.</div>
+              </div>
+            </div>
             <div class="card">
               <div class="card-hdr"><span class="card-title">Change Password</span></div>
               <div class="card-body">
@@ -3285,7 +3439,7 @@ input, textarea, select { font-family: var(--font); }
                 <button class="btn btn-primary btn-sm" onclick="App.navigate('labs')">Open Labs</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('soc')">Open Alerts</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('artefacts')">Open Artefacts</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.focusFeedback()">Send Feedback</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.focusFeedback()">Final Feedback</button>
               </div>
             </div>
           </div>
@@ -3442,7 +3596,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="evidence troubleshooting">
                   <summary><span>What should I do if an artefact download fails?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Refresh once, try the Artefacts page, then report the lab ID, artifact filename, browser, and exact error. Do not replace missing evidence with guesses.</div>
+                  <div class="help-faq-answer">Refresh once, try the Artefacts page, then report the lab ID, artifact filename, browser, and exact error to your instructor. Do not replace missing evidence with guesses.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="evidence security">
                   <summary><span>Can I upload files or evidence?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3482,7 +3636,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting">
                   <summary><span>How do I report unclear labs or bugs?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Use the feedback form below. Include the lab ID, lab title, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
+                  <div class="help-faq-answer">Use final feedback after completing the graduation quiz, or contact your instructor during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting labs evidence">
                   <summary><span>What should I check before asking the instructor?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3502,59 +3656,6 @@ input, textarea, select { font-family: var(--font); }
           </div>
         </div>
 
-        <div class="feedback-panel">
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Share Feedback</span></div>
-            <div class="card-body">
-              <div class="feedback-rating-grid">
-                <div class="feedback-rating">
-                  <label for="feedback-overall">Overall Experience</label>
-                  <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-labs">Lab Quality</label>
-                  <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-alerts">Alert Realism</label>
-                  <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-usability">Ease Of Use</label>
-                  <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-                </div>
-                <div class="feedback-rating">
-                  <label for="feedback-sentiment">Current Sentiment</label>
-                  <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
-                </div>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-comments">What worked well?</label>
-                <textarea id="feedback-comments" maxlength="2000" placeholder="Tell us what helped you learn faster."></textarea>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-blockers">What blocked you?</label>
-                <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, slow pages, unclear wording, or anything else."></textarea>
-              </div>
-              <div class="feedback-textarea">
-                <label for="feedback-features">What should we improve next?</label>
-                <textarea id="feedback-features" maxlength="2000" placeholder="Suggest features, UI changes, reports, labs, or workflows."></textarea>
-              </div>
-              <div class="row gap-3 mt-4">
-                <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Feedback</button>
-                <div id="feedback-result" class="feedback-status"></div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-hdr"><span class="card-title">Good Feedback Includes</span></div>
-            <div class="card-body help-step-list">
-              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Specific Page Or Lab</div><div class="help-step-copy">Mention the lab name, alert ID, artefact, or screen where you saw the issue.</div></div></div>
-              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">What You Expected</div><div class="help-step-copy">Tell us what you thought should happen versus what actually happened.</div></div></div>
-              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Impact</div><div class="help-step-copy">Share whether it blocked a lab, slowed investigation, or made the platform harder to use.</div></div></div>
-            </div>
-          </div>
-        </div>
       </div>
     </div><!-- end #content -->
 
@@ -3784,11 +3885,13 @@ const API = {
     const r = await fetch(path, { method: 'POST', headers: this.headers(), body: JSON.stringify(body) });
     if (r.status === 401) { App.logout(); throw new Error('Unauthorized'); }
     const d = await r.json().catch(() => ({}));
+    if (r.status === 423 && d.training_access) renderTrainingAccess(d.training_access);
     return { ok: r.ok, status: r.status, data: d };
   },
   async put(path, body) {
     const r = await fetch(path, { method: 'PUT', headers: this.headers(), body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
+    if (r.status === 423 && d.training_access) renderTrainingAccess(d.training_access);
     return { ok: r.ok, status: r.status, data: d };
   },
   async del(path) {
@@ -3821,6 +3924,35 @@ function formatRankLabel(row) {
   const rank = Number(row?.rank || 0);
   if (!rank) return '–';
   return `#${rank}${row?.is_tied ? ' tied' : ''}`;
+}
+
+function renderTrainingAccess(access) {
+  if (!access) return;
+  App.trainingAccess = access;
+  const banner = document.getElementById('training-access-banner');
+  const title = document.getElementById('training-access-title');
+  const copy = document.getElementById('training-access-copy');
+  const state = document.getElementById('training-access-state');
+  const cta = document.getElementById('dash-cta-btn');
+  const currentState = String(access.state || 'live');
+  const locked = !access.can_submit;
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.className = 'training-access-banner ' + (locked ? 'is-locked' : currentState === 'grace' ? 'is-grace' : 'is-live');
+  }
+  if (title) title.textContent = locked ? 'Submissions locked' : (currentState === 'grace' ? 'Grace period active' : 'Training is open');
+  if (copy) copy.textContent = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
+  if (state) state.textContent = access.state_label || currentState;
+  if (cta) {
+    cta.disabled = !access.can_view_labs;
+    cta.style.opacity = access.can_view_labs ? '' : '.55';
+    cta.style.cursor = access.can_view_labs ? '' : 'not-allowed';
+    cta.innerHTML = access.can_submit
+      ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Start Training'
+      : access.can_view_labs
+        ? 'Review Labs'
+        : 'Training Locked';
+  }
 }
 
 function evidenceDownloadUrl(type, filename) {
@@ -4242,6 +4374,7 @@ const App = {
     try {
       const me = await API.get('/api/me');
       App.meData = me;
+      renderTrainingAccess(me.training_access);
       // Basic stats
       document.getElementById('sidebar-score').textContent  = me.score;
       document.getElementById('topbar-score').textContent   = me.score;
@@ -5131,14 +5264,68 @@ const Pages = {
   },
 
   focusFeedback() {
-    App.navigate('help');
+    App.navigate('profile');
     setTimeout(() => {
-      const el = document.getElementById('feedback-comments');
+      const el = document.getElementById('profile-final-feedback-card');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.focus({ preventScroll: true });
       }
     }, 80);
+  },
+
+  renderFinalFeedbackGate(grad = {}) {
+    const body = document.getElementById('profile-final-feedback-body');
+    const status = document.getElementById('profile-feedback-status');
+    if (!body) return;
+    const unlocked = !!(grad.completed || (App.meData && App.meData.final_feedback_unlocked));
+    if (!unlocked) {
+      if (status) status.textContent = 'Locked until final quiz';
+      body.innerHTML = `
+        <div class="final-feedback-lock">
+          Final feedback unlocks after the graduation quiz is completed. This keeps end-of-program feedback tied to the final assessment.
+        </div>`;
+      return;
+    }
+    if (status) status.textContent = 'Unlocked';
+    body.innerHTML = `
+      <div class="feedback-rating-grid">
+        <div class="feedback-rating">
+          <label for="feedback-overall">Overall Experience</label>
+          <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-labs">Lab Quality</label>
+          <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-alerts">Alert Realism</label>
+          <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-usability">Ease Of Use</label>
+          <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
+        </div>
+        <div class="feedback-rating">
+          <label for="feedback-sentiment">Current Sentiment</label>
+          <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
+        </div>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-comments">What worked well?</label>
+        <textarea id="feedback-comments" maxlength="2000" placeholder="Share what helped your learning."></textarea>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-blockers">What blocked you?</label>
+        <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, unclear wording, or slow workflows."></textarea>
+      </div>
+      <div class="feedback-textarea">
+        <label for="feedback-features">What should improve next?</label>
+        <textarea id="feedback-features" maxlength="2000" placeholder="Suggest the highest-impact improvement."></textarea>
+      </div>
+      <div class="row gap-3 mt-4">
+        <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Final Feedback</button>
+        <div id="feedback-result" class="feedback-status"></div>
+      </div>`;
   },
 
   async submitFeedback() {
@@ -5190,9 +5377,137 @@ const Pages = {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Submit Feedback';
+        btn.textContent = 'Submit Final Feedback';
       }
     }
+  },
+
+  formatUploadSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  },
+
+  submissionStatusLabel(submission) {
+    const status = submission?.status || 'pending';
+    const labels = {
+      submitted: 'Submitted',
+      reviewed: 'Reviewed',
+      passed: 'Passed',
+      failed: 'Needs revision',
+      pending: 'Pending',
+    };
+    return labels[status] || status;
+  },
+
+  async renderProfileSubmissions() {
+    const list = document.getElementById('profile-submissions-list');
+    const count = document.getElementById('profile-submission-count');
+    if (!list) return;
+    try {
+      const data = await API.get('/api/me/submissions');
+      const slots = Array.isArray(data.slots) ? data.slots : [];
+      const submitted = slots.filter(slot => slot.submitted).length;
+      if (count) count.textContent = `${submitted} / ${slots.length || 4} submitted`;
+      if (!slots.length) {
+        list.innerHTML = '<div class="profile-earned-empty">No required submissions configured.</div>';
+        return;
+      }
+      list.innerHTML = slots.map(slot => this.renderSubmissionSlot(slot)).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="profile-earned-empty">Unable to load required submissions right now.</div>';
+    }
+  },
+
+  renderSubmissionSlot(slot) {
+    const sub = slot.submission || null;
+    const slug = slot.slug;
+    const files = Array.isArray(sub?.files) ? sub.files : [];
+    const statusClass = sub ? 'submitted' : '';
+    const statusLabel = sub ? this.submissionStatusLabel(sub) : 'Pending';
+    const updated = sub?.updated_at ? `Updated ${new Date(sub.updated_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Not submitted';
+    const adminNotes = sub?.admin_notes
+      ? `<div class="profile-submission-meta"><strong>Instructor note:</strong> ${escapeHtml(sub.admin_notes)}</div>`
+      : '';
+    const fileList = files.length
+      ? `<div class="profile-submission-files">${files.map(file => `<span class="profile-submission-file" title="${escapeHtml(file.original_name)}">${escapeHtml(file.original_name)} (${this.formatUploadSize(file.file_size)})</span>`).join('')}</div>`
+      : '';
+    return `
+      <div class="profile-submission-item" data-submission-slot="${escapeHtml(slug)}">
+        <div>
+          <div class="profile-submission-title">
+            <span>${escapeHtml(slot.label)}</span>
+            <span class="submission-chip ${statusClass}">${escapeHtml(statusLabel)}</span>
+          </div>
+          <div class="profile-submission-meta">${escapeHtml(slot.description || '')} ${escapeHtml(updated)}</div>
+          ${fileList}
+          ${adminNotes}
+          <textarea class="profile-submission-note" id="submission-note-${escapeHtml(slug)}" maxlength="1200" placeholder="Optional note for your instructor">${sub ? escapeHtml(sub.report_text || '') : ''}</textarea>
+          <input type="file" id="submission-file-${escapeHtml(slug)}" multiple accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp" style="display:none" onchange="Pages.updateSubmissionFileName('${escapeHtml(slug)}')">
+          <div class="profile-submission-meta" id="submission-file-name-${escapeHtml(slug)}">${files.length ? 'Existing files will be replaced if you submit new files.' : 'No file selected.'}</div>
+        </div>
+        <div class="profile-submission-actions">
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('submission-file-${escapeHtml(slug)}').click()">Choose File</button>
+          <button class="btn btn-primary btn-sm" type="button" id="submission-submit-${escapeHtml(slug)}" onclick="Pages.submitSubmissionSlot('${escapeHtml(slug)}')">${sub ? 'Replace' : 'Submit'}</button>
+          ${sub ? `<button class="btn btn-outline btn-sm" type="button" onclick="Pages.removeSubmissionSlot('${escapeHtml(slug)}')">Remove</button>` : ''}
+        </div>
+      </div>`;
+  },
+
+  updateSubmissionFileName(slug) {
+    const input = document.getElementById('submission-file-' + slug);
+    const label = document.getElementById('submission-file-name-' + slug);
+    if (!input || !label) return;
+    const files = Array.from(input.files || []);
+    label.textContent = files.length ? files.map(file => file.name).join(', ') : 'No file selected.';
+  },
+
+  async submitSubmissionSlot(slug) {
+    const btn = document.getElementById('submission-submit-' + slug);
+    const note = document.getElementById('submission-note-' + slug);
+    const fileInput = document.getElementById('submission-file-' + slug);
+    const files = Array.from(fileInput?.files || []);
+    const reportText = (note?.value || '').trim();
+    if (!reportText && files.length === 0) {
+      toast('Choose a file or add a short note before submitting.', 'error');
+      return;
+    }
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+    }
+    const fd = new FormData();
+    fd.append('report_text', reportText);
+    files.forEach(file => fd.append('files', file));
+    try {
+      const resp = await fetch('/api/labs/' + encodeURIComponent(slug) + '/capstone/submit', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + API.token() },
+        body: fd,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data.ok === false) throw new Error(data.error || 'Submission failed');
+      toast('Submission saved', 'success');
+      await this.renderProfileSubmissions();
+    } catch (e) {
+      toast(e.message || 'Submission failed', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = files.length ? 'Retry' : 'Submit';
+      }
+    }
+  },
+
+  async removeSubmissionSlot(slug) {
+    if (!confirm('Remove this submission? You can upload a replacement later.')) return;
+    const res = await API.del('/api/labs/' + encodeURIComponent(slug) + '/capstone/submission');
+    if (!res.ok) {
+      toast(res.data?.error || 'Unable to remove submission', 'error');
+      return;
+    }
+    toast('Submission removed', 'success');
+    await this.renderProfileSubmissions();
   },
 
   renderDashboardLabs() {
@@ -5939,6 +6254,7 @@ const Pages = {
   renderLabView(lab) {
     // Handle locked lab (prerequisites not met)
     if (lab.locked) {
+      const isTrainingLock = !!lab.training_locked;
       document.getElementById('lab-breadcrumb').textContent = lab.title;
       document.getElementById('lab-view-title').textContent = lab.title;
       document.getElementById('lab-view-desc').textContent  = lab.description || '';
@@ -5950,9 +6266,9 @@ const Pages = {
       document.getElementById('questions-panel').innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:48px 32px;text-align:center">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">Final Assessment Locked</div>
-          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:360px;line-height:1.6">Complete all Stack 2 &amp; Stack 3 labs to unlock the Operation Nightfall Final Assessment.</div>
-          <div style="width:100%;max-width:320px;margin-bottom:8px">
+          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">${isTrainingLock ? 'Training Window Locked' : 'Final Assessment Locked'}</div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:420px;line-height:1.6">${escapeHtml(isTrainingLock ? (lab.message || lab.lock_message || 'Training is not open for submissions yet.') : 'Complete all Stack 2 & Stack 3 labs to unlock the Operation Nightfall Final Assessment.')}</div>
+          <div style="width:100%;max-width:320px;margin-bottom:8px;display:${isTrainingLock ? 'none' : 'block'}">
             <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px">
               <span>Progress</span><span style="color:var(--text);font-weight:600">${lab.prereq?.completed_count || 0} / ${lab.prereq?.required_count || 84} labs</span>
             </div>
@@ -5960,7 +6276,7 @@ const Pages = {
               <div style="height:100%;background:var(--blue);width:${pct}%;border-radius:3px;transition:width .5s"></div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--dim)">${100 - pct}% remaining</div>
+          <div style="font-size:11px;color:var(--dim);display:${isTrainingLock ? 'none' : 'block'}">${100 - pct}% remaining</div>
           <button class="btn btn-primary btn-sm" style="margin-top:24px" onclick="App.navigate('labs')">← Back to Labs</button>
         </div>`;
       return;
@@ -6034,6 +6350,8 @@ const Pages = {
     // All required alerts viewed — render normally
     Pages._activeLabSlug = lab.slug;
     App.currentLabData = lab; // make evidence_files accessible inside renderQuestion
+    if (lab.training_access) renderTrainingAccess(lab.training_access);
+    const labWriteLocked = !!lab.training_locked && !(lab.training_access && lab.training_access.can_submit);
     Pages._activeLabQuestionIds = lab.questions.map(q => q.id);
     Pages._labDraftAnswers = {};
     Pages._draftAnswers = Pages._draftAnswers || {}; // From server
@@ -6066,7 +6384,7 @@ const Pages = {
     // Standard rendering — works for all labs including graduation-capstone
     const evidenceHtml = Pages.renderEvidenceFiles(lab);
     panel.innerHTML = referenceHtml + evidenceHtml + lab.questions.map((q, i) => {
-      return Pages._renderQuestion(q, i, lab.slug, false, lab.questions.length);
+      return Pages._renderQuestion(q, i, lab.slug, labWriteLocked, lab.questions.length);
     }).join('');
 
     // Scroll to first unsolved question OR last known position
@@ -6693,16 +7011,20 @@ const Pages = {
         if (avatarEl) avatarEl.style.display = 'none';
       }
     }
-    // Load graduation status and show certificate button if graduated
+    // Load graduation status and show final certificate/feedback gates.
 	    API.get('/api/graduation/status').then(grad => {
 	      const certArea = document.getElementById('prof-cert-area');
 	      // Only show certificate section when graduation capstone is completed with a verdict
 	      if (certArea && grad && grad.completed && grad.verdict) {
 	        certArea.style.display = '';
 	      }
-	    }).catch(() => {});
+      Pages.renderFinalFeedbackGate(grad || {});
+	    }).catch(() => {
+      Pages.renderFinalFeedbackGate({});
+    });
 
 		    Pages.renderProfileProgress();
+    Pages.renderProfileSubmissions();
 
     // Load triage history
     fetch('/api/me/closures', { headers: API.headers() })
