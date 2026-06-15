@@ -66,22 +66,163 @@ function buildMaskedAnswer(answer) {
   }).join('');
 }
 
-function getHintPlan(question) {
-  let configured = [];
-  try { configured = question.hint_levels ? JSON.parse(question.hint_levels) : []; } catch { configured = []; }
-  configured = Array.isArray(configured)
-    ? configured.filter(Boolean).map(h => String(h).trim()).filter(Boolean)
-    : [];
-  if (question.hint) configured.unshift(String(question.hint).trim());
-  configured = configured.slice(0, 2);
+function normalizeHintText(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
 
-  const answer = String(question.correct_answer || '').trim();
-  const f1 = question.alert_ref
-    ? `Focus on the investigation material linked to ${question.alert_ref}. Analyse the logs and evidence carefully.`
-    : 'Review the evidence, logs, and investigation notes carefully before answering.';
-  const f2 = configured[0] || 'Re-check the exact field, indicator, or value in the evidence.';
-  const f3 = configured[1] || `The correct answer matches this pattern: ${buildMaskedAnswer(answer)}`;
-  return [f1, f2, f3];
+function parseQuestionOptions(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(parsed) ? parsed.map(opt => String(opt)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function stripChoiceLabel(value) {
+  return String(value || '').trim().replace(/^[a-z](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+}
+
+function explicitChoiceLetter(value) {
+  const text = String(value || '').trim();
+  if (/^[a-z]$/i.test(text)) return text.toLowerCase();
+  const labelled = text.match(/^([a-z])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  return labelled ? labelled[1].toLowerCase() : null;
+}
+
+function resolveAnswerForHint(question) {
+  const answer = String(question?.correct_answer || '').trim();
+  if (question?.answer_type !== 'choice') return answer;
+
+  const options = parseQuestionOptions(question.options);
+  if (!options.length) return answer;
+
+  const letter = explicitChoiceLetter(answer);
+  if (letter) {
+    const direct = options.find(opt => explicitChoiceLetter(opt) === letter);
+    if (direct) return stripChoiceLabel(direct);
+    const idx = letter.charCodeAt(0) - 97;
+    if (options[idx]) return stripChoiceLabel(options[idx]);
+  }
+
+  const normalizedAnswer = normalizeHintText(stripChoiceLabel(answer));
+  const matched = options.find(opt => normalizeHintText(stripChoiceLabel(opt)) === normalizedAnswer);
+  return stripChoiceLabel(matched || answer);
+}
+
+function collectConfiguredHints(question) {
+  let levels = [];
+  try { levels = question?.hint_levels ? JSON.parse(question.hint_levels) : []; } catch { levels = []; }
+  const rawHints = [
+    question?.hint,
+    ...(Array.isArray(levels) ? levels : []),
+  ];
+
+  const unique = [];
+  const seen = new Set();
+  for (const hint of rawHints) {
+    const text = String(hint || '').trim();
+    const key = normalizeHintText(text);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(text);
+  }
+  return unique;
+}
+
+function addUniqueHint(plan, hint) {
+  const text = String(hint || '').trim();
+  if (!text) return false;
+  const key = normalizeHintText(text);
+  if (!key || plan.some(existing => normalizeHintText(existing) === key)) return false;
+  plan.push(text);
+  return true;
+}
+
+function targetReference(question) {
+  const prompt = String(question?.question || '');
+  const alertFromPrompt = prompt.match(/\bALT-\d+\b/i)?.[0];
+  if (question?.alert_ref) return question.alert_ref;
+  if (alertFromPrompt) return alertFromPrompt.toUpperCase();
+  const fileFromPrompt = prompt.match(/\b[\w.-]+\.(?:log|json|pcap|eml|txt|csv|xlsx?|docx?|pdf|exe|xlsm)\b/i)?.[0];
+  return fileFromPrompt || '';
+}
+
+function buildOrientationHint(question) {
+  const target = targetReference(question);
+  if (target) {
+    return `Start with ${target}. Identify the specific field, file, or behavior the question asks about before choosing an answer.`;
+  }
+  if (question?.answer_type === 'choice') {
+    return 'Read every option against all facts in the prompt, then discard answers that only match one clue or add assumptions not shown.';
+  }
+  return 'Use the referenced evidence or command output and copy the exact value requested, preserving spelling, punctuation, and casing.';
+}
+
+function buildInvestigationHint(question) {
+  const prompt = String(question?.question || '').toLowerCase();
+  if (/source ip|src_ip|destination ip|dst_ip|\bip address\b|port|north-south|east-west|rfc1918|nat/.test(prompt)) {
+    return 'Focus on source, destination, port, and traffic direction. Decide whether each address is internal, public, or translated before answering.';
+  }
+  if (/process|parent|commandline|command line|powershell|cmd\.exe|sysmon|eventid|event id|lsass|winword|bash|cron|service/.test(prompt)) {
+    return 'Trace the process chain and command line fields carefully; parent process, child process, path, and timing usually identify the technique.';
+  }
+  if (/hash|md5|sha1|sha256|yara|strings|file extension|filename|embedded|macro|vba|pdf|pe/.test(prompt)) {
+    return 'For file-analysis questions, verify the exact hash, filename, string, or format marker from the artefact instead of relying on memory.';
+  }
+  if (/dns|domain|url|sni|certificate|spf|dkim|dmarc|email|phish|header|reply-to/.test(prompt)) {
+    return 'Parse names and headers carefully: domains read right-to-left, authentication results have separate meanings, and lookalike values matter.';
+  }
+  if (/cloudtrail|aws|s3|iam|eventname|api|bucket|role|access key/.test(prompt)) {
+    return 'In cloud evidence, anchor on eventName, userIdentity, sourceIPAddress, bucket or role names, then map the sequence of API actions.';
+  }
+  if (/mitre|att&ck|technique|tactic|kill chain|nist|diamond model|picerl/.test(prompt)) {
+    return 'Map the observed behavior to the framework definition, not just the label; the right answer must explain why that phase or technique fits.';
+  }
+  if (question?.answer_type === 'choice') {
+    return 'The strongest option should explain both the observed evidence and the security concept; eliminate choices that are generic or only partly true.';
+  }
+  return 'Look for the most precise indicator in the evidence: exact field names, timestamps, commands, usernames, paths, or IDs usually decide the answer.';
+}
+
+function buildFinalHint(question) {
+  const answer = resolveAnswerForHint(question);
+  if (!answer) {
+    return 'Re-check the question wording and evidence side by side; the expected answer is the most specific value or conclusion requested.';
+  }
+  if (question?.answer_type === 'choice' && answer.length <= 2) {
+    return 'The correct option is the one that fully explains the evidence in the prompt; use the option text, not only the letter.';
+  }
+  return `The correct answer matches this pattern: ${buildMaskedAnswer(answer)}`;
+}
+
+function isGeneratedPatternHint(hint) {
+  return /^the correct answer matches this pattern:/i.test(String(hint || '').trim());
+}
+
+function getHintPlan(question) {
+  const configured = collectConfiguredHints(question);
+  const patternHints = configured.filter(isGeneratedPatternHint);
+  const contentHints = configured.filter(hint => !isGeneratedPatternHint(hint));
+  const plan = [];
+
+  addUniqueHint(plan, contentHints[0] || buildOrientationHint(question));
+  addUniqueHint(plan, contentHints[1] || buildInvestigationHint(question));
+  addUniqueHint(plan, contentHints[2] || patternHints[0] || buildFinalHint(question));
+
+  const fallbacks = [
+    buildOrientationHint(question),
+    buildInvestigationHint(question),
+    buildFinalHint(question),
+    'Cross-check the prompt against the evidence and focus on the exact indicator, field, or behavior being requested.',
+  ];
+  for (const fallback of fallbacks) {
+    if (plan.length >= 3) break;
+    addUniqueHint(plan, fallback);
+  }
+
+  return plan.slice(0, 3);
 }
 
 function getHintPenalty(basePoints, hintCount) {
