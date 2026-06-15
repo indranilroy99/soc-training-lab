@@ -327,7 +327,8 @@ async function requestHint(req, res, slug) {
   if (err) return badRequest(res, err);
 
   const question = db.prepare(
-    `SELECT id, points, correct_answer, hint, hint_levels, alert_ref FROM questions WHERE id=? AND lab_id=?`
+    `SELECT id, points, question, answer_type, options, correct_answer, hint, hint_levels, alert_ref
+     FROM questions WHERE id=? AND lab_id=?`
   ).get(questionId, lab.id);
   if (!question) return notFound(res, 'Question not found');
 

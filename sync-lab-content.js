@@ -138,6 +138,22 @@ function normalizedChoiceText(value) {
   return stripChoiceLabel(value).toLowerCase().replace(/\s+/g, ' ');
 }
 
+function answerTextForHint(question) {
+  if (question.answer_type !== 'choice') return question.correct_answer;
+  const options = parseChoiceOptions(question.options);
+  const letter = explicitChoiceLetter(question.correct_answer);
+  if (letter) {
+    const direct = options.find(opt => explicitChoiceLetter(opt) === letter);
+    if (direct) return stripChoiceLabel(direct);
+    const idx = letter.charCodeAt(0) - 65;
+    if (options[idx]) return stripChoiceLabel(options[idx]);
+  }
+
+  const wanted = normalizedChoiceText(question.correct_answer);
+  const matched = options.find(opt => normalizedChoiceText(opt) === wanted);
+  return stripChoiceLabel(matched || question.correct_answer);
+}
+
 function deterministicChoiceOffset(slug) {
   return String(slug || '').split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
 }
@@ -179,17 +195,31 @@ function maskAnswer(answer) {
   }).join('');
 }
 
+function normalizedHintText(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 function hintLevelsValue(question) {
+  const primaryHint = normalizedHintText(question.hint);
+  const levels = [];
+  const seen = new Set(primaryHint ? [primaryHint] : []);
+
   if (Array.isArray(question.hint_levels) && question.hint_levels.length) {
-    return JSON.stringify(question.hint_levels);
+    for (const hint of question.hint_levels) {
+      const text = String(hint || '').trim();
+      const key = normalizedHintText(text);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      levels.push(text);
+    }
+    return JSON.stringify(levels);
   }
-  if (question.hint && question.correct_answer) {
-    return JSON.stringify([
-      question.hint,
-      `The correct answer matches this pattern: ${maskAnswer(question.correct_answer)}`,
-    ]);
+
+  const answerForHint = answerTextForHint(question);
+  if (answerForHint) {
+    levels.push(`The correct answer matches this pattern: ${maskAnswer(answerForHint)}`);
   }
-  return JSON.stringify([]);
+  return JSON.stringify(levels);
 }
 
 function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database', 'diaas.db') } = {}) {
