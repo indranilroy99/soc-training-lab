@@ -27,7 +27,7 @@ function getGraduationStatus(req, res) {
       completedAt = progress.completed_at;
       // Get verdict from graduation report if available
       const report = generateGraduationReport(user.id);
-      verdict = report?.grad?.verdict || null;
+      verdict = report?.verdict || null;
     }
   }
 
