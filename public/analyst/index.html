@@ -3458,7 +3458,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="progress scoring">
                   <summary><span>How do bonus XP and rank work?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Your visible score comes from saved lab and triage results. Bonus XP is awarded by achievements, while rank compares your current score and progress with the rest of the cohort.</div>
+                  <div class="help-faq-answer">Your visible score comes from saved lab and triage results. Bonus XP is awarded by achievements, while rank compares total score across the cohort. Analysts with equal scores share the same rank.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="progress labs">
                   <summary><span>Why does the lab count differ from completed labs?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3815,6 +3815,12 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function formatRankLabel(row) {
+  const rank = Number(row?.rank || 0);
+  if (!rank) return '–';
+  return `#${rank}${row?.is_tied ? ' tied' : ''}`;
 }
 
 function evidenceDownloadUrl(type, filename) {
@@ -4239,7 +4245,7 @@ const App = {
       // Basic stats
       document.getElementById('sidebar-score').textContent  = me.score;
       document.getElementById('topbar-score').textContent   = me.score;
-      document.getElementById('topbar-rank').textContent    = me.rank > 0 ? '#' + me.rank : '–';
+      document.getElementById('topbar-rank').textContent    = formatRankLabel(me);
       const _dispName = (me.display_name && me.display_name !== 'undefined') ? me.display_name.split(' ')[0] : (me.username && me.username !== 'undefined' ? me.username : 'Analyst');
       document.getElementById('welcome-title').textContent  = 'Welcome back, ' + _dispName;
       document.getElementById('ds-score').textContent       = me.score ?? 0;
@@ -4248,9 +4254,9 @@ const App = {
       const dashAccuracy = document.getElementById('ds-accuracy');
       if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(me.accuracy)) ? me.accuracy + '%' : '–';
       const dashRank = document.getElementById('ds-rank');
-      if (dashRank) dashRank.textContent = me.rank > 0 ? '#' + me.rank : '–';
+      if (dashRank) dashRank.textContent = formatRankLabel(me);
       document.getElementById('prof-score').textContent     = me.score;
-      document.getElementById('prof-rank').textContent      = me.rank > 0 ? '#' + me.rank : '–';
+      document.getElementById('prof-rank').textContent      = formatRankLabel(me);
       document.getElementById('prof-done').textContent  = me.labs_done;
       document.getElementById('prof-acc').textContent   = me.accuracy + '%';
       document.getElementById('profile-username').textContent = me.username;
@@ -4513,12 +4519,12 @@ const App = {
       const tpts = document.getElementById('xp-pts-text');
       const trank = document.getElementById('topbar-rank');
       if (tpts)  tpts.textContent  = (d.score ?? 0) + ' pts';
-      if (trank) trank.textContent = d.rank > 0 ? '#' + d.rank : '–';
+      if (trank) trank.textContent = formatRankLabel(d);
       const ds = document.getElementById('ds-score');
       if (ds) {
         document.getElementById('ds-score').textContent = d.score ?? 0;
         const dashRank = document.getElementById('ds-rank');
-        if (dashRank) dashRank.textContent  = d.rank > 0 ? '#' + d.rank : '–';
+        if (dashRank) dashRank.textContent  = formatRankLabel(d);
         const dashAccuracy = document.getElementById('ds-accuracy');
         if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(d.accuracy)) ? d.accuracy + '%' : '–';
       }
@@ -6626,7 +6632,7 @@ const Pages = {
           <th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th><th>Accuracy</th>
         </tr></thead>
         <tbody>${board.map(r => `<tr class="${r.is_me ? 'me' : ''}">
-          <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${r.rank === 0 ? '–' : '#' + r.rank}</td>
+          <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${formatRankLabel(r)}</td>
           <td class="td-main">${escapeHtml(r.username)}${r.is_me ? ' <span style="color:var(--blue);font-size:10px">(you)</span>' : ''}</td>
           <td class="td-mono" style="color:var(--blue);font-weight:700">${r.score}</td>
           <td>${r.labs_done}</td>

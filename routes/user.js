@@ -6,7 +6,7 @@ const { requireAuth } = require('../middleware/auth');
 const { ok, badRequest, unauthorized, notFound } = require('../middleware/response');
 const { parseBody } = require('../middleware/security');
 const { validateNewPassword, sanitize, requireInt } = require('../middleware/validate');
-const { getUserTotalScore, getUserRank } = require('../services/users');
+const { getUserTotalScore, getUserRankInfo } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
 const { authActionLimiter }              = require('../middleware/rateLimit');
 
@@ -31,7 +31,7 @@ function cleanFeedbackText(value, max = 1200) {
 function getMe(req, res) {
   const user = requireAuth(req, res); if (!user) return;
   const score = getUserTotalScore(user.id);
-  const rank  = getUserRank(user.id);
+  const rankInfo = getUserRankInfo(user.id);
 
   const stats = db.prepare(
     `SELECT COUNT(*) AS total_answered,
@@ -69,7 +69,12 @@ function getMe(req, res) {
     bio: profile?.bio || null,
     profile_image: profile?.profile_image || null,
     force_pw_change: !!profile?.force_pw_change,
-    score, rank, labs_done: labsDone, labs_in_progress: labsInProgress,
+    score,
+    rank: rankInfo.rank,
+    is_tied: rankInfo.is_tied,
+    tie_count: rankInfo.tie_count,
+    labs_done: labsDone,
+    labs_in_progress: labsInProgress,
     total_answered: totalAnswered, correct_answered: correctAnswered, accuracy,
     streak,
     last_lab_slug:   profile?.last_lab_slug   || null,
