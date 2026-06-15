@@ -3,12 +3,13 @@
 const bcrypt   = require('bcryptjs');
 const { db }   = require('../db');
 const { requireAuth } = require('../middleware/auth');
-const { ok, badRequest, unauthorized, notFound } = require('../middleware/response');
+const { ok, badRequest, unauthorized, notFound, forbidden } = require('../middleware/response');
 const { parseBody } = require('../middleware/security');
 const { validateNewPassword, sanitize, requireInt } = require('../middleware/validate');
 const { getUserTotalScore, getUserRankInfo } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
 const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
+const { GRADUATION_LAB_SLUG }            = require('../services/graduation');
 const { authActionLimiter }              = require('../middleware/rateLimit');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
@@ -26,6 +27,15 @@ function clampRating(value) {
 
 function cleanFeedbackText(value, max = 1200) {
   return sanitize(String(value || '')).trim().slice(0, max);
+}
+
+function isFinalFeedbackUnlocked(userId) {
+  const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(GRADUATION_LAB_SLUG);
+  if (!lab) return false;
+  const progress = db.prepare(
+    `SELECT status FROM user_progress WHERE user_id=? AND lab_id=?`
+  ).get(userId, lab.id);
+  return progress?.status === 'completed';
 }
 
 // GET /api/me
@@ -79,6 +89,7 @@ function getMe(req, res) {
     total_answered: totalAnswered, correct_answered: correctAnswered, accuracy,
     streak,
     training_access: getTrainingAccess(user),
+    final_feedback_unlocked: isFinalFeedbackUnlocked(user.id),
     last_lab_slug:   profile?.last_lab_slug   || null,
     last_active_at:  profile?.last_active_at  || null,
   });
@@ -241,6 +252,9 @@ async function savePosition(req, res) {
 
 async function submitFeedback(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!isFinalFeedbackUnlocked(user.id)) {
+    return forbidden(res, 'Final feedback unlocks after the final quiz is completed.');
+  }
   const body = await parseBody(req);
 
   const overall = clampRating(body.overall ?? body.rating_overall);

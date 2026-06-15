@@ -289,6 +289,10 @@ async function router(req, res) {
   }
 
   // Capstone submission routes
+  if (method === 'GET' && url === '/api/me/submissions') {
+    return capstoneRoutes.listMySubmissionSlots(req, res);
+  }
+
   const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
   if (csMatch) {
     const [,rawSlug, cAction] = csMatch;
@@ -296,6 +300,7 @@ async function router(req, res) {
     if (!cSlug) return invalidParam(res);
     if (method === 'POST' && cAction === 'submit')     return capstoneRoutes.submitCapstone(req, res, cSlug);
     if (method === 'GET'  && cAction === 'submission') return capstoneRoutes.getMySubmission(req, res, cSlug);
+    if (method === 'DELETE' && cAction === 'submission') return capstoneRoutes.deleteMySubmission(req, res, cSlug);
   }
   const adminSubMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/capstone-submissions$/);
   if (method === 'GET'  && adminSubMatch) {

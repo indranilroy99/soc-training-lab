@@ -497,6 +497,102 @@ test('capstone submit route is wired and validates upload content type', async (
   assert.match(res.data.error, /multipart/i);
 });
 
+test('profile submission slots support upload, replacement tracking, and removal', async () => {
+  const token = await login('analyst_08', 'Analyst@2024');
+  const adminToken = await login('admin', 'Admin@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_08');
+  const start = await api('/api/me/submissions', { token });
+  assert.equal(start.status, 200, JSON.stringify(start.data));
+  assert.equal(start.data.slots.length, 4);
+  assert.deepEqual(start.data.slots.map(slot => slot.slug), [
+    'week-1-lab-report',
+    'week-2-lab-report',
+    'capstone-1',
+    'capstone-2',
+  ]);
+
+  const form = new FormData();
+  form.append('report_text', 'Week 1 report notes for instructor review.');
+  form.append('files', new Blob(['week 1 report evidence\n'], { type: 'text/plain' }), 'week-1-report.txt');
+  const upload = await fetch(baseUrl + '/api/labs/week-1-lab-report/capstone/submit', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+  const uploadData = await upload.json();
+  assert.equal(upload.status, 200, JSON.stringify(uploadData));
+  assert.equal(uploadData.files_saved, 1);
+
+  const listed = await api('/api/me/submissions', { token });
+  assert.equal(listed.status, 200, JSON.stringify(listed.data));
+  const weekOne = listed.data.slots.find(slot => slot.slug === 'week-1-lab-report');
+  assert.equal(weekOne.submitted, true);
+  assert.equal(weekOne.submission.files.length, 1);
+  assert.equal(weekOne.submission.files[0].original_name, 'week-1-report.txt');
+
+  const adminView = await api(`/api/admin/analysts/${analyst.id}/capstone-submissions`, { token: adminToken });
+  assert.equal(adminView.status, 200, JSON.stringify(adminView.data));
+  assert.equal(adminView.data.slots.length, 4);
+  const adminWeekOne = adminView.data.slots.find(slot => slot.slug === 'week-1-lab-report');
+  assert.equal(adminWeekOne.submitted, true);
+  assert.equal(adminWeekOne.submission.lab_title, 'Week 1 Lab Report');
+  assert.equal(adminView.data.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
+
+  const remove = await api('/api/labs/week-1-lab-report/capstone/submission', { method: 'DELETE', token });
+  assert.equal(remove.status, 200, JSON.stringify(remove.data));
+  assert.equal(remove.data.removed, true);
+
+  const afterRemove = await api('/api/me/submissions', { token });
+  const cleared = afterRemove.data.slots.find(slot => slot.slug === 'week-1-lab-report');
+  assert.equal(cleared.submitted, false);
+  assert.equal(cleared.submission, null);
+});
+
+test('final platform feedback is locked until graduation quiz completion', async () => {
+  const token = await login('analyst_09', 'Analyst@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_09');
+  const gradLab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get('graduation-capstone');
+  assert.ok(analyst && gradLab, 'expected analyst and graduation lab fixtures');
+
+  db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+
+  const payload = {
+    overall: 5,
+    labs: 5,
+    alerts: 5,
+    usability: 5,
+    sentiment: 'positive',
+    comments: 'The final exercise was useful.',
+  };
+  const locked = await api('/api/feedback', { method: 'POST', token, body: payload });
+  assert.equal(locked.status, 403, JSON.stringify(locked.data));
+  assert.match(locked.data.error, /final feedback unlocks/i);
+
+  const meLocked = await api('/api/me', { token });
+  assert.equal(meLocked.data.final_feedback_unlocked, false);
+
+  db.prepare(`
+    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
+    VALUES (?, ?, 'completed', 100, datetime('now'), datetime('now'))
+    ON CONFLICT(user_id, lab_id) DO UPDATE SET
+      status='completed',
+      score=100,
+      started_at=excluded.started_at,
+      completed_at=excluded.completed_at
+  `).run(analyst.id, gradLab.id);
+
+  const meUnlocked = await api('/api/me', { token });
+  assert.equal(meUnlocked.data.final_feedback_unlocked, true);
+
+  const submitted = await api('/api/feedback', { method: 'POST', token, body: payload });
+  assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
+  assert.equal(submitted.data.submitted, true);
+
+  db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+});
+
 test('password change invalidates old session and allows login with new password', async () => {
   const token = await login('analyst_02', 'Analyst@2024');
   const change = await api('/api/user/password', {

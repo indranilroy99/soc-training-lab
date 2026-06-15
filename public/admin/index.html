@@ -1214,7 +1214,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.4</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.5</span>
         </div>
       </div>
     </div>
@@ -1827,7 +1827,7 @@ body::before {
         <!-- ── TAB: Capstone ──────────────────────────────────────────────── -->
         <div id="ap-tab-capstone" style="display:none">
           <div class="card">
-            <div class="card-hdr"><span class="card-title">Capstone Project Submissions</span></div>
+            <div class="card-hdr"><span class="card-title">Required Submissions</span></div>
             <div id="ap-capstone-list" style="padding:16px">
               <div class="loading-state"><div class="spinner sm"></div></div>
             </div>
@@ -4261,15 +4261,25 @@ const Pages = {
     catch { container.innerHTML = '<p class="p-8 text-muted">Failed to load submissions</p>'; return; }
 
     const subs = (data && data.submissions) || [];
-    if (!subs.length) {
-      container.innerHTML = '<p class="p-8 text-muted">No capstone reports submitted yet.</p>';
-      return;
-    }
+    const slots = (data && data.slots) || [];
 
     const statusColors = { submitted:'#254482', reviewed:'#FF8C00', passed:'#254482', failed:'#FF8C00' };
     const statusLabels = { submitted:'Pending Review', reviewed:'Reviewed', passed:'Passed', failed:'Needs Revision' };
-
-    container.innerHTML = subs.map(s => `
+    const slotSlugs = new Set(slots.map(slot => slot.slug));
+    const renderMissingSlot = slot => `
+      <div style="border:1px dashed var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden;background:var(--card)">
+        <div style="background:var(--card2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="min-width:0">
+            <span style="font-weight:600;font-size:13px">${escapeHtml(slot.label)}</span>
+            <span style="font-size:11px;color:var(--dim);margin-left:8px">${escapeHtml(slot.cadence || '')}</span>
+          </div>
+          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:rgba(128,128,128,.18);color:var(--dim);border:1px solid var(--border)">Not Submitted</span>
+        </div>
+        <div style="padding:12px 14px;font-size:12px;color:var(--muted)">
+          ${escapeHtml(slot.description || 'Submission is required.')}
+        </div>
+      </div>`;
+    const renderSubmission = s => `
       <div style="border:1px solid var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden">
         <div style="background:var(--card2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
           <div>
@@ -4290,7 +4300,7 @@ const Pages = {
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               ${s.files.map(f => `
                 <a href="/api/admin/capstone-files/${f.id}/download" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,68,130,.1);padding:4px 10px;border-radius:4px;text-decoration:none;border:1px solid rgba(37,68,130,.2)">
-                  ↓ ${escapeHtml(f.original_name)} <span style="opacity:.6;font-weight:400">${Math.round(f.file_size/1024)}KB</span>
+                  Download ${escapeHtml(f.original_name)} <span style="opacity:.6;font-weight:400">${Math.round(f.file_size/1024)}KB</span>
                 </a>`).join('')}
             </div>
           </div>` : ''}
@@ -4310,7 +4320,7 @@ const Pages = {
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
               <label style="font-size:11px;color:var(--dim);white-space:nowrap">IR Report Score</label>
               <input type="number" id="cs-ir-${s.id}" min="0" max="100" value="${s.ir_score !== null && s.ir_score !== undefined ? s.ir_score : ''}"
-                placeholder="0–100"
+                placeholder="0-100"
                 style="width:70px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center">
               <span style="font-size:11px;color:var(--dim)">/100</span>
             </div>
@@ -4319,7 +4329,14 @@ const Pages = {
             </button>
           </div>
         </div>
-      </div>`).join('');
+      </div>`;
+
+    const trackedCards = slots.length
+      ? slots.map(slot => slot.submission ? renderSubmission(slot.submission) : renderMissingSlot(slot))
+      : [];
+    const extraCards = subs.filter(s => !slotSlugs.has(s.lab_slug)).map(renderSubmission);
+    const cards = [...trackedCards, ...extraCards];
+    container.innerHTML = cards.length ? cards.join('') : '<p class="p-8 text-muted">No required submissions configured.</p>';
   },
 
   async saveCapstoneReview(subId) {
