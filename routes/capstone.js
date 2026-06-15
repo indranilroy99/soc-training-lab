@@ -6,6 +6,7 @@ const { db } = require('../db');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { ok, badRequest, notFound, unauthorized } = require('../middleware/response');
 const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
+const { requireTrainingWriteAccess } = require('../services/training_window');
 
 // Slugs that are capstone labs (submission-enabled)
 const CAPSTONE_SLUGS = new Set([
@@ -15,6 +16,7 @@ const CAPSTONE_SLUGS = new Set([
 // ── POST /api/labs/:slug/capstone/submit ──────────────────────────────────────
 async function submitCapstone(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
 
   if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a capstone lab');
 

@@ -813,6 +813,37 @@ body::before {
 }
 .command-hero-content { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
 .command-hero-title { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; line-height: 1.08; margin: 4px 0 8px; }
+.training-window-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.18);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.training-control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.training-control-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.training-control-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.training-status-tile {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: rgba(37,68,130,0.08);
+}
+.training-status-label { font-size: 10px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; }
+.training-status-value { font-size: 13px; font-weight: 800; color: var(--text); }
+.training-override-row { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding:9px 0; font-size:12px; }
 .command-status {
   display: inline-flex;
   align-items: center;
@@ -1161,6 +1192,7 @@ body::before {
   .attention-item, .timeline-item { grid-template-columns: 1fr; }
   .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
   .page { padding: 16px 12px 30px; }
+  .training-control-grid { grid-template-columns: 1fr; }
   .command-hero { padding: 18px; border-radius: 20px; }
   .feedback-bar-row { grid-template-columns: 1fr; }
   .modal-footer { align-items: stretch; flex-wrap: wrap; }
@@ -1182,7 +1214,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.3</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.4</span>
         </div>
       </div>
     </div>
@@ -1282,8 +1314,10 @@ body::before {
               <div class="command-status">Instructor Command Center</div>
               <h1 class="command-hero-title">Live SOC training visibility</h1>
               <p class="page-sub">Monitor classroom readiness, analyst progress, stuck signals, triage decisions, grading queues, and content health from one operational view.</p>
+              <div class="training-window-pill" id="training-window-hero">Training window: loading</div>
             </div>
             <div class="command-actions">
+              <button class="btn btn-outline" onclick="App.navigate('settings')">Training Controls</button>
               <button class="btn btn-outline" onclick="App.navigate('content')">Manage Content</button>
             </div>
           </div>
@@ -1856,6 +1890,89 @@ body::before {
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
         <div class="settings-card-wrap">
+          <div class="card password-settings-card" style="margin-bottom:16px">
+            <div class="card-hdr"><span class="card-title">Training Window Controls</span></div>
+            <div class="card-body">
+              <div class="training-control-status">
+                <div class="training-status-tile">
+                  <div class="training-status-label">State</div>
+                  <div class="training-status-value" id="tw-current-state">–</div>
+                </div>
+                <div class="training-status-tile">
+                  <div class="training-status-label">Submissions</div>
+                  <div class="training-status-value" id="tw-submit-state">–</div>
+                </div>
+                <div class="training-status-tile">
+                  <div class="training-status-label">Leaderboard</div>
+                  <div class="training-status-value" id="tw-board-state">–</div>
+                </div>
+              </div>
+
+              <div class="training-control-grid">
+                <div class="form-group">
+                  <label class="form-label">Event Name</label>
+                  <input class="form-input" type="text" id="tw-name" placeholder="SOC-101 Batch 1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">State</label>
+                  <select class="form-select" id="tw-state">
+                    <option value="scheduled">Scheduled</option>
+                    <option value="live">Live</option>
+                    <option value="paused">Paused</option>
+                    <option value="review">Review only</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Start Time</label>
+                  <input class="form-input" type="datetime-local" id="tw-start">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">End Time</label>
+                  <input class="form-input" type="datetime-local" id="tw-end">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Grace Minutes</label>
+                  <input class="form-input" type="number" min="0" max="1440" id="tw-grace" value="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Review Until</label>
+                  <input class="form-input" type="datetime-local" id="tw-review">
+                </div>
+              </div>
+
+              <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:12px;color:var(--muted)">
+                <input type="checkbox" id="tw-lock">
+                Lock submissions even if the window is live
+              </label>
+
+              <div class="training-control-actions">
+                <button class="btn btn-primary btn-sm" onclick="Pages.saveTrainingWindow()">Save Window</button>
+                <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock Submissions</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+              </div>
+
+              <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
+
+              <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
+                <div class="form-label">Reopen Selected Analyst</div>
+                <div class="training-control-grid">
+                  <select class="form-select" id="tw-reopen-user"><option value="">Select analyst...</option></select>
+                  <input class="form-input" type="number" min="1" max="1440" id="tw-reopen-minutes" value="60" placeholder="Minutes">
+                </div>
+                <input class="form-input" type="text" id="tw-reopen-reason" placeholder="Reason, e.g. network issue extension" style="margin-top:8px">
+                <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="Pages.reopenTrainingAccess()">Reopen Access</button>
+                <div id="tw-overrides" style="margin-top:12px"></div>
+              </div>
+            </div>
+          </div>
           <div class="card password-settings-card">
             <div class="card-hdr"><span class="card-title">Password Settings</span></div>
             <div class="card-body">
@@ -2407,6 +2524,28 @@ function formatRankLabel(row) {
   return `#${rank}${row?.is_tied ? ' tied' : ''}`;
 }
 
+function isoToLocalInput(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function localInputToIso(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function renderTrainingWindowHero(data) {
+  const access = data?.window || data?.training_access || data;
+  const el = document.getElementById('training-window-hero');
+  if (!el || !access) return;
+  const open = access.can_submit && !access.submissions_locked;
+  el.textContent = `Training window: ${access.state_label || access.state || 'Live'} · ${open ? 'submissions open' : 'submissions locked'}${access.leaderboard_frozen ? ' · leaderboard frozen' : ''}`;
+}
+
 const GuidedTour = {
   role: 'admin',
   completionFlag: 'adminTourCompleted',
@@ -2932,6 +3071,7 @@ const App = {
     if (page === 'content')     Pages.loadContent?.();
     if (page === 'reports')     Pages.loadReports?.();
     if (page === 'leaderboard')  Pages.loadLeaderboard?.();
+    if (page === 'settings')    Pages.loadSettings?.();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
     if (page === 'labs')        LabPages.load();
@@ -2964,13 +3104,14 @@ const Pages = {
 
   async loadOverview() {
     const safeGet = endpoint => API.get(endpoint).then(data => ({ ok: true, data })).catch(error => ({ ok: false, error }));
-    const [statsRes, boardRes, progressRes, usersRes, alertRes, labRes] = await Promise.all([
+    const [statsRes, boardRes, progressRes, usersRes, alertRes, labRes, trainingRes] = await Promise.all([
       safeGet('/api/admin/stats'),
       safeGet('/api/leaderboard'),
       safeGet('/api/admin/progress'),
       safeGet('/api/admin/users'),
       safeGet('/api/admin/alerts/activity'),
-      safeGet('/api/admin/labs')
+      safeGet('/api/admin/labs'),
+      safeGet('/api/admin/training/window')
     ]);
 
     const stats = statsRes.ok ? (statsRes.data || {}) : {};
@@ -3042,7 +3183,8 @@ const Pages = {
     }
 
     Pages.renderOverviewContentHealth(labRes.ok ? labRes.data : [], progressRes.ok ? progressRes.data : null);
-    if (![statsRes, boardRes, progressRes, usersRes, alertRes, labRes].every(r => r.ok)) {
+    if (trainingRes.ok) renderTrainingWindowHero(trainingRes.data);
+    if (![statsRes, boardRes, progressRes, usersRes, alertRes, labRes, trainingRes].every(r => r.ok)) {
       toast('Overview loaded with partial data', 'info', 2500);
     }
   },
@@ -3051,6 +3193,105 @@ const Pages = {
     const el = document.getElementById(id);
     if (!el) return;
     el.innerHTML = `<div class="empty-state"><div class="empty-title">${escapeHtml(title)}</div><div>${escapeHtml(detail)}</div></div>`;
+  },
+
+  async loadSettings() {
+    await Promise.all([
+      Pages.loadTrainingWindow(),
+      Pages.populateTrainingReopenUsers(),
+    ]);
+  },
+
+  async loadTrainingWindow() {
+    try {
+      const data = await API.get('/api/admin/training/window');
+      const w = data.window || {};
+      renderTrainingWindowHero(data);
+      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ''; };
+      const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '–'; };
+      set('tw-name', w.name || 'Training window');
+      set('tw-state', w.configured_state || w.state || 'live');
+      set('tw-start', isoToLocalInput(w.start_at));
+      set('tw-end', isoToLocalInput(w.end_at));
+      set('tw-grace', Number(w.grace_minutes || 0));
+      set('tw-review', isoToLocalInput(w.review_until));
+      const lock = document.getElementById('tw-lock');
+      if (lock) lock.checked = !!w.submissions_locked;
+      text('tw-current-state', w.state_label || w.state || 'Live');
+      text('tw-submit-state', w.can_submit && !w.submissions_locked ? 'Open' : 'Locked');
+      text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
+
+      const overrides = Array.isArray(data.overrides) ? data.overrides : [];
+      const ov = document.getElementById('tw-overrides');
+      if (ov) {
+        ov.innerHTML = overrides.length
+          ? overrides.map(o => `<div class="training-override-row">
+              <div><strong>${escapeHtml(o.display_name || o.username)}</strong><div class="text-dim">Until ${escapeHtml(new Date(o.access_until).toLocaleString())} · ${escapeHtml(o.reason || 'Instructor override')}</div></div>
+              <button class="btn btn-outline btn-sm" onclick="Pages.clearTrainingAccess(${Number(o.user_id)})">Clear</button>
+            </div>`).join('')
+          : '<div class="form-hint">No active individual reopen overrides.</div>';
+      }
+    } catch (e) {
+      toast('Failed to load training window controls', 'error');
+    }
+  },
+
+  async populateTrainingReopenUsers() {
+    try {
+      const users = await API.get('/api/admin/users');
+      const select = document.getElementById('tw-reopen-user');
+      if (!select) return;
+      const selected = select.value;
+      select.innerHTML = '<option value="">Select analyst...</option>' + (users || [])
+        .filter(u => u.role === 'analyst')
+        .map(u => `<option value="${Number(u.id)}">${escapeHtml(u.display_name || u.username)} (${escapeHtml(u.username)})</option>`)
+        .join('');
+      if (selected) select.value = selected;
+    } catch {}
+  },
+
+  async saveTrainingWindow() {
+    const payload = {
+      name: document.getElementById('tw-name')?.value || 'Training window',
+      state: document.getElementById('tw-state')?.value || 'live',
+      start_at: localInputToIso(document.getElementById('tw-start')?.value || ''),
+      end_at: localInputToIso(document.getElementById('tw-end')?.value || ''),
+      grace_minutes: parseInt(document.getElementById('tw-grace')?.value || '0', 10) || 0,
+      review_until: localInputToIso(document.getElementById('tw-review')?.value || ''),
+      submissions_locked: !!document.getElementById('tw-lock')?.checked,
+    };
+    const res = await API.put('/api/admin/training/window', payload);
+    if (!res.ok) { toast(res.data?.error || 'Failed to save training window', 'error'); return; }
+    toast('Training window saved', 'success');
+    Pages.loadTrainingWindow();
+  },
+
+  async trainingWindowAction(action, minutes = null) {
+    const body = { action };
+    if (minutes) body.minutes = minutes;
+    const res = await API.post('/api/admin/training/window/action', body);
+    if (!res.ok) { toast(res.data?.error || 'Training action failed', 'error'); return; }
+    toast('Training window updated', 'success');
+    Pages.loadTrainingWindow();
+    if (App._currentPage === 'overview') Pages.loadOverview();
+  },
+
+  async reopenTrainingAccess() {
+    const userId = document.getElementById('tw-reopen-user')?.value;
+    if (!userId) { toast('Select an analyst first', 'error'); return; }
+    const minutes = parseInt(document.getElementById('tw-reopen-minutes')?.value || '60', 10) || 60;
+    const reason = document.getElementById('tw-reopen-reason')?.value || 'Instructor override';
+    const res = await API.post('/api/admin/training/reopen', { user_id: Number(userId), minutes, reason });
+    if (!res.ok) { toast(res.data?.error || 'Failed to reopen access', 'error'); return; }
+    toast('Temporary access reopened', 'success');
+    Pages.loadTrainingWindow();
+  },
+
+  async clearTrainingAccess(userId) {
+    const res = await API.del('/api/admin/training/reopen/' + Number(userId));
+    if (!res.ok) { toast(res.data?.error || 'Failed to clear override', 'error'); return; }
+    toast('Override cleared', 'success');
+    Pages.loadTrainingWindow();
   },
 
   renderOverviewAttention(users, progress, activity) {

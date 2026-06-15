@@ -879,6 +879,19 @@ test('alert action modals use opaque focus layers over alert details', () => {
   assert.match(html, /id="modal-escalate"[\s\S]*Escalate Alert/, 'escalation workflow should still be present');
 });
 
+test('training window controls are surfaced in admin and analyst shells', () => {
+  const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
+
+  assert.match(analystHtml, /id="training-access-banner"/, 'analyst dashboard should show training access status');
+  assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
+  assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
+  assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
+  assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
+  assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
+});
+
 test('cluster entrypoint seeds reference data before forking workers', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(source, /seedAchievements\(\)/, 'expected clustered startup to seed achievements');

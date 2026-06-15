@@ -275,6 +275,13 @@ async function router(req, res) {
 
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
+  if (method === 'GET'  && url === '/api/training/window') {
+    const { requireAuth } = require('../middleware/auth');
+    const { getTrainingAccess } = require('../services/training_window');
+    const user = requireAuth(req, res);
+    if (!user) return;
+    return jsonRes(res, 200, { ok: true, training_access: getTrainingAccess(user) });
+  }
 
   const artifactDownloadMatch = url.match(/^\/api\/artifacts\/([^/]+)\/([^/]+)\/download$/);
   if ((method === 'GET' || method === 'HEAD') && artifactDownloadMatch) {
@@ -327,6 +334,10 @@ async function router(req, res) {
   if (method === 'GET'  && url === '/api/admin/users/export')  return adminRoutes.exportUsers(req, res);
   if (method === 'POST' && url === '/api/admin/users/import')  return adminRoutes.importUsers(req, res);
   if (method === 'POST' && url === '/api/admin/inventory/parse') return adminRoutes.parseInventory(req, res);
+  if (method === 'GET'  && url === '/api/admin/training/window') return adminRoutes.getTrainingWindow(req, res);
+  if (method === 'PUT'  && url === '/api/admin/training/window') return adminRoutes.saveTrainingWindow(req, res);
+  if (method === 'POST' && url === '/api/admin/training/window/action') return adminRoutes.trainingWindowAction(req, res);
+  if (method === 'POST' && url === '/api/admin/training/reopen') return adminRoutes.reopenTrainingAccess(req, res);
 
   // Per-analyst reset
   const analystResetMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/reset$/);
@@ -493,6 +504,13 @@ async function router(req, res) {
     const id = validNumericId(userUnlockMatch[1]);
     if (!id) return invalidParam(res);
     return adminRoutes.unlockUser(req, res, id);
+  }
+
+  const trainingReopenClearMatch = url.match(/^\/api\/admin\/training\/reopen\/(\d+)$/);
+  if (method === 'DELETE' && trainingReopenClearMatch) {
+    const id = validNumericId(trainingReopenClearMatch[1]);
+    if (!id) return invalidParam(res);
+    return adminRoutes.clearTrainingAccess(req, res, id);
   }
 
   const userAdminMatch = url.match(/^\/api\/admin\/users\/(\d+)$/);

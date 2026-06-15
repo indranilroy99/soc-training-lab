@@ -60,6 +60,25 @@ async function login(username, password) {
   return res.data.token;
 }
 
+function resetTrainingWindow() {
+  db.prepare(
+    `UPDATE training_windows
+        SET state='live',
+            start_at=NULL,
+            end_at=NULL,
+            grace_minutes=0,
+            review_until=NULL,
+            submissions_locked=0,
+            leaderboard_frozen=0,
+            leaderboard_snapshot=NULL,
+            freeze_at=NULL,
+            paused_at=NULL,
+            updated_at=datetime('now')
+      WHERE id=1`
+  ).run();
+  db.prepare(`DELETE FROM training_user_overrides`).run();
+}
+
 function storedZip(entries) {
   const localParts = [];
   const centralParts = [];
@@ -216,6 +235,111 @@ test('reference data is available after server startup', async () => {
   assert.equal(paths.status, 200, JSON.stringify(paths.data));
   assert.ok(Array.isArray(paths.data), 'expected learning paths array');
   assert.equal(paths.data.length, 6, 'expected all learning paths to be seeded');
+});
+
+test('training window controls block learner writes and support instructor reopen', async () => {
+  resetTrainingWindow();
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_03', 'Analyst@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username='analyst_03'`).get();
+  const lab = db.prepare(`
+    SELECT l.id AS lab_id, l.slug, q.id AS question_id, q.correct_answer
+      FROM labs l
+      JOIN questions q ON q.lab_id=l.id
+     WHERE l.is_visible=1
+     ORDER BY l.order_index, q.order_index
+     LIMIT 1
+  `).get();
+  assert.ok(lab, 'expected seeded lab question');
+  db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
+
+  try {
+    const initial = await api('/api/training/window', { token: analystToken });
+    assert.equal(initial.status, 200);
+    assert.equal(initial.data.training_access.can_submit, true);
+
+    const closed = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'close' },
+    });
+    assert.equal(closed.status, 200, JSON.stringify(closed.data));
+    assert.equal(closed.data.window.state, 'closed');
+
+    const blockedSubmit = await api(`/api/labs/${lab.slug}/submit`, {
+      method: 'POST',
+      token: analystToken,
+      body: { question_id: lab.question_id, answer: lab.correct_answer },
+    });
+    assert.equal(blockedSubmit.status, 423);
+    assert.equal(blockedSubmit.data.training_locked, true);
+    assert.equal(blockedSubmit.data.training_access.can_submit, false);
+
+    const blockedHint = await api(`/api/labs/${lab.slug}/hint`, {
+      method: 'POST',
+      token: analystToken,
+      body: { question_id: lab.question_id },
+    });
+    assert.equal(blockedHint.status, 423);
+
+    const blockedNotes = await api(`/api/labs/${lab.slug}/notes`, {
+      method: 'PUT',
+      token: analystToken,
+      body: { content: 'review note' },
+    });
+    assert.equal(blockedNotes.status, 423);
+
+    const reopen = await api('/api/admin/training/reopen', {
+      method: 'POST',
+      token: adminToken,
+      body: { user_id: analyst.id, minutes: 30, reason: 'QA extension' },
+    });
+    assert.equal(reopen.status, 200, JSON.stringify(reopen.data));
+    assert.ok(reopen.data.override.access_until);
+
+    const allowedSubmit = await api(`/api/labs/${lab.slug}/submit`, {
+      method: 'POST',
+      token: analystToken,
+      body: { question_id: lab.question_id, answer: lab.correct_answer },
+    });
+    assert.equal(allowedSubmit.status, 200, JSON.stringify(allowedSubmit.data));
+    assert.equal(allowedSubmit.data.correct, true);
+  } finally {
+    db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
+    db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
+    resetTrainingWindow();
+  }
+});
+
+test('training window can freeze and unfreeze leaderboard snapshots', async () => {
+  resetTrainingWindow();
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_04', 'Analyst@2024');
+  try {
+    const freeze = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'freeze' },
+    });
+    assert.equal(freeze.status, 200, JSON.stringify(freeze.data));
+    assert.equal(freeze.data.window.leaderboard_frozen, true);
+
+    const frozenBoard = await api('/api/leaderboard', { token: analystToken });
+    assert.equal(frozenBoard.status, 200);
+    assert.ok(Array.isArray(frozenBoard.data));
+    assert.ok(frozenBoard.data.every(row => row.frozen === true), 'expected frozen snapshot rows');
+
+    const unfreeze = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'unfreeze' },
+    });
+    assert.equal(unfreeze.status, 200, JSON.stringify(unfreeze.data));
+    assert.equal(unfreeze.data.window.leaderboard_frozen, false);
+  } finally {
+    resetTrainingWindow();
+  }
 });
 
 test('artifact downloads serve EML JSON and PDF evidence with safe attachment headers', async () => {

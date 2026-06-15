@@ -8,6 +8,7 @@ const { parseBody } = require('../middleware/security');
 const { validateNewPassword, sanitize, requireInt } = require('../middleware/validate');
 const { getUserTotalScore, getUserRankInfo } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
+const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
 const { authActionLimiter }              = require('../middleware/rateLimit');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
@@ -77,6 +78,7 @@ function getMe(req, res) {
     labs_in_progress: labsInProgress,
     total_answered: totalAnswered, correct_answered: correctAnswered, accuracy,
     streak,
+    training_access: getTrainingAccess(user),
     last_lab_slug:   profile?.last_lab_slug   || null,
     last_active_at:  profile?.last_active_at  || null,
   });
@@ -193,6 +195,7 @@ async function changePassword(req, res) {
 // POST /api/me/draft — save an answer draft for a question
 async function saveDraft(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const { lab_slug, question_id, answer } = await parseBody(req);
   if (!lab_slug || !question_id) return badRequest(res, 'lab_slug and question_id required');
 
@@ -220,6 +223,7 @@ async function saveDraft(req, res) {
 // POST /api/me/position — track which question the user is on (for resume)
 async function savePosition(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const { lab_slug, question_id } = await parseBody(req);
   if (!lab_slug) return ok(res, { ok: true }); // silent no-op if missing
   const safeSlug = sanitize(String(lab_slug)).toLowerCase();

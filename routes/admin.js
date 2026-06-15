@@ -12,6 +12,14 @@ const { ok, created, notFound, badRequest } = require('../middleware/response');
 const { validateNewPassword, sanitize } = require('../middleware/validate');
 const { getAnalystProfile } = require('../services/analyst_profile');
 const { parseInventoryBuffer } = require('../services/inventory_import');
+const {
+  serializeWindow,
+  getRawTrainingWindow,
+  updateTrainingWindow,
+  applyTrainingAction,
+  reopenUserAccess,
+  clearUserReopen,
+} = require('../services/training_window');
 const { invalidateLeaderboardCache } = require('./leaderboard');
 
 function readRawBody(req, maxBytes = 5 * 1024 * 1024) {
@@ -43,6 +51,56 @@ function cleanNamePart(value) {
 
 function cleanText(value, max = 2000) {
   return sanitize(String(value || '')).slice(0, max);
+}
+
+// ── Training Window Controls ─────────────────────────────────────────────
+function getTrainingWindow(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const overrides = db.prepare(`
+    SELECT o.user_id, o.access_until, o.reason, o.created_at,
+           u.username, u.display_name
+      FROM training_user_overrides o
+      JOIN users u ON u.id=o.user_id
+     WHERE o.access_until > ?
+     ORDER BY o.access_until ASC
+  `).all(new Date().toISOString());
+  return ok(res, {
+    window: serializeWindow(getRawTrainingWindow()),
+    overrides,
+  });
+}
+
+async function saveTrainingWindow(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const body = await parseBody(req);
+  const result = updateTrainingWindow(body, admin.id);
+  if (result.error) return badRequest(res, result.error);
+  invalidateLeaderboardCache();
+  return ok(res, result);
+}
+
+async function trainingWindowAction(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const body = await parseBody(req);
+  const result = applyTrainingAction(body.action, body, admin.id);
+  if (result.error) return badRequest(res, result.error);
+  invalidateLeaderboardCache();
+  return ok(res, result);
+}
+
+async function reopenTrainingAccess(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const body = await parseBody(req);
+  const result = reopenUserAccess(body.user_id, body, admin.id);
+  if (result.error) return badRequest(res, result.error);
+  return ok(res, result);
+}
+
+function clearTrainingAccess(req, res, userId) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+  const result = clearUserReopen(userId);
+  if (result.error) return badRequest(res, result.error);
+  return ok(res, result);
 }
 
 const ALERT_ID_RE = /^ALT-\d{3,6}$/;
@@ -1303,6 +1361,7 @@ function getFeedback(req, res) {
 }
 
 module.exports = {
+  getTrainingWindow, saveTrainingWindow, trainingWindowAction, reopenTrainingAccess, clearTrainingAccess,
   getStats, listUsers, createUser, updateUser, unlockUser, deleteUser, getProfile,
   batchReset, resetAnalyst, exportUsers, importUsers, parseInventory, batchHistory,
   listAdminAlerts, createAlert, updateAlert, deleteAlert, uploadEvidenceFile, deleteEvidenceFile,

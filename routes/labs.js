@@ -10,11 +10,18 @@ const { requireInt }   = require('../middleware/validate');
 const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/graduation');
 const { checkAchievements, checkLabAchievements } = require('../services/achievements');
 const { updateStreak } = require('../services/streaks');
+const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
 
 // GET /api/labs
 function listLabs(req, res) {
   const user = requireAuth(req, res); if (!user) return;
-  return ok(res, getLabsWithProgress(user.id));
+  const access = getTrainingAccess(user);
+  return ok(res, getLabsWithProgress(user.id).map(lab => ({
+    ...lab,
+    training_locked: !access.can_submit,
+    locked: lab.locked || !access.can_view_labs,
+    lock_message: !access.can_view_labs ? access.message : lab.lock_message,
+  })));
 }
 
 // GET /api/labs/:slug
@@ -22,6 +29,18 @@ function getLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
+  const access = getTrainingAccess(user);
+  if (!access.can_view_labs) {
+    return ok(res, {
+      ...lab,
+      locked: true,
+      training_locked: true,
+      training_access: access,
+      questions: [],
+      progress: { status: 'locked', score: 0 },
+      message: access.message,
+    });
+  }
 
   // Graduation lab: check prerequisites
   if (lab.slug === GRADUATION_LAB_SLUG) {
@@ -74,6 +93,8 @@ function getLab(req, res, slug) {
 
   return ok(res, {
     ...lab, alert_refs, evidence, evidence_files, tools,
+    training_locked: !access.can_submit,
+    training_access: access,
     questions: questionsWithStatus,
     progress: prog || { status: 'not_started', score: 0 },
   });
@@ -82,6 +103,7 @@ function getLab(req, res, slug) {
 // POST /api/labs/:slug/submit
 async function submitAnswer(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
 
@@ -318,6 +340,7 @@ async function submitAnswer(req, res, slug) {
 // POST /api/labs/:slug/hint
 async function requestHint(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
 
@@ -382,6 +405,7 @@ async function requestHint(req, res, slug) {
 // POST /api/labs/:slug/reset
 async function resetLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (!requireTrainingWriteAccess(user, res)) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
 
