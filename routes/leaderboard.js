@@ -4,6 +4,7 @@ const { db }  = require('../db');
 const cfg     = require('../config');
 const { requireAuth } = require('../middleware/auth');
 const { ok }          = require('../middleware/response');
+const { assignCompetitionRanks } = require('../services/ranking');
 
 // ── Short leaderboard cache ───────────────────────────────────────────────
 // 60 students refreshing simultaneously = 1 DB query, not 60.
@@ -50,8 +51,10 @@ function getLeaderboard(req, res) {
     _lbCacheTs = now;
   }
 
-  const board = _lbCache.map((r, i) => ({
-    rank:            r.score > 0 ? i + 1 : 0,
+  const board = assignCompetitionRanks(_lbCache).map(r => ({
+    rank:            r.rank,
+    is_tied:         r.is_tied,
+    tie_count:       r.tie_count,
     id:              r.id,
     username:        r.display_name || r.username,
     score:           r.score,

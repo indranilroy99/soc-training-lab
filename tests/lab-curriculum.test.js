@@ -744,6 +744,9 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /badge-float/, 'earned achievement badges should have a subtle motion treatment');
   assert.doesNotMatch(analystHtml + adminHtml, /rankIcons/, 'leaderboards should render scalable numeric ranks');
   assert.doesNotMatch(analystHtml + adminHtml, /🥇|🥈|🥉/, 'leaderboards should not use medal emoji ranks');
+  assert.match(analystHtml, /function formatRankLabel\(row\)[\s\S]*is_tied \? ' tied'/, 'analyst shell should render tied ranks explicitly');
+  assert.match(adminHtml, /function formatRankLabel\(row\)[\s\S]*is_tied \? ' tied'/, 'admin shell should render tied ranks explicitly');
+  assert.doesNotMatch(analystHtml + adminHtml, /rank > 0 \? '#' \+ .*? : '–'/, 'rank labels should use the tie-aware formatter');
   assert.doesNotMatch(analystHtml, /repeating-linear-gradient\(90deg/, 'dashboard background should not use grid lines');
   assert.match(analystHtml, /dashboard-stat\[data-tone="alert"\] \{ --dash-accent: var\(--blue\); \}/, 'dashboard alert stat should use the blue dashboard accent');
   assert.match(analystHtml, /dashboard-stat\[data-tone="accuracy"\] \{ --dash-accent: var\(--blue\); \}/, 'dashboard accuracy stat should use the blue dashboard accent');
