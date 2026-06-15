@@ -124,13 +124,13 @@ function parseChoiceOptions(value) {
 }
 
 function stripChoiceLabel(value) {
-  return String(value || '').trim().replace(/^[A-Z](?:\)|\.|:|\s+-\s+|\s+--?\s+)/i, '').trim();
+  return String(value || '').trim().replace(/^[A-Z](?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i, '').trim();
 }
 
 function explicitChoiceLetter(value) {
   const text = String(value || '').trim();
   if (/^[a-d]$/i.test(text)) return text.toUpperCase();
-  const labelled = text.match(/^([a-d])(?:\)|\.|:|\s+-\s+|\s+--?\s+)/i);
+  const labelled = text.match(/^([a-d])(?:\)|\.|:\s+|\s+-\s+|\s+--?\s+)/i);
   return labelled ? labelled[1].toUpperCase() : null;
 }
 

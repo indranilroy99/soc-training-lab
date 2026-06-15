@@ -38,7 +38,7 @@ function createLimiter({ windowMs, max, message }) {
     }
   }, windowMs).unref();
 
-  return function rateLimit(req, res, next) {
+  function rateLimit(req, res, next) {
     const key  = getClientIp(req);
     const now  = Date.now();
     const entry = hits.get(key);
@@ -56,7 +56,11 @@ function createLimiter({ windowMs, max, message }) {
       return;
     }
     next();
-  };
+  }
+
+  rateLimit.clear = () => hits.clear();
+
+  return rateLimit;
 }
 
 // ── Login-specific throttle ───────────────────────────────────────────────
