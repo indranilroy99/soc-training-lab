@@ -4,6 +4,7 @@
 // All user-related DB queries extracted from server.js.
 
 const { db } = require('../db');
+const { findRankInfo } = require('./ranking');
 
 // ── Score ─────────────────────────────────────────────────────────────────
 function getUserTotalScore(userId) {
@@ -20,6 +21,10 @@ function getUserTotalScore(userId) {
 
 // ── Rank ──────────────────────────────────────────────────────────────────
 function getUserRank(userId) {
+  return getUserRankInfo(userId).rank;
+}
+
+function getUserRankInfo(userId) {
   const scores = db.prepare(
     `SELECT u.id,
             COALESCE(lab.total,0) + COALESCE(closure.total,0) as total
@@ -35,8 +40,7 @@ function getUserRank(userId) {
      WHERE u.role='analyst' AND u.is_active=1
      ORDER BY total DESC, u.username ASC`
   ).all();
-  const idx = scores.findIndex(r => r.id === userId && r.total > 0);
-  return idx === -1 ? 0 : idx + 1;
+  return findRankInfo(scores, userId, 'total');
 }
 
 // ── Alert state ───────────────────────────────────────────────────────────
@@ -241,6 +245,7 @@ function getWrongAttemptPenalty(basePoints, wrongCount) {
 module.exports = {
   getUserTotalScore,
   getUserRank,
+  getUserRankInfo,
   getUserAlertStatus,
   setUserAlertStatus,
   buildMaskedAnswer,
