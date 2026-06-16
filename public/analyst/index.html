@@ -1240,6 +1240,31 @@ input, textarea, select { font-family: var(--font); }
   gap: 12px;
   width: 100%;
 }
+.labs-final-section {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+.labs-final-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 140, 0, 0.24);
+  background: rgba(255, 140, 0, 0.08);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+.labs-final-card {
+  width: min(100%, 360px);
+}
 .lab-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; transition: border-color 0.12s; cursor: pointer; min-width: 0; width: 100%; }
 .lab-card:hover { border-color: var(--blue); }
 .lab-card.completed { border-left: 2px solid var(--blue); }
@@ -6099,9 +6124,13 @@ const Pages = {
     const ready = labs
       .filter(l => l.status !== 'completed' && !l.locked)
       .sort((a, b) => {
+        const aGrad = a.slug === 'graduation-capstone';
+        const bGrad = b.slug === 'graduation-capstone';
+        if (aGrad && !bGrad) return 1;
+        if (bGrad && !aGrad) return -1;
         if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
         if (b.status === 'in_progress' && a.status !== 'in_progress') return 1;
-        return String(a.lab_id || '').localeCompare(String(b.lab_id || ''));
+        return Number(a.order_index || 0) - Number(b.order_index || 0);
       });
     if (countEl) countEl.textContent = ready.length === 1 ? '1 lab ready' : `${ready.length} labs ready`;
     if (!ready.length) {
@@ -6379,14 +6408,25 @@ const Pages = {
     document.querySelectorAll('.filter-tab').forEach(t => {
       t.classList.toggle('active', t.dataset.cat === cat);
     });
-    const labs = cat === 'all' ? App.labsData : App.labsData.filter(l => l.category === cat);
+    const labs = (cat === 'all' ? App.labsData : App.labsData.filter(l => l.category === cat))
+      .slice()
+      .sort((a, b) => {
+        const aGrad = a.slug === 'graduation-capstone';
+        const bGrad = b.slug === 'graduation-capstone';
+        if (aGrad && !bGrad) return 1;
+        if (bGrad && !aGrad) return -1;
+        return Number(a.order_index || 0) - Number(b.order_index || 0);
+      });
     const grid = document.getElementById('labs-grid');
     if (labs.length === 0) {
       grid.innerHTML = '<div class="empty-state grid-full"><div class="empty-title">No labs in this category</div></div>';
       return;
     }
-    grid.innerHTML = labs.map(l => {
-      // Locked graduation lab
+
+    const graduationLab = labs.find(l => l.slug === 'graduation-capstone');
+    const regularLabs = labs.filter(l => l.slug !== 'graduation-capstone');
+
+    const renderLabCard = (l) => {
       if (l.locked) {
         const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
         return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
@@ -6401,6 +6441,7 @@ const Pages = {
           </div>
         </div>`;
       }
+
       const diff = l.difficulty.toLowerCase();
       const pct  = l.questions_total > 0 ? Math.round(l.questions_done / l.questions_total * 100) : 0;
       const btnText = l.status === 'completed' ? 'Review' : l.status === 'in_progress' ? 'Continue' : 'Start Lab';
@@ -6432,7 +6473,18 @@ const Pages = {
           </div>
         </div>
       </div>`;
-    }).join('');
+    };
+
+    const regularMarkup = regularLabs.map(renderLabCard).join('');
+    const graduationMarkup = graduationLab ? `
+      <section class="labs-final-section">
+        <div class="labs-final-label">Final Assessment</div>
+        <div class="labs-final-card">
+          ${renderLabCard(graduationLab)}
+        </div>
+      </section>` : '';
+
+    grid.innerHTML = regularMarkup + graduationMarkup;
   },
 
   renderEvidenceFiles(lab) {
