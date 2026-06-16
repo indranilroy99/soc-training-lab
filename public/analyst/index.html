@@ -1600,13 +1600,52 @@ input, textarea, select { font-family: var(--font); }
 }
 .profile-submissions-list {
   display: grid;
+  gap: 12px;
+}
+.profile-submission-group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(7, 14, 25, 0.72);
+  padding: 12px;
+}
+.profile-submission-group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.profile-submission-group-title {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.profile-submission-group-copy {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.profile-submission-group-progress {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  background: var(--surface-row);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.profile-submission-group-items {
+  display: grid;
   gap: 10px;
 }
 .profile-submission-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
-  align-items: center;
+  align-items: start;
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--border);
@@ -1627,6 +1666,32 @@ input, textarea, select { font-family: var(--font); }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.profile-submission-badge {
+  flex: 0 0 auto;
+  border: 1px solid rgba(128,128,128,0.24);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: rgba(255,255,255,0.03);
+}
+.profile-submission-badge.required {
+  border-color: rgba(37,68,130,0.32);
+  color: var(--blue2);
+}
+.profile-submission-badge.optional {
+  color: var(--muted);
+}
+.profile-submission-path {
+  margin-top: 5px;
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .profile-submission-meta {
   margin-top: 5px;
@@ -1690,6 +1755,11 @@ input, textarea, select { font-family: var(--font); }
   color: var(--green);
   background: rgba(34,197,94,0.08);
 }
+.submission-chip.optional {
+  border-color: rgba(128,128,128,0.24);
+  color: var(--muted);
+  background: rgba(255,255,255,0.03);
+}
 .final-feedback-lock {
   border: 1px dashed var(--border);
   border-radius: 8px;
@@ -1700,6 +1770,7 @@ input, textarea, select { font-family: var(--font); }
   line-height: 1.55;
 }
 @media (max-width: 680px) {
+  .profile-submission-group-head { flex-direction: column; align-items: stretch; }
   .profile-submission-item { grid-template-columns: 1fr; }
   .profile-submission-actions { justify-content: flex-start; }
 }
@@ -3621,7 +3692,7 @@ input, textarea, select { font-family: var(--font); }
             <div class="card profile-submissions-card">
               <div class="card-hdr">
                 <span class="card-title">Required Submissions</span>
-                <span class="card-meta" id="profile-submission-count">0 / 4 submitted</span>
+                <span class="card-meta" id="profile-submission-count">0 / 4 required submitted</span>
               </div>
               <div class="card-body">
                 <div id="profile-submissions-list" class="profile-submissions-list">
@@ -5812,26 +5883,50 @@ const Pages = {
     if (!list) return;
     try {
       const data = await API.get('/api/me/submissions');
-      const slots = Array.isArray(data.slots) ? data.slots : [];
-      const submitted = slots.filter(slot => slot.submitted).length;
-      if (count) count.textContent = `${submitted} / ${slots.length || 4} submitted`;
-      if (!slots.length) {
+      const groups = Array.isArray(data.groups) ? data.groups : [];
+      const summary = data.summary || {};
+      if (count) {
+        count.textContent = `${Number(summary.required_submitted || 0)} / ${Number(summary.required_total || 0)} required submitted`;
+      }
+      if (!groups.length) {
         list.innerHTML = '<div class="profile-earned-empty">No required submissions configured.</div>';
         return;
       }
-      list.innerHTML = slots.map(slot => this.renderSubmissionSlot(slot)).join('');
+      list.innerHTML = groups.map(group => this.renderSubmissionGroup(group)).join('');
     } catch (e) {
       list.innerHTML = '<div class="profile-earned-empty">Unable to load required submissions right now.</div>';
     }
+  },
+
+  renderSubmissionGroup(group) {
+    const items = Array.isArray(group.items) ? group.items : [];
+    const progressLabel = Number(group.required_total || 0)
+      ? `${Number(group.required_submitted || 0)} / ${Number(group.required_total || 0)} required`
+      : `${Number(group.submitted || 0)} item${Number(group.submitted || 0) === 1 ? '' : 's'}`;
+    return `
+      <section class="profile-submission-group">
+        <div class="profile-submission-group-head">
+          <div>
+            <div class="profile-submission-group-title">${escapeHtml(group.label || 'Assignments')}</div>
+            <div class="profile-submission-group-copy">${escapeHtml(group.description || '')}</div>
+          </div>
+          <div class="profile-submission-group-progress">${escapeHtml(progressLabel)}</div>
+        </div>
+        <div class="profile-submission-group-items">
+          ${items.map(slot => this.renderSubmissionSlot(slot)).join('')}
+        </div>
+      </section>`;
   },
 
   renderSubmissionSlot(slot) {
     const sub = slot.submission || null;
     const slug = slot.slug;
     const files = Array.isArray(sub?.files) ? sub.files : [];
-    const statusClass = sub ? 'submitted' : '';
+    const statusClass = sub ? 'submitted' : (slot.required ? '' : 'optional');
     const statusLabel = sub ? this.submissionStatusLabel(sub) : 'Pending';
     const updated = sub?.updated_at ? `Updated ${new Date(sub.updated_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Not submitted';
+    const submissionType = slot.required ? 'Required' : (slot.deprecated ? 'Legacy' : 'Optional');
+    const pathLabel = [slot.group_label, slot.cadence].filter(Boolean).join(' / ');
     const adminNotes = sub?.admin_notes
       ? `<div class="profile-submission-meta"><strong>Instructor note:</strong> ${escapeHtml(sub.admin_notes)}</div>`
       : '';
@@ -5843,8 +5938,10 @@ const Pages = {
         <div>
           <div class="profile-submission-title">
             <span>${escapeHtml(slot.label)}</span>
+            <span class="profile-submission-badge ${slot.required ? 'required' : 'optional'}">${escapeHtml(submissionType)}</span>
             <span class="submission-chip ${statusClass}">${escapeHtml(statusLabel)}</span>
           </div>
+          ${pathLabel ? `<div class="profile-submission-path">${escapeHtml(pathLabel)}</div>` : ''}
           <div class="profile-submission-meta">${escapeHtml(slot.description || '')} ${escapeHtml(updated)}</div>
           ${fileList}
           ${adminNotes}
