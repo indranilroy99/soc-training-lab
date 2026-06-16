@@ -17,6 +17,10 @@ if (!nextVersion || !semverPattern.test(nextVersion)) {
   fail("Usage: node scripts/bump-version.js <semver>\nExample: node scripts/bump-version.js 3.0.1");
 }
 
+if (nextVersion === "3.0.20") {
+  fail("DIAAS-SEC skips 3.0.20; use 3.1.0 after 3.0.19.");
+}
+
 function filePath(relativePath) {
   return path.join(root, relativePath);
 }

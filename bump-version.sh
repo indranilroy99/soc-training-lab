@@ -26,6 +26,11 @@ case "$BUMP" in
 esac
 
 NEW="$MAJOR.$MINOR.$PATCH"
+
+if [ "$NEW" = "3.0.20" ]; then
+  NEW="3.1.0"
+fi
+
 echo "$NEW" > VERSION
 
 # Update package metadata
