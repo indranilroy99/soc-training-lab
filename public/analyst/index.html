@@ -3714,7 +3714,7 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
-            <div class="card profile-submissions-card">
+            <div class="card profile-submissions-card" id="profile-submissions-card">
               <div class="card-hdr">
                 <span class="card-title">Required Submissions</span>
                 <span class="card-meta" id="profile-submission-count">0 / 4 required submitted</span>
@@ -5905,20 +5905,25 @@ const Pages = {
   async renderProfileSubmissions() {
     const list = document.getElementById('profile-submissions-list');
     const count = document.getElementById('profile-submission-count');
+    const card = document.getElementById('profile-submissions-card');
     if (!list) return;
     try {
       const data = await API.get('/api/me/submissions');
       const groups = Array.isArray(data.groups) ? data.groups : [];
       const summary = data.summary || {};
+      const requiredTotal = Number(summary.required_total || 0);
+      const requiredSubmitted = Number(summary.required_submitted || 0);
       if (count) {
-        count.textContent = `${Number(summary.required_submitted || 0)} / ${Number(summary.required_total || 0)} required submitted`;
+        count.textContent = `${requiredSubmitted} / ${requiredTotal} required submitted`;
       }
-      if (!groups.length) {
-        list.innerHTML = '<div class="profile-earned-empty">No required submissions configured.</div>';
+      if (!groups.length && requiredTotal === 0) {
+        if (card) card.style.display = 'none';
         return;
       }
+      if (card) card.style.display = '';
       list.innerHTML = groups.map(group => this.renderSubmissionGroup(group)).join('');
     } catch (e) {
+      if (card) card.style.display = '';
       list.innerHTML = '<div class="profile-earned-empty">Unable to load required submissions right now.</div>';
     }
   },
