@@ -732,7 +732,8 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
-  assert.match(analystHtml, /Final feedback unlocks after/, 'final feedback should be locked behind graduation completion');
+  assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
+  assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
@@ -915,6 +916,7 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
 });
 

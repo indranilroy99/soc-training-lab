@@ -133,6 +133,8 @@ function serializeWindow(row = getRawTrainingWindow(), userId = null) {
     grace_until: graceUntilFor(row),
     review_until: row.review_until || null,
     submissions_locked: submissionsLocked,
+    feedback_open: Number(row.feedback_open || 0) === 1,
+    feedback_opened_at: row.feedback_opened_at || null,
     leaderboard_frozen: Number(row.leaderboard_frozen || 0) === 1,
     freeze_at: row.freeze_at || null,
     paused_at: row.paused_at || null,
@@ -275,6 +277,12 @@ function applyTrainingAction(action, body = {}, adminId = null) {
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'lock') {
     db.prepare(`UPDATE training_windows SET submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
+      .run(adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'open_feedback') {
+    db.prepare(`UPDATE training_windows SET feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
+      .run(now, adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'close_feedback') {
+    db.prepare(`UPDATE training_windows SET feedback_open=0, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'review') {
     db.prepare(`UPDATE training_windows SET state='review', submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
