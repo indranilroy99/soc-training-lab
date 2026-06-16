@@ -40,7 +40,7 @@
   --radius:      4px;
   --sidebar-w:   220px;
   --sidebar-collapsed-w: 72px;
-  --topbar-h:    52px;
+  --topbar-h:    60px;
   --admin-bubble:
     radial-gradient(circle at 20% 0%, rgba(37,68,130,0.08), transparent 36%),
     linear-gradient(180deg, rgba(0,0,0,0.96), rgba(0,0,0,0.98));
@@ -1408,10 +1408,11 @@ body::before {
 .btn-green { background: rgba(34,197,94,0.12); color: var(--admin-green); border: 1px solid rgba(34,197,94,0.34); }
 .btn-green:hover { background: rgba(34,197,94,0.18); color: var(--admin-green); }
 .settings-card-wrap {
-  width: min(1180px, 100%);
+  width: 100%;
+  max-width: 1640px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  gap: 16px;
+  gap: clamp(16px, 1.4vw, 24px);
   align-items: start;
   padding-bottom: 36px;
 }
@@ -1430,6 +1431,67 @@ body::before {
 .settings-card .form-group:last-child { margin-bottom: 0; }
 .password-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 4px; }
 .password-form-actions .btn { min-height: 38px; }
+.admin-profile-card .card-body { display: grid; gap: 14px; }
+.admin-profile-summary {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: rgba(37,68,130,0.08);
+}
+.admin-profile-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--brand-white);
+  background: linear-gradient(135deg, rgba(37,68,130,0.95), rgba(0,0,0,0.95));
+  border: 1px solid rgba(148,163,184,0.18);
+  font-size: 13px;
+  font-weight: 850;
+  font-family: var(--mono);
+}
+.admin-profile-name {
+  color: var(--admin-text);
+  font-size: 14px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-profile-role {
+  color: var(--admin-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.admin-profile-list {
+  display: grid;
+  gap: 8px;
+}
+.admin-profile-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(128,128,128,0.08);
+  font-size: 12px;
+}
+.admin-profile-row:last-child { border-bottom: 0; }
+.admin-profile-row span { color: var(--admin-muted); }
+.admin-profile-row strong {
+  color: var(--admin-text);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-help-card .attention-list { gap: 8px; }
+.settings-help-card .attention-item { padding: 10px; border-radius: 14px; }
 .command-hidden-page { display: none !important; }
 @media (max-width: 1240px) {
   .command-main-grid { grid-template-columns: 1fr; }
@@ -1441,7 +1503,7 @@ body::before {
   .command-actions { justify-content: flex-start; }
 }
 @media (max-width: 1080px) {
-  .settings-card-wrap { grid-template-columns: 1fr; max-width: 860px; }
+  .settings-card-wrap { grid-template-columns: 1fr; max-width: 980px; }
   .settings-side { position: static; }
 }
 @media (max-width: 900px) {
@@ -1497,7 +1559,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.13</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.14</span>
         </div>
       </div>
     </div>
@@ -1524,7 +1586,7 @@ body::before {
       </div>
       <div class="nav-item" data-page="grading">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span class="nav-label">Grading</span>
+        <span class="nav-label">Assessment</span>
       </div>
       <div class="nav-item" data-page="content">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -1645,7 +1707,7 @@ body::before {
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
-                    <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
                   </div>
                 </div>
                 <div class="session-action-group">
@@ -1654,7 +1716,7 @@ body::before {
                   <div class="session-action-buttons">
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unlock')">Unlock</button>
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock</button>
-                    <button class="btn btn-warn btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
                   </div>
                 </div>
                 <div class="session-action-group">
@@ -1714,14 +1776,14 @@ body::before {
             <div class="panel-body" id="overview-activity-feed"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
           </div>
           <div class="panel">
-            <div class="panel-head"><span class="panel-title">Pending Grading Queue</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Open Grading</button></div>
+            <div class="panel-head"><span class="panel-title">Pending Assessment Queue</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Open Assessment</button></div>
             <div class="panel-body" id="overview-alert-ops"><div class="loading-state"><div class="spinner"></div>Loading alert activity...</div></div>
           </div>
         </div>
 
         <div class="grid-2col">
           <div class="panel">
-            <div class="panel-head"><span class="panel-title">Top Performers / At-Risk</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Gradebook</button></div>
+            <div class="panel-head"><span class="panel-title">Top Performers / At-Risk</span><button class="btn btn-outline btn-sm" onclick="App.navigate('grading')">Review Scores</button></div>
             <div class="panel-body flush" id="overview-top"><div class="loading-state"><div class="spinner"></div>Loading...</div></div>
           </div>
           <div class="panel">
@@ -1782,20 +1844,20 @@ body::before {
         </div>
       </div>
 
-      <!-- GRADING -->
+      <!-- ASSESSMENT -->
       <div class="page" id="page-grading">
         <div class="page-hdr command-header">
           <div class="page-hdr-left">
-            <div class="page-kicker">Gradebook and assessment</div>
-            <h1 class="page-title">Grading</h1>
-            <p class="page-sub">Centralize gradebook, practical performance, final assessment, alert triage, and leaderboard review.</p>
+            <div class="page-kicker">Assessment review</div>
+            <h1 class="page-title">Assessment</h1>
+            <p class="page-sub">Review manual scoring signals, final assessment outcomes, leaderboard health, and analyst performance. Gradebook exports live under Reports.</p>
           </div>
         </div>
         <div class="command-grid" id="grading-summary">
           <div class="metric-card"><div class="metric-label">Analysts</div><div class="metric-value">–</div><div class="metric-caption">loading</div></div>
         </div>
         <div class="page-action-grid" style="margin-bottom:16px">
-          <div class="mini-card" onclick="App.navigate('analyst-scores')"><div class="mini-card-title">Gradebook</div><div class="mini-card-copy">Theory, practical, capstone, and final score export.</div><div class="mini-card-link">Open Analyst Scores →</div></div>
+          <div class="mini-card" onclick="App.navigate('analyst-scores')"><div class="mini-card-title">Final Score Review</div><div class="mini-card-copy">Inspect theory, practical, capstone, and final score data before exporting from Reports.</div><div class="mini-card-link">Open Scores →</div></div>
           <div class="mini-card" onclick="App.navigate('performance')"><div class="mini-card-title">Rubric Breakdown</div><div class="mini-card-copy">DPS, lab accuracy, alert quality, efficiency, and coverage.</div><div class="mini-card-link">Open Performance →</div></div>
           <div class="mini-card" onclick="App.navigate('exam-results')"><div class="mini-card-title">Final Assessment</div><div class="mini-card-copy">Theory assessment answers and practical review by analyst.</div><div class="mini-card-link">Open Graduation Exam →</div></div>
           <div class="mini-card" onclick="App.navigate('leaderboard')"><div class="mini-card-title">Leaderboard</div><div class="mini-card-copy">Rankings, top performers, accuracy, and labs completed.</div><div class="mini-card-link">Open Leaderboard →</div></div>
@@ -1842,7 +1904,7 @@ body::before {
         </div>
         <div class="report-grid">
           <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
-          <div class="report-card"><div class="report-card-title">Gradebook</div><div class="report-card-copy">Open final assessment, theory/practical, and analyst score data for export.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
+          <div class="report-card"><div class="report-card-title">Gradebook Export</div><div class="report-card-copy">Export final assessment, practical, capstone, and score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Export</button></div>
           <div class="report-card"><div class="report-card-title">Required Uploads</div><div class="report-card-copy">Track both weekly lab reports and both capstone deliverables for every analyst.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh Uploads</button></div>
           <div class="report-card"><div class="report-card-title">Feedback Analytics</div><div class="report-card-copy">Refresh analyst friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
         </div>
@@ -2342,7 +2404,7 @@ body::before {
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
-                      <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
                     </div>
                   </div>
                   <div class="training-action-group">
@@ -2351,7 +2413,7 @@ body::before {
                     <div class="training-action-buttons">
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unlock')">Unlock Submissions</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock</button>
-                      <button class="btn btn-warn btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
                     </div>
                   </div>
                   <div class="training-action-group">
@@ -2383,6 +2445,23 @@ body::before {
             </div>
           </div>
           <div class="settings-side">
+            <div class="card settings-card admin-profile-card">
+              <div class="card-hdr"><span class="card-title">Administrator Profile</span></div>
+              <div class="card-body">
+                <div class="admin-profile-summary">
+                  <div class="admin-profile-avatar" id="settings-profile-avatar">AD</div>
+                  <div>
+                    <div class="admin-profile-name" id="settings-profile-username">admin</div>
+                    <div class="admin-profile-role">Administrator console</div>
+                  </div>
+                </div>
+                <div class="admin-profile-list">
+                  <div class="admin-profile-row"><span>Signed in as</span><strong id="settings-profile-signed-in">admin</strong></div>
+                  <div class="admin-profile-row"><span>Build</span><strong>v3.0.14</strong></div>
+                  <div class="admin-profile-row"><span>Scope</span><strong>Local training cohort</strong></div>
+                </div>
+              </div>
+            </div>
             <div class="card settings-card password-settings-card">
               <div class="card-hdr"><span class="card-title">Password Settings</span></div>
               <div class="card-body">
@@ -2402,6 +2481,31 @@ body::before {
                   <button class="btn btn-green" onclick="Pages.changeAdminPassword()">Update Password</button>
                 </div>
                 <div id="sp-result" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:4px"></div>
+              </div>
+            </div>
+            <div class="card settings-card settings-help-card">
+              <div class="card-hdr"><span class="card-title">Admin Guide</span></div>
+              <div class="card-body">
+                <div class="attention-list">
+                  <div class="attention-item">
+                    <div>
+                      <div class="item-title">Assessment</div>
+                      <div class="item-meta">Review scoring, manual review signals, and leaderboard health.</div>
+                    </div>
+                  </div>
+                  <div class="attention-item">
+                    <div>
+                      <div class="item-title">Reports</div>
+                      <div class="item-meta">Export gradebooks and track lab report or capstone uploads.</div>
+                    </div>
+                  </div>
+                  <div class="attention-item">
+                    <div>
+                      <div class="item-title">Settings</div>
+                      <div class="item-meta">Control training access, submission windows, feedback release, and admin password.</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -3100,9 +3204,9 @@ const GuidedTour = {
       body: 'Review submitted alert decisions, false positives, escalations, closures, and analyst reasoning.'
     },
     {
-      title: 'Grading and Assessment',
+      title: 'Assessment Review',
       selector: '.nav-item[data-page="grading"]',
-      body: 'Use grading to review scores, practical performance, manual review signals, final assessment progress, and leaderboard outcomes.'
+      body: 'Use Assessment to review scores, practical performance, manual review signals, final assessment progress, and leaderboard outcomes.'
     },
     {
       title: 'Content Management',
@@ -3383,17 +3487,17 @@ const App = {
     users: 'Analysts',
     progress: 'Lab Progress',
     alerts: 'Alerts & Triage',
-    grading: 'Grading',
+    grading: 'Assessment',
     content: 'Content Management',
     reports: 'Reports',
     settings: 'Settings',
     help: 'Help',
-    performance: 'Grading · Performance',
-    leaderboard: 'Grading · Leaderboard',
+    performance: 'Assessment · Performance',
+    leaderboard: 'Assessment · Leaderboard',
     labs: 'Content Management · Labs',
     'analyst-profile': 'Analyst 360',
-    'exam-results': 'Grading · Final Assessment',
-    'analyst-scores': 'Grading · Gradebook'
+    'exam-results': 'Assessment · Final Assessment',
+    'analyst-scores': 'Reports · Gradebook Export'
   },
 
   cleanUrlForPage(page, subId = null) {
@@ -3543,6 +3647,13 @@ const App = {
     }
     document.getElementById('sidebar-username').textContent = user.username;
     document.getElementById('sidebar-avatar').textContent   = user.username.slice(0,2).toUpperCase();
+    const settingsProfileName = document.getElementById('settings-profile-username');
+    const settingsProfileAvatar = document.getElementById('settings-profile-avatar');
+    const settingsProfileSignedIn = document.getElementById('settings-profile-signed-in');
+    const profileName = user.username || 'admin';
+    if (settingsProfileName) settingsProfileName.textContent = profileName;
+    if (settingsProfileAvatar) settingsProfileAvatar.textContent = profileName.slice(0, 2).toUpperCase();
+    if (settingsProfileSignedIn) settingsProfileSignedIn.textContent = profileName;
     App.applySidebarState();
     document.querySelectorAll('.nav-item[data-page]').forEach(el => {
       el.addEventListener('click', () => App.navigate(el.dataset.page));
@@ -3662,7 +3773,7 @@ const Pages = {
     Pages.renderOverviewAttention(usersRes.ok ? users : [], progressRes.ok ? progressRes.data : null, alertRes.ok ? alertRes.data : {});
     Pages.renderOverviewActivity(usersRes.ok ? users : [], alertRes.ok ? alertRes.data : {});
     if (alertRes.ok) Pages.renderAlertOpsOverview(alertRes.data || {});
-    else Pages._overviewError('overview-alert-ops', 'Grading queue unavailable', 'Alert activity could not be loaded.');
+    else Pages._overviewError('overview-alert-ops', 'Assessment queue unavailable', 'Alert activity could not be loaded.');
 
     const topEl = document.getElementById('overview-top');
     if (topEl) {
