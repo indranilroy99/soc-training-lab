@@ -786,7 +786,7 @@ function deleteUser(req, res, userId) {
 function getProgress(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
   const users = db.prepare(`SELECT id, username FROM users WHERE role='analyst' ORDER BY username`).all();
-  const labs  = db.prepare(`SELECT id, slug, title, points FROM labs ORDER BY order_index`).all();
+  const labs  = db.prepare(`SELECT id, slug, lab_id, title, points FROM labs ORDER BY order_index`).all();
   const allProg = db.prepare(`SELECT user_id, lab_id, status, score, completed_at FROM user_progress`).all();
   const progressByUserLab = new Map(allProg.map(p => [`${p.user_id}:${p.lab_id}`, p]));
   // Batch-load scores to avoid N+1 queries (2 queries vs 2×N)
