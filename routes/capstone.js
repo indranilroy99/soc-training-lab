@@ -8,68 +8,246 @@ const { ok, badRequest, notFound } = require('../middleware/response');
 const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
 const { requireTrainingWriteAccess } = require('../services/training_window');
 
-const SUBMISSION_SLOTS = [
+const SUBMISSION_GROUPS = [
+  {
+    key: 'weekly-reports',
+    label: 'Weekly Reports',
+    order: 1,
+    description: 'Cohort report folders for scheduled weekly evidence packs and written exercises.',
+  },
+  {
+    key: 'capstone-deliverables',
+    label: 'Capstone Deliverables',
+    order: 2,
+    description: 'Required instructor-reviewed deliverables tied to the major incident-response labs.',
+  },
+  {
+    key: 'assignment-attachments',
+    label: 'Assignment Attachments',
+    order: 3,
+    description: 'Optional lab-specific uploads for analysts who need to attach extra evidence or supporting write-ups.',
+  },
+  {
+    key: 'legacy-uploads',
+    label: 'Legacy Uploads',
+    order: 4,
+    description: 'Older uploads retained for continuity after the assignment library upgrade.',
+  },
+];
+
+const GROUP_BY_KEY = new Map(SUBMISSION_GROUPS.map(group => [group.key, group]));
+
+const TRACKED_SUBMISSION_ASSIGNMENTS = [
   {
     slug: 'week-1-lab-report',
     label: 'Week 1 Lab Report',
     type: 'lab_report',
     cadence: 'Week 1',
-    description: 'Upload the first weekly lab report or exercise evidence pack.',
+    group: 'weekly-reports',
+    required: true,
+    description: 'Upload the first weekly evidence pack, write-up, or classroom report assigned by the instructor.',
   },
   {
     slug: 'week-2-lab-report',
     label: 'Week 2 Lab Report',
     type: 'lab_report',
     cadence: 'Week 2',
-    description: 'Upload the second weekly lab report or exercise evidence pack.',
+    group: 'weekly-reports',
+    required: true,
+    description: 'Upload the second weekly evidence pack, write-up, or classroom report assigned by the instructor.',
   },
   {
-    slug: 'capstone-1',
-    label: 'Capstone 1',
+    slug: 'lab-sp-22',
+    label: 'Advanced SOC — Incident Response Playbook',
     type: 'capstone',
-    cadence: 'Capstone',
-    description: 'Upload the first capstone deliverable for instructor review.',
+    cadence: 'Capstone 1',
+    group: 'capstone-deliverables',
+    required: true,
+    linked_lab_slug: 'lab-sp-22',
+    description: 'Submit the structured IR playbook or report generated during the Advanced SOC incident-response capstone.',
   },
   {
-    slug: 'capstone-2',
-    label: 'Capstone 2',
+    slug: 'graduation-capstone',
+    label: 'Graduation Capstone — Operation Nightfall',
     type: 'capstone',
-    cadence: 'Capstone',
-    description: 'Upload the second capstone deliverable for instructor review.',
+    cadence: 'Capstone 2',
+    group: 'capstone-deliverables',
+    required: true,
+    linked_lab_slug: 'graduation-capstone',
+    description: 'Submit the final Operation Nightfall incident report once the evidence review and written analysis are complete.',
+  },
+  {
+    slug: 'lab-s2-20',
+    label: 'Capstone 1 — Tech Assessment',
+    type: 'assessment_attachment',
+    cadence: 'Assessment',
+    group: 'assignment-attachments',
+    required: false,
+    linked_lab_slug: 'lab-s2-20',
+    description: 'Optional attachment slot for any supporting notes or screenshots tied to the Stack 2 tech assessment.',
+  },
+  {
+    slug: 'lab-s3c-14',
+    label: 'Advanced SOC — Kill Chain Reconstruction',
+    type: 'assessment_attachment',
+    cadence: 'Advanced Track',
+    group: 'assignment-attachments',
+    required: false,
+    linked_lab_slug: 'lab-s3c-14',
+    description: 'Optional attachment slot for supporting evidence collected during the kill-chain reconstruction exercise.',
+  },
+  {
+    slug: 'lab-s3c-15',
+    label: 'Advanced SOC — Threat Attribution & Multi-Source Correlation',
+    type: 'assessment_attachment',
+    cadence: 'Advanced Track',
+    group: 'assignment-attachments',
+    required: false,
+    linked_lab_slug: 'lab-s3c-15',
+    description: 'Optional attachment slot for attribution notes, screenshots, or correlation evidence from the advanced investigation.',
   },
 ];
 
-const SLOT_BY_SLUG = new Map(SUBMISSION_SLOTS.map(slot => [slot.slug, slot]));
+const LEGACY_SUBMISSION_ASSIGNMENTS = [
+  {
+    slug: 'capstone-1',
+    label: 'Legacy Capstone 1 Upload',
+    type: 'legacy_capstone',
+    cadence: 'Legacy',
+    group: 'legacy-uploads',
+    required: false,
+    deprecated: true,
+    description: 'Older upload retained from the pre-library profile workflow.',
+  },
+  {
+    slug: 'capstone-2',
+    label: 'Legacy Capstone 2 Upload',
+    type: 'legacy_capstone',
+    cadence: 'Legacy',
+    group: 'legacy-uploads',
+    required: false,
+    deprecated: true,
+    description: 'Older upload retained from the pre-library profile workflow.',
+  },
+];
+
+const SUBMISSION_ASSIGNMENTS = [
+  ...TRACKED_SUBMISSION_ASSIGNMENTS,
+  ...LEGACY_SUBMISSION_ASSIGNMENTS,
+];
+
+const ASSIGNMENT_BY_SLUG = new Map(SUBMISSION_ASSIGNMENTS.map(assignment => [assignment.slug, assignment]));
+const TRACKED_ASSIGNMENT_BY_SLUG = new Map(TRACKED_SUBMISSION_ASSIGNMENTS.map(assignment => [assignment.slug, assignment]));
 
 // Slugs that accept trainee report/evidence submissions.
-const CAPSTONE_SLUGS = new Set([
-  'lab-s2-20',
-  'lab-s3c-14',
-  'lab-s3c-15',
-  'lab-sp-22',
-  'graduation-capstone',
-  ...SUBMISSION_SLOTS.map(slot => slot.slug),
-]);
+const CAPSTONE_SLUGS = new Set(SUBMISSION_ASSIGNMENTS.map(assignment => assignment.slug));
 
 function deleteSubmissionFiles(submissionId) {
   const oldFiles = db.prepare(`SELECT stored_name FROM capstone_files WHERE submission_id=?`).all(submissionId);
-  oldFiles.forEach(f => {
-    const fp = path.join(UPLOAD_DIR, f.stored_name);
-    try { fs.unlinkSync(fp); } catch {}
+  oldFiles.forEach(file => {
+    const filePath = path.join(UPLOAD_DIR, file.stored_name);
+    try { fs.unlinkSync(filePath); } catch {}
   });
   db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(submissionId);
 }
 
 function hydrateSubmission(submission) {
   if (!submission) return null;
-  const slot = SLOT_BY_SLUG.get(submission.lab_slug);
+  const assignment = ASSIGNMENT_BY_SLUG.get(submission.lab_slug);
   return {
     ...submission,
-    lab_title: submission.lab_title || slot?.label || submission.lab_slug,
-    slot_label: slot?.label || null,
+    lab_title: submission.lab_title || assignment?.label || submission.lab_slug,
+    slot_label: assignment?.label || null,
+    assignment_group: assignment?.group || null,
+    required_assignment: !!assignment?.required,
+    deprecated_assignment: !!assignment?.deprecated,
     files: db.prepare(
       `SELECT id, original_name, mime_type, file_size, uploaded_at FROM capstone_files WHERE submission_id=?`
     ).all(submission.id),
+  };
+}
+
+function decorateAssignment(assignment, submission, order) {
+  const groupMeta = GROUP_BY_KEY.get(assignment.group) || null;
+  return {
+    ...assignment,
+    order,
+    group_label: groupMeta?.label || assignment.group,
+    group_description: groupMeta?.description || '',
+    submitted: !!submission,
+    submission: submission || null,
+  };
+}
+
+function buildAssignmentGroups(assignments) {
+  const groups = [];
+  const byGroup = new Map();
+  for (const assignment of assignments) {
+    const groupMeta = GROUP_BY_KEY.get(assignment.group) || {
+      key: assignment.group,
+      label: assignment.group,
+      order: 999,
+      description: '',
+    };
+    if (!byGroup.has(groupMeta.key)) {
+      const group = {
+        key: groupMeta.key,
+        label: groupMeta.label,
+        order: groupMeta.order,
+        description: groupMeta.description,
+        items: [],
+      };
+      byGroup.set(groupMeta.key, group);
+      groups.push(group);
+    }
+    byGroup.get(groupMeta.key).items.push(assignment);
+  }
+  return groups
+    .sort((left, right) => left.order - right.order)
+    .map(group => {
+      const visibleItems = group.items.filter(item => !item.deprecated);
+      const requiredItems = visibleItems.filter(item => item.required);
+      return {
+        ...group,
+        total: visibleItems.length,
+        submitted: visibleItems.filter(item => item.submitted).length,
+        required_total: requiredItems.length,
+        required_submitted: requiredItems.filter(item => item.submitted).length,
+      };
+    });
+}
+
+function buildSubmissionCatalog(bySlug, { includeLegacy = false } = {}) {
+  let order = 0;
+  const assignments = TRACKED_SUBMISSION_ASSIGNMENTS.map(assignment => {
+    order += 1;
+    return decorateAssignment(assignment, bySlug.get(assignment.slug) || null, order);
+  });
+  if (includeLegacy) {
+    for (const assignment of LEGACY_SUBMISSION_ASSIGNMENTS) {
+      const submission = bySlug.get(assignment.slug) || null;
+      if (!submission) continue;
+      order += 1;
+      assignments.push(decorateAssignment(assignment, submission, order));
+    }
+  }
+  const groups = buildAssignmentGroups(assignments);
+  const visibleAssignments = assignments.filter(assignment => !assignment.deprecated);
+  const requiredAssignments = visibleAssignments.filter(assignment => assignment.required);
+  const optionalAssignments = visibleAssignments.filter(assignment => !assignment.required);
+  return {
+    slots: assignments,
+    assignments,
+    groups,
+    summary: {
+      total: visibleAssignments.length,
+      submitted: visibleAssignments.filter(assignment => assignment.submitted).length,
+      required_total: requiredAssignments.length,
+      required_submitted: requiredAssignments.filter(assignment => assignment.submitted).length,
+      optional_total: optionalAssignments.length,
+      optional_submitted: optionalAssignments.filter(assignment => assignment.submitted).length,
+      required_complete: requiredAssignments.every(assignment => assignment.submitted),
+    },
   };
 }
 
@@ -78,13 +256,13 @@ async function submitCapstone(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
   if (!requireTrainingWriteAccess(user, res)) return;
 
-  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a capstone lab');
+  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled assignment');
 
   let fields, files, warnings;
   try {
     ({ fields, files, warnings } = await parseUpload(req));
-  } catch (e) {
-    return badRequest(res, e.message || 'Upload failed');
+  } catch (error) {
+    return badRequest(res, error.message || 'Upload failed');
   }
 
   const reportText = (fields.report_text || '').trim().substring(0, 50000);
@@ -92,7 +270,6 @@ async function submitCapstone(req, res, slug) {
     return badRequest(res, 'Attach a file or add a short submission note');
   }
 
-  // Upsert submission row
   const existing = db.prepare(
     `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
@@ -103,7 +280,6 @@ async function submitCapstone(req, res, slug) {
       `UPDATE capstone_submissions SET report_text=?, status='submitted', updated_at=datetime('now') WHERE id=?`
     ).run(reportText, existing.id);
     submissionId = existing.id;
-    // Remove old files from disk + DB before replacing them.
     deleteSubmissionFiles(existing.id);
   } else {
     const result = db.prepare(
@@ -112,12 +288,11 @@ async function submitCapstone(req, res, slug) {
     submissionId = result.lastInsertRowid;
   }
 
-  // Insert file records
   const insertFile = db.prepare(
     `INSERT INTO capstone_files (submission_id, original_name, stored_name, mime_type, file_size) VALUES (?,?,?,?,?)`
   );
-  files.forEach(f => {
-    insertFile.run(submissionId, f.originalName, f.storedName, f.mimeType, f.size);
+  files.forEach(file => {
+    insertFile.run(submissionId, file.originalName, file.storedName, file.mimeType, file.size);
   });
 
   return ok(res, {
@@ -130,35 +305,28 @@ async function submitCapstone(req, res, slug) {
 // ── GET /api/labs/:slug/capstone/submission ───────────────────────────────────
 async function getMySubmission(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a capstone lab');
+  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled assignment');
 
-  const sub = db.prepare(
+  const submission = db.prepare(
     `SELECT id, report_text, status, admin_notes, created_at, updated_at FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
 
-  if (!sub) return ok(res, { submission: null });
+  if (!submission) return ok(res, { submission: null });
 
-  return ok(res, { submission: hydrateSubmission({ ...sub, lab_slug: slug }) });
+  return ok(res, { submission: hydrateSubmission({ ...submission, lab_slug: slug }) });
 }
 
 // ── GET /api/me/submissions ──────────────────────────────────────────────────
 async function listMySubmissionSlots(req, res) {
   const user = requireAuth(req, res); if (!user) return;
-  const placeholders = SUBMISSION_SLOTS.map(() => '?').join(',');
+  const placeholders = SUBMISSION_ASSIGNMENTS.map(() => '?').join(',');
   const rows = db.prepare(`
     SELECT id, lab_slug, report_text, status, admin_notes, ir_score, reviewed_at, created_at, updated_at
     FROM capstone_submissions
     WHERE user_id=? AND lab_slug IN (${placeholders})
-  `).all(user.id, ...SUBMISSION_SLOTS.map(slot => slot.slug));
+  `).all(user.id, ...SUBMISSION_ASSIGNMENTS.map(assignment => assignment.slug));
   const bySlug = new Map(rows.map(row => [row.lab_slug, hydrateSubmission(row)]));
-  return ok(res, {
-    slots: SUBMISSION_SLOTS.map((slot, index) => ({
-      ...slot,
-      order: index + 1,
-      submitted: bySlug.has(slot.slug),
-      submission: bySlug.get(slot.slug) || null,
-    })),
-  });
+  return ok(res, buildSubmissionCatalog(bySlug, { includeLegacy: true }));
 }
 
 // ── DELETE /api/labs/:slug/capstone/submission ───────────────────────────────
@@ -166,7 +334,7 @@ async function deleteMySubmission(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
   if (!requireTrainingWriteAccess(user, res)) return;
 
-  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled lab');
+  if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled assignment');
   const existing = db.prepare(
     `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
@@ -184,7 +352,7 @@ async function deleteMySubmission(req, res, slug) {
 async function adminGetSubmissions(req, res, userId) {
   const admin = requireAdmin(req, res); if (!admin) return;
 
-  const subs = db.prepare(`
+  const submissions = db.prepare(`
     SELECT cs.id, cs.lab_slug, cs.report_text, cs.status, cs.admin_notes,
            cs.reviewed_at, cs.created_at, cs.updated_at,
            l.title AS lab_title
@@ -194,21 +362,16 @@ async function adminGetSubmissions(req, res, userId) {
     ORDER BY cs.created_at DESC
   `).all(userId);
 
-  const result = subs.map(s => hydrateSubmission(s));
+  const hydrated = submissions.map(submission => hydrateSubmission(submission));
   const slotSubmissions = new Map(
-    result
-      .filter(s => SLOT_BY_SLUG.has(s.lab_slug))
-      .map(s => [s.lab_slug, s])
+    hydrated
+      .filter(submission => ASSIGNMENT_BY_SLUG.has(submission.lab_slug))
+      .map(submission => [submission.lab_slug, submission])
   );
 
   return ok(res, {
-    submissions: result,
-    slots: SUBMISSION_SLOTS.map((slot, index) => ({
-      ...slot,
-      order: index + 1,
-      submitted: slotSubmissions.has(slot.slug),
-      submission: slotSubmissions.get(slot.slug) || null,
-    })),
+    submissions: hydrated,
+    ...buildSubmissionCatalog(slotSubmissions, { includeLegacy: true }),
   });
 }
 
@@ -223,8 +386,8 @@ async function adminListSubmissionMatrix(req, res) {
      ORDER BY COALESCE(NULLIF(display_name,''), username) COLLATE NOCASE
   `).all();
 
-  const slugs = SUBMISSION_SLOTS.map(slot => slot.slug);
-  const placeholders = slugs.map(() => '?').join(',');
+  const trackedSlugs = TRACKED_SUBMISSION_ASSIGNMENTS.map(assignment => assignment.slug);
+  const placeholders = trackedSlugs.map(() => '?').join(',');
   const submissions = db.prepare(`
     SELECT cs.id, cs.user_id, cs.lab_slug, cs.report_text, cs.status, cs.admin_notes,
            cs.ir_score, cs.reviewed_at, cs.created_at, cs.updated_at,
@@ -233,51 +396,66 @@ async function adminListSubmissionMatrix(req, res) {
       LEFT JOIN labs l ON l.slug = cs.lab_slug
      WHERE cs.lab_slug IN (${placeholders})
      ORDER BY cs.updated_at DESC, cs.created_at DESC
-  `).all(...slugs).map(s => hydrateSubmission(s));
+  `).all(...trackedSlugs).map(submission => hydrateSubmission(submission));
 
-  const byUserSlot = new Map(submissions.map(s => [`${s.user_id}:${s.lab_slug}`, s]));
+  const byUserAssignment = new Map(submissions.map(submission => [`${submission.user_id}:${submission.lab_slug}`, submission]));
+  const requiredAssignments = TRACKED_SUBMISSION_ASSIGNMENTS.filter(assignment => assignment.required);
   const rows = analysts.map(user => {
-    const slots = SUBMISSION_SLOTS.map((slot, index) => {
-      const submission = byUserSlot.get(`${user.id}:${slot.slug}`) || null;
-      return {
-        ...slot,
-        order: index + 1,
-        submitted: !!submission,
-        submission,
-      };
+    const assignments = TRACKED_SUBMISSION_ASSIGNMENTS.map((assignment, index) => {
+      const submission = byUserAssignment.get(`${user.id}:${assignment.slug}`) || null;
+      return decorateAssignment(assignment, submission, index + 1);
     });
-    const submittedCount = slots.filter(slot => slot.submitted).length;
-    const pendingReviewCount = slots.filter(slot => slot.submission?.status === 'submitted').length;
-    const reviewedCount = slots.filter(slot => slot.submission && slot.submission.status !== 'submitted').length;
-    const lastSubmission = slots
-      .map(slot => slot.submission?.updated_at || slot.submission?.created_at || null)
+    const submittedCount = assignments.filter(assignment => assignment.submitted).length;
+    const requiredSubmittedCount = assignments.filter(assignment => assignment.required && assignment.submitted).length;
+    const missingRequiredCount = requiredAssignments.length - requiredSubmittedCount;
+    const pendingReviewCount = assignments.filter(assignment => assignment.submission?.status === 'submitted').length;
+    const reviewedCount = assignments.filter(assignment => assignment.submission && assignment.submission.status !== 'submitted').length;
+    const lastSubmission = assignments
+      .map(assignment => assignment.submission?.updated_at || assignment.submission?.created_at || null)
       .filter(Boolean)
       .sort()
       .pop() || null;
     return {
       user,
-      slots,
+      slots: assignments,
+      assignments,
+      groups: buildAssignmentGroups(assignments),
       submitted_count: submittedCount,
-      missing_count: SUBMISSION_SLOTS.length - submittedCount,
+      submitted_required_count: requiredSubmittedCount,
+      missing_count: missingRequiredCount,
       pending_review_count: pendingReviewCount,
       reviewed_count: reviewedCount,
-      complete: submittedCount === SUBMISSION_SLOTS.length,
+      complete: requiredSubmittedCount === requiredAssignments.length,
       last_submission_at: lastSubmission,
     };
   });
 
-  const totalExpected = analysts.length * SUBMISSION_SLOTS.length;
-  const submittedTotal = rows.reduce((sum, row) => sum + row.submitted_count, 0);
+  const totalExpected = analysts.length * requiredAssignments.length;
+  const submittedRequiredTotal = rows.reduce((sum, row) => sum + row.submitted_required_count, 0);
   const pendingReviewTotal = rows.reduce((sum, row) => sum + row.pending_review_count, 0);
   return ok(res, {
-    slots: SUBMISSION_SLOTS.map((slot, index) => ({ ...slot, order: index + 1 })),
+    slots: TRACKED_SUBMISSION_ASSIGNMENTS.map((assignment, index) => ({
+      ...assignment,
+      order: index + 1,
+      group_label: GROUP_BY_KEY.get(assignment.group)?.label || assignment.group,
+    })),
+    assignments: TRACKED_SUBMISSION_ASSIGNMENTS.map((assignment, index) => ({
+      ...assignment,
+      order: index + 1,
+      group_label: GROUP_BY_KEY.get(assignment.group)?.label || assignment.group,
+    })),
+    groups: buildAssignmentGroups(
+      TRACKED_SUBMISSION_ASSIGNMENTS.map((assignment, index) => decorateAssignment(assignment, null, index + 1))
+    ),
     rows,
     summary: {
       analysts: analysts.length,
-      slots: SUBMISSION_SLOTS.length,
+      total: TRACKED_SUBMISSION_ASSIGNMENTS.length,
+      required_assignments: requiredAssignments.length,
+      optional_assignments: TRACKED_SUBMISSION_ASSIGNMENTS.length - requiredAssignments.length,
       total_expected: totalExpected,
-      submitted: submittedTotal,
-      missing: totalExpected - submittedTotal,
+      submitted: submittedRequiredTotal,
+      missing: totalExpected - submittedRequiredTotal,
       complete_analysts: rows.filter(row => row.complete).length,
       pending_review: pendingReviewTotal,
     },
@@ -318,10 +496,9 @@ async function adminReviewSubmission(req, res, subId) {
   } catch { body = {}; }
 
   const { status, admin_notes, ir_score } = body;
-  const validStatuses = ['submitted','reviewed','passed','failed'];
+  const validStatuses = ['submitted', 'reviewed', 'passed', 'failed'];
   if (!validStatuses.includes(status)) return badRequest(res, 'Invalid status');
 
-  // ir_score is optional — null means not yet graded, 0-100 is valid
   const irScoreVal = ir_score !== undefined && ir_score !== null && ir_score !== ''
     ? Math.min(100, Math.max(0, parseInt(ir_score, 10) || 0))
     : null;
@@ -330,7 +507,7 @@ async function adminReviewSubmission(req, res, subId) {
     UPDATE capstone_submissions
     SET status=?, admin_notes=?, ir_score=?, reviewed_by=?, reviewed_at=datetime('now'), updated_at=datetime('now')
     WHERE id=?
-  `).run(status, (admin_notes||'').substring(0,2000), irScoreVal, admin.id, subId);
+  `).run(status, (admin_notes || '').substring(0, 2000), irScoreVal, admin.id, subId);
 
   if (!result.changes) return notFound(res, 'Submission not found');
   return ok(res, { updated: true });
@@ -346,5 +523,6 @@ module.exports = {
   adminDownloadFile,
   adminReviewSubmission,
   CAPSTONE_SLUGS,
-  SUBMISSION_SLOTS,
+  SUBMISSION_SLOTS: TRACKED_SUBMISSION_ASSIGNMENTS,
+  SUBMISSION_ASSIGNMENTS,
 };

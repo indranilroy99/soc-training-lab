@@ -53,6 +53,106 @@ function cleanText(value, max = 2000) {
   return sanitize(String(value || '')).slice(0, max);
 }
 
+function selectUserScopedRows(table, userId) {
+  try {
+    return db.prepare(`SELECT * FROM ${table} WHERE user_id=?`).all(userId);
+  } catch {
+    return [];
+  }
+}
+
+function snapshotUserArchive(userId) {
+  const user = db.prepare(`
+    SELECT id, username, role, points, force_pw_change,
+           last_lab_slug, last_question_id, last_active_at,
+           created_at, institution, display_name, email
+      FROM users
+     WHERE id=?
+  `).get(userId);
+  if (!user) return null;
+
+  const progressRows = selectUserScopedRows('user_progress', userId);
+  const draftRows = selectUserScopedRows('draft_answers', userId);
+  const notesRows = selectUserScopedRows('lab_notes', userId);
+  const streakRows = selectUserScopedRows('streaks', userId);
+  const achievementRows = selectUserScopedRows('user_achievements', userId);
+  const alertStateRows = selectUserScopedRows('user_alert_state', userId);
+  const answerRows = selectUserScopedRows('user_answers', userId);
+  const alertClosureRows = selectUserScopedRows('alert_closures', userId);
+  const incidentRows = selectUserScopedRows('incidents', userId);
+  const escalationRows = selectUserScopedRows('escalations', userId);
+  const feedbackRows = selectUserScopedRows('platform_feedback', userId);
+  const sessionRows = selectUserScopedRows('sessions', userId);
+  const bonusRows = selectUserScopedRows('bonus_lab_completions', userId);
+  const capstoneRows = db.prepare(`
+    SELECT id, user_id, lab_slug, report_text, status, admin_notes, ir_score,
+           reviewed_by, reviewed_at, created_at, updated_at
+      FROM capstone_submissions
+     WHERE user_id=?
+     ORDER BY created_at ASC
+  `).all(userId).map(submission => ({
+    ...submission,
+    files: db.prepare(`
+      SELECT id, submission_id, original_name, stored_name, mime_type, file_size, uploaded_at
+        FROM capstone_files
+       WHERE submission_id=?
+       ORDER BY uploaded_at ASC
+    `).all(submission.id),
+  }));
+
+  return {
+    user,
+    totalScore: Number(user.points || 0),
+    labsCompleted: progressRows.filter(row => row.status === 'completed').length,
+    progressJson: JSON.stringify({
+      user,
+      last_position: {
+        last_lab_slug: user.last_lab_slug || null,
+        last_question_id: user.last_question_id || null,
+        last_active_at: user.last_active_at || null,
+      },
+      user_progress: progressRows,
+      draft_answers: draftRows,
+      lab_notes: notesRows,
+      streaks: streakRows,
+      user_achievements: achievementRows,
+      user_alert_state: alertStateRows,
+      capstone_submissions: capstoneRows,
+    }),
+    answersJson: JSON.stringify({
+      user_answers: answerRows,
+      alert_closures: alertClosureRows,
+      incidents: incidentRows,
+      escalations: escalationRows,
+      platform_feedback: feedbackRows,
+      sessions: sessionRows,
+      bonus_lab_completions: bonusRows,
+    }),
+  };
+}
+
+function archiveUserState({ userId, deletedBy, note }) {
+  const snapshot = snapshotUserArchive(userId);
+  if (!snapshot) return null;
+  db.prepare(`
+    INSERT INTO deleted_users_archive (
+      original_user_id, username, role, total_score, labs_completed,
+      progress_json, answers_json, deleted_by, notes
+    ) VALUES (?,?,?,?,?,?,?,?,?)
+  `).run(
+    snapshot.user.id,
+    snapshot.user.username,
+    snapshot.user.role,
+    snapshot.totalScore,
+    snapshot.labsCompleted,
+    snapshot.progressJson,
+    snapshot.answersJson,
+    deletedBy || null,
+    cleanText(note || '', 4000)
+  );
+  return snapshot;
+}
+
 // ── Training Window Controls ─────────────────────────────────────────────
 function getTrainingWindow(req, res) {
   const admin = requireAdmin(req, res); if (!admin) return;
@@ -644,12 +744,19 @@ function deleteUser(req, res, userId) {
   }
   if (!target) return notFound(res, 'User not found');
 
+  archiveUserState({
+    userId: uid,
+    deletedBy: admin.id,
+    note: `manual_delete:${target.username}:deleted by ${admin.username}`,
+  });
+
   // Explicitly delete from all related tables before deleting the user.
   // This handles any FK constraint gaps and is safer than relying on CASCADE alone.
   const relatedTables = [
     'sessions', 'user_progress', 'user_answers', 'draft_answers',
     'alert_closures', 'user_alert_state', 'incidents', 'escalations',
-    'user_achievements', 'lab_notes', 'streaks',
+    'user_achievements', 'lab_notes', 'streaks', 'platform_feedback',
+    'bonus_lab_completions',
   ];
   db.transaction(() => {
     for (const tbl of relatedTables) {
@@ -657,6 +764,11 @@ function deleteUser(req, res, userId) {
         db.prepare(`DELETE FROM ${tbl} WHERE user_id=?`).run(uid);
       } catch { /* table may not exist in all installs — skip */ }
     }
+    try {
+      const submissionIds = db.prepare(`SELECT id FROM capstone_submissions WHERE user_id=?`).all(uid).map(row => row.id);
+      submissionIds.forEach(rowId => db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(rowId));
+      db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(uid);
+    } catch {}
     db.prepare(`DELETE FROM users WHERE id=?`).run(uid);
   })();
 
@@ -898,27 +1010,50 @@ async function batchReset(req, res) {
   const analystCount = analysts.length;
   const relatedTables = ['user_progress','user_answers','draft_answers','alert_closures',
                          'user_alert_state','incidents','escalations','user_achievements','streaks',
-                         'lab_notes','bonus_lab_completions','sessions'];
+                         'lab_notes','bonus_lab_completions','platform_feedback','sessions'];
 
   db.transaction(() => {
+    const analystIds = db.prepare(`SELECT id FROM users WHERE role='analyst'`).all().map(row => row.id);
+
+    if (delete_users) {
+      analystIds.forEach(userId => archiveUserState({
+        userId,
+        deletedBy: admin.id,
+        note: `batch_delete:${note || 'batch reset'}:deleted by ${admin.username}`,
+      }));
+    } else {
+      analystIds.forEach(userId => archiveUserState({
+        userId,
+        deletedBy: admin.id,
+        note: `batch_reset:${note || 'batch reset'}:reset by ${admin.username}`,
+      }));
+    }
+
     // Clear all progress and session data for every analyst
     for (const tbl of relatedTables) {
       try {
         db.prepare(`DELETE FROM ${tbl} WHERE user_id IN (SELECT id FROM users WHERE role='analyst')`).run();
       } catch { /* table may not exist in all installs */ }
     }
-
-    if (delete_users) {
-      // Hard delete: remove all analyst accounts entirely
-      db.prepare(`DELETE FROM users WHERE role='analyst'`).run();
-    } else {
+    if (analystIds.length) {
+      const submissionIds = db.prepare(`
+        SELECT id FROM capstone_submissions
+         WHERE user_id IN (${analystIds.map(() => '?').join(',')})
+      `).all(...analystIds).map(row => row.id);
+      submissionIds.forEach(rowId => db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(rowId));
+      db.prepare(`DELETE FROM capstone_submissions WHERE user_id IN (SELECT id FROM users WHERE role='analyst')`).run();
+    }
+    if (!delete_users) {
       // Soft reset: keep accounts, reset scores and force password change
       // Wrap in try/catch — extra_labs_bonus column may not exist on older installs
       try {
-        db.prepare(`UPDATE users SET points=0, extra_labs_bonus=0, force_pw_change=1, last_lab_slug=NULL, last_active_at=NULL WHERE role='analyst'`).run();
+        db.prepare(`UPDATE users SET points=0, extra_labs_bonus=0, force_pw_change=1, last_lab_slug=NULL, last_question_id=NULL, last_active_at=NULL WHERE role='analyst'`).run();
       } catch {
-        db.prepare(`UPDATE users SET points=0, force_pw_change=1, last_lab_slug=NULL, last_active_at=NULL WHERE role='analyst'`).run();
+        db.prepare(`UPDATE users SET points=0, force_pw_change=1, last_lab_slug=NULL, last_question_id=NULL, last_active_at=NULL WHERE role='analyst'`).run();
       }
+    } else {
+      // Hard delete: remove all analyst accounts entirely after the archive snapshot is captured.
+      db.prepare(`DELETE FROM users WHERE role='analyst'`).run();
     }
     // Also clear the leaderboard snapshot table if it exists
     try { db.prepare(`DELETE FROM leaderboard WHERE user_id IN (SELECT id FROM users WHERE role='analyst')`).run(); } catch {}
@@ -1077,19 +1212,30 @@ function resetAnalyst(req, res, userId) {
   if (!user) return notFound(res, 'User not found');
   if (user.role === 'admin') return badRequest(res, 'Cannot reset an admin account');
 
+  archiveUserState({
+    userId: uid,
+    deletedBy: admin.id,
+    note: `single_reset:${user.username}:reset by ${admin.username}`,
+  });
+
   const tables = [
     'user_progress','user_answers','draft_answers','alert_closures',
     'user_alert_state','incidents','escalations','user_achievements',
-    'streaks','lab_notes','bonus_lab_completions',
+    'streaks','lab_notes','bonus_lab_completions','platform_feedback',
   ];
   db.transaction(() => {
     for (const tbl of tables) {
       try { db.prepare(`DELETE FROM ${tbl} WHERE user_id=?`).run(uid); } catch {}
     }
     try {
-      db.prepare(`UPDATE users SET points=0, extra_labs_bonus=0, last_lab_slug=NULL, last_active_at=NULL WHERE id=?`).run(uid);
+      const submissionIds = db.prepare(`SELECT id FROM capstone_submissions WHERE user_id=?`).all(uid).map(row => row.id);
+      submissionIds.forEach(rowId => db.prepare(`DELETE FROM capstone_files WHERE submission_id=?`).run(rowId));
+      db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(uid);
+    } catch {}
+    try {
+      db.prepare(`UPDATE users SET points=0, extra_labs_bonus=0, last_lab_slug=NULL, last_question_id=NULL, last_active_at=NULL WHERE id=?`).run(uid);
     } catch {
-      db.prepare(`UPDATE users SET points=0, last_lab_slug=NULL, last_active_at=NULL WHERE id=?`).run(uid);
+      db.prepare(`UPDATE users SET points=0, last_lab_slug=NULL, last_question_id=NULL, last_active_at=NULL WHERE id=?`).run(uid);
     }
     try { db.prepare(`UPDATE leaderboard SET total_score=0, rank=0, labs_completed=0, accuracy=0 WHERE user_id=?`).run(uid); } catch {}
   })();
