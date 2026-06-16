@@ -348,6 +348,24 @@ test('underfilled visible labs are expanded to at least five questions', () => {
   assert.deepEqual(underfilledVisibleLabs, [], 'visible labs should not stop below 5 questions when they carry a lab score');
 });
 
+test('visible question-scored labs align displayed points with question totals', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const mismatchedLabs = db.prepare(`SELECT l.lab_id, l.slug, l.points AS lab_points,
+      COUNT(q.id) AS question_count, COALESCE(SUM(q.points), 0) AS question_points
+    FROM labs l
+    LEFT JOIN questions q ON q.lab_id=l.id
+    WHERE (l.is_visible=1 OR l.is_visible IS NULL)
+      AND COALESCE(l.is_exam, 0)=0
+    GROUP BY l.id
+    HAVING question_count > 0 AND lab_points != question_points
+    ORDER BY l.order_index`).all()
+    .map(row => `${row.lab_id || 'NO-ID'} ${row.slug}: ${row.question_points}/${row.lab_points} pts`);
+
+  assert.deepEqual(mismatchedLabs, [], 'visible question-scored labs should display the same total as their scored questions');
+});
+
 test('production content sync repairs stale question rows for reported labs', () => {
   const { db } = require('../db');
   const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
