@@ -3002,7 +3002,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.13</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.14</span>
         </div>
       </div>
     </div>
@@ -4149,11 +4149,16 @@ function renderTrainingAccess(access) {
   const copy = document.getElementById('training-access-copy');
   const state = document.getElementById('training-access-state');
   const cta = document.getElementById('dash-cta-btn');
-  const currentState = String(access.state || 'live');
+  const currentState = String(access.state || 'live').toLowerCase();
   const locked = !access.can_submit;
-  const titleText = locked ? 'Locked' : (currentState === 'grace' ? 'Grace period' : 'Training open');
+  const titleText = locked
+    ? (currentState === 'review' ? 'Review only' : currentState === 'scheduled' ? 'Scheduled' : currentState === 'paused' ? 'Paused' : currentState === 'closed' ? 'Closed' : 'Locked')
+    : (currentState === 'grace' ? 'Grace period' : 'Training open');
   const copyText = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
   const stateText = access.state_label || currentState;
+  const normalizedState = String(stateText || '').toLowerCase();
+  const normalizedTitle = String(titleText || '').toLowerCase();
+  const showState = !!stateText && !['live', 'open'].includes(normalizedState) && normalizedState !== normalizedTitle;
   if (status) {
     status.style.display = 'inline-flex';
     status.className = 'training-access-chip ' + (locked ? 'is-locked' : currentState === 'grace' ? 'is-grace' : 'is-live');
@@ -4162,7 +4167,10 @@ function renderTrainingAccess(access) {
   }
   if (title) title.textContent = titleText;
   if (copy) copy.textContent = copyText;
-  if (state) state.textContent = stateText;
+  if (state) {
+    state.textContent = stateText;
+    state.style.display = showState ? '' : 'none';
+  }
   renderTrainingCountdown(access);
   if (cta) {
     cta.disabled = !access.can_view_labs;
