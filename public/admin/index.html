@@ -1271,9 +1271,27 @@ body::before {
 .btn-warn:hover { background: rgba(251,191,36,0.16); color: var(--admin-amber); }
 .btn-green { background: rgba(34,197,94,0.12); color: var(--admin-green); border: 1px solid rgba(34,197,94,0.34); }
 .btn-green:hover { background: rgba(34,197,94,0.18); color: var(--admin-green); }
-.settings-card-wrap { max-width: min(520px, 100%); padding-bottom: 36px; }
-.password-settings-card { overflow: visible; }
-.password-settings-card .card-body { padding-bottom: 22px; overflow: visible; }
+.settings-card-wrap {
+  width: min(1180px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 36px;
+}
+.settings-main,
+.settings-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.settings-side {
+  position: sticky;
+  top: 16px;
+}
+.settings-card { overflow: visible; }
+.settings-card .card-body { padding-bottom: 22px; overflow: visible; }
+.settings-card .form-group:last-child { margin-bottom: 0; }
 .password-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; padding-bottom: 4px; }
 .password-form-actions .btn { min-height: 38px; }
 .command-hidden-page { display: none !important; }
@@ -1282,6 +1300,10 @@ body::before {
   .command-section-grid { grid-template-columns: 1fr; }
   .command-hero-content { align-items: flex-start; flex-direction: column; }
   .command-actions { justify-content: flex-start; }
+}
+@media (max-width: 1080px) {
+  .settings-card-wrap { grid-template-columns: 1fr; max-width: 860px; }
+  .settings-side { position: static; }
 }
 @media (max-width: 900px) {
   #topbar { padding: 0 14px; }
@@ -1308,6 +1330,7 @@ body::before {
   .page-action-grid { grid-template-columns: 1fr; }
   .attention-item, .timeline-item { grid-template-columns: 1fr; }
   .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
+  .settings-card-wrap { max-width: none; }
   .page { padding: 16px 12px 30px; }
   .training-control-grid { grid-template-columns: 1fr; }
   .command-hero { padding: 18px; border-radius: 20px; }
@@ -1331,7 +1354,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.8</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.9</span>
         </div>
       </div>
     </div>
@@ -2023,115 +2046,119 @@ body::before {
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
         <div class="settings-card-wrap">
-          <div class="card password-settings-card" style="margin-bottom:16px">
-            <div class="card-hdr"><span class="card-title">Training Window Controls</span></div>
-            <div class="card-body">
-              <div class="training-control-status">
-                <div class="training-status-tile">
-                  <div class="training-status-label">State</div>
-                  <div class="training-status-value" id="tw-current-state">–</div>
+          <div class="settings-main">
+            <div class="card settings-card">
+              <div class="card-hdr"><span class="card-title">Training Window Controls</span></div>
+              <div class="card-body">
+                <div class="training-control-status">
+                  <div class="training-status-tile">
+                    <div class="training-status-label">State</div>
+                    <div class="training-status-value" id="tw-current-state">–</div>
+                  </div>
+                  <div class="training-status-tile">
+                    <div class="training-status-label">Submissions</div>
+                    <div class="training-status-value" id="tw-submit-state">–</div>
+                  </div>
+                  <div class="training-status-tile">
+                    <div class="training-status-label">Leaderboard</div>
+                    <div class="training-status-value" id="tw-board-state">–</div>
+                  </div>
+                  <div class="training-status-tile">
+                    <div class="training-status-label">Feedback</div>
+                    <div class="training-status-value" id="tw-feedback-state">–</div>
+                  </div>
                 </div>
-                <div class="training-status-tile">
-                  <div class="training-status-label">Submissions</div>
-                  <div class="training-status-value" id="tw-submit-state">–</div>
-                </div>
-                <div class="training-status-tile">
-                  <div class="training-status-label">Leaderboard</div>
-                  <div class="training-status-value" id="tw-board-state">–</div>
-                </div>
-                <div class="training-status-tile">
-                  <div class="training-status-label">Feedback</div>
-                  <div class="training-status-value" id="tw-feedback-state">–</div>
-                </div>
-              </div>
 
-              <div class="training-control-grid">
-                <div class="form-group">
-                  <label class="form-label">Event Name</label>
-                  <input class="form-input" type="text" id="tw-name" placeholder="SOC-101 Batch 1">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">State</label>
-                  <select class="form-select" id="tw-state">
-                    <option value="scheduled">Scheduled</option>
-                    <option value="live">Live</option>
-                    <option value="paused">Paused</option>
-                    <option value="review">Review only</option>
-                    <option value="closed">Closed</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Start Time</label>
-                  <input class="form-input" type="datetime-local" id="tw-start">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">End Time</label>
-                  <input class="form-input" type="datetime-local" id="tw-end">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Grace Minutes</label>
-                  <input class="form-input" type="number" min="0" max="1440" id="tw-grace" value="0">
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Review Until</label>
-                  <input class="form-input" type="datetime-local" id="tw-review">
-                </div>
-              </div>
-
-              <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:12px;color:var(--muted)">
-                <input type="checkbox" id="tw-lock">
-                Lock submissions even if the window is live
-              </label>
-
-              <div class="training-control-actions">
-                <button class="btn btn-primary btn-sm" onclick="Pages.saveTrainingWindow()">Save Window</button>
-                <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock Submissions</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
-                <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
-                <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
-              </div>
-
-              <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
-              <div class="form-hint" style="margin-top:6px">Open feedback after the cohort has completed the required labs and final capstone. Learners will see the final feedback prompt and profile form only after this is opened.</div>
-
-              <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
-                <div class="form-label">Reopen Selected Analyst</div>
                 <div class="training-control-grid">
-                  <select class="form-select" id="tw-reopen-user"><option value="">Select analyst...</option></select>
-                  <input class="form-input" type="number" min="1" max="1440" id="tw-reopen-minutes" value="60" placeholder="Minutes">
+                  <div class="form-group">
+                    <label class="form-label">Event Name</label>
+                    <input class="form-input" type="text" id="tw-name" placeholder="SOC-101 Batch 1">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">State</label>
+                    <select class="form-select" id="tw-state">
+                      <option value="scheduled">Scheduled</option>
+                      <option value="live">Live</option>
+                      <option value="paused">Paused</option>
+                      <option value="review">Review only</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Start Time</label>
+                    <input class="form-input" type="datetime-local" id="tw-start">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">End Time</label>
+                    <input class="form-input" type="datetime-local" id="tw-end">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Grace Minutes</label>
+                    <input class="form-input" type="number" min="0" max="1440" id="tw-grace" value="0">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Review Until</label>
+                    <input class="form-input" type="datetime-local" id="tw-review">
+                  </div>
                 </div>
-                <input class="form-input" type="text" id="tw-reopen-reason" placeholder="Reason, e.g. network issue extension" style="margin-top:8px">
-                <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="Pages.reopenTrainingAccess()">Reopen Access</button>
-                <div id="tw-overrides" style="margin-top:12px"></div>
+
+                <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:12px;color:var(--muted)">
+                  <input type="checkbox" id="tw-lock">
+                  Lock submissions even if the window is live
+                </label>
+
+                <div class="training-control-actions">
+                  <button class="btn btn-primary btn-sm" onclick="Pages.saveTrainingWindow()">Save Window</button>
+                  <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock Submissions</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                  <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
+                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
+                  <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                </div>
+
+                <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
+                <div class="form-hint" style="margin-top:6px">Open feedback after the cohort has completed the required labs and final capstone. Learners will see the final feedback prompt and profile form only after this is opened.</div>
+
+                <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
+                  <div class="form-label">Reopen Selected Analyst</div>
+                  <div class="training-control-grid">
+                    <select class="form-select" id="tw-reopen-user"><option value="">Select analyst...</option></select>
+                    <input class="form-input" type="number" min="1" max="1440" id="tw-reopen-minutes" value="60" placeholder="Minutes">
+                  </div>
+                  <input class="form-input" type="text" id="tw-reopen-reason" placeholder="Reason, e.g. network issue extension" style="margin-top:8px">
+                  <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="Pages.reopenTrainingAccess()">Reopen Access</button>
+                  <div id="tw-overrides" style="margin-top:12px"></div>
+                </div>
               </div>
             </div>
           </div>
-          <div class="card password-settings-card">
-            <div class="card-hdr"><span class="card-title">Password Settings</span></div>
-            <div class="card-body">
-              <div class="form-group">
-                <label class="form-label">Current Password</label>
-                <input class="form-input" type="password" id="sp-current-pw" placeholder="Current password">
+          <div class="settings-side">
+            <div class="card settings-card password-settings-card">
+              <div class="card-hdr"><span class="card-title">Password Settings</span></div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <input class="form-input" type="password" id="sp-current-pw" placeholder="Current password">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password</label>
+                  <input class="form-input" type="password" id="sp-new-pw" placeholder="New password (min 8 chars)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <input class="form-input" type="password" id="sp-confirm-pw" placeholder="Repeat new password">
+                </div>
+                <div class="password-form-actions">
+                  <button class="btn btn-green" onclick="Pages.changeAdminPassword()">Update Password</button>
+                </div>
+                <div id="sp-result" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:4px"></div>
               </div>
-              <div class="form-group">
-                <label class="form-label">New Password</label>
-                <input class="form-input" type="password" id="sp-new-pw" placeholder="New password (min 8 chars)">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Confirm New Password</label>
-                <input class="form-input" type="password" id="sp-confirm-pw" placeholder="Repeat new password">
-              </div>
-              <div class="password-form-actions">
-                <button class="btn btn-green" onclick="Pages.changeAdminPassword()">Update Password</button>
-              </div>
-              <div id="sp-result" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:4px"></div>
             </div>
           </div>
         </div>
