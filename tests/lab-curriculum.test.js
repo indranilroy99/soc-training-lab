@@ -929,6 +929,9 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.doesNotMatch(analystHtml, /training-access-banner/, 'analyst dashboard should not reserve a large access banner row');
   assert.match(analystHtml, /status\.className = 'training-access-chip '/, 'training access renderer should keep the compact chip styling');
   assert.match(analystHtml, /startTrainingAccessPolling\(\)/, 'analyst shell should poll for admin session timing changes');
+  assert.match(analystHtml, /setInterval\(\(\) => App\.refreshTrainingAccess\(\), 5000\)/, 'analyst shell should refresh instructor changes quickly');
+  assert.match(analystHtml, /window\.addEventListener\('focus', \(\) => App\.refreshTrainingAccess\(\)\)/, 'analyst shell should refresh training state when the tab regains focus');
+  assert.match(analystHtml, /max-width: min\(52vw, 520px\)/, 'training access pill should expand enough for longer status text');
   assert.match(analystHtml, /\/api\/training\/window/, 'analyst shell should refresh training access from the session API');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
@@ -938,6 +941,7 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
   assert.match(adminHtml, /setTrainingTile\('tw-submit-tile', submitTone\)/, 'admin settings should tone status tiles based on active state');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('unlock'\)/, 'admin shell should expose explicit submission unlock controls');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
