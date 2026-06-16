@@ -540,6 +540,16 @@ test('profile submission slots support upload, replacement tracking, and removal
   assert.equal(adminWeekOne.submission.lab_title, 'Week 1 Lab Report');
   assert.equal(adminView.data.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
 
+  const adminMatrix = await api('/api/admin/capstone-submissions', { token: adminToken });
+  assert.equal(adminMatrix.status, 200, JSON.stringify(adminMatrix.data));
+  assert.equal(adminMatrix.data.slots.length, 4);
+  assert.ok(adminMatrix.data.summary.total_expected >= adminMatrix.data.slots.length);
+  const analystRow = adminMatrix.data.rows.find(row => row.user.id === analyst.id);
+  assert.ok(analystRow, 'aggregate submission matrix should include the analyst');
+  assert.equal(analystRow.submitted_count, 1);
+  assert.equal(analystRow.slots.find(slot => slot.slug === 'week-1-lab-report').submitted, true);
+  assert.equal(analystRow.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
+
   const remove = await api('/api/labs/week-1-lab-report/capstone/submission', { method: 'DELETE', token });
   assert.equal(remove.status, 200, JSON.stringify(remove.data));
   assert.equal(remove.data.removed, true);

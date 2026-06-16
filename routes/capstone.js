@@ -212,6 +212,78 @@ async function adminGetSubmissions(req, res, userId) {
   });
 }
 
+// ── GET /api/admin/capstone-submissions ──────────────────────────────────────
+async function adminListSubmissionMatrix(req, res) {
+  const admin = requireAdmin(req, res); if (!admin) return;
+
+  const analysts = db.prepare(`
+    SELECT id, username, display_name, email, institution, last_active_at, is_active
+      FROM users
+     WHERE role='analyst' AND is_active=1
+     ORDER BY COALESCE(NULLIF(display_name,''), username) COLLATE NOCASE
+  `).all();
+
+  const slugs = SUBMISSION_SLOTS.map(slot => slot.slug);
+  const placeholders = slugs.map(() => '?').join(',');
+  const submissions = db.prepare(`
+    SELECT cs.id, cs.user_id, cs.lab_slug, cs.report_text, cs.status, cs.admin_notes,
+           cs.ir_score, cs.reviewed_at, cs.created_at, cs.updated_at,
+           l.title AS lab_title
+      FROM capstone_submissions cs
+      LEFT JOIN labs l ON l.slug = cs.lab_slug
+     WHERE cs.lab_slug IN (${placeholders})
+     ORDER BY cs.updated_at DESC, cs.created_at DESC
+  `).all(...slugs).map(s => hydrateSubmission(s));
+
+  const byUserSlot = new Map(submissions.map(s => [`${s.user_id}:${s.lab_slug}`, s]));
+  const rows = analysts.map(user => {
+    const slots = SUBMISSION_SLOTS.map((slot, index) => {
+      const submission = byUserSlot.get(`${user.id}:${slot.slug}`) || null;
+      return {
+        ...slot,
+        order: index + 1,
+        submitted: !!submission,
+        submission,
+      };
+    });
+    const submittedCount = slots.filter(slot => slot.submitted).length;
+    const pendingReviewCount = slots.filter(slot => slot.submission?.status === 'submitted').length;
+    const reviewedCount = slots.filter(slot => slot.submission && slot.submission.status !== 'submitted').length;
+    const lastSubmission = slots
+      .map(slot => slot.submission?.updated_at || slot.submission?.created_at || null)
+      .filter(Boolean)
+      .sort()
+      .pop() || null;
+    return {
+      user,
+      slots,
+      submitted_count: submittedCount,
+      missing_count: SUBMISSION_SLOTS.length - submittedCount,
+      pending_review_count: pendingReviewCount,
+      reviewed_count: reviewedCount,
+      complete: submittedCount === SUBMISSION_SLOTS.length,
+      last_submission_at: lastSubmission,
+    };
+  });
+
+  const totalExpected = analysts.length * SUBMISSION_SLOTS.length;
+  const submittedTotal = rows.reduce((sum, row) => sum + row.submitted_count, 0);
+  const pendingReviewTotal = rows.reduce((sum, row) => sum + row.pending_review_count, 0);
+  return ok(res, {
+    slots: SUBMISSION_SLOTS.map((slot, index) => ({ ...slot, order: index + 1 })),
+    rows,
+    summary: {
+      analysts: analysts.length,
+      slots: SUBMISSION_SLOTS.length,
+      total_expected: totalExpected,
+      submitted: submittedTotal,
+      missing: totalExpected - submittedTotal,
+      complete_analysts: rows.filter(row => row.complete).length,
+      pending_review: pendingReviewTotal,
+    },
+  });
+}
+
 // ── GET /api/admin/capstone-files/:id/download ───────────────────────────────
 async function adminDownloadFile(req, res, fileId) {
   const admin = requireAdmin(req, res); if (!admin) return;
@@ -270,6 +342,7 @@ module.exports = {
   listMySubmissionSlots,
   deleteMySubmission,
   adminGetSubmissions,
+  adminListSubmissionMatrix,
   adminDownloadFile,
   adminReviewSubmission,
   CAPSTONE_SLUGS,
