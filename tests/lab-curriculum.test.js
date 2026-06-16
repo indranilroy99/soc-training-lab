@@ -736,6 +736,8 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(adminHtml, /\/api\/admin\/capstone-submissions/, 'admin reports should load the aggregate submission matrix');
   assert.match(adminHtml, /openAnalystSubmissions/, 'admin reports should jump directly to analyst submission review');
   assert.doesNotMatch(adminHtml, /<span class="nav-label">My Profile<\/span>/, 'admin sidebar should not duplicate the Settings destination');
+  assert.match(adminHtml, /\.settings-card-wrap \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) minmax\(300px, 380px\)/, 'admin settings should use a desktop grid instead of a narrow left column');
+  assert.doesNotMatch(adminHtml, /\.settings-card-wrap \{[^}]*max-width: min\(520px, 100%\)/, 'admin settings should not be capped to a cramped 520px column');
   assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
   assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
