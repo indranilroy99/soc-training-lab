@@ -1322,6 +1322,99 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── QUESTIONS ── */
 .questions-panel { display: flex; flex-direction: column; gap: 12px; }
+.lab-evidence-panel {
+  background: linear-gradient(135deg, rgba(6, 16, 31, 0.98), rgba(1, 3, 7, 0.98));
+  border: 1px solid rgba(37, 68, 130, 0.42);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+.lab-evidence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(37, 68, 130, 0.24);
+  background: rgba(37, 68, 130, 0.10);
+}
+.lab-evidence-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.lab-evidence-title {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.lab-evidence-summary {
+  max-width: 320px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+  text-align: right;
+}
+.lab-evidence-body-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+.lab-evidence-snippet {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+.lab-evidence-snippet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(37, 68, 130, 0.08);
+}
+.lab-evidence-index {
+  flex-shrink: 0;
+  color: var(--blue-bright);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lab-evidence-name {
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-evidence-pre {
+  margin: 0;
+  padding: 12px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  scrollbar-gutter: stable;
+}
+.lab-evidence-full {
+  grid-column: 1 / -1;
+}
+@media (max-width: 720px) {
+  .lab-evidence-header { flex-direction: column; }
+  .lab-evidence-summary { max-width: none; text-align: left; }
+}
 .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.12s, background 0.12s; scroll-margin-top: 16px; }
 .q-card.done { border-left: 2px solid var(--blue); }
 .q-card.locked { opacity: 0.55; }  /* locked = wrong-attempt lock only, not navigation lock */
@@ -3002,7 +3095,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.14</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.15</span>
         </div>
       </div>
     </div>
@@ -6271,6 +6364,91 @@ const Pages = {
     </div>`;
   },
 
+  parseEvidenceSnippets(evidenceText) {
+    const lines = String(evidenceText || '').replace(/\r\n?/g, '\n').split('\n');
+    const intro = [];
+    const snippets = [];
+    let current = null;
+
+    const flush = () => {
+      if (!current) return;
+      current.body = current.lines
+        .join('\n')
+        .replace(/^\n+|\n+$/g, '');
+      delete current.lines;
+      snippets.push(current);
+      current = null;
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const heading = trimmed.match(/^SNIPPET\s+(\d+)\s*(?:[\u2014-]\s*(.+))?$/i);
+      if (heading) {
+        flush();
+        current = {
+          number: heading[1],
+          title: heading[2] || `Snippet ${heading[1]}`,
+          lines: [],
+        };
+        continue;
+      }
+      if (/^[=\-\u2501]{6,}$/.test(trimmed)) continue;
+      if (current) current.lines.push(line);
+      else intro.push(line);
+    }
+    flush();
+
+    return {
+      intro: intro.join('\n').replace(/^\n+|\n+$/g, ''),
+      snippets,
+    };
+  },
+
+  renderEvidenceText(lab) {
+    let evidenceText = typeof lab.evidence === 'string' ? lab.evidence.trim() : '';
+    if (!evidenceText || evidenceText === '[]') return '';
+
+    try {
+      const parsed = JSON.parse(evidenceText);
+      if (Array.isArray(parsed)) {
+        if (!parsed.length) return '';
+        evidenceText = parsed.map(item => typeof item === 'string' ? item : JSON.stringify(item, null, 2)).join('\n\n');
+      } else if (parsed && typeof parsed === 'object') {
+        evidenceText = JSON.stringify(parsed, null, 2);
+      }
+    } catch {}
+
+    const parsed = Pages.parseEvidenceSnippets(evidenceText);
+    const snippetCards = parsed.snippets.length
+      ? parsed.snippets.map(block => `<div class="lab-evidence-snippet">
+          <div class="lab-evidence-snippet-head">
+            <span class="lab-evidence-index">Snippet ${escapeHtml(block.number)}</span>
+            <span class="lab-evidence-name" title="${escapeHtml(block.title)}">${escapeHtml(block.title)}</span>
+          </div>
+          <pre class="lab-evidence-pre">${escapeHtml(block.body || '')}</pre>
+        </div>`).join('')
+      : `<div class="lab-evidence-snippet lab-evidence-full">
+          <pre class="lab-evidence-pre">${escapeHtml(evidenceText)}</pre>
+        </div>`;
+
+    const intro = parsed.intro
+      ? `<div class="lab-evidence-snippet lab-evidence-full">
+          <pre class="lab-evidence-pre">${escapeHtml(parsed.intro)}</pre>
+        </div>`
+      : '';
+
+    return `<section class="lab-evidence-panel" aria-label="Assessment evidence snippets">
+      <div class="lab-evidence-header">
+        <div>
+          <div class="lab-evidence-eyebrow">Assessment Evidence</div>
+          <div class="lab-evidence-title">Use these snippets for the reading questions</div>
+        </div>
+        <div class="lab-evidence-summary">When a question says “use Snippet 1”, match it to the snippet label below and read the exact field or row requested.</div>
+      </div>
+      <div class="lab-evidence-body-wrap">${intro}${snippetCards}</div>
+    </section>`;
+  },
+
 
   // ── ARTEFACTS ──────────────────────────────────────────────────────────────
   _artefactSelected: new Set(),
@@ -6755,7 +6933,7 @@ const Pages = {
       </div>`;
     }
     // Standard rendering — works for all labs including graduation-capstone
-    const evidenceHtml = Pages.renderEvidenceFiles(lab);
+    const evidenceHtml = Pages.renderEvidenceText(lab) + Pages.renderEvidenceFiles(lab);
     panel.innerHTML = referenceHtml + evidenceHtml + lab.questions.map((q, i) => {
       return Pages._renderQuestion(q, i, lab.slug, labWriteLocked, lab.questions.length);
     }).join('');

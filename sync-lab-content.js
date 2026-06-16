@@ -6,6 +6,110 @@ const vm = require('vm');
 const DB = require('better-sqlite3');
 const { applyCurriculumMetadataToLabs } = require('./database/curriculum-map');
 
+const TECH_ASSESSMENT_EVIDENCE = [
+  '[TECH ASSESSMENT - 4 SHORT EVIDENCE SNIPPETS]',
+  'Knowledge questions do not require the snippets.',
+  '',
+  'SNIPPET 1 - PACKET CAPTURE',
+  '',
+  'No.  Source          Destination    Proto  Info',
+  '1    203.0.113.50    10.0.0.12      TCP    49200 -> 22 [SYN]',
+  '2    10.0.0.12       203.0.113.50   TCP    22 -> 49200 [SYN, ACK]',
+  '3    203.0.113.50    10.0.0.12      TCP    49200 -> 22 [ACK]',
+  '',
+  'SNIPPET 2 - WINDOWS SECURITY EVENT',
+  '',
+  'EventID:         4625',
+  'Date:            2024-03-10 09:14:33 UTC',
+  'Computer:        WS-FINANCE-07',
+  'TargetUserName:  j.harrison',
+  'FailureReason:   Unknown user name or bad password',
+  'IpAddress:       203.0.113.50',
+  '',
+  'SNIPPET 3 - LINUX AUTH.LOG',
+  '',
+  'Mar 10 09:15:01 web01 sshd[3812]: Failed password for root from 203.0.113.50 port 44201 ssh2',
+  'Mar 10 09:15:03 web01 sshd[3812]: Failed password for admin from 203.0.113.50 port 44202 ssh2',
+  'Mar 10 09:15:05 web01 sshd[3812]: Failed password for ubuntu from 203.0.113.50 port 44203 ssh2',
+  '',
+  'SNIPPET 4 - AWS CLOUDTRAIL RECORD',
+  '',
+  'eventName:             ListBuckets',
+  'eventTime:             2024-03-10T09:18:42Z',
+  'awsRegion:             ap-southeast-1',
+  'sourceIPAddress:       203.0.113.50',
+  'userIdentity.type:     IAMUser',
+  'userIdentity.userName: dev-ci-runner',
+].join('\n');
+
+const TECH_ASSESSMENT_LAB = {
+  slug: 'lab-s2-20',
+  title: 'Capstone 1 — Tech Assessment',
+  lab_id: 'S2-D5-L4',
+  session_tag: 'S2-D5',
+  description: 'A 150-minute assessment covering the four technology areas from Days 1 to 4. Ten questions test knowledge recall. Ten questions test your ability to read short log extracts. No SOC knowledge required.',
+  difficulty: 'intermediate',
+  category: 'SOC Operations',
+  points: 100,
+  alert_refs: '[]',
+  evidence: TECH_ASSESSMENT_EVIDENCE,
+  evidence_files: [],
+  tools: [],
+  is_visible: 1,
+};
+
+const TECH_ASSESSMENT_QUESTIONS = [
+  ['SECTION 1 - NETWORKING\n\nKNOWLEDGE: What port number does SSH use?', '22', ['21', '22', '23', '25'], 'choice'],
+  ['KNOWLEDGE: A firewall that tracks whether a packet belongs to an established connection is called what?', 'Stateful', ['Stateless', 'Stateful', 'Proxy', 'Packet-filter'], 'choice'],
+  ['READING (use Snippet 1): Look at the Source column in the packet capture. What is the source IP address in row 1?', '203.0.113.50', null, 'text'],
+  ['READING (use Snippet 1): Look at the Info column in row 1. What destination port is being probed?', '22', null, 'text'],
+  ['READING (use Snippet 1): Look at row 2. What TCP flags did 10.0.0.12 send back?', 'SYN, ACK', ['SYN', 'SYN, ACK', 'RST, ACK', 'ACK'], 'choice'],
+  ['SECTION 2 - WINDOWS OS\n\nKNOWLEDGE: Which Windows EventID records a successful logon?', '4624', ['4624', '4625', '4720', '4732'], 'choice'],
+  ['KNOWLEDGE: Which Windows EventID records the creation of a new user account?', '4720', ['4688', '4698', '4720', '4732'], 'choice'],
+  ['KNOWLEDGE: Which Registry hive stores settings specific to the currently logged-in user?', 'HKCU', ['HKLM', 'HKCU', 'HKCR', 'HKU'], 'choice'],
+  ['READING (use Snippet 2): What is the EventID shown in the Windows event?', '4625', null, 'text'],
+  ['READING (use Snippet 2): What is the value of the TargetUserName field?', 'j.harrison', null, 'text'],
+  ['SECTION 3 - LINUX OS\n\nKNOWLEDGE: Which file on a Linux system contains the list of all user accounts?', '/etc/passwd', ['/etc/passwd', '/etc/shadow', '/var/log/auth.log', '/home/users'], 'choice'],
+  ['KNOWLEDGE: Which command shows all running processes on a Linux system?', 'ps aux', ['ls -la', 'netstat -ano', 'ps aux', 'cat /proc'], 'choice'],
+  ['KNOWLEDGE: Which directory on a Linux system contains the main log files such as auth.log?', '/var/log', ['/etc', '/var/log', '/tmp', '/home'], 'choice'],
+  ['READING (use Snippet 3): What IP address appears after the word "from" in every auth.log line?', '203.0.113.50', null, 'text'],
+  ['READING (use Snippet 3): How many lines in the auth.log snippet contain the word "Failed"?', '3', null, 'text'],
+  ['SECTION 4 - CLOUD FUNDAMENTALS\n\nKNOWLEDGE: Which AWS service records every API call made in your account?', 'CloudTrail', ['CloudWatch', 'GuardDuty', 'CloudTrail', 'Config'], 'choice'],
+  ['KNOWLEDGE: In AWS, what does IAM stand for?', 'Identity and Access Management', ['Internet Access Manager', 'Identity and Access Management', 'Infrastructure and Automation Module', 'Integrated Application Monitoring'], 'choice'],
+  ['READING (use Snippet 4): What is the exact value of the eventName field?', 'ListBuckets', null, 'text'],
+  ['READING (use Snippet 4): What is the value of the awsRegion field?', 'ap-southeast-1', null, 'text'],
+  ['READING (use Snippet 4): What is the value of the sourceIPAddress field?', '203.0.113.50', null, 'text'],
+].map(([question, correctAnswer, options, answerType], index) => ({
+  lab_slug: 'lab-s2-20',
+  order_index: index + 1,
+  points: 5,
+  difficulty: index < 5 ? 'beginner' : 'intermediate',
+  answer_type: answerType,
+  question,
+  options,
+  correct_answer: correctAnswer,
+  hint: null,
+  hint_levels: [],
+  explanation: null,
+}));
+
+function applyCanonicalOverrides(labs, questions) {
+  const canonicalLabs = labs.map(lab => (
+    lab.slug === TECH_ASSESSMENT_LAB.slug
+      ? { ...lab, ...TECH_ASSESSMENT_LAB, order_index: lab.order_index }
+      : lab
+  ));
+  if (!canonicalLabs.some(lab => lab.slug === TECH_ASSESSMENT_LAB.slug)) {
+    canonicalLabs.push(TECH_ASSESSMENT_LAB);
+  }
+
+  const canonicalQuestions = questions
+    .filter(question => question.lab_slug !== TECH_ASSESSMENT_LAB.slug)
+    .concat(TECH_ASSESSMENT_QUESTIONS);
+
+  return { labs: canonicalLabs, questions: canonicalQuestions };
+}
+
 function extractArraySource(source, marker, { required = true } = {}) {
   const markerIndex = source.indexOf(marker);
   if (markerIndex === -1) {
@@ -92,7 +196,8 @@ function loadSeedContent() {
   }));
   const questions = evalSeedArray(source, 'const questions =');
   const newLabQuestions = evalSeedArray(source, 'const newLabQuestions =', { required: false });
-  return { alerts, labs, questions: questions.concat(newLabQuestions).map(rebalanceChoiceQuestion) };
+  const canonical = applyCanonicalOverrides(labs, questions.concat(newLabQuestions));
+  return { alerts, labs: canonical.labs, questions: canonical.questions.map(rebalanceChoiceQuestion) };
 }
 
 function hasOwn(obj, key) {

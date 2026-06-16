@@ -9,7 +9,7 @@
   ╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚══════╝╚══════╝ ╚═════╝
 ```
 
-Version: v3.0.14
+Version: v3.0.15
 
 DIAAS-SEC is a self-hosted Security Operations training platform for classroom SOC analyst labs. It includes analyst onboarding, hands-on labs, alert triage, evidence artifacts, scoring, achievements, leaderboards, admin visibility, CSV imports, account lockout controls, and capstone workflows.
 
@@ -19,9 +19,9 @@ The platform is designed for a local classroom LAN on Ubuntu, Debian, or macOS. 
 
 | Area | Status |
 |---|---|
-| Version | `3.0.14` |
+| Version | `3.0.15` |
 | Visible labs | 141 |
-| Questions | 791 auto-scored questions |
+| Questions | 806 auto-scored questions |
 | Alerts | 229 simulated SOC alerts |
 | Evidence | 37 local artifacts |
 | Achievements | 40 local badge assets with WebP and PNG fallback |
