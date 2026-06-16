@@ -1214,7 +1214,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.6</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.7</span>
         </div>
       </div>
     </div>
@@ -1906,6 +1906,10 @@ body::before {
                   <div class="training-status-label">Leaderboard</div>
                   <div class="training-status-value" id="tw-board-state">–</div>
                 </div>
+                <div class="training-status-tile">
+                  <div class="training-status-label">Feedback</div>
+                  <div class="training-status-value" id="tw-feedback-state">–</div>
+                </div>
               </div>
 
               <div class="training-control-grid">
@@ -1956,10 +1960,13 @@ body::before {
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
                 <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
               </div>
 
               <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
+              <div class="form-hint" style="margin-top:6px">Open feedback after the cohort has completed the required labs and final capstone. Learners will see the final feedback prompt and profile form only after this is opened.</div>
 
               <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
                 <div class="form-label">Reopen Selected Analyst</div>
@@ -3220,6 +3227,7 @@ const Pages = {
       text('tw-current-state', w.state_label || w.state || 'Live');
       text('tw-submit-state', w.can_submit && !w.submissions_locked ? 'Open' : 'Locked');
       text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
+      text('tw-feedback-state', w.feedback_open ? 'Open' : 'Closed');
 
       const overrides = Array.isArray(data.overrides) ? data.overrides : [];
       const ov = document.getElementById('tw-overrides');
