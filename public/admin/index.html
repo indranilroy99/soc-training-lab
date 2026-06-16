@@ -426,6 +426,139 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
 .mc-done     { background: var(--blue-dim);   color: var(--blue); }
 .mc-progress { background: var(--orange-dim); color: var(--orange); }
 .mc-none     { background: rgba(255,255,255,0.04); color: var(--dim); }
+.progress-matrix-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  border: 1px solid rgba(148,163,184,0.10);
+  border-radius: 18px;
+  background: rgba(0,0,0,0.18);
+}
+.progress-matrix-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.progress-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 14px;
+  text-align: left;
+  background: rgba(0,0,0,0.97);
+  border-bottom: 1px solid rgba(148,163,184,0.12);
+  vertical-align: bottom;
+}
+.progress-matrix-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148,163,184,0.08);
+  vertical-align: top;
+}
+.progress-matrix-table tbody tr:last-child td { border-bottom: 0; }
+.progress-matrix-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+.progress-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: rgba(4,8,18,0.98);
+}
+.progress-matrix-table thead .progress-sticky { z-index: 3; }
+.progress-analyst-col { min-width: 230px; width: 230px; }
+.progress-total-col { min-width: 120px; width: 120px; }
+.progress-lab-head {
+  min-width: 220px;
+  max-width: 220px;
+}
+.progress-lab-code {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.progress-lab-title {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}
+.progress-lab-meta {
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 8px;
+}
+.progress-analyst-name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.progress-analyst-meta {
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.progress-score {
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 800;
+}
+.progress-score-meta {
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 5px;
+}
+.progress-status {
+  min-width: 180px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,0.10);
+  background: rgba(255,255,255,0.03);
+}
+.progress-status .matrix-status-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.progress-status .matrix-status-meta {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+.progress-status.mc-done {
+  background: rgba(37,68,130,0.18);
+  border-color: rgba(59,130,246,0.28);
+  color: var(--blue);
+}
+.progress-status.mc-progress {
+  background: rgba(255,140,0,0.12);
+  border-color: rgba(255,140,0,0.24);
+  color: var(--orange);
+}
+.progress-status.mc-none {
+  background: rgba(255,255,255,0.025);
+  border-color: rgba(148,163,184,0.08);
+  color: var(--dim);
+}
+.progress-matrix-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.progress-matrix-note .chip {
+  font-size: 11px;
+}
 
 /* ── LEADERBOARD ── */
 .lb-table { width: 100%; border-collapse: collapse; }
@@ -2017,7 +2150,7 @@ body::before {
         <div class="page-hdr">
           <div class="page-hdr-left">
             <h1 class="page-title">Help</h1>
-            <p class="page-sub">Instructor reference for setup, alert review, analyst support, and classroom operations.</p>
+            <p class="page-sub">Operator guide for the full admin console, including classroom controls, grading, required uploads, analyst support, and end-of-session review.</p>
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
@@ -2028,21 +2161,61 @@ body::before {
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hdr"><span class="card-title">Submission Workflow</span></div>
+          <div class="card-body">
+            <div class="live-row"><div><div class="live-title">Where analysts upload files</div><div class="live-meta">Analysts upload from <strong>My Profile → Required Submissions</strong>. Each slot has Choose File, Submit or Replace, optional instructor note text, and Remove for re-submission later.</div></div></div>
+            <div class="live-row"><div><div class="live-title">What is currently tracked</div><div class="live-meta">The structured library tracks two required weekly reports and two required capstone deliverables, plus optional attachment slots for selected labs when supporting evidence needs to be collected.</div></div></div>
+            <div class="live-row"><div><div class="live-title">Where admins review uploads</div><div class="live-meta">Use <strong>Reports → Required Uploads</strong> to see the analyst-by-assignment tracker. Click <strong>Open</strong> on any analyst row to inspect every uploaded file, written note, review status, and instructor comment in one place.</div></div></div>
+            <div class="live-row"><div><div class="live-title">How review works</div><div class="live-meta">Inside the analyst submission drill-down, mark each upload as <strong>Pending Review</strong>, <strong>Reviewed</strong>, <strong>Passed</strong>, or <strong>Needs Revision</strong>. Files can be downloaded directly, and instructor notes are saved back to the analyst view.</div></div></div>
+            <div class="live-row"><div><div class="live-title">Why uploads may appear unavailable</div><div class="live-meta">Uploads are accepted only while the training window allows submissions. If the session is paused, closed, or locked in Settings, analysts can still sign in but cannot submit files, lab answers, hints, notes, or alert triage work.</div></div></div>
+          </div>
+        </div>
         <div class="grid-2col">
           <div class="card">
-            <div class="card-hdr"><span class="card-title">Classroom Runbook</span></div>
+            <div class="card-hdr"><span class="card-title">Admin Console Map</span></div>
             <div class="card-body">
-              <div class="live-row"><div><div class="live-title">Create or import analysts</div><div class="live-meta">Use firstname.lastname usernames, mandatory email, and temporary passwords.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Monitor activity</div><div class="live-meta">Use Overview for online state, active hours, streaks, progress, and lockouts.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Review alert decisions</div><div class="live-meta">Use Alert Triage Activity to inspect every resolution, false positive, and escalation.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Command Center</div><div class="live-meta">Primary operations page for session status, live classroom counters, analyst activity summary, quick actions, and daily console health.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Live Classroom</div><div class="live-meta">See who is online, active time, streak, current location, lockouts, and immediate classroom behavior signals.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Analysts</div><div class="live-meta">Create, import, export, unlock, reset, or inspect trainee accounts. This is the directory and account-security control panel.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Lab Progress</div><div class="live-meta">Use the status matrix to scan which analysts have completed, started, or not yet opened each lab across the cohort.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Alerts &amp; Triage</div><div class="live-meta">Review trainee alert closures, false positives, escalations, and manual-review signals.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Assessment</div><div class="live-meta">Assessment and gradebook area for theory, practical, graduation capstone, leaderboard, and score oversight.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Content Management</div><div class="live-meta">Use when editing labs, evidence, question flow, uploads, and classroom content structure.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Reports</div><div class="live-meta">Exports, required upload tracker, and feedback reporting all live here.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Settings</div><div class="live-meta">Control the training window, submission gating, leaderboard freeze, feedback release, access overrides, and admin password.</div></div></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-hdr"><span class="card-title">Support Notes</span></div>
+            <div class="card-hdr"><span class="card-title">Classroom Runbook</span></div>
             <div class="card-body">
-              <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Analysts after confirming the analyst identity.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Analyst feedback</div><div class="live-meta">Use Reports to review survey signals, friction notes, and content improvement requests.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Alert ownership</div><div class="live-meta">Every decision record includes the analyst, alert, decision, notes, score, and timestamp.</div></div></div>
+              <div class="live-row"><div><div class="live-title">1. Before the cohort starts</div><div class="live-meta">Create or import analysts, verify default passwords, confirm labs and alerts are visible, check the training window times, and verify whether submissions should open immediately or remain locked.</div></div></div>
+              <div class="live-row"><div><div class="live-title">2. When the session begins</div><div class="live-meta">Use Settings to start the window, confirm live status, and verify the analyst top-bar reflects the active timer and access state.</div></div></div>
+              <div class="live-row"><div><div class="live-title">3. During the session</div><div class="live-meta">Watch Live Classroom, Lab Progress, and Alerts &amp; Triage together. These three screens show who is active, what labs are moving, and where intervention is needed.</div></div></div>
+              <div class="live-row"><div><div class="live-title">4. During report collection</div><div class="live-meta">Leave submissions open while analysts upload weekly reports and capstone evidence. Review files from Reports, and leave admin notes if revisions are needed.</div></div></div>
+              <div class="live-row"><div><div class="live-title">5. At the end of the window</div><div class="live-meta">Pause or close the session, freeze the leaderboard if final ranking is needed, and then open final feedback only when the cohort has reached the intended completion point.</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2col" style="margin-top:16px">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Session Control Reference</span></div>
+            <div class="card-body">
+              <div class="live-row"><div><div class="live-title">State</div><div class="live-meta"><strong>Live</strong> means the cohort is active. <strong>Paused</strong> temporarily blocks training actions without ending the event. <strong>Closed</strong> means the session is finished for normal trainee activity.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Submissions</div><div class="live-meta"><strong>Open</strong> allows lab answers, hints, notes, alert triage, and uploads. <strong>Locked</strong> blocks all training writes. <strong>Review Only</strong> is a read-only state for controlled observation.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Leaderboard</div><div class="live-meta">Freeze the board when you want rankings to stop moving during review or debrief. Unfreeze to resume live scoring.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Feedback</div><div class="live-meta">Open feedback only after the cohort reaches the intended end state. Analysts will then see the final feedback section unlocked in Profile.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Reopen Selected Analyst</div><div class="live-meta">Use this for a temporary exception when one analyst loses time because of a classroom issue, login problem, or instructor-approved extension.</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Support And Troubleshooting</span></div>
+            <div class="card-body">
+              <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Analysts after verifying the trainee identity. Login lockouts come from repeated failed sign-in attempts.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Missing uploads</div><div class="live-meta">First confirm that the session is live and submissions are open. Then check Reports to see whether the upload is missing, pending review, or already replaced.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Manual review alerts</div><div class="live-meta">Use the alerts review pages whenever a trainee answer needs instructor judgment, especially for IR write-ups and nuanced escalation reasoning.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Feedback analytics</div><div class="live-meta">Reports collects the final feedback form results after release. Use it to spot friction, content gaps, and classroom quality issues for the next batch.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Best practice</div><div class="live-meta">Operate in this sequence: start session, monitor activity, collect uploads, review alerts and reports, freeze results if needed, then release final feedback.</div></div></div>
             </div>
           </div>
         </div>
@@ -2081,12 +2254,12 @@ body::before {
         <div class="page-hdr">
           <div class="page-hdr-left">
             <h1 class="page-title">Lab Progress</h1>
-            <p class="page-sub">Class-wide lab completion heatmap across the selected cohort or session.</p>
+            <p class="page-sub">Cohort-wide lab status matrix for quickly checking which analysts have completed, started, or not yet opened each lab.</p>
           </div>
         </div>
         <div class="card">
           <div class="card-hdr">
-            <span class="card-title">Analyst × Lab Heatmap</span>
+            <span class="card-title">Analyst × Lab Status Matrix</span>
             <div class="row gap-4 text-sm text-dim">
               <span class="row-gap-1"><span class="chip chip-blue pill pill-dim">Done</span> Completed</span>
               <span class="row-gap-1"><span class="chip chip-orange pill pill-dim">WIP</span> In Progress</span>
@@ -4930,24 +5103,96 @@ const Pages = {
       }
       const labs = data.labs;
       const rows = data.users;
+      const analystCount = rows.length;
+      const labCount = labs.length;
+      let completedCount = 0;
+      let inProgressCount = 0;
+      let notStartedCount = 0;
+      const totalCells = analystCount * labCount;
+
+      const headerHtml = labs.map(l => {
+        const code = l.lab_id || l.slug || 'Lab';
+        return `
+          <th class="progress-lab-head">
+            <div class="progress-lab-code">${escapeHtml(code)}</div>
+            <div class="progress-lab-title">${escapeHtml(l.title || code)}</div>
+            <div class="progress-lab-meta">${Number(l.points || 0)} pts</div>
+          </th>
+        `;
+      }).join('');
+
+      const rowsHtml = rows.map(r => {
+        let rowCompleted = 0;
+        let rowInProgress = 0;
+
+        const cellsHtml = labs.map(l => {
+          const p = r.labs[l.slug] || { status: 'not_started', score: 0 };
+          const status = p.status || 'not_started';
+          const cls = status === 'completed' ? 'mc-done' : status === 'in_progress' ? 'mc-progress' : 'mc-none';
+          let label = 'Not Started';
+          let detail = `${Number(l.points || 0)} pts available`;
+
+          if (status === 'completed') {
+            completedCount += 1;
+            rowCompleted += 1;
+            label = 'Completed';
+            detail = `${Number(p.score || 0)} pts earned`;
+          } else if (status === 'in_progress') {
+            inProgressCount += 1;
+            rowInProgress += 1;
+            label = 'In Progress';
+            detail = `${Number(p.score || 0)} pts so far`;
+          } else {
+            notStartedCount += 1;
+          }
+
+          return `
+            <td>
+              <div class="progress-status ${cls}">
+                <div class="matrix-status-label">${escapeHtml(label)}</div>
+                <div class="matrix-status-meta">${escapeHtml(detail)}</div>
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="progress-sticky progress-analyst-col">
+              <div class="progress-analyst-name">${escapeHtml(r.username)}</div>
+              <div class="progress-analyst-meta">${rowCompleted}/${labCount} completed · ${rowInProgress} in progress</div>
+            </td>
+            ${cellsHtml}
+            <td class="progress-total-col">
+              <div class="progress-score">${Number(r.total_score || 0)}</div>
+              <div class="progress-score-meta">combined points</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const completionRate = totalCells ? Math.round((completedCount / totalCells) * 100) : 0;
       document.getElementById('matrix-wrap').innerHTML = `
-        <table>
-          <thead><tr>
-            <th>Analyst</th>
-            ${labs.map(l => `<th style="min-width:100px">${escapeHtml(l.title.split(' ').slice(0,2).join(' '))}…</th>`).join('')}
-            <th>Total Score</th>
-          </tr></thead>
-          <tbody>${rows.map(r => `<tr>
-            <td class="td-main">${escapeHtml(r.username)}</td>
-            ${labs.map(l => {
-              const p = r.labs[l.slug];
-              const cls = p.status==='completed'?'mc-done':p.status==='in_progress'?'mc-progress':'mc-none';
-              const label = p.status==='completed'?`✓ ${p.score}pts`:p.status==='in_progress'?`WIP ${p.score}pts`:'–';
-              return `<td><div class="matrix-cell ${cls}">${label}</div></td>`;
-            }).join('')}
-            <td class="td-mono" style="color:var(--blue);font-weight:700">${r.total_score}</td>
-          </tr>`).join('')}</tbody>
-        </table>`;
+        <div class="progress-matrix-wrap">
+          <table class="progress-matrix-table">
+            <thead>
+              <tr>
+                <th class="progress-sticky progress-analyst-col">Analyst</th>
+                ${headerHtml}
+                <th class="progress-total-col">Total Score</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="progress-matrix-note">
+          <span class="chip chip-dim pill pill-dim">${analystCount} analysts</span>
+          <span class="chip chip-dim pill pill-dim">${labCount} labs</span>
+          <span>Completed cells: ${completedCount}</span>
+          <span>In progress: ${inProgressCount}</span>
+          <span>Not started: ${notStartedCount}</span>
+          <span>Completion rate: ${completionRate}%</span>
+        </div>`;
     } catch(e) { console.error(e); toast('Failed to load progress', 'error'); }
   },
 
