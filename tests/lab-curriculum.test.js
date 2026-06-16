@@ -866,7 +866,7 @@ test('guided tours persist completion per user and role', () => {
   assert.match(analystHtml, /Dashboard Overview/, 'analyst tour should include the dashboard overview step');
   assert.match(analystHtml, /Achievements and Milestones/, 'analyst tour should include achievements guidance');
   assert.match(adminHtml, /Command Center/, 'admin tour should include command center guidance');
-  assert.match(adminHtml, /Grading and Assessment/, 'admin tour should include grading guidance');
+  assert.match(adminHtml, /Assessment Review/, 'admin tour should include assessment guidance');
   assert.match(analystHtml + adminHtml, /Restart Tour/, 'Help or Profile should expose a manual restart control');
   assert.match(analystHtml + adminHtml, /guided-tour-popover/, 'tour should render a styled popover');
   assert.doesNotMatch(loginHtml, /GuidedTour|guided-tour/, 'guided tour should not touch the login page');
@@ -928,6 +928,8 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(analystHtml, /topbar-right[\s\S]*training-access-chip[\s\S]*topbar-score-pill/, 'training access status should live in the top bar instead of the dashboard body');
   assert.doesNotMatch(analystHtml, /training-access-banner/, 'analyst dashboard should not reserve a large access banner row');
   assert.match(analystHtml, /status\.className = 'training-access-chip '/, 'training access renderer should keep the compact chip styling');
+  assert.match(analystHtml, /const showState = !!stateText[\s\S]*normalizedState !== normalizedTitle/, 'training access renderer should suppress duplicate state labels');
+  assert.match(analystHtml, /state\.style\.display = showState \? '' : 'none'/, 'training access state pill should hide when it repeats the title');
   assert.match(analystHtml, /startTrainingAccessPolling\(\)/, 'analyst shell should poll for admin session timing changes');
   assert.match(analystHtml, /setInterval\(\(\) => App\.refreshTrainingAccess\(\), 5000\)/, 'analyst shell should refresh instructor changes quickly');
   assert.match(analystHtml, /window\.addEventListener\('focus', \(\) => App\.refreshTrainingAccess\(\)\)/, 'analyst shell should refresh training state when the tab regains focus');
@@ -942,6 +944,7 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
   assert.match(adminHtml, /setTrainingTile\('tw-submit-tile', submitTone\)/, 'admin settings should tone status tiles based on active state');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('unlock'\)/, 'admin shell should expose explicit submission unlock controls');
+  assert.doesNotMatch(adminHtml, /btn-(?:warn|red) btn-sm" onclick="Pages\.trainingWindowAction\('(review|close)'\)"/, 'review and close actions should stay neutral unless their state is active');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
