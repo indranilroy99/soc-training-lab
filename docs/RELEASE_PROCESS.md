@@ -14,6 +14,10 @@ MAJOR.MINOR.PATCH
 | Minor | Backward-compatible features, new admin tools, new labs, or new analyst workflows that do not break existing sessions |
 | Major | Breaking changes to routes, authentication, lab format, scoring behavior, database compatibility, or deployment assumptions |
 
+## Current Release Track
+
+Continue patch releases through `3.0.19`. The next release after `3.0.19` is `3.1.0`; do not create `3.0.20`.
+
 ## Version Bump Workflow
 
 Use the manual GitHub Actions workflow named **Version Bump PR**.
