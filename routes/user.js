@@ -64,7 +64,7 @@ function getMe(req, res) {
   try {
     profile = db.prepare(
       `SELECT display_name, dob, institution, bio, profile_image, email, force_pw_change,
-              last_lab_slug, last_active_at FROM users WHERE id=?`
+              last_lab_slug, last_question_id, last_active_at FROM users WHERE id=?`
     ).get(user.id);
   } catch {
     // Fallback: extended columns not yet added via migration
@@ -91,8 +91,9 @@ function getMe(req, res) {
     training_access: getTrainingAccess(user),
     final_feedback_unlocked: isFinalFeedbackUnlocked(),
     final_feedback_submitted: hasSubmittedFinalFeedback(user.id),
-    last_lab_slug:   profile?.last_lab_slug   || null,
-    last_active_at:  profile?.last_active_at  || null,
+    last_lab_slug:     profile?.last_lab_slug     || null,
+    last_question_id:  profile?.last_question_id  || null,
+    last_active_at:    profile?.last_active_at    || null,
   });
 }
 
@@ -241,14 +242,28 @@ async function savePosition(req, res) {
   const safeSlug = sanitize(String(lab_slug)).toLowerCase();
   if (!LAB_SLUG_RE.test(safeSlug)) return badRequest(res, 'Invalid lab slug');
 
-  // Update last_lab_slug in users table (add column if needed)
+  let savedQuestionId = null;
+  if (question_id !== undefined && question_id !== null && question_id !== '') {
+    const rawQuestionId = Number(question_id);
+    const qErr = requireInt(rawQuestionId, 'question_id', { min: 0, max: 1_000_000_000 });
+    if (qErr) return badRequest(res, qErr);
+    if (rawQuestionId > 0) {
+      const lab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get(safeSlug);
+      if (!lab) return notFound(res, 'Lab not found');
+      const question = db.prepare(`SELECT id FROM questions WHERE id=? AND lab_id=?`).get(rawQuestionId, lab.id);
+      if (!question) return notFound(res, 'Question not found');
+      savedQuestionId = rawQuestionId;
+    }
+  }
+
   try {
+    db.prepare(`UPDATE users SET last_lab_slug=?, last_question_id=?, last_active_at=datetime('now') WHERE id=?`)
+      .run(safeSlug, savedQuestionId, user.id);
+  } catch {
     db.prepare(`UPDATE users SET last_lab_slug=?, last_active_at=datetime('now') WHERE id=?`)
       .run(safeSlug, user.id);
-  } catch {
-    // Column may not exist yet - silently ignore
   }
-  return ok(res, { saved: true });
+  return ok(res, { saved: true, last_lab_slug: safeSlug, last_question_id: savedQuestionId });
 }
 
 async function submitFeedback(req, res) {
