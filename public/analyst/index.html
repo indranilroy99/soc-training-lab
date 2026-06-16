@@ -453,25 +453,31 @@ input, textarea, select { font-family: var(--font); }
 }
 .dashboard-title { font-size: clamp(26px, 2.35vw, 34px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
 .dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
-.training-access-banner {
+.training-access-chip {
   display: none;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 22px 18px;
-  padding: 14px 16px;
-  border: 1px solid rgba(37, 68, 130, 0.34);
-  border-radius: 8px;
-  background: rgba(37, 68, 130, 0.10);
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  max-width: 250px;
+  min-width: 0;
+  padding: 4px 9px;
+  border: 1px solid rgba(37, 68, 130, 0.32);
+  border-radius: 999px;
+  background: rgba(37, 68, 130, 0.08);
   color: var(--text);
 }
-.training-access-banner.is-live { border-color: rgba(34, 197, 94, 0.34); background: rgba(34, 197, 94, 0.08); }
-.training-access-banner.is-grace { border-color: rgba(255, 140, 0, 0.42); background: rgba(255, 140, 0, 0.09); }
-.training-access-banner.is-locked { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
-.training-access-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-.training-access-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
-.training-access-copy { font-size: 12px; color: var(--muted); line-height: 1.55; }
-.training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--text); padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.18); }
+.training-access-chip.is-live { border-color: rgba(34, 197, 94, 0.34); background: rgba(34, 197, 94, 0.07); }
+.training-access-chip.is-grace { border-color: rgba(255, 140, 0, 0.42); background: rgba(255, 140, 0, 0.08); }
+.training-access-chip.is-locked { border-color: rgba(244, 63, 94, 0.34); background: rgba(244, 63, 94, 0.08); }
+.training-access-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: var(--blue); box-shadow: 0 0 12px rgba(37,68,130,0.55); }
+.training-access-chip.is-live .training-access-dot { background: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.58); }
+.training-access-chip.is-grace .training-access-dot { background: var(--accent); box-shadow: 0 0 12px rgba(255,140,0,0.55); }
+.training-access-chip.is-locked .training-access-dot { background: #F43F5E; box-shadow: 0 0 12px rgba(244,63,94,0.55); }
+.training-access-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.training-access-kicker { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.training-access-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 750; color: var(--text); }
+.training-access-copy { display: none; }
+.training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
   gap: 10px; flex-shrink: 0;
@@ -1254,7 +1260,8 @@ input, textarea, select { font-family: var(--font); }
 .lb-rank.r3 { color: #FF8C00; }
 
 /* ── PROFILE ── */
-.profile-layout { display: grid; grid-template-columns: minmax(280px, 320px) minmax(520px, 1fr); gap: 20px; width: 100%; align-items: stretch; min-height: calc(100vh - var(--topbar-h) - 148px); }
+.profile-layout { display: grid; grid-template-columns: minmax(286px, 340px) minmax(0, 1fr); gap: 18px; width: 100%; align-items: start; min-height: 0; }
+.profile-side-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; align-self: start; }
 .profile-main-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .profile-action-grid {
   display: grid;
@@ -1264,13 +1271,19 @@ input, textarea, select { font-family: var(--font); }
 }
 .profile-action-grid .card {
   min-width: 0;
-  height: 100%;
 }
+.profile-summary-card .card-body,
+.profile-password-card .card-body { padding: 16px; }
+.profile-password-card .card-hdr { padding: 13px 16px; }
+.profile-password-card .form-group { margin-bottom: 12px; }
+.profile-password-card .form-input { min-height: 38px; }
+.profile-password-card .password-form-actions { padding-top: 2px; }
+.profile-password-card .btn { width: 100%; justify-content: center; }
 .profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
 .profile-username { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
 .profile-role { font-size: 11px; padding: 2px 8px; background: var(--blue-muted); border-radius: 3px; display: inline-block; color: var(--blue); border: 1px solid rgba(37,68,130,0.2); }
 .profile-progress-card {
-  margin-top: 16px; padding: 14px; background: var(--surface-panel);
+  margin-top: 14px; padding: 14px; background: var(--surface-panel);
   border: 1px solid var(--border); border-radius: 8px;
 }
 .profile-progress-grid {
@@ -1569,7 +1582,9 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top { align-items: flex-start; flex-direction: column; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
-  .training-access-banner { margin: 0 12px 14px; flex-direction: column; }
+  .training-access-chip { max-width: 150px; }
+  .training-access-kicker,
+  .training-access-state { display: none; }
 }
 @media (max-width: 760px) {
   html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
@@ -1648,6 +1663,7 @@ input, textarea, select { font-family: var(--font); }
   .labs-grid { grid-template-columns: 1fr; }
   .dashboard-stats { grid-template-columns: 1fr; }
   .topbar-score-pill, .topbar-rank-pill { font-size: 11px; }
+  .training-access-chip { max-width: 116px; padding-inline: 8px; }
   .dash-resume-banner { align-items: stretch; flex-direction: column; }
   .dash-resume-banner .btn { justify-content: center; width: 100%; }
   .dash-learning-row { grid-template-columns: 1fr; }
@@ -2969,6 +2985,15 @@ input, textarea, select { font-family: var(--font); }
           </svg>
           <span>Help</span>
         </button>
+        <div class="training-access-chip" id="training-access-chip" aria-live="polite" aria-label="Checking training access">
+          <span class="training-access-dot" aria-hidden="true"></span>
+          <span class="training-access-text">
+            <span class="training-access-kicker">Access</span>
+            <span class="training-access-title" id="training-access-title">Checking</span>
+            <span class="training-access-copy" id="training-access-copy">Loading instructor controls...</span>
+          </span>
+          <span class="training-access-state" id="training-access-state">Checking</span>
+        </div>
         <div class="topbar-score-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span id="topbar-score">0</span> pts
@@ -2994,15 +3019,6 @@ input, textarea, select { font-family: var(--font); }
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             Start Training
           </button>
-        </div>
-
-        <div class="training-access-banner" id="training-access-banner" aria-live="polite">
-          <div>
-            <div class="training-access-kicker">Training access</div>
-            <div class="training-access-title" id="training-access-title">Checking access window</div>
-            <div class="training-access-copy" id="training-access-copy">Loading instructor controls...</div>
-          </div>
-          <div class="training-access-state" id="training-access-state">Checking</div>
         </div>
 
         <div class="dashboard-stats">
@@ -3279,8 +3295,8 @@ input, textarea, select { font-family: var(--font); }
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
         <div class="profile-layout">
-          <div>
-            <div class="card password-settings-card">
+          <div class="profile-side-column">
+            <div class="card profile-summary-card">
               <div class="card-body">
                 <div class="profile-avatar" id="profile-avatar">A</div>
                 <div class="profile-username" id="profile-username">–</div>
@@ -3302,27 +3318,49 @@ input, textarea, select { font-family: var(--font); }
                     <span class="text-dim">Accuracy</span><span class="text-text font-semibold" id="prof-acc">–</span>
                   </div>
                 </div>
-        <!-- Certificate button shown after graduation -->
-        <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(37,68,130,.08);border:1px solid rgba(37,68,130,.25);border-radius:8px">
-          <div class="text-md font-semibold text-purple mb-1">Graduation Complete</div>
-          <div class="text-base text-dim mb-4">You've completed the DIAAS-SEC SOC Analyst programme.</div>
-          <button class="btn btn-primary btn-sm text-base" onclick="Pages.printCertificate()">Download Certificate</button>
-        </div>
-        <div class="profile-progress-card" id="profile-progress-card">
-          <div class="row-between mb-3">
-            <span class="card-title">Training Progress</span>
-            <span class="status-pill" id="prof-track-badge">Analyst Path</span>
-          </div>
-          <div class="profile-progress-grid">
-            <div><span id="prof-progress-labs">0</span><small>labs complete</small></div>
-            <div><span id="prof-progress-active">0</span><small>in progress</small></div>
-            <div><span id="prof-progress-alerts">0</span><small>alerts triaged</small></div>
-            <div><span id="prof-progress-badges">0</span><small>badges earned</small></div>
-          </div>
-          <div class="profile-track-list" id="profile-track-list">
-            <div class="dash-empty"><div class="spinner"></div></div>
-          </div>
-        </div>
+                <!-- Certificate button shown after graduation -->
+                <div id="prof-cert-area" style="display:none;margin-bottom:14px;padding:14px;background:rgba(37,68,130,.08);border:1px solid rgba(37,68,130,.25);border-radius:8px">
+                  <div class="text-md font-semibold text-purple mb-1">Graduation Complete</div>
+                  <div class="text-base text-dim mb-4">You've completed the DIAAS-SEC SOC Analyst programme.</div>
+                  <button class="btn btn-primary btn-sm text-base" onclick="Pages.printCertificate()">Download Certificate</button>
+                </div>
+              </div>
+            </div>
+            <div class="card profile-password-card password-settings-card">
+              <div class="card-hdr"><span class="card-title">Change Password</span></div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">Current Password</label>
+                  <input type="password" class="form-input" id="pw-current" placeholder="Current password">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">New Password</label>
+                  <input type="password" class="form-input" id="pw-new" placeholder="New password">
+                  <div class="text-sm text-dim mt-1">8+ chars · uppercase · lowercase · digit or special char</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Confirm New Password</label>
+                  <input type="password" class="form-input" id="pw-confirm" placeholder="Confirm new password">
+                </div>
+                <div class="password-form-actions">
+                  <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
+                </div>
+                <div id="pw-msg" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:5px"></div>
+              </div>
+            </div>
+            <div class="profile-progress-card" id="profile-progress-card">
+              <div class="row-between mb-3">
+                <span class="card-title">Training Progress</span>
+                <span class="status-pill" id="prof-track-badge">Analyst Path</span>
+              </div>
+              <div class="profile-progress-grid">
+                <div><span id="prof-progress-labs">0</span><small>labs complete</small></div>
+                <div><span id="prof-progress-active">0</span><small>in progress</small></div>
+                <div><span id="prof-progress-alerts">0</span><small>alerts triaged</small></div>
+                <div><span id="prof-progress-badges">0</span><small>badges earned</small></div>
+              </div>
+              <div class="profile-track-list" id="profile-track-list">
+                <div class="dash-empty"><div class="spinner"></div></div>
               </div>
             </div>
           </div>
@@ -3349,30 +3387,7 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
-            <div class="profile-action-grid">
-              <div class="card profile-password-card">
-                <div class="card-hdr"><span class="card-title">Change Password</span></div>
-                <div class="card-body">
-                  <div class="form-group">
-                    <label class="form-label">Current Password</label>
-                    <input type="password" class="form-input" id="pw-current" placeholder="Current password">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">New Password</label>
-                    <input type="password" class="form-input" id="pw-new" placeholder="New password">
-                    <div class="text-sm text-dim mt-1">8+ chars · uppercase · lowercase · digit or special char</div>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Confirm New Password</label>
-                    <input type="password" class="form-input" id="pw-confirm" placeholder="Confirm new password">
-                  </div>
-                  <div class="password-form-actions">
-                    <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
-                  </div>
-                  <div id="pw-msg" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:5px"></div>
-                </div>
-              </div>
-              <div class="card profile-feedback-card" id="profile-final-feedback-card">
+            <div class="card profile-feedback-card" id="profile-final-feedback-card">
                 <div class="card-hdr">
                   <span class="card-title">Final Feedback</span>
                   <span class="card-meta" id="profile-feedback-status">Not open yet</span>
@@ -3380,7 +3395,6 @@ input, textarea, select { font-family: var(--font); }
                 <div class="card-body" id="profile-final-feedback-body">
                   <div class="final-feedback-lock">Feedback collection is not open yet. Your instructor will let you know when it is available.</div>
                 </div>
-              </div>
             </div>
             <!-- TRIAGE HISTORY CARD -->
             <div class="card">
@@ -3944,20 +3958,25 @@ function formatRankLabel(row) {
 function renderTrainingAccess(access) {
   if (!access) return;
   App.trainingAccess = access;
-  const banner = document.getElementById('training-access-banner');
+  const status = document.getElementById('training-access-chip');
   const title = document.getElementById('training-access-title');
   const copy = document.getElementById('training-access-copy');
   const state = document.getElementById('training-access-state');
   const cta = document.getElementById('dash-cta-btn');
   const currentState = String(access.state || 'live');
   const locked = !access.can_submit;
-  if (banner) {
-    banner.style.display = 'flex';
-    banner.className = 'training-access-banner ' + (locked ? 'is-locked' : currentState === 'grace' ? 'is-grace' : 'is-live');
+  const titleText = locked ? 'Submissions locked' : (currentState === 'grace' ? 'Grace period' : 'Training open');
+  const copyText = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
+  const stateText = access.state_label || currentState;
+  if (status) {
+    status.style.display = 'inline-flex';
+    status.className = 'training-access-chip ' + (locked ? 'is-locked' : currentState === 'grace' ? 'is-grace' : 'is-live');
+    status.title = copyText;
+    status.setAttribute('aria-label', `${titleText}. ${copyText}`);
   }
-  if (title) title.textContent = locked ? 'Submissions locked' : (currentState === 'grace' ? 'Grace period active' : 'Training is open');
-  if (copy) copy.textContent = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
-  if (state) state.textContent = access.state_label || currentState;
+  if (title) title.textContent = titleText;
+  if (copy) copy.textContent = copyText;
+  if (state) state.textContent = stateText;
   if (cta) {
     cta.disabled = !access.can_view_labs;
     cta.style.opacity = access.can_view_labs ? '' : '.55';
