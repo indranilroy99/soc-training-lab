@@ -926,6 +926,29 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
 });
 
+test('LAN HTTP production deployments do not force Secure auth cookies', () => {
+  const defaultScript = `
+    process.env.NODE_ENV = 'production';
+    delete process.env.COOKIE_SECURE;
+    const cfg = require('./config');
+    process.stdout.write(String(cfg.COOKIE_SECURE));
+  `;
+  const defaultSecure = execFileSync(process.execPath, ['-e', defaultScript], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
+  assert.equal(defaultSecure, 'false', 'plain LAN HTTP deployments must be able to store the session cookie after login');
+
+  const forcedScript = `
+    process.env.NODE_ENV = 'production';
+    process.env.COOKIE_SECURE = 'true';
+    const cfg = require('./config');
+    process.stdout.write(String(cfg.COOKIE_SECURE));
+  `;
+  const forcedSecure = execFileSync(process.execPath, ['-e', forcedScript], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
+  assert.equal(forcedSecure, 'true', 'HTTPS deployments can still explicitly force Secure cookies');
+
+  const authSrc = fs.readFileSync(path.join(__dirname, '..', 'middleware', 'auth.js'), 'utf8');
+  assert.match(authSrc, /return cfg\.COOKIE_SECURE \|\| isSecureRequest\(req\)/, 'auth middleware should still mark cookies Secure when the request is actually HTTPS');
+});
+
 test('cluster entrypoint seeds reference data before forking workers', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(source, /seedAchievements\(\)/, 'expected clustered startup to seed achievements');
