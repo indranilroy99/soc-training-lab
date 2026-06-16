@@ -799,6 +799,7 @@ test('v3.0.3 follow-up UI fixes are encoded in admin analyst and login shells', 
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
+  const profileActionGridCardCss = analystHtml.match(/\.profile-action-grid \.card \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
 
   assert.match(adminHtml, /renderManualReviewSignals/, 'grading page should have a dedicated manual review renderer');
   assert.match(adminHtml, /No manual review signals yet\./, 'manual review panel should expose an empty state');
@@ -807,6 +808,9 @@ test('v3.0.3 follow-up UI fixes are encoded in admin analyst and login shells', 
   assert.match(adminHtml, /safeGet\('\/api\/admin\/alerts\/activity'\)/, 'grading alert activity fetch should be partial-safe');
   assert.match(adminHtml, /password-settings-card/, 'admin password card should use the unclipped password layout');
   assert.match(analystHtml, /password-settings-card/, 'analyst password card should use the unclipped password layout');
+  assert.match(analystHtml, /\.profile-layout \{[\s\S]*align-items: start;[\s\S]*min-height: 0;/, 'analyst profile should not stretch account cards into large empty panels');
+  assert.match(analystHtml, /class="profile-side-column"[\s\S]*class="card profile-password-card password-settings-card"[\s\S]*id="profile-progress-card"/, 'analyst password card should live in the profile side rail before progress details');
+  assert.doesNotMatch(profileActionGridCardCss, /height:\s*100%/, 'profile cards should not force large blank card height');
   assert.match(analystHtml, /max-height:calc\(100svh - 32px\)/, 'forced password modal should be viewport constrained and scrollable');
 
   for (const label of ['Artifacts', 'Troubleshooting', 'Best Practices']) {
@@ -916,7 +920,10 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
 
-  assert.match(analystHtml, /id="training-access-banner"/, 'analyst dashboard should show training access status');
+  assert.match(analystHtml, /id="training-access-chip"/, 'analyst shell should show compact training access status');
+  assert.match(analystHtml, /topbar-right[\s\S]*training-access-chip[\s\S]*topbar-score-pill/, 'training access status should live in the top bar instead of the dashboard body');
+  assert.doesNotMatch(analystHtml, /training-access-banner/, 'analyst dashboard should not reserve a large access banner row');
+  assert.match(analystHtml, /status\.className = 'training-access-chip '/, 'training access renderer should keep the compact chip styling');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
