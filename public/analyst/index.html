@@ -458,9 +458,11 @@ input, textarea, select { font-family: var(--font); }
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  max-width: 340px;
+  flex: 1 1 300px;
+  width: auto;
+  max-width: min(52vw, 520px);
   min-width: 0;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border: 1px solid rgba(37, 68, 130, 0.32);
   border-radius: 999px;
   background: rgba(37, 68, 130, 0.08);
@@ -473,7 +475,7 @@ input, textarea, select { font-family: var(--font); }
 .training-access-chip.is-live .training-access-dot { background: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.58); }
 .training-access-chip.is-grace .training-access-dot { background: var(--accent); box-shadow: 0 0 12px rgba(255,140,0,0.55); }
 .training-access-chip.is-locked .training-access-dot { background: #F43F5E; box-shadow: 0 0 12px rgba(244,63,94,0.55); }
-.training-access-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.training-access-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 1 1 auto; }
 .training-access-kicker { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .training-access-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 750; color: var(--text); }
 .training-access-copy { display: none; }
@@ -491,7 +493,7 @@ input, textarea, select { font-family: var(--font); }
 .training-access-chip.is-live .training-access-countdown { color: var(--green); border-color: rgba(34,197,94,0.28); }
 .training-access-chip.is-grace .training-access-countdown { color: var(--accent); border-color: rgba(255,140,0,0.32); }
 .training-access-chip.is-locked .training-access-countdown { color: var(--red); border-color: rgba(244,63,94,0.28); }
-.training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
+.training-access-state { flex: 0 1 auto; min-width: max-content; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
   gap: 10px; flex-shrink: 0;
@@ -1700,7 +1702,7 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top { align-items: flex-start; flex-direction: column; }
   .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
-  .training-access-chip { max-width: 150px; }
+  .training-access-chip { flex: 0 1 auto; max-width: 178px; }
   .training-access-kicker,
   .training-access-countdown,
   .training-access-state { display: none; }
@@ -1782,7 +1784,7 @@ input, textarea, select { font-family: var(--font); }
   .labs-grid { grid-template-columns: 1fr; }
   .dashboard-stats { grid-template-columns: 1fr; }
   .topbar-score-pill, .topbar-rank-pill { font-size: 11px; }
-  .training-access-chip { max-width: 116px; padding-inline: 8px; }
+  .training-access-chip { max-width: 132px; padding-inline: 8px; }
   .dash-resume-banner { align-items: stretch; flex-direction: column; }
   .dash-resume-banner .btn { justify-content: center; width: 100%; }
   .dash-learning-row { grid-template-columns: 1fr; }
@@ -3000,7 +3002,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.12</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.13</span>
         </div>
       </div>
     </div>
@@ -4149,7 +4151,7 @@ function renderTrainingAccess(access) {
   const cta = document.getElementById('dash-cta-btn');
   const currentState = String(access.state || 'live');
   const locked = !access.can_submit;
-  const titleText = locked ? 'Submissions locked' : (currentState === 'grace' ? 'Grace period' : 'Training open');
+  const titleText = locked ? 'Locked' : (currentState === 'grace' ? 'Grace period' : 'Training open');
   const copyText = access.message || (locked ? 'Review mode is active.' : 'You can continue your labs and alert triage.');
   const stateText = access.state_label || currentState;
   if (status) {
@@ -4455,6 +4457,7 @@ const App = {
   trainingAccess: null,
   trainingAccessTimer: null,
   trainingAccessPoller: null,
+  trainingAccessFocusBound: false,
   trainingAccessRefreshPending: false,
   currentLabSlug: null,
   viewedAlerts: new Set(),
@@ -4593,7 +4596,14 @@ const App = {
 
   startTrainingAccessPolling() {
     clearInterval(App.trainingAccessPoller);
-    App.trainingAccessPoller = setInterval(() => App.refreshTrainingAccess(), 30000);
+    App.trainingAccessPoller = setInterval(() => App.refreshTrainingAccess(), 5000);
+    if (!App.trainingAccessFocusBound) {
+      App.trainingAccessFocusBound = true;
+      window.addEventListener('focus', () => App.refreshTrainingAccess());
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) App.refreshTrainingAccess();
+      });
+    }
   },
 
   getLevelInfo(pts) {

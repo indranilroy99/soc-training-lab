@@ -292,6 +292,26 @@ test('training window controls block learner writes and support instructor reope
     });
     assert.equal(blockedNotes.status, 423);
 
+    const unlock = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'unlock' },
+    });
+    assert.equal(unlock.status, 200, JSON.stringify(unlock.data));
+    assert.equal(unlock.data.window.state, 'live');
+    assert.equal(unlock.data.window.can_submit, true);
+
+    const unlockedAccess = await api('/api/training/window', { token: analystToken });
+    assert.equal(unlockedAccess.status, 200);
+    assert.equal(unlockedAccess.data.training_access.can_submit, true);
+
+    const reclosed = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'close' },
+    });
+    assert.equal(reclosed.status, 200, JSON.stringify(reclosed.data));
+
     const reopen = await api('/api/admin/training/reopen', {
       method: 'POST',
       token: adminToken,
