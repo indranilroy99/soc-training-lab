@@ -432,6 +432,8 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
+  position: relative;
+  isolation: isolate;
   border: 1px solid rgba(148,163,184,0.10);
   border-radius: 18px;
   background: rgba(0,0,0,0.18);
@@ -451,11 +453,13 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   background: rgba(0,0,0,0.97);
   border-bottom: 1px solid rgba(148,163,184,0.12);
   vertical-align: bottom;
+  background-clip: padding-box;
 }
 .progress-matrix-table tbody td {
   padding: 12px 14px;
   border-bottom: 1px solid rgba(148,163,184,0.08);
   vertical-align: top;
+  background-clip: padding-box;
 }
 .progress-matrix-table tbody tr:last-child td { border-bottom: 0; }
 .progress-matrix-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
@@ -463,10 +467,16 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   position: sticky;
   left: 0;
   z-index: 1;
-  background: rgba(4,8,18,0.98);
+  background:
+    linear-gradient(90deg, rgba(4,8,18,0.995) 0%, rgba(4,8,18,0.99) 78%, rgba(4,8,18,0.96) 100%);
+  box-shadow: 14px 0 22px rgba(2,6,16,0.72);
+  border-right: 1px solid rgba(148,163,184,0.10);
 }
-.progress-matrix-table thead .progress-sticky { z-index: 3; }
-.progress-analyst-col { min-width: 230px; width: 230px; }
+.progress-matrix-table thead .progress-sticky { z-index: 4; }
+.progress-analyst-col {
+  min-width: 250px;
+  width: 250px;
+}
 .progress-total-col { min-width: 120px; width: 120px; }
 .progress-lab-head {
   min-width: 220px;
@@ -484,7 +494,10 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
-  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   word-break: break-word;
 }
 .progress-lab-meta {
@@ -502,6 +515,7 @@ td.td-mono { font-family: var(--mono); font-size: 12px; }
   font-size: 11px;
   margin-top: 4px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .progress-score {
   color: var(--blue);
