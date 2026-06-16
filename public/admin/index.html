@@ -1324,6 +1324,40 @@ body::before {
   border-collapse: collapse;
   min-width: 1040px;
 }
+.submission-matrix thead th {
+  padding: 11px 10px;
+}
+.submission-matrix th.group-head {
+  color: var(--admin-text);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--admin-border);
+  background: rgba(255,255,255,0.02);
+}
+.submission-matrix th.group-head .th-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.submission-matrix th.assignment-head {
+  color: var(--admin-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.submission-matrix th.assignment-head .th-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
 .submission-matrix th,
 .submission-matrix td {
   vertical-align: top;
@@ -1905,7 +1939,7 @@ body::before {
         <div class="report-grid">
           <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
           <div class="report-card"><div class="report-card-title">Gradebook Export</div><div class="report-card-copy">Export final assessment, practical, capstone, and score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Export</button></div>
-          <div class="report-card"><div class="report-card-title">Required Uploads</div><div class="report-card-copy">Track both weekly lab reports and both capstone deliverables for every analyst.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh Uploads</button></div>
+          <div class="report-card"><div class="report-card-title">Required Uploads</div><div class="report-card-copy">Track weekly reports, capstone deliverables, and optional assignment attachments in one submission library.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh Uploads</button></div>
           <div class="report-card"><div class="report-card-title">Feedback Analytics</div><div class="report-card-copy">Refresh analyst friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
         </div>
         <div class="panel" style="margin-top:16px">
@@ -4197,6 +4231,7 @@ const Pages = {
     const query = String(document.getElementById('submission-report-search')?.value || '').trim().toLowerCase();
     const filter = document.getElementById('submission-report-filter')?.value || 'all';
     const slots = Array.isArray(data.slots) ? data.slots : [];
+    const groups = Array.isArray(data.groups) ? data.groups : [];
     const rows = (Array.isArray(data.rows) ? data.rows : []).filter(row => {
       const user = row.user || {};
       const haystack = [user.display_name, user.username, user.email, user.institution].filter(Boolean).join(' ').toLowerCase();
@@ -4237,8 +4272,8 @@ const Pages = {
     wrap.innerHTML = `
       <div class="submission-report-summary">
         <div class="submission-report-stat"><span>Analysts</span><strong>${Number(summary.analysts || 0)}</strong></div>
-        <div class="submission-report-stat"><span>Submitted</span><strong>${Number(summary.submitted || 0)}/${Number(summary.total_expected || 0)}</strong></div>
-        <div class="submission-report-stat"><span>Completion</span><strong>${pct}%</strong></div>
+        <div class="submission-report-stat"><span>Required Uploaded</span><strong>${Number(summary.submitted || 0)}/${Number(summary.total_expected || 0)}</strong></div>
+        <div class="submission-report-stat"><span>Required Completion</span><strong>${pct}%</strong></div>
         <div class="submission-report-stat"><span>Complete</span><strong>${Number(summary.complete_analysts || 0)}</strong></div>
         <div class="submission-report-stat"><span>Pending Review</span><strong>${Number(summary.pending_review || 0)}</strong></div>
       </div>
@@ -4246,10 +4281,13 @@ const Pages = {
         <table class="submission-matrix">
           <thead>
             <tr>
-              <th>Analyst</th>
-              ${slots.map(slot => `<th>${escapeHtml(slot.label)}<span class="th-note">${escapeHtml(slot.cadence || '')}</span></th>`).join('')}
-              <th>Status</th>
-              <th>Action</th>
+              <th class="group-head" rowspan="2">Analyst</th>
+              ${groups.map(group => `<th class="group-head" colspan="${Number(group.items?.length || 0)}">${escapeHtml(group.label)}<span class="th-note">${escapeHtml(group.description || '')}</span></th>`).join('')}
+              <th class="group-head" rowspan="2">Status</th>
+              <th class="group-head" rowspan="2">Action</th>
+            </tr>
+            <tr>
+              ${slots.map(slot => `<th class="assignment-head">${escapeHtml(slot.label)}<span class="th-note">${escapeHtml(slot.cadence || (slot.required ? 'Required' : 'Optional'))}</span></th>`).join('')}
             </tr>
           </thead>
           <tbody>
@@ -4262,8 +4300,8 @@ const Pages = {
                 </td>
                 ${(row.slots || []).map(renderSlotCell).map(cell => `<td>${cell}</td>`).join('')}
                 <td>
-                  <span class="submission-state ${row.complete ? 'passed' : 'missing'}">${row.complete ? 'Complete' : `${Number(row.missing_count || 0)} missing`}</span>
-                  <div class="submission-cell-meta">${Number(row.submitted_count || 0)} / ${slots.length} submitted</div>
+                  <span class="submission-state ${row.complete ? 'passed' : 'missing'}">${row.complete ? 'Ready' : `${Number(row.missing_count || 0)} required missing`}</span>
+                  <div class="submission-cell-meta">${Number(row.submitted_required_count || 0)} / ${Number(summary.required_assignments || 0)} required · ${Number(row.submitted_count || 0)} / ${slots.length} total</div>
                 </td>
                 <td><button class="btn btn-outline btn-xs" onclick="Pages.openAnalystSubmissions(${Number(user.id)})">Open</button></td>
               </tr>`;
@@ -5013,6 +5051,7 @@ const Pages = {
 
     const subs = (data && data.submissions) || [];
     const slots = (data && data.slots) || [];
+    const groups = (data && data.groups) || [];
 
     const statusColors = { submitted:'#254482', reviewed:'#FF8C00', passed:'#254482', failed:'#FF8C00' };
     const statusLabels = { submitted:'Pending Review', reviewed:'Reviewed', passed:'Passed', failed:'Needs Revision' };
@@ -5082,9 +5121,25 @@ const Pages = {
         </div>
       </div>`;
 
-    const trackedCards = slots.length
-      ? slots.map(slot => slot.submission ? renderSubmission(slot.submission) : renderMissingSlot(slot))
-      : [];
+    const renderGroup = group => {
+      const items = Array.isArray(group.items) ? group.items : [];
+      return `
+        <div style="border:1px solid var(--border);border-radius:10px;margin-bottom:18px;overflow:hidden;background:rgba(255,255,255,0.02)">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text)">${escapeHtml(group.label || 'Assignments')}</div>
+              <div style="font-size:11px;color:var(--dim);margin-top:4px;line-height:1.45">${escapeHtml(group.description || '')}</div>
+            </div>
+            <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim)">${Number(group.required_total || 0) ? `${Number(group.required_submitted || 0)}/${Number(group.required_total || 0)} required` : `${Number(group.submitted || 0)} items`}</span>
+          </div>
+          <div style="padding:12px">
+            ${items.map(slot => slot.submission ? renderSubmission(slot.submission) : renderMissingSlot(slot)).join('')}
+          </div>
+        </div>`;
+    };
+    const trackedCards = groups.length
+      ? groups.map(renderGroup)
+      : (slots.length ? slots.map(slot => slot.submission ? renderSubmission(slot.submission) : renderMissingSlot(slot)) : []);
     const extraCards = subs.filter(s => !slotSlugs.has(s.lab_slug)).map(renderSubmission);
     const cards = [...trackedCards, ...extraCards];
     container.innerHTML = cards.length ? cards.join('') : '<p class="p-8 text-muted">No required submissions configured.</p>';

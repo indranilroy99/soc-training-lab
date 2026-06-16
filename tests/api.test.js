@@ -558,12 +558,16 @@ test('profile submission slots support upload, replacement tracking, and removal
   const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_08');
   const start = await api('/api/me/submissions', { token });
   assert.equal(start.status, 200, JSON.stringify(start.data));
-  assert.equal(start.data.slots.length, 4);
+  assert.equal(start.data.summary.required_total, 4);
+  assert.equal(start.data.groups.length >= 3, true);
   assert.deepEqual(start.data.slots.map(slot => slot.slug), [
     'week-1-lab-report',
     'week-2-lab-report',
-    'capstone-1',
-    'capstone-2',
+    'lab-sp-22',
+    'graduation-capstone',
+    'lab-s2-20',
+    'lab-s3c-14',
+    'lab-s3c-15',
   ]);
 
   const form = new FormData();
@@ -587,21 +591,24 @@ test('profile submission slots support upload, replacement tracking, and removal
 
   const adminView = await api(`/api/admin/analysts/${analyst.id}/capstone-submissions`, { token: adminToken });
   assert.equal(adminView.status, 200, JSON.stringify(adminView.data));
-  assert.equal(adminView.data.slots.length, 4);
+  assert.equal(adminView.data.summary.required_total, 4);
+  assert.equal(adminView.data.slots.length, 7);
   const adminWeekOne = adminView.data.slots.find(slot => slot.slug === 'week-1-lab-report');
   assert.equal(adminWeekOne.submitted, true);
   assert.equal(adminWeekOne.submission.lab_title, 'Week 1 Lab Report');
-  assert.equal(adminView.data.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
+  assert.equal(adminView.data.slots.find(slot => slot.slug === 'graduation-capstone').submitted, false);
 
   const adminMatrix = await api('/api/admin/capstone-submissions', { token: adminToken });
   assert.equal(adminMatrix.status, 200, JSON.stringify(adminMatrix.data));
-  assert.equal(adminMatrix.data.slots.length, 4);
-  assert.ok(adminMatrix.data.summary.total_expected >= adminMatrix.data.slots.length);
+  assert.equal(adminMatrix.data.summary.required_assignments, 4);
+  assert.equal(adminMatrix.data.slots.length, 7);
+  assert.ok(adminMatrix.data.summary.total_expected >= adminMatrix.data.summary.required_assignments);
   const analystRow = adminMatrix.data.rows.find(row => row.user.id === analyst.id);
   assert.ok(analystRow, 'aggregate submission matrix should include the analyst');
   assert.equal(analystRow.submitted_count, 1);
+  assert.equal(analystRow.submitted_required_count, 1);
   assert.equal(analystRow.slots.find(slot => slot.slug === 'week-1-lab-report').submitted, true);
-  assert.equal(analystRow.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
+  assert.equal(analystRow.slots.find(slot => slot.slug === 'graduation-capstone').submitted, false);
 
   const remove = await api('/api/labs/week-1-lab-report/capstone/submission', { method: 'DELETE', token });
   assert.equal(remove.status, 200, JSON.stringify(remove.data));
@@ -611,6 +618,43 @@ test('profile submission slots support upload, replacement tracking, and removal
   const cleared = afterRemove.data.slots.find(slot => slot.slug === 'week-1-lab-report');
   assert.equal(cleared.submitted, false);
   assert.equal(cleared.submission, null);
+});
+
+test('admin reset archives analyst progress and upload history before wiping active state', async () => {
+  ensureAnalyst('analyst_archive');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_archive');
+  assert.ok(analyst, 'expected archive analyst fixture');
+  db.prepare(`UPDATE users SET points=125, last_lab_slug='graduation-capstone', last_question_id=44 WHERE id=?`).run(analyst.id);
+  db.prepare(`INSERT INTO user_progress (user_id, lab_id, status, score, completed_at) VALUES (?,?,?,?,datetime('now'))`)
+    .run(analyst.id, db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-20'`).get().id, 'completed', 100);
+  const sub = db.prepare(`INSERT INTO capstone_submissions (user_id, lab_slug, report_text) VALUES (?,?,?)`)
+    .run(analyst.id, 'week-1-lab-report', 'archive this submission');
+  db.prepare(`INSERT INTO capstone_files (submission_id, original_name, stored_name, mime_type, file_size) VALUES (?,?,?,?,?)`)
+    .run(sub.lastInsertRowid, 'archive.txt', 'archive.txt', 'text/plain', 12);
+
+  const adminToken = await login('admin', 'Admin@2024');
+  const reset = await api(`/api/admin/analysts/${analyst.id}/reset`, { method: 'POST', token: adminToken, body: {} });
+  assert.equal(reset.status, 200, JSON.stringify(reset.data));
+
+  const archiveRow = db.prepare(`
+    SELECT * FROM deleted_users_archive
+     WHERE original_user_id=?
+     ORDER BY id DESC
+     LIMIT 1
+  `).get(analyst.id);
+  assert.ok(archiveRow, 'reset should archive analyst state before wiping it');
+  const archivedProgress = JSON.parse(archiveRow.progress_json);
+  assert.equal(archiveRow.total_score, 125);
+  assert.equal(archivedProgress.last_position.last_lab_slug, 'graduation-capstone');
+  assert.equal(archivedProgress.last_position.last_question_id, 44);
+  assert.equal(Array.isArray(archivedProgress.capstone_submissions), true);
+  assert.equal(archivedProgress.capstone_submissions[0].files[0].original_name, 'archive.txt');
+
+  const liveUser = db.prepare(`SELECT points, last_lab_slug, last_question_id FROM users WHERE id=?`).get(analyst.id);
+  assert.equal(liveUser.points, 0);
+  assert.equal(liveUser.last_lab_slug, null);
+  assert.equal(liveUser.last_question_id, null);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS c FROM capstone_submissions WHERE user_id=?`).get(analyst.id).c, 0);
 });
 
 test('final platform feedback opens only after instructor release', async () => {
