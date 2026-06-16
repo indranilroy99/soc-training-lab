@@ -574,6 +574,9 @@ test('analyst dashboard uses live learning panels instead of static or SOC-first
   assert.match(html, /id="ds-alerts-triaged"/, 'expected live triage training stat');
   assert.match(html, /id="dash-recommended"/, 'expected live recommended-labs panel');
   assert.match(html, /id="dash-completed"/, 'expected completed-labs panel on the training dashboard');
+  assert.match(html, /id="dash-triage-list"/, 'expected recent triage history to appear on the dashboard');
+  assert.match(html, /renderDashboardTriageHistory\(\)/, 'expected dashboard triage history renderer');
+  assert.doesNotMatch(html, /id="prof-triage-list"/, 'triage history should not remain buried on the profile page');
   assert.match(html, /<span class="dash-panel-title">In Progress<\/span>/, 'expected dashboard work panel to be named In Progress');
   assert.match(html, /loadDashboardAlerts\(\)/, 'expected dashboard alert API loader');
   assert.match(html, /renderDashboardAlerts\(\)/, 'expected dashboard alert renderer');

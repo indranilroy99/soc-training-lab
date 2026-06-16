@@ -585,6 +585,110 @@ input, textarea, select { font-family: var(--font); }
   display: grid; grid-template-columns: minmax(286px, 0.95fr) minmax(390px, 1.18fr) minmax(270px, 0.78fr);
   gap: 12px; flex: 0 0 auto; min-height: 0; align-items: stretch;
 }
+.dashboard-triage-panel {
+  flex: 0 0 auto;
+}
+.dashboard-triage-panel .dash-panel-body {
+  max-height: min(28vh, 260px);
+}
+.dashboard-triage-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+.dash-triage-card {
+  min-width: 0;
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1px solid rgba(128,128,128,0.11);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(37,68,130,0.10), transparent 42%),
+    var(--dashboard-row-surface);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.026), 0 10px 24px rgba(0,0,0,0.15);
+}
+.dash-triage-card.is-correct {
+  border-color: rgba(34,197,94,0.22);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(34,197,94,0.10), transparent 42%),
+    var(--dashboard-row-surface);
+}
+.dash-triage-card.is-review {
+  border-color: rgba(255,140,0,0.24);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255,140,0,0.09), transparent 42%),
+    var(--dashboard-row-surface);
+}
+.dash-triage-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.dash-triage-id {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--badge-sky);
+  letter-spacing: 0.35px;
+  white-space: nowrap;
+}
+.dash-triage-points {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 850;
+  color: var(--brand-orange);
+  white-space: nowrap;
+}
+.dash-triage-card.is-correct .dash-triage-points { color: var(--green); }
+.dash-triage-title {
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-triage-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.dash-triage-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dash-triage-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 96px;
+  padding: 18px;
+  border: 1px dashed rgba(128,128,128,0.17);
+  border-radius: 17px;
+  background: rgba(0,0,0,0.18);
+  color: var(--muted);
+}
+.dash-triage-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 13px;
+}
 .kpi-detail-overlay {
   position: fixed;
   inset: 0;
@@ -2896,7 +3000,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.11</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.12</span>
         </div>
       </div>
     </div>
@@ -3127,6 +3231,24 @@ input, textarea, select { font-family: var(--font); }
             <div class="dashboard-level-ladder" id="dash-level-ladder"></div>
           </div>
 
+        </div>
+
+        <div class="dash-panel dashboard-triage-panel">
+          <div class="dash-panel-header">
+            <div>
+              <span class="dash-panel-title">Recent Triage</span>
+              <div class="dashboard-context">Latest alert decisions from your SOC practice work.</div>
+            </div>
+            <div class="row-wrap-gap">
+              <span class="dash-panel-meta" id="dash-triage-count">0 decisions</span>
+              <button class="btn btn-outline btn-sm" onclick="App.navigate('soc')">Open Alerts</button>
+            </div>
+          </div>
+          <div class="dash-panel-body">
+            <div id="dash-triage-list" class="dashboard-triage-list">
+              <div class="dash-empty"><div class="spinner"></div></div>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -3411,18 +3533,6 @@ input, textarea, select { font-family: var(--font); }
                 <div class="card-body" id="profile-final-feedback-body">
                   <div class="final-feedback-lock">Feedback collection is not open yet. Your instructor will let you know when it is available.</div>
                 </div>
-            </div>
-            <!-- TRIAGE HISTORY CARD -->
-            <div class="card">
-              <div class="card-hdr">
-                <span class="card-title">My Triage History</span>
-                <span class="card-meta" id="prof-triage-count">0 decisions</span>
-              </div>
-              <div class="card-body" style="padding:0">
-                <div id="prof-triage-list" style="max-height:320px;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px">
-                  <div style="color:var(--dim);font-size:13px;padding:20px 0;text-align:center">No triage decisions yet.</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -4714,12 +4824,14 @@ const App = {
       App.dashboardAlertTotal = data.total || App.dashboardAlerts.length;
       App.dashboardAlertsLoaded = true;
       Pages.renderDashboardAlerts();
+      Pages.renderDashboardTriageHistory();
     } catch(e) {
       App.dashboardAlertsLoaded = true;
       const dsAlerts = document.getElementById('ds-alerts-triaged');
       const dsAlertsSub = document.getElementById('ds-alerts-triaged-sub');
       if (dsAlerts) dsAlerts.textContent = '!';
       if (dsAlertsSub) dsAlertsSub.textContent = 'triage feed unavailable';
+      Pages.renderDashboardTriageHistory(true);
     }
   },
 
@@ -5862,6 +5974,76 @@ const Pages = {
 	    if (statSub) statSub.textContent = active.length === 1 ? '1 alert ready for practice' : `${active.length} alerts ready for practice`;
 	    if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
 	  },
+
+  renderDashboardTriageHistory(error = false) {
+    const list = document.getElementById('dash-triage-list');
+    const countEl = document.getElementById('dash-triage-count');
+    if (!list) return;
+    const closures = (Array.isArray(App.dashboardClosures) ? App.dashboardClosures : [])
+      .slice()
+      .sort((a, b) => new Date(b.closed_at || 0).getTime() - new Date(a.closed_at || 0).getTime());
+    if (error) {
+      if (countEl) countEl.textContent = 'Unavailable';
+      list.innerHTML = `<div class="dash-triage-empty">
+        <div>
+          <strong>Triage history is unavailable</strong>
+          <span>Refresh the dashboard once the alert feed is reachable.</span>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="App.loadDashboardAlerts()">Retry</button>
+      </div>`;
+      return;
+    }
+    if (countEl) {
+      countEl.textContent = closures.length === 1 ? '1 decision' : `${closures.length} decisions`;
+    }
+    if (!closures.length) {
+      list.innerHTML = `<div class="dash-triage-empty">
+        <div>
+          <strong>No triage decisions yet</strong>
+          <span>Resolve or close practice alerts to build your decision trail here.</span>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="App.navigate('soc')">Open Alerts</button>
+      </div>`;
+      return;
+    }
+    list.innerHTML = closures.slice(0, 8).map(c => Pages._triageHistoryCard(c)).join('');
+  },
+
+  _triageHistoryCard(c) {
+    const correct = c.is_correct === true || c.is_correct === 1;
+    const answered = c.is_correct === false || c.is_correct === 0 || correct;
+    const points = Number(c.points || c.investigation_score || 0);
+    const outcome = Pages._triageOutcome(c.classification);
+    const date = c.closed_at ? new Date(c.closed_at).toLocaleDateString() : 'Date unavailable';
+    const title = c.alert_title || c.alert_id || 'Alert decision';
+    const note = c.triage_reason || c.fp_reason || '';
+    const cardClass = correct ? 'is-correct' : answered ? 'is-review' : '';
+    const pointsText = correct ? `+${points} pts` : points > 0 ? `${points} pts` : 'Review';
+    const verdict = correct ? 'Correct' : answered ? 'Needs review' : 'Submitted';
+    return `<article class="dash-triage-card ${cardClass}">
+      <div class="dash-triage-top">
+        <span class="dash-triage-id">${escapeHtml(c.alert_id || 'Alert')}</span>
+        <span class="dash-triage-points">${escapeHtml(pointsText)}</span>
+      </div>
+      <div class="dash-triage-title">${escapeHtml(title)}</div>
+      <div class="dash-triage-meta">
+        <span class="status-pill ${correct ? 'status-resolved' : 'status-investigating'}">${escapeHtml(verdict)}</span>
+        <span>${escapeHtml(outcome)}</span>
+        <span>${escapeHtml(date)}</span>
+      </div>
+      ${note ? `<div class="dash-triage-note">${escapeHtml(note)}</div>` : ''}
+    </article>`;
+  },
+
+  _triageOutcome(classification) {
+    const key = String(classification || '').toLowerCase();
+    if (key === 'false_positive') return 'False Positive';
+    if (key === 'escalated_l2') return 'Escalated to L2';
+    if (key === 'escalated_l3') return 'Escalated to L3';
+    if (key === 'resolved' || key === 'closed') return 'Resolved';
+    if (!key) return 'Submitted';
+    return key.replace(/_/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+  },
 
   _statusLabel(status) {
     const key = String(status || 'open');
@@ -7198,29 +7380,6 @@ const Pages = {
 
 		    Pages.renderProfileProgress();
     Pages.renderProfileSubmissions();
-
-    // Load triage history
-    fetch('/api/me/closures', { headers: API.headers() })
-      .then(r => r.json())
-      .then(data => {
-        const list = document.getElementById('prof-triage-list');
-        const countEl = document.getElementById('prof-triage-count');
-        if (!list) return;
-        if (!data || !data.records || data.records.length === 0) return;
-        if (countEl) countEl.textContent = data.records.length + ' decisions';
-        list.innerHTML = data.records.map(c => `
-          <div style="background:var(--input-bg);border:1px solid var(--border);border-radius:4px;padding:10px 12px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-              <span style="font-family:var(--mono);font-size:12px;color:var(--blue)">${escapeHtml(c.alert_id)}</span>
-              <span style="font-size:11px;font-weight:600;color:${c.is_correct ? 'var(--green)' : 'var(--red)'}">${c.is_correct ? '+' + c.points + ' pts' : '0 pts — wrong'}</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:${c.triage_reason ? '6px' : '0'}">${c.classification === 'false_positive' ? 'False Positive' : 'Resolved'} &mdash; ${c.closed_at ? new Date(c.closed_at).toLocaleDateString() : 'Unknown'}</div>
-            ${c.triage_reason ? `<div class="field-note">Triage: ${escapeHtml(c.triage_reason.substring(0,140))}${c.triage_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
-            ${c.fp_reason ? `<div class="field-note">FP reason: ${escapeHtml(c.fp_reason.substring(0,140))}${c.fp_reason.length > 140 ? '&hellip;' : ''}</div>` : ''}
-          </div>
-        `).join('');
-      })
-	      .catch(() => {});
 	  },
 
 	  async renderProfileProgress() {
