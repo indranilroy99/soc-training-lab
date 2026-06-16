@@ -458,7 +458,7 @@ input, textarea, select { font-family: var(--font); }
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  max-width: 250px;
+  max-width: 340px;
   min-width: 0;
   padding: 4px 9px;
   border: 1px solid rgba(37, 68, 130, 0.32);
@@ -477,6 +477,20 @@ input, textarea, select { font-family: var(--font); }
 .training-access-kicker { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .training-access-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 750; color: var(--text); }
 .training-access-copy { display: none; }
+.training-access-countdown {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 850;
+  color: var(--text);
+  padding: 3px 7px;
+  border: 1px solid rgba(128,128,128,0.16);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.18);
+}
+.training-access-chip.is-live .training-access-countdown { color: var(--green); border-color: rgba(34,197,94,0.28); }
+.training-access-chip.is-grace .training-access-countdown { color: var(--accent); border-color: rgba(255,140,0,0.32); }
+.training-access-chip.is-locked .training-access-countdown { color: var(--red); border-color: rgba(244,63,94,0.28); }
 .training-access-state { flex: 0 0 auto; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
@@ -1584,6 +1598,7 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-top .btn { width: 100%; justify-content: center; }
   .training-access-chip { max-width: 150px; }
   .training-access-kicker,
+  .training-access-countdown,
   .training-access-state { display: none; }
 }
 @media (max-width: 760px) {
@@ -2881,7 +2896,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.10</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.11</span>
         </div>
       </div>
     </div>
@@ -2992,6 +3007,7 @@ input, textarea, select { font-family: var(--font); }
             <span class="training-access-title" id="training-access-title">Checking</span>
             <span class="training-access-copy" id="training-access-copy">Loading instructor controls...</span>
           </span>
+          <span class="training-access-countdown" id="training-access-countdown">--:--</span>
           <span class="training-access-state" id="training-access-state">Checking</span>
         </div>
         <div class="topbar-score-pill">
@@ -3955,8 +3971,66 @@ function formatRankLabel(row) {
   return `#${rank}${row?.is_tied ? ' tied' : ''}`;
 }
 
+function trainingMs(value) {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function trainingNow(access) {
+  const serverMs = trainingMs(access?.server_time);
+  const receivedAt = Number(access?._received_at || Date.now());
+  return serverMs ? serverMs + (Date.now() - receivedAt) : Date.now();
+}
+
+function trainingDeadline(access) {
+  if (!access) return null;
+  const state = String(access.state || 'live').toLowerCase();
+  if (access.override?.access_until) return { label: 'Override', at: access.override.access_until };
+  if (state === 'scheduled' && access.start_at) return { label: 'Starts', at: access.start_at };
+  if (state === 'live' && access.end_at) return { label: 'Ends', at: access.end_at };
+  if (state === 'grace' && access.grace_until) return { label: 'Grace', at: access.grace_until };
+  if (state === 'review' && access.review_until) return { label: 'Review', at: access.review_until };
+  return null;
+}
+
+function formatTrainingCountdown(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return '00:00';
+  const total = Math.floor(ms / 1000);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (days > 0) return `${days}d ${String(hours).padStart(2, '0')}h`;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderTrainingCountdown(access) {
+  const el = document.getElementById('training-access-countdown');
+  if (!el) return;
+  const deadline = trainingDeadline(access);
+  const update = () => {
+    if (!deadline) {
+      el.textContent = access?.state_label || 'Locked';
+      return;
+    }
+    const at = trainingMs(deadline.at);
+    const remaining = at ? at - trainingNow(access) : 0;
+    el.textContent = `${deadline.label} ${formatTrainingCountdown(remaining)}`;
+    if (remaining <= 0 && !App.trainingAccessRefreshPending) {
+      App.trainingAccessRefreshPending = true;
+      setTimeout(() => App.refreshTrainingAccess().finally(() => { App.trainingAccessRefreshPending = false; }), 800);
+    }
+  };
+  update();
+  clearInterval(App.trainingAccessTimer);
+  App.trainingAccessTimer = setInterval(update, 1000);
+}
+
 function renderTrainingAccess(access) {
   if (!access) return;
+  access._received_at = Date.now();
   App.trainingAccess = access;
   const status = document.getElementById('training-access-chip');
   const title = document.getElementById('training-access-title');
@@ -3977,6 +4051,7 @@ function renderTrainingAccess(access) {
   if (title) title.textContent = titleText;
   if (copy) copy.textContent = copyText;
   if (state) state.textContent = stateText;
+  renderTrainingCountdown(access);
   if (cta) {
     cta.disabled = !access.can_view_labs;
     cta.style.opacity = access.can_view_labs ? '' : '.55';
@@ -4267,6 +4342,10 @@ const App = {
   dashboardAlertCounts: {},
   dashboardAlertTotal: 0,
   dashboardAlertsLoaded: false,
+  trainingAccess: null,
+  trainingAccessTimer: null,
+  trainingAccessPoller: null,
+  trainingAccessRefreshPending: false,
   currentLabSlug: null,
   viewedAlerts: new Set(),
   levels: [
@@ -4366,6 +4445,7 @@ const App = {
     });
 
     await App.loadMe();
+    App.startTrainingAccessPolling();
     const needsPwChange = await App.checkForcePwChange();
     if (needsPwChange) return; // wait for password change before proceeding
 
@@ -4392,6 +4472,18 @@ const App = {
       App.navigate('dashboard');
     }
     GuidedTour.maybeStart();
+  },
+
+  async refreshTrainingAccess() {
+    try {
+      const data = await API.get('/api/training/window');
+      renderTrainingAccess(data.training_access || data);
+    } catch {}
+  },
+
+  startTrainingAccessPolling() {
+    clearInterval(App.trainingAccessPoller);
+    App.trainingAccessPoller = setInterval(() => App.refreshTrainingAccess(), 30000);
   },
 
   getLevelInfo(pts) {
@@ -4909,6 +5001,8 @@ const App = {
 
   logout() {
     // Clear saved navigation state
+    clearInterval(App.trainingAccessTimer);
+    clearInterval(App.trainingAccessPoller);
     localStorage.removeItem('diaas_last_page');
     localStorage.removeItem('diaas_last_lab_slug');
     API.post('/api/auth/logout', {}).catch(()=>{});
