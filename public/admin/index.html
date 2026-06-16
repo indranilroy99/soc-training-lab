@@ -827,6 +827,146 @@ body::before {
   font-family: var(--mono);
   font-weight: 700;
 }
+.session-control-panel {
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1px solid var(--admin-bubble-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(37,68,130,0.13), transparent 34%),
+    linear-gradient(180deg, rgba(0,0,0,0.94), rgba(0,0,0,0.98));
+  box-shadow: var(--admin-bubble-shadow);
+}
+.session-control-head {
+  border-bottom-color: rgba(128,128,128,0.10);
+}
+.session-control-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.18fr);
+  gap: 14px;
+  padding: 16px;
+}
+.session-summary {
+  min-width: 0;
+  border: 1px solid rgba(128,128,128,0.14);
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(0,0,0,0.34);
+}
+.session-kicker,
+.session-action-title {
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.session-countdown {
+  margin-top: 8px;
+  color: var(--admin-text);
+  font-family: var(--mono);
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 850;
+  line-height: 1;
+}
+.session-countdown-label,
+.session-summary-note,
+.session-action-copy {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+.session-countdown-label { margin-top: 7px; }
+.session-summary-note {
+  margin-top: 14px;
+  line-height: 1.55;
+}
+.session-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.session-status-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.session-status-card,
+.training-status-tile {
+  border: 1px solid var(--border);
+  background: rgba(37,68,130,0.055);
+}
+.session-status-card {
+  min-width: 0;
+  border-radius: 14px;
+  padding: 12px;
+}
+.session-status-label,
+.training-status-label {
+  font-size: 10px;
+  font-weight: 850;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 5px;
+}
+.session-status-value,
+.training-status-value {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 850;
+}
+.session-status-card.is-active,
+.training-status-tile.is-active {
+  border-color: rgba(34,197,94,0.38);
+  background: rgba(34,197,94,0.075);
+}
+.session-status-card.is-active .session-status-value,
+.training-status-tile.is-active .training-status-value {
+  color: var(--admin-green);
+}
+.session-status-card.is-warn,
+.training-status-tile.is-warn {
+  border-color: rgba(255,140,0,0.34);
+  background: rgba(255,140,0,0.07);
+}
+.session-status-card.is-warn .session-status-value,
+.training-status-tile.is-warn .training-status-value {
+  color: var(--admin-accent);
+}
+.session-status-card.is-danger,
+.training-status-tile.is-danger {
+  border-color: rgba(244,63,94,0.34);
+  background: rgba(244,63,94,0.07);
+}
+.session-status-card.is-danger .session-status-value,
+.training-status-tile.is-danger .training-status-value {
+  color: var(--admin-red);
+}
+.session-action-groups,
+.training-action-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.session-action-group,
+.training-action-group {
+  min-width: 0;
+  border: 1px solid rgba(128,128,128,0.12);
+  border-radius: 14px;
+  background: rgba(0,0,0,0.24);
+  padding: 12px;
+}
+.session-action-copy,
+.training-action-copy {
+  margin: 4px 0 10px;
+  line-height: 1.45;
+}
+.session-action-buttons,
+.training-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
 .training-control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .training-control-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .training-control-status {
@@ -836,13 +976,9 @@ body::before {
   margin-bottom: 14px;
 }
 .training-status-tile {
-  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 10px 12px;
-  background: rgba(37,68,130,0.08);
 }
-.training-status-label { font-size: 10px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; }
-.training-status-value { font-size: 13px; font-weight: 800; color: var(--text); }
 .training-override-row { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border); padding:9px 0; font-size:12px; }
 .command-status {
   display: inline-flex;
@@ -1298,6 +1434,9 @@ body::before {
 @media (max-width: 1240px) {
   .command-main-grid { grid-template-columns: 1fr; }
   .command-section-grid { grid-template-columns: 1fr; }
+  .session-control-grid { grid-template-columns: 1fr; }
+  .session-action-groups,
+  .training-action-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .command-hero-content { align-items: flex-start; flex-direction: column; }
   .command-actions { justify-content: flex-start; }
 }
@@ -1327,19 +1466,23 @@ body::before {
   .topbar-right .btn { min-height: 30px; padding: 5px 9px; }
   #content { top: 76px; height: calc(100vh - 76px); }
   .command-grid { grid-template-columns: 1fr 1fr; }
+  .session-status-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .session-action-groups,
+  .training-action-groups { grid-template-columns: 1fr; }
   .page-action-grid { grid-template-columns: 1fr; }
   .attention-item, .timeline-item { grid-template-columns: 1fr; }
   .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
   .settings-card-wrap { max-width: none; }
   .page { padding: 16px 12px 30px; }
   .training-control-grid { grid-template-columns: 1fr; }
+  .session-control-grid { padding: 12px; }
   .command-hero { padding: 18px; border-radius: 20px; }
   .feedback-bar-row { grid-template-columns: 1fr; }
   .modal-footer { align-items: stretch; flex-wrap: wrap; }
   .modal-footer .btn { justify-content: center; }
 }
 @media (max-width: 430px) {
-  .command-grid, .stats-row { grid-template-columns: 1fr; }
+  .command-grid, .stats-row, .session-status-row { grid-template-columns: 1fr; }
   .metric-value, .stat-val { font-size: 26px; }
 }
 
@@ -1354,7 +1497,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.10</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.13</span>
         </div>
       </div>
     </div>
@@ -1455,6 +1598,82 @@ body::before {
             <div class="command-actions">
               <button class="btn btn-outline" onclick="App.navigate('settings')">Training Controls</button>
               <button class="btn btn-outline" onclick="App.navigate('content')">Manage Content</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="session-control-panel" id="overview-session-control" aria-label="Training Session Controls">
+          <div class="panel-head session-control-head">
+            <div>
+              <span class="panel-title">Training Session</span>
+              <div class="panel-meta" id="overview-session-copy">Instructor controls sync to the analyst timer and submission gates.</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="App.navigate('settings')">Edit Schedule</button>
+          </div>
+          <div class="session-control-grid">
+            <div class="session-summary" aria-live="polite">
+              <div class="session-kicker">Session clock</div>
+              <div class="session-countdown" id="overview-session-clock">Loading</div>
+              <div class="session-countdown-label" id="overview-session-clock-label">Waiting for training window status</div>
+              <div class="session-summary-note" id="overview-session-note">Use Start, Pause, Extend, Review, or Close to control what learners can submit.</div>
+            </div>
+            <div class="session-side">
+              <div class="session-status-row">
+                <div class="session-status-card" id="overview-session-state-card">
+                  <div class="session-status-label">Session</div>
+                  <div class="session-status-value" id="overview-session-state">–</div>
+                </div>
+                <div class="session-status-card" id="overview-session-submit-card">
+                  <div class="session-status-label">Submissions</div>
+                  <div class="session-status-value" id="overview-session-submit">–</div>
+                </div>
+                <div class="session-status-card" id="overview-session-board-card">
+                  <div class="session-status-label">Leaderboard</div>
+                  <div class="session-status-value" id="overview-session-board">–</div>
+                </div>
+                <div class="session-status-card" id="overview-session-feedback-card">
+                  <div class="session-status-label">Feedback</div>
+                  <div class="session-status-value" id="overview-session-feedback">–</div>
+                </div>
+              </div>
+              <div class="session-action-groups">
+                <div class="session-action-group">
+                  <div class="session-action-title">Run session</div>
+                  <div class="session-action-copy">Start, pause, extend, or close the live window.</div>
+                  <div class="session-action-buttons">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
+                    <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Submissions</div>
+                  <div class="session-action-copy">Open work, lock work, or move to review mode.</div>
+                  <div class="session-action-buttons">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unlock')">Unlock</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock</button>
+                    <button class="btn btn-warn btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Leaderboard</div>
+                  <div class="session-action-copy">Freeze final rankings or restore live scoring.</div>
+                  <div class="session-action-buttons">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Feedback</div>
+                  <div class="session-action-copy">Release or close the final trainee feedback form.</div>
+                  <div class="session-action-buttons">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -2051,19 +2270,19 @@ body::before {
               <div class="card-hdr"><span class="card-title">Training Window Controls</span></div>
               <div class="card-body">
                 <div class="training-control-status">
-                  <div class="training-status-tile">
+                  <div class="training-status-tile" id="tw-state-tile">
                     <div class="training-status-label">State</div>
                     <div class="training-status-value" id="tw-current-state">–</div>
                   </div>
-                  <div class="training-status-tile">
+                  <div class="training-status-tile" id="tw-submit-tile">
                     <div class="training-status-label">Submissions</div>
                     <div class="training-status-value" id="tw-submit-state">–</div>
                   </div>
-                  <div class="training-status-tile">
+                  <div class="training-status-tile" id="tw-board-tile">
                     <div class="training-status-label">Leaderboard</div>
                     <div class="training-status-value" id="tw-board-state">–</div>
                   </div>
-                  <div class="training-status-tile">
+                  <div class="training-status-tile" id="tw-feedback-tile">
                     <div class="training-status-label">Feedback</div>
                     <div class="training-status-value" id="tw-feedback-state">–</div>
                   </div>
@@ -2107,19 +2326,44 @@ body::before {
                   Lock submissions even if the window is live
                 </label>
 
-                <div class="training-control-actions">
-                  <button class="btn btn-primary btn-sm" onclick="Pages.saveTrainingWindow()">Save Window</button>
-                  <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock Submissions</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
-                  <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
-                  <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
-                  <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                <div class="training-action-groups">
+                  <div class="training-action-group">
+                    <div class="session-action-title">Schedule</div>
+                    <div class="training-action-copy form-hint">Save the event name, dates, grace, and review window.</div>
+                    <div class="training-action-buttons">
+                      <button class="btn btn-primary btn-sm" onclick="Pages.saveTrainingWindow()">Save Window</button>
+                    </div>
+                  </div>
+                  <div class="training-action-group">
+                    <div class="session-action-title">Run session</div>
+                    <div class="training-action-copy form-hint">Start, pause, resume, extend, or close the cohort window.</div>
+                    <div class="training-action-buttons">
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('start')">Start Now</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('pause')">Pause</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('resume')">Resume</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('extend', 30)">Extend 30m</button>
+                      <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
+                    </div>
+                  </div>
+                  <div class="training-action-group">
+                    <div class="session-action-title">Submissions</div>
+                    <div class="training-action-copy form-hint">Control lab answers, hints, notes, uploads, and alert triage.</div>
+                    <div class="training-action-buttons">
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unlock')">Unlock Submissions</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('lock')">Lock</button>
+                      <button class="btn btn-warn btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
+                    </div>
+                  </div>
+                  <div class="training-action-group">
+                    <div class="session-action-title">Finalize</div>
+                    <div class="training-action-copy form-hint">Freeze ranking or release final trainee feedback.</div>
+                    <div class="training-action-buttons">
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Board</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
@@ -2705,12 +2949,120 @@ function localInputToIso(value) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+function trainingMs(value) {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function trainingNow(access) {
+  const serverMs = trainingMs(access?.server_time);
+  const receivedAt = Number(access?._received_at || Date.now());
+  return serverMs ? serverMs + (Date.now() - receivedAt) : Date.now();
+}
+
+function trainingDeadline(access) {
+  if (!access) return null;
+  const state = String(access.state || 'live').toLowerCase();
+  if (access.override?.access_until) return { label: 'Override ends in', at: access.override.access_until };
+  if (state === 'scheduled' && access.start_at) return { label: 'Starts in', at: access.start_at };
+  if (state === 'live' && access.end_at) return { label: 'Ends in', at: access.end_at };
+  if (state === 'grace' && access.grace_until) return { label: 'Grace ends in', at: access.grace_until };
+  if (state === 'review' && access.review_until) return { label: 'Review closes in', at: access.review_until };
+  return null;
+}
+
+function formatTrainingDuration(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return '00:00';
+  const total = Math.floor(ms / 1000);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (days > 0) return `${days}d ${String(hours).padStart(2, '0')}h`;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function setTrainingTile(id, tone) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `training-status-tile${tone ? ' ' + tone : ''}`;
+}
+
+function setSessionTile(id, tone) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `session-status-card${tone ? ' ' + tone : ''}`;
+}
+
+function renderTrainingClock(access) {
+  const clock = document.getElementById('overview-session-clock');
+  const label = document.getElementById('overview-session-clock-label');
+  const note = document.getElementById('overview-session-note');
+  if (!clock || !label) return;
+  const deadline = trainingDeadline(access);
+  const update = () => {
+    if (!deadline) {
+      clock.textContent = access?.state_label || 'Closed';
+      label.textContent = access?.message || 'No active session timer is configured.';
+      if (note) note.textContent = 'Set an end time to show a proctored countdown to analysts.';
+      return;
+    }
+    const at = trainingMs(deadline.at);
+    const remaining = at ? at - trainingNow(access) : 0;
+    clock.textContent = formatTrainingDuration(remaining);
+    label.textContent = deadline.label;
+    if (note) note.textContent = access?.message || 'The analyst dashboard uses this same timer.';
+  };
+  update();
+  clearInterval(window.__diaasAdminTrainingClock);
+  window.__diaasAdminTrainingClock = setInterval(update, 1000);
+}
+
+function renderTrainingStatus(access) {
+  const state = String(access?.state || 'live').toLowerCase();
+  const open = !!(access?.can_submit && !access?.submissions_locked);
+  const stateTone = open ? 'is-active' : (state === 'closed' ? 'is-danger' : ['paused', 'review', 'scheduled'].includes(state) ? 'is-warn' : '');
+  const submitTone = open ? 'is-active' : 'is-danger';
+  const boardTone = access?.leaderboard_frozen ? 'is-warn' : '';
+  const feedbackTone = access?.feedback_open ? 'is-active' : '';
+  const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '–'; };
+
+  text('overview-session-state', access?.state_label || access?.state || 'Live');
+  text('overview-session-submit', open ? 'Open' : 'Locked');
+  text('overview-session-board', access?.leaderboard_frozen ? 'Frozen' : 'Live');
+  text('overview-session-feedback', access?.feedback_open ? 'Open' : 'Closed');
+  text('overview-session-copy', access?.name ? `${access.name} controls` : 'Instructor controls sync to the analyst timer and submission gates.');
+
+  setSessionTile('overview-session-state-card', stateTone);
+  setSessionTile('overview-session-submit-card', submitTone);
+  setSessionTile('overview-session-board-card', boardTone);
+  setSessionTile('overview-session-feedback-card', feedbackTone);
+
+  text('tw-current-state', access?.state_label || access?.state || 'Live');
+  text('tw-submit-state', open ? 'Open' : 'Locked');
+  text('tw-board-state', access?.leaderboard_frozen ? 'Frozen' : 'Live');
+  text('tw-feedback-state', access?.feedback_open ? 'Open' : 'Closed');
+
+  setTrainingTile('tw-state-tile', stateTone);
+  setTrainingTile('tw-submit-tile', submitTone);
+  setTrainingTile('tw-board-tile', boardTone);
+  setTrainingTile('tw-feedback-tile', feedbackTone);
+
+  renderTrainingClock(access);
+}
+
 function renderTrainingWindowHero(data) {
   const access = data?.window || data?.training_access || data;
+  if (access) access._received_at = Date.now();
   const el = document.getElementById('training-window-hero');
-  if (!el || !access) return;
+  if (!access) return;
   const open = access.can_submit && !access.submissions_locked;
-  el.textContent = `Training window: ${access.state_label || access.state || 'Live'} · ${open ? 'submissions open' : 'submissions locked'}${access.leaderboard_frozen ? ' · leaderboard frozen' : ''}`;
+  if (el) {
+    el.textContent = `Training window: ${access.state_label || access.state || 'Live'} · ${open ? 'submissions open' : 'submissions locked'}${access.leaderboard_frozen ? ' · leaderboard frozen' : ''}`;
+  }
+  renderTrainingStatus(access);
 }
 
 const GuidedTour = {

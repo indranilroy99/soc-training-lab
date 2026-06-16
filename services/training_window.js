@@ -272,7 +272,7 @@ function applyTrainingAction(action, body = {}, adminId = null) {
   } else if (normalized === 'pause') {
     db.prepare(`UPDATE training_windows SET state='paused', paused_at=?, updated_by=?, updated_at=? WHERE id=?`)
       .run(now, adminId || null, now, TRAINING_WINDOW_ID);
-  } else if (normalized === 'resume') {
+  } else if (normalized === 'resume' || normalized === 'unlock' || normalized === 'open_submissions') {
     db.prepare(`UPDATE training_windows SET state='live', submissions_locked=0, paused_at=NULL, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'lock') {
