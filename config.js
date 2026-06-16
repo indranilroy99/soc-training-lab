@@ -31,7 +31,10 @@ module.exports = {
   SESSION_TOUCH_INTERVAL_MS: 2 * 60 * 1000,        // touch every 2 min — keeps last_seen_at current
   SESSION_BYTES:             48,            // token entropy bytes
   SESSION_COOKIE_NAME:        process.env.SESSION_COOKIE_NAME || 'diaas_session',
-  COOKIE_SECURE:              isProd || String(process.env.COOKIE_SECURE || '').toLowerCase() === 'true',
+  // LAN classroom deployments often run production builds over plain HTTP.
+  // The auth middleware still marks cookies Secure automatically for HTTPS
+  // requests; this flag is only for explicitly forcing Secure cookies.
+  COOKIE_SECURE:              String(process.env.COOKIE_SECURE || '').toLowerCase() === 'true',
 
   // ── Login rate limiting ───────────────────────────────────────────────────
   LOGIN_WINDOW_MS:   15 * 60 * 1000,        // 15-minute window
