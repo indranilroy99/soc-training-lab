@@ -975,7 +975,8 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(analystHtml, /setInterval\(\(\) => App\.refreshTrainingAccess\(\), 5000\)/, 'analyst shell should refresh instructor changes quickly');
   assert.match(analystHtml, /window\.addEventListener\('focus', \(\) => App\.refreshTrainingAccess\(\)\)/, 'analyst shell should refresh training state when the tab regains focus');
   assert.match(analystHtml, /\.topbar-right \{[\s\S]*flex-wrap: nowrap/, 'topbar status, score, and rank should stay on one row');
-  assert.match(analystHtml, /max-width: clamp\(150px, 32vw, 430px\)/, 'training access pill should shrink before pushing score and rank down');
+  assert.match(analystHtml, /class="topbar-score-group"/, 'score and rank should stay grouped as one non-wrapping control cluster');
+  assert.match(analystHtml, /max-width: clamp\(138px, 26vw, 360px\)/, 'training access pill should shrink before pushing score and rank down');
   assert.match(analystHtml, /\/api\/training\/window/, 'analyst shell should refresh training access from the session API');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
