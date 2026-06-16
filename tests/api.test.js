@@ -187,6 +187,39 @@ test('login returns token and api/me returns analyst profile', async () => {
   assert.equal(typeof me.data.score, 'number');
 });
 
+test('resume position saves and returns the exact active lab question', async () => {
+  const token = await login('analyst_01', 'Analyst@2024');
+  const row = db.prepare(`SELECT l.slug, q.id AS question_id
+    FROM labs l
+    JOIN questions q ON q.lab_id=l.id
+    WHERE l.slug='soc-fundamentals'
+    ORDER BY q.order_index
+    LIMIT 1`).get();
+  assert.ok(row, 'expected a seeded lab question for resume-position coverage');
+
+  const saved = await api('/api/me/position', {
+    method: 'POST',
+    token,
+    body: { lab_slug: row.slug, question_id: row.question_id },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.equal(saved.data.last_lab_slug, row.slug);
+  assert.equal(saved.data.last_question_id, row.question_id);
+
+  const me = await api('/api/me', { token });
+  assert.equal(me.status, 200, JSON.stringify(me.data));
+  assert.equal(me.data.last_lab_slug, row.slug);
+  assert.equal(me.data.last_question_id, row.question_id);
+
+  const cleared = await api('/api/me/position', {
+    method: 'POST',
+    token,
+    body: { lab_slug: row.slug, question_id: 0 },
+  });
+  assert.equal(cleared.status, 200, JSON.stringify(cleared.data));
+  assert.equal(cleared.data.last_question_id, null);
+});
+
 test('protected app shells require an authenticated role-specific session', async () => {
   const unauthAnalyst = await fetch(baseUrl + '/analyst', { redirect: 'manual' });
   assert.equal(unauthAnalyst.status, 302);
