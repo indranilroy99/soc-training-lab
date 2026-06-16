@@ -292,6 +292,9 @@ async function router(req, res) {
   if (method === 'GET' && url === '/api/me/submissions') {
     return capstoneRoutes.listMySubmissionSlots(req, res);
   }
+  if (method === 'GET' && url === '/api/admin/capstone-submissions') {
+    return capstoneRoutes.adminListSubmissionMatrix(req, res);
+  }
 
   const csMatch = url.match(/^\/api\/labs\/([^/]+)\/capstone\/(.+)$/);
   if (csMatch) {

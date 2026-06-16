@@ -1256,6 +1256,16 @@ input, textarea, select { font-family: var(--font); }
 /* ── PROFILE ── */
 .profile-layout { display: grid; grid-template-columns: minmax(280px, 320px) minmax(520px, 1fr); gap: 20px; width: 100%; align-items: stretch; min-height: calc(100vh - var(--topbar-h) - 148px); }
 .profile-main-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.profile-action-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(420px, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.profile-action-grid .card {
+  min-width: 0;
+  height: 100%;
+}
 .profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
 .profile-username { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
 .profile-role { font-size: 11px; padding: 2px 8px; background: var(--blue-muted); border-radius: 3px; display: inline-block; color: var(--blue); border: 1px solid rgba(37,68,130,0.2); }
@@ -1465,6 +1475,9 @@ input, textarea, select { font-family: var(--font); }
 @media (max-width: 680px) {
   .profile-submission-item { grid-template-columns: 1fr; }
   .profile-submission-actions { justify-content: flex-start; }
+}
+@media (max-width: 1180px) {
+  .profile-action-grid { grid-template-columns: 1fr; }
 }
 
 /* ── CHANGE PASSWORD ── */
@@ -2852,7 +2865,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.5</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.8</span>
         </div>
       </div>
     </div>
@@ -3336,35 +3349,37 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
-            <div class="card" id="profile-final-feedback-card">
-              <div class="card-hdr">
-                <span class="card-title">Final Feedback</span>
-                <span class="card-meta" id="profile-feedback-status">Locked until final quiz</span>
+            <div class="profile-action-grid">
+              <div class="card profile-password-card">
+                <div class="card-hdr"><span class="card-title">Change Password</span></div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-input" id="pw-current" placeholder="Current password">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-input" id="pw-new" placeholder="New password">
+                    <div class="text-sm text-dim mt-1">8+ chars · uppercase · lowercase · digit or special char</div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-input" id="pw-confirm" placeholder="Confirm new password">
+                  </div>
+                  <div class="password-form-actions">
+                    <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
+                  </div>
+                  <div id="pw-msg" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:5px"></div>
+                </div>
               </div>
-              <div class="card-body" id="profile-final-feedback-body">
-                <div class="final-feedback-lock">Final feedback unlocks after you complete the graduation quiz.</div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-hdr"><span class="card-title">Change Password</span></div>
-              <div class="card-body">
-                <div class="form-group">
-                  <label class="form-label">Current Password</label>
-                  <input type="password" class="form-input" id="pw-current" placeholder="Current password">
+              <div class="card profile-feedback-card" id="profile-final-feedback-card">
+                <div class="card-hdr">
+                  <span class="card-title">Final Feedback</span>
+                  <span class="card-meta" id="profile-feedback-status">Not open yet</span>
                 </div>
-                <div class="form-group">
-                  <label class="form-label">New Password</label>
-                  <input type="password" class="form-input" id="pw-new" placeholder="New password">
-                  <div class="text-sm text-dim mt-1">8+ chars · uppercase · lowercase · digit or special char</div>
+                <div class="card-body" id="profile-final-feedback-body">
+                  <div class="final-feedback-lock">Feedback collection is not open yet. Your instructor will let you know when it is available.</div>
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Confirm New Password</label>
-                  <input type="password" class="form-input" id="pw-confirm" placeholder="Confirm new password">
-                </div>
-                <div class="password-form-actions">
-                  <button class="btn btn-green" id="btn-change-pw" onclick="Pages.changePassword()">Update Password</button>
-                </div>
-                <div id="pw-msg" style="display:none;margin-top:10px;font-size:12.5px;padding:8px 12px;border-radius:5px"></div>
               </div>
             </div>
             <!-- TRIAGE HISTORY CARD -->
@@ -3636,7 +3651,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting">
                   <summary><span>How do I report unclear labs or bugs?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Use final feedback after completing the graduation quiz, or contact your instructor during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
+                  <div class="help-faq-answer">Use final feedback when your instructor opens collection, or contact your instructor during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting labs evidence">
                   <summary><span>What should I check before asking the instructor?</span><span class="help-faq-caret">⌄</span></summary>
@@ -4472,6 +4487,9 @@ const App = {
 	        }
 	      }
 	      if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
+      if (typeof Pages !== 'undefined' && Pages.maybeShowFeedbackPrompt) {
+        setTimeout(() => Pages.maybeShowFeedbackPrompt(), 250);
+      }
 	    } catch(e) {
 	      console.error('[loadMe error]', e);
 	      // Show visible error on dashboard so we can debug
@@ -5273,20 +5291,58 @@ const Pages = {
     }, 80);
   },
 
-  renderFinalFeedbackGate(grad = {}) {
+  feedbackPromptKey() {
+    const me = App.meData || {};
+    return `diaas-feedback-release-seen:${me.id || me.username || 'analyst'}`;
+  },
+
+  closeFeedbackPrompt() {
+    const overlay = document.getElementById('feedback-release-modal');
+    if (overlay) overlay.remove();
+  },
+
+  maybeShowFeedbackPrompt() {
+    const me = App.meData || {};
+    if (!me.final_feedback_unlocked || me.final_feedback_submitted) return;
+    const key = Pages.feedbackPromptKey();
+    if (sessionStorage.getItem(key) === '1') return;
+    sessionStorage.setItem(key, '1');
+    Pages.closeFeedbackPrompt();
+    const overlay = document.createElement('div');
+    overlay.id = 'feedback-release-modal';
+    overlay.className = 'modal-overlay open';
+    overlay.addEventListener('click', e => { if (e.target === overlay) Pages.closeFeedbackPrompt(); });
+    overlay.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-release-title" onclick="event.stopPropagation()" style="max-width:440px">
+        <div class="modal-header">
+          <span class="modal-title" id="feedback-release-title">Final feedback is open</span>
+          <button class="modal-close" type="button" onclick="Pages.closeFeedbackPrompt()">✕</button>
+        </div>
+        <div class="modal-body">
+          <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0">Your instructor has opened feedback collection for this cohort. Share what worked well and what should improve before you leave the session.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" onclick="Pages.closeFeedbackPrompt()">Later</button>
+          <button class="btn btn-primary" type="button" onclick="Pages.closeFeedbackPrompt(); Pages.focusFeedback();">Give Feedback</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+  },
+
+  renderFinalFeedbackGate() {
     const body = document.getElementById('profile-final-feedback-body');
     const status = document.getElementById('profile-feedback-status');
     if (!body) return;
-    const unlocked = !!(grad.completed || (App.meData && App.meData.final_feedback_unlocked));
+    const unlocked = !!(App.meData && App.meData.final_feedback_unlocked);
     if (!unlocked) {
-      if (status) status.textContent = 'Locked until final quiz';
+      if (status) status.textContent = 'Not open yet';
       body.innerHTML = `
         <div class="final-feedback-lock">
-          Final feedback unlocks after the graduation quiz is completed. This keeps end-of-program feedback tied to the final assessment.
+          Feedback collection is not open yet. Your instructor will let you know when it is available.
         </div>`;
       return;
     }
-    if (status) status.textContent = 'Unlocked';
+    if (status) status.textContent = App.meData.final_feedback_submitted ? 'Submitted' : 'Open';
     body.innerHTML = `
       <div class="feedback-rating-grid">
         <div class="feedback-rating">
@@ -5360,6 +5416,7 @@ const Pages = {
     try {
       const res = await API.post('/api/feedback', payload);
       if (!res.ok) throw new Error(res.data?.error || 'Unable to submit feedback');
+      if (App.meData) App.meData.final_feedback_submitted = true;
       ['feedback-comments', 'feedback-blockers', 'feedback-features'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -5368,6 +5425,9 @@ const Pages = {
         result.textContent = 'Feedback submitted. Thank you for helping improve the training platform.';
         result.className = 'feedback-status success';
       }
+      const status = document.getElementById('profile-feedback-status');
+      if (status) status.textContent = 'Submitted';
+      sessionStorage.setItem(Pages.feedbackPromptKey(), '1');
       toast('Feedback submitted', 'success');
     } catch (e) {
       if (result) {

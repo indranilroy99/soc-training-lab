@@ -69,6 +69,8 @@ function resetTrainingWindow() {
             grace_minutes=0,
             review_until=NULL,
             submissions_locked=0,
+            feedback_open=0,
+            feedback_opened_at=NULL,
             leaderboard_frozen=0,
             leaderboard_snapshot=NULL,
             freeze_at=NULL,
@@ -538,6 +540,16 @@ test('profile submission slots support upload, replacement tracking, and removal
   assert.equal(adminWeekOne.submission.lab_title, 'Week 1 Lab Report');
   assert.equal(adminView.data.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
 
+  const adminMatrix = await api('/api/admin/capstone-submissions', { token: adminToken });
+  assert.equal(adminMatrix.status, 200, JSON.stringify(adminMatrix.data));
+  assert.equal(adminMatrix.data.slots.length, 4);
+  assert.ok(adminMatrix.data.summary.total_expected >= adminMatrix.data.slots.length);
+  const analystRow = adminMatrix.data.rows.find(row => row.user.id === analyst.id);
+  assert.ok(analystRow, 'aggregate submission matrix should include the analyst');
+  assert.equal(analystRow.submitted_count, 1);
+  assert.equal(analystRow.slots.find(slot => slot.slug === 'week-1-lab-report').submitted, true);
+  assert.equal(analystRow.slots.find(slot => slot.slug === 'capstone-2').submitted, false);
+
   const remove = await api('/api/labs/week-1-lab-report/capstone/submission', { method: 'DELETE', token });
   assert.equal(remove.status, 200, JSON.stringify(remove.data));
   assert.equal(remove.data.removed, true);
@@ -548,14 +560,14 @@ test('profile submission slots support upload, replacement tracking, and removal
   assert.equal(cleared.submission, null);
 });
 
-test('final platform feedback is locked until graduation quiz completion', async () => {
+test('final platform feedback opens only after instructor release', async () => {
   const token = await login('analyst_09', 'Analyst@2024');
+  const adminToken = await login('admin', 'Admin@2024');
   const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_09');
-  const gradLab = db.prepare(`SELECT id FROM labs WHERE slug=?`).get('graduation-capstone');
-  assert.ok(analyst && gradLab, 'expected analyst and graduation lab fixtures');
+  assert.ok(analyst, 'expected analyst fixture');
 
+  resetTrainingWindow();
   db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
-  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
 
   const payload = {
     overall: 5,
@@ -567,20 +579,19 @@ test('final platform feedback is locked until graduation quiz completion', async
   };
   const locked = await api('/api/feedback', { method: 'POST', token, body: payload });
   assert.equal(locked.status, 403, JSON.stringify(locked.data));
-  assert.match(locked.data.error, /final feedback unlocks/i);
+  assert.match(locked.data.error, /feedback collection is not open/i);
 
   const meLocked = await api('/api/me', { token });
   assert.equal(meLocked.data.final_feedback_unlocked, false);
+  assert.equal(meLocked.data.final_feedback_submitted, false);
 
-  db.prepare(`
-    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
-    VALUES (?, ?, 'completed', 100, datetime('now'), datetime('now'))
-    ON CONFLICT(user_id, lab_id) DO UPDATE SET
-      status='completed',
-      score=100,
-      started_at=excluded.started_at,
-      completed_at=excluded.completed_at
-  `).run(analyst.id, gradLab.id);
+  const release = await api('/api/admin/training/window/action', {
+    method: 'POST',
+    token: adminToken,
+    body: { action: 'open_feedback' },
+  });
+  assert.equal(release.status, 200, JSON.stringify(release.data));
+  assert.equal(release.data.window.feedback_open, true);
 
   const meUnlocked = await api('/api/me', { token });
   assert.equal(meUnlocked.data.final_feedback_unlocked, true);
@@ -589,8 +600,11 @@ test('final platform feedback is locked until graduation quiz completion', async
   assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
   assert.equal(submitted.data.submitted, true);
 
+  const meSubmitted = await api('/api/me', { token });
+  assert.equal(meSubmitted.data.final_feedback_submitted, true);
+
   db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
-  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  resetTrainingWindow();
 });
 
 test('password change invalidates old session and allows login with new password', async () => {
