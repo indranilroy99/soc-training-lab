@@ -99,6 +99,7 @@ All routes below require `role = admin`.
 | DELETE | `/api/admin/questions/:id` | Delete a question |
 | GET | `/api/admin/analysts/:id/profile` | Full profile — labs, questions, weak areas, activity |
 | GET | `/api/admin/analysts/:id/activity` | Alert triage history |
+| GET | `/api/admin/capstone-submissions` | Cohort-wide matrix for required weekly report and capstone uploads |
 | GET | `/api/admin/analysts/:id/capstone-submissions` | Capstone submissions for one analyst |
 | GET | `/api/admin/capstone-files/:id/download` | Download a submitted capstone file |
 | PUT | `/api/admin/capstone-submissions/:id/review` | Review and grade a capstone submission |

@@ -732,6 +732,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
+  assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');
+  assert.match(adminHtml, /\/api\/admin\/capstone-submissions/, 'admin reports should load the aggregate submission matrix');
+  assert.match(adminHtml, /openAnalystSubmissions/, 'admin reports should jump directly to analyst submission review');
+  assert.doesNotMatch(adminHtml, /<span class="nav-label">My Profile<\/span>/, 'admin sidebar should not duplicate the Settings destination');
   assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
   assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
