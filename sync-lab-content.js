@@ -379,6 +379,18 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
       }
     }
 
+    db.prepare(`
+      UPDATE labs
+      SET points = (
+        SELECT COALESCE(SUM(points), labs.points)
+        FROM questions
+        WHERE questions.lab_id = labs.id
+      )
+      WHERE COALESCE(is_exam, 0) = 0
+        AND (is_visible = 1 OR is_visible IS NULL)
+        AND EXISTS (SELECT 1 FROM questions WHERE questions.lab_id = labs.id)
+    `).run();
+
     return { alertsUpdated, alertsInserted, labsUpdated, labsInserted, questionsUpdated, questionsInserted };
   })();
 

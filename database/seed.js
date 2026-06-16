@@ -8531,6 +8531,18 @@ for (const q of newLabQuestions) {
   qCount++;
 }
 
+db.prepare(`
+  UPDATE labs
+  SET points = (
+    SELECT COALESCE(SUM(points), labs.points)
+    FROM questions
+    WHERE questions.lab_id = labs.id
+  )
+  WHERE COALESCE(is_exam, 0) = 0
+    AND (is_visible = 1 OR is_visible IS NULL)
+    AND EXISTS (SELECT 1 FROM questions WHERE questions.lab_id = labs.id)
+`).run();
+
 
 // ── leaderboard init ──────────────────────────────────────
 db.prepare(`INSERT OR IGNORE INTO leaderboard (user_id, total_score, rank, labs_completed, accuracy)
