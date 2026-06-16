@@ -358,11 +358,11 @@ input, textarea, select { font-family: var(--font); }
 .history-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
 .history-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 .history-btn svg { width: 15px; height: 15px; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
 .topbar-help-btn { min-width: auto; }
 .topbar-help-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-.topbar-score-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--mono); background: none; }
-.topbar-rank-pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
+.topbar-score-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--mono); background: none; }
+.topbar-rank-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
 #content {
@@ -458,9 +458,9 @@ input, textarea, select { font-family: var(--font); }
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  flex: 1 1 300px;
+  flex: 0 1 auto;
   width: auto;
-  max-width: min(52vw, 520px);
+  max-width: clamp(150px, 32vw, 430px);
   min-width: 0;
   padding: 4px 10px;
   border: 1px solid rgba(37, 68, 130, 0.32);
@@ -1777,6 +1777,9 @@ input, textarea, select { font-family: var(--font); }
   }
 }
 @media (max-width: 1180px) {
+  .training-access-chip { max-width: clamp(130px, 25vw, 270px); }
+  .training-access-kicker,
+  .training-access-countdown { display: none; }
   .dashboard-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .dashboard-grid { grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); }
   .dashboard-grid .dash-panel:nth-child(3) { grid-column: 1 / -1; min-height: 260px; }
@@ -1835,7 +1838,7 @@ input, textarea, select { font-family: var(--font); }
   #main { height: auto; min-height: 100vh; overflow: visible; }
   #topbar { position: sticky; top: 0; z-index: 60; padding: 0 14px; }
   .topbar-breadcrumb { min-width: 0; }
-  .topbar-right { gap: 6px; }
+  .topbar-right { gap: 6px; overflow: visible; }
   .topbar-help-btn span { display: none; }
   .topbar-score-pill, .topbar-rank-pill { padding: 4px 8px; }
   #content { position: relative; top: auto; left: auto; right: auto; bottom: auto; overflow: visible; }
@@ -1878,6 +1881,8 @@ input, textarea, select { font-family: var(--font); }
   .dashboard-stats { grid-template-columns: 1fr; }
   .topbar-score-pill, .topbar-rank-pill { font-size: 11px; }
   .training-access-chip { max-width: 132px; padding-inline: 8px; }
+  .topbar-score-pill svg,
+  .topbar-rank-pill svg { display: none; }
   .dash-resume-banner { align-items: stretch; flex-direction: column; }
   .dash-resume-banner .btn { justify-content: center; width: 100%; }
   .dash-learning-row { grid-template-columns: 1fr; }
@@ -3095,7 +3100,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.16</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.17</span>
         </div>
       </div>
     </div>
