@@ -921,13 +921,20 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
 
   assert.match(analystHtml, /id="training-access-chip"/, 'analyst shell should show compact training access status');
+  assert.match(analystHtml, /id="training-access-countdown"/, 'analyst shell should show a synced session countdown');
   assert.match(analystHtml, /topbar-right[\s\S]*training-access-chip[\s\S]*topbar-score-pill/, 'training access status should live in the top bar instead of the dashboard body');
   assert.doesNotMatch(analystHtml, /training-access-banner/, 'analyst dashboard should not reserve a large access banner row');
   assert.match(analystHtml, /status\.className = 'training-access-chip '/, 'training access renderer should keep the compact chip styling');
+  assert.match(analystHtml, /startTrainingAccessPolling\(\)/, 'analyst shell should poll for admin session timing changes');
+  assert.match(analystHtml, /\/api\/training\/window/, 'analyst shell should refresh training access from the session API');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
+  assert.match(adminHtml, /id="overview-session-control"/, 'admin command center should expose session controls');
+  assert.match(adminHtml, /id="overview-session-clock"/, 'admin command center should show the session clock');
+  assert.match(adminHtml, /session-action-group[\s\S]*Run session[\s\S]*Submissions[\s\S]*Leaderboard[\s\S]*Feedback/, 'admin command center should group session actions by purpose');
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
+  assert.match(adminHtml, /setTrainingTile\('tw-submit-tile', submitTone\)/, 'admin settings should tone status tiles based on active state');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
