@@ -348,6 +348,24 @@ test('underfilled visible labs are expanded to at least five questions', () => {
   assert.deepEqual(underfilledVisibleLabs, [], 'visible labs should not stop below 5 questions when they carry a lab score');
 });
 
+test('visible question-scored labs align displayed points with question totals', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const mismatchedLabs = db.prepare(`SELECT l.lab_id, l.slug, l.points AS lab_points,
+      COUNT(q.id) AS question_count, COALESCE(SUM(q.points), 0) AS question_points
+    FROM labs l
+    LEFT JOIN questions q ON q.lab_id=l.id
+    WHERE (l.is_visible=1 OR l.is_visible IS NULL)
+      AND COALESCE(l.is_exam, 0)=0
+    GROUP BY l.id
+    HAVING question_count > 0 AND lab_points != question_points
+    ORDER BY l.order_index`).all()
+    .map(row => `${row.lab_id || 'NO-ID'} ${row.slug}: ${row.question_points}/${row.lab_points} pts`);
+
+  assert.deepEqual(mismatchedLabs, [], 'visible question-scored labs should display the same total as their scored questions');
+});
+
 test('production content sync repairs stale question rows for reported labs', () => {
   const { db } = require('../db');
   const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-05'`).get();
@@ -714,7 +732,12 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
-  assert.match(analystHtml, /Final feedback unlocks after/, 'final feedback should be locked behind graduation completion');
+  assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');
+  assert.match(adminHtml, /\/api\/admin\/capstone-submissions/, 'admin reports should load the aggregate submission matrix');
+  assert.match(adminHtml, /openAnalystSubmissions/, 'admin reports should jump directly to analyst submission review');
+  assert.doesNotMatch(adminHtml, /<span class="nav-label">My Profile<\/span>/, 'admin sidebar should not duplicate the Settings destination');
+  assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
+  assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
@@ -897,6 +920,7 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
 });
 

@@ -1140,6 +1140,123 @@ body::before {
 }
 .report-card-title { color: var(--admin-text); font-size: 15px; font-weight: 800; margin-bottom: 7px; }
 .report-card-copy { color: var(--admin-muted); font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+.submission-report-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.submission-report-stat {
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: rgba(0,0,0,0.16);
+  padding: 12px;
+  min-width: 0;
+}
+.submission-report-stat span {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.submission-report-stat strong {
+  display: block;
+  color: var(--admin-text);
+  font-size: 22px;
+  font-family: var(--mono);
+  line-height: 1;
+}
+.submission-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.submission-toolbar .form-input,
+.submission-toolbar .form-select {
+  width: auto;
+  min-width: 190px;
+  height: 32px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+.submission-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1040px;
+}
+.submission-matrix th,
+.submission-matrix td {
+  vertical-align: top;
+}
+.submission-analyst-name {
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+.submission-analyst-meta {
+  color: var(--admin-muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.submission-cell {
+  display: grid;
+  gap: 6px;
+  min-width: 150px;
+}
+.submission-state {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.submission-state.missing { color: var(--admin-muted); background: rgba(128,128,128,0.08); }
+.submission-state.submitted { color: var(--admin-amber); border-color: rgba(251,191,36,0.34); background: rgba(251,191,36,0.08); }
+.submission-state.reviewed,
+.submission-state.passed { color: var(--admin-green); border-color: rgba(34,197,94,0.34); background: rgba(34,197,94,0.08); }
+.submission-state.failed { color: var(--admin-red); border-color: rgba(244,63,94,0.34); background: rgba(244,63,94,0.08); }
+.submission-cell-meta {
+  color: var(--admin-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.submission-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.submission-file-link {
+  display: inline-flex;
+  max-width: 160px;
+  align-items: center;
+  gap: 4px;
+  color: var(--admin-blue);
+  border: 1px solid rgba(37,68,130,0.24);
+  background: rgba(37,68,130,0.08);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.submission-file-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  .submission-report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .activity-dot {
   width: 8px;
   height: 8px;
@@ -1214,7 +1331,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.5</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.8</span>
         </div>
       </div>
     </div>
@@ -1258,10 +1375,6 @@ body::before {
     </nav>
     <div class="sidebar-footer">
       <div class="sidebar-account-actions">
-        <div class="nav-item" data-page="settings" title="Admin profile and password">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span class="nav-label">My Profile</span>
-        </div>
         <div class="nav-item" data-page="help" title="Admin help and runbook">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 4.9 2.3c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17h.01"/></svg>
           <span class="nav-label">Help</span>
@@ -1480,15 +1593,35 @@ body::before {
       <div class="page" id="page-reports">
         <div class="page-hdr command-header">
           <div class="page-hdr-left">
-            <div class="page-kicker">Exports and feedback</div>
+            <div class="page-kicker">Exports, submissions, and feedback</div>
             <h1 class="page-title">Reports</h1>
-            <p class="page-sub">Export analysts, grades, leaderboard snapshots, and review analyst feedback patterns.</p>
+            <p class="page-sub">Track required uploads, export gradebooks, and review analyst feedback from one place.</p>
           </div>
         </div>
         <div class="report-grid">
           <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
           <div class="report-card"><div class="report-card-title">Gradebook</div><div class="report-card-copy">Open final assessment, theory/practical, and analyst score data for export.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Gradebook</button></div>
+          <div class="report-card"><div class="report-card-title">Required Uploads</div><div class="report-card-copy">Track both weekly lab reports and both capstone deliverables for every analyst.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh Uploads</button></div>
           <div class="report-card"><div class="report-card-title">Feedback Analytics</div><div class="report-card-copy">Refresh analyst friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head" style="gap:12px;flex-wrap:wrap">
+            <span class="panel-title">Required Uploads Tracker</span>
+            <div class="submission-toolbar ml-auto">
+              <input class="form-input" id="submission-report-search" type="search" placeholder="Search analyst..." oninput="Pages.renderSubmissionTracker()">
+              <select class="form-select" id="submission-report-filter" onchange="Pages.renderSubmissionTracker()">
+                <option value="all">All analysts</option>
+                <option value="missing">Missing any upload</option>
+                <option value="complete">All 4 submitted</option>
+                <option value="pending">Pending review</option>
+                <option value="reviewed">Reviewed / passed</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh</button>
+            </div>
+          </div>
+          <div class="panel-body" id="reports-submissions-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading required uploads...</div>
+          </div>
         </div>
         <div class="grid-2col" style="margin-top:16px">
           <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading feedback...</div></div></div>
@@ -1884,8 +2017,8 @@ body::before {
         <div class="page-hdr">
           <div class="page-hdr-left">
             <button class="btn btn-outline btn-sm" onclick="App.navigate('overview')" style="margin-bottom:6px">← Back</button>
-            <div class="page-title">My Profile</div>
-            <p class="page-sub">Manage your admin account and password settings.</p>
+            <div class="page-title">Settings</div>
+            <p class="page-sub">Manage training controls, feedback release, individual access overrides, and admin password settings.</p>
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
@@ -1905,6 +2038,10 @@ body::before {
                 <div class="training-status-tile">
                   <div class="training-status-label">Leaderboard</div>
                   <div class="training-status-value" id="tw-board-state">–</div>
+                </div>
+                <div class="training-status-tile">
+                  <div class="training-status-label">Feedback</div>
+                  <div class="training-status-value" id="tw-feedback-state">–</div>
                 </div>
               </div>
 
@@ -1956,10 +2093,13 @@ body::before {
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('review')">Review Only</button>
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Leaderboard</button>
                 <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
+                <button class="btn btn-green btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
+                <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
                 <button class="btn btn-red btn-sm" onclick="Pages.trainingWindowAction('close')">Close</button>
               </div>
 
               <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
+              <div class="form-hint" style="margin-top:6px">Open feedback after the cohort has completed the required labs and final capstone. Learners will see the final feedback prompt and profile form only after this is opened.</div>
 
               <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
                 <div class="form-label">Reopen Selected Analyst</div>
@@ -3220,6 +3360,7 @@ const Pages = {
       text('tw-current-state', w.state_label || w.state || 'Live');
       text('tw-submit-state', w.can_submit && !w.submissions_locked ? 'Open' : 'Locked');
       text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
+      text('tw-feedback-state', w.feedback_open ? 'Open' : 'Closed');
 
       const overrides = Array.isArray(data.overrides) ? data.overrides : [];
       const ov = document.getElementById('tw-overrides');
@@ -3529,7 +3670,121 @@ const Pages = {
     }
   },
 
+  _submissionReportData: null,
+
+  async loadSubmissionTracker() {
+    const wrap = document.getElementById('reports-submissions-wrap');
+    if (wrap) wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading required uploads...</div>';
+    try {
+      Pages._submissionReportData = await API.get('/api/admin/capstone-submissions');
+      Pages.renderSubmissionTracker();
+    } catch (e) {
+      if (wrap) wrap.innerHTML = '<div class="empty-state compact"><div class="empty-title">Submission tracker unavailable</div><div>Refresh after the API is reachable.</div></div>';
+    }
+  },
+
+  _submissionStatusLabel(status) {
+    return {
+      submitted: 'Pending',
+      reviewed: 'Reviewed',
+      passed: 'Passed',
+      failed: 'Revise',
+    }[String(status || '').toLowerCase()] || 'Submitted';
+  },
+
+  _submissionFileSize(bytes) {
+    const n = Number(bytes || 0);
+    if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  },
+
+  renderSubmissionTracker() {
+    const wrap = document.getElementById('reports-submissions-wrap');
+    const data = Pages._submissionReportData;
+    if (!wrap || !data) return;
+
+    const query = String(document.getElementById('submission-report-search')?.value || '').trim().toLowerCase();
+    const filter = document.getElementById('submission-report-filter')?.value || 'all';
+    const slots = Array.isArray(data.slots) ? data.slots : [];
+    const rows = (Array.isArray(data.rows) ? data.rows : []).filter(row => {
+      const user = row.user || {};
+      const haystack = [user.display_name, user.username, user.email, user.institution].filter(Boolean).join(' ').toLowerCase();
+      const matchesSearch = !query || haystack.includes(query);
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'missing' && Number(row.missing_count || 0) > 0) ||
+        (filter === 'complete' && !!row.complete) ||
+        (filter === 'pending' && Number(row.pending_review_count || 0) > 0) ||
+        (filter === 'reviewed' && Number(row.reviewed_count || 0) > 0);
+      return matchesSearch && matchesFilter;
+    });
+    const summary = data.summary || {};
+    const pct = Number(summary.total_expected || 0)
+      ? Math.round(Number(summary.submitted || 0) / Number(summary.total_expected || 1) * 100)
+      : 0;
+
+    const renderSlotCell = slot => {
+      const submission = slot.submission;
+      if (!submission) {
+        return `<div class="submission-cell">
+          <span class="submission-state missing">Missing</span>
+          <div class="submission-cell-meta">${escapeHtml(slot.cadence || '')}</div>
+        </div>`;
+      }
+      const files = Array.isArray(submission.files) ? submission.files : [];
+      const when = submission.updated_at || submission.created_at;
+      return `<div class="submission-cell">
+        <span class="submission-state ${escapeHtml(submission.status || 'submitted')}">${escapeHtml(Pages._submissionStatusLabel(submission.status))}</span>
+        <div class="submission-cell-meta">${escapeHtml(when ? Pages._relativeTime(when) : 'Submitted')} · ${files.length} file${files.length === 1 ? '' : 's'}</div>
+        ${files.length ? `<div class="submission-files">
+          ${files.slice(0, 2).map(f => `<a class="submission-file-link" href="/api/admin/capstone-files/${Number(f.id)}/download" title="${escapeHtml(f.original_name)}"><span>${escapeHtml(f.original_name)}</span><em>${escapeHtml(Pages._submissionFileSize(f.file_size))}</em></a>`).join('')}
+          ${files.length > 2 ? `<span class="submission-cell-meta">+${files.length - 2} more</span>` : ''}
+        </div>` : ''}
+      </div>`;
+    };
+
+    wrap.innerHTML = `
+      <div class="submission-report-summary">
+        <div class="submission-report-stat"><span>Analysts</span><strong>${Number(summary.analysts || 0)}</strong></div>
+        <div class="submission-report-stat"><span>Submitted</span><strong>${Number(summary.submitted || 0)}/${Number(summary.total_expected || 0)}</strong></div>
+        <div class="submission-report-stat"><span>Completion</span><strong>${pct}%</strong></div>
+        <div class="submission-report-stat"><span>Complete</span><strong>${Number(summary.complete_analysts || 0)}</strong></div>
+        <div class="submission-report-stat"><span>Pending Review</span><strong>${Number(summary.pending_review || 0)}</strong></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="submission-matrix">
+          <thead>
+            <tr>
+              <th>Analyst</th>
+              ${slots.map(slot => `<th>${escapeHtml(slot.label)}<span class="th-note">${escapeHtml(slot.cadence || '')}</span></th>`).join('')}
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(row => {
+              const user = row.user || {};
+              return `<tr>
+                <td>
+                  <div class="submission-analyst-name">${escapeHtml(user.display_name || user.username || 'Analyst')}</div>
+                  <div class="submission-analyst-meta">${escapeHtml(user.username || '')}${user.institution ? ' · ' + escapeHtml(user.institution) : ''}</div>
+                </td>
+                ${(row.slots || []).map(renderSlotCell).map(cell => `<td>${cell}</td>`).join('')}
+                <td>
+                  <span class="submission-state ${row.complete ? 'passed' : 'missing'}">${row.complete ? 'Complete' : `${Number(row.missing_count || 0)} missing`}</span>
+                  <div class="submission-cell-meta">${Number(row.submitted_count || 0)} / ${slots.length} submitted</div>
+                </td>
+                <td><button class="btn btn-outline btn-xs" onclick="Pages.openAnalystSubmissions(${Number(user.id)})">Open</button></td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="${slots.length + 3}"><div class="empty-state compact"><div class="empty-title">No matching analysts</div><div>Clear the search or change the filter.</div></div></td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  },
+
   async loadReports() {
+    Pages.loadSubmissionTracker();
     const wrap = document.getElementById('reports-feedback-wrap');
     const bars = document.getElementById('reports-feedback-bars');
     const renderAvg = ([label, value]) => {
@@ -3550,7 +3805,7 @@ const Pages = {
       const count = Number(summary.count || recent.length || 0);
       if (wrap) {
         wrap.innerHTML = count ? `<div class="attention-list">
-          <div class="attention-item"><div><div class="item-title">${count} feedback submissions</div><div class="item-meta">Collected from the analyst Help page and loaded only when this report is opened.</div></div><span class="status-chip online">Live</span></div>
+          <div class="attention-item"><div><div class="item-title">${count} feedback submissions</div><div class="item-meta">Collected from the final feedback release flow and loaded only when this report is opened.</div></div><span class="status-chip online">Live</span></div>
           <div class="attention-item"><div><div class="item-title">${Number(sentiments.positive || 0)} positive · ${Number(sentiments.neutral || 0)} neutral · ${Number(sentiments.frustrated || 0)} frustrated</div><div class="item-meta">Use this to prioritize classroom UX changes after each batch.</div></div><span class="status-chip ${Number(sentiments.frustrated || 0) ? 'warn' : 'completed'}">${Number(sentiments.frustrated || 0) ? 'Review' : 'Healthy'}</span></div>
         </div>
         <div class="feedback-recent-list">
@@ -3562,7 +3817,7 @@ const Pages = {
             </div>`;
           }).join('')}
         </div>` : `<div class="attention-list">
-          <div class="attention-item"><div><div class="item-title">No feedback submitted yet</div><div class="item-meta">Analysts can submit structured product feedback from Help. This report stays idle until opened.</div></div><span class="status-chip warn">Waiting</span></div>
+          <div class="attention-item"><div><div class="item-title">No feedback submitted yet</div><div class="item-meta">Open final feedback from Training Window Controls when the cohort is ready.</div></div><span class="status-chip warn">Waiting</span></div>
           <div class="attention-item"><div><div class="item-title">Reports are on demand</div><div class="item-meta">Exports and feedback aggregation do not run during normal lab usage.</div></div><span class="status-chip completed">Safe</span></div>
         </div>`;
       }
@@ -4240,6 +4495,12 @@ const Pages = {
   },
 
   _profileData: null,
+  _profileStartTab: null,
+
+  openAnalystSubmissions(userId) {
+    Pages._profileStartTab = 'capstone';
+    App.navigate('analyst-profile', Number(userId));
+  },
 
   switchProfileTab(tab, btn) {
     ['overview','labs','alerts','activity','capstone'].forEach(t => {
@@ -4580,6 +4841,14 @@ const Pages = {
             </div>`;
           }).join('');
         }
+      }
+
+      if (Pages._profileStartTab) {
+        const tab = Pages._profileStartTab;
+        Pages._profileStartTab = null;
+        const buttons = Array.from(document.querySelectorAll('#ap-tabs .filter-tab'));
+        const tabIndex = { overview: 0, labs: 1, alerts: 2, activity: 3, capstone: 4 }[tab] || 0;
+        Pages.switchProfileTab(tab, buttons[tabIndex] || null);
       }
 
     } catch(err) {

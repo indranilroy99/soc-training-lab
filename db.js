@@ -341,6 +341,8 @@ function runMigrations() {
     grace_minutes        INTEGER NOT NULL DEFAULT 0,
     review_until         TEXT,
     submissions_locked   INTEGER NOT NULL DEFAULT 0,
+    feedback_open        INTEGER NOT NULL DEFAULT 0,
+    feedback_opened_at   TEXT,
     leaderboard_frozen   INTEGER NOT NULL DEFAULT 0,
     leaderboard_snapshot TEXT,
     freeze_at            TEXT,
@@ -366,6 +368,9 @@ function runMigrations() {
        (id, name, state, grace_minutes, submissions_locked, leaderboard_frozen)
      VALUES (1, 'Default training window', 'live', 0, 0, 0)`
   ).run();
+
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_open INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_opened_at TEXT`).run(); } catch {}
 }
 
 // ── Performance indexes (CREATE IF NOT EXISTS — idempotent) ───────────────
