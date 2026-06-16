@@ -504,6 +504,38 @@ test('evidence-driven labs expose visible reference alert or artifact context', 
   }
 });
 
+test('Capstone 1 tech assessment exposes inline snippets for reading questions', () => {
+  const { db } = require('../db');
+  syncLabContent({ quiet: true });
+
+  const lab = db.prepare(`SELECT id, slug, title, alert_refs, evidence, points
+    FROM labs
+    WHERE slug='lab-s2-20'`).get();
+
+  assert.ok(lab, 'Capstone 1 tech assessment should exist');
+  assert.equal(lab.alert_refs, '[]', 'tech assessment should use inline snippets, not hidden alert references');
+  assert.equal(lab.points, 100, 'tech assessment should total 100 points');
+  for (const snippet of ['SNIPPET 1', 'SNIPPET 2', 'SNIPPET 3', 'SNIPPET 4']) {
+    assert.match(lab.evidence || '', new RegExp(snippet), `${snippet} should be present in lab evidence`);
+  }
+  assert.match(lab.evidence || '', /PACKET CAPTURE/);
+  assert.match(lab.evidence || '', /WINDOWS SECURITY EVENT/);
+  assert.match(lab.evidence || '', /LINUX AUTH\.LOG/);
+  assert.match(lab.evidence || '', /AWS CLOUDTRAIL RECORD/);
+
+  const questions = db.prepare(`SELECT order_index, points, question, answer_type, options, correct_answer
+    FROM questions
+    WHERE lab_id=?
+    ORDER BY order_index`).all(lab.id);
+  assert.equal(questions.length, 20, 'tech assessment should expose the full 20-question structure');
+  assert.equal(questions.reduce((sum, row) => sum + row.points, 0), 100, 'question score division should match the 100-point assessment');
+  for (const index of [3, 4, 5]) assert.match(questions[index - 1].question, /Snippet 1/);
+  for (const index of [9, 10]) assert.match(questions[index - 1].question, /Snippet 2/);
+  for (const index of [14, 15]) assert.match(questions[index - 1].question, /Snippet 3/);
+  for (const index of [18, 19, 20]) assert.match(questions[index - 1].question, /Snippet 4/);
+  assert.equal(frontendAnswerFor(questions[4]), questions[4].correct_answer, 'Snippet 1 MCQ should submit a visible option');
+});
+
 test('reported labs accept their seeded correct answers through the scoring API', async () => {
   const { db } = require('../db');
   const { submitLimiter } = require('../middleware/rateLimit');
@@ -642,6 +674,15 @@ test('analyst evidence downloads use the authenticated artifact route', () => {
   assert.match(routes, /serveEvidenceDownload/, 'router should expose a controlled evidence download handler');
   assert.match(routes, /X-Content-Type-Options': 'nosniff'/, 'artifact downloads should prevent MIME sniffing');
   assert.match(routes, /Content-Security-Policy': 'sandbox'/, 'artifact downloads should use a sandbox CSP');
+});
+
+test('analyst lab view renders inline evidence snippets before questions', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
+  assert.match(html, /renderEvidenceText\(lab\)/, 'lab view should render inline lab.evidence text');
+  assert.match(html, /parseEvidenceSnippets\(evidenceText\)/, 'frontend should parse named snippet blocks');
+  assert.match(html, /Assessment Evidence/, 'inline evidence panel should have a visible heading');
+  assert.match(html, /Snippet \$\{escapeHtml\(block\.number\)\}/, 'snippet labels should render as searchable text');
+  assert.match(html, /Use these snippets for the reading questions/, 'panel should explain how reading questions map to snippets');
 });
 
 test('admin overview resolves every loading panel independently', () => {
@@ -933,7 +974,9 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(analystHtml, /startTrainingAccessPolling\(\)/, 'analyst shell should poll for admin session timing changes');
   assert.match(analystHtml, /setInterval\(\(\) => App\.refreshTrainingAccess\(\), 5000\)/, 'analyst shell should refresh instructor changes quickly');
   assert.match(analystHtml, /window\.addEventListener\('focus', \(\) => App\.refreshTrainingAccess\(\)\)/, 'analyst shell should refresh training state when the tab regains focus');
-  assert.match(analystHtml, /max-width: min\(52vw, 520px\)/, 'training access pill should expand enough for longer status text');
+  assert.match(analystHtml, /\.topbar-right \{[\s\S]*flex-wrap: nowrap/, 'topbar status, score, and rank should stay on one row');
+  assert.match(analystHtml, /class="topbar-score-group"/, 'score and rank should stay grouped as one non-wrapping control cluster');
+  assert.match(analystHtml, /max-width: clamp\(138px, 26vw, 360px\)/, 'training access pill should shrink before pushing score and rank down');
   assert.match(analystHtml, /\/api\/training\/window/, 'analyst shell should refresh training access from the session API');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');

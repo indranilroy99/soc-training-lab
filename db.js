@@ -121,6 +121,7 @@ function runMigrations() {
 
   // Resume support columns
   try { db.prepare('ALTER TABLE users ADD COLUMN last_lab_slug TEXT').run(); } catch {}
+  try { db.prepare('ALTER TABLE users ADD COLUMN last_question_id INTEGER').run(); } catch {}
   try { db.prepare('ALTER TABLE users ADD COLUMN last_active_at TEXT').run(); } catch {}
 
   // Extended user profile fields
