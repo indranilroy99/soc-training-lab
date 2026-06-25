@@ -508,6 +508,21 @@ test('artifact downloads serve EML JSON and PDF evidence with safe attachment he
   assert.equal(directStatic.status, 404, 'evidence files should not be served through the public static path');
 });
 
+test('analysts cannot reset scored labs once the training environment is live', async () => {
+  const token = await login('analyst_01', 'Analyst@2024');
+  const resetAttempt = await api('/api/labs/lab-s1-01/reset', {
+    method: 'POST',
+    token,
+    body: {},
+  });
+  assert.equal(resetAttempt.status, 403, JSON.stringify(resetAttempt.data));
+  assert.match(
+    String(resetAttempt.data?.error || ''),
+    /resets are disabled in the scored training environment/i,
+    'analysts should be routed to instructor support instead of self-resetting scored work'
+  );
+});
+
 test('seeded alerts start clean and keep false-positive metadata separate from labels', async () => {
   const bad = db.prepare(`
     SELECT id, title, category, status
