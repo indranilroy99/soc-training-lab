@@ -397,6 +397,81 @@ test('training window can freeze and unfreeze leaderboard snapshots', async () =
   }
 });
 
+test('graduation capstone practical questions unlock after theory questions are answered, even when answers are incorrect', async () => {
+  const token = await login('analyst_05', 'Analyst@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_05');
+  const gradLab = db.prepare(`SELECT id, slug FROM labs WHERE slug='graduation-capstone'`).get();
+  const requiredLabs = db.prepare(`
+    SELECT id
+      FROM labs
+     WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+       AND (is_visible=1 OR is_visible IS NULL)
+       AND slug != 'graduation-capstone'
+  `).all();
+  assert.ok(analyst, 'expected analyst fixture');
+  assert.ok(gradLab, 'expected graduation capstone lab');
+  assert.ok(requiredLabs.length > 0, 'expected graduation prerequisites to exist');
+
+  const theoryQuestions = db.prepare(`
+    SELECT id
+      FROM questions
+     WHERE lab_id=? AND order_index BETWEEN 1 AND 40
+     ORDER BY order_index
+  `).all(gradLab.id);
+  const practicalQuestion = db.prepare(`
+    SELECT id, correct_answer
+      FROM questions
+     WHERE lab_id=? AND order_index=41
+  `).get(gradLab.id);
+  assert.equal(theoryQuestions.length, 40, 'expected 40 theory questions before the practical section');
+  assert.ok(practicalQuestion?.id, 'expected first practical question in the graduation capstone');
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  const upsertProgress = db.prepare(`
+    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
+    VALUES (?, ?, 'completed', 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id, lab_id) DO UPDATE SET
+      status='completed',
+      score=excluded.score,
+      completed_at=excluded.completed_at
+  `);
+  for (const lab of requiredLabs) upsertProgress.run(analyst.id, lab.id);
+
+  const insertAnswer = db.prepare(`
+    INSERT INTO user_answers (
+      user_id, lab_id, question_id, submitted_answer,
+      is_correct, pts_awarded, hints_used, attempt_number, wrong_count
+    ) VALUES (?, ?, ?, ?, 0, 0, 0, 1, 1)
+  `);
+  for (const question of theoryQuestions) {
+    insertAnswer.run(analyst.id, gradLab.id, question.id, 'wrong-answer');
+  }
+
+  try {
+    const labView = await api('/api/labs/graduation-capstone', { token });
+    assert.equal(labView.status, 200, JSON.stringify(labView.data));
+    const firstTheory = labView.data.questions.find(q => q.order_index === 1);
+    assert.equal(firstTheory.answered, true, 'theory questions should remain marked answered after a wrong exam attempt');
+    assert.equal(firstTheory.completed, false, 'wrong theory answers should not be marked completed');
+
+    const submitPractical = await api('/api/labs/graduation-capstone/submit', {
+      method: 'POST',
+      token,
+      body: {
+        question_id: practicalQuestion.id,
+        answer: practicalQuestion.correct_answer,
+      },
+    });
+    assert.equal(submitPractical.status, 200, JSON.stringify(submitPractical.data));
+    assert.equal(submitPractical.data.theory_locked, undefined, 'practical section should not remain theory-locked once theory questions were answered');
+    assert.equal(submitPractical.data.correct, true, 'first practical checkpoint should accept the correct answer');
+  } finally {
+    db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+    db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  }
+});
+
 test('artifact downloads serve EML JSON and PDF evidence with safe attachment headers', async () => {
   const token = await login('analyst_01', 'Analyst@2024');
   const targets = [

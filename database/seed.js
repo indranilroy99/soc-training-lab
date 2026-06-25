@@ -6490,7 +6490,8 @@ reorderLab.run(81, 'lab-s3c-10');
 reorderLab.run(82, 'lab-s3c-09');
 reorderLab.run(83, 'ev-malware-pe-static');
 reorderLab.run(84, 'malware-analysis');
-reorderLab.run(85, 'graduation-capstone');
+// Keep the graduation capstone pinned to the end of the visible curriculum.
+reorderLab.run(143, 'graduation-capstone');
 reorderLab.run(86, 'lab-sp-14');
 reorderLab.run(87, 'ev-malware-pdf-dropper');
 reorderLab.run(88, 'lab-s3c-11');
