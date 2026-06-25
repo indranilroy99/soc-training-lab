@@ -3201,7 +3201,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.0.19</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.0</span>
         </div>
       </div>
     </div>
@@ -4043,7 +4043,6 @@ input, textarea, select { font-family: var(--font); }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
-        <button class="btn btn-outline btn-sm text-base text-dim" onclick="Pages.confirmResetLab()" title="Reset all your answers for this lab">↺ Reset</button>
         <button class="btn btn-outline btn-sm" onclick="App.navigate('labs')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
           Back to Labs
@@ -6339,21 +6338,6 @@ const Pages = {
   },
 
   // Lab search + difficulty filter
-  async confirmResetLab() {
-    const slug = App.currentLabSlug;
-    if (!slug) return;
-    if (!confirm('Reset all your answers and progress for this lab? This cannot be undone.')) return;
-    try {
-      await API.post('/api/labs/' + slug + '/reset', {});
-      toast('Lab progress reset. Starting fresh!', 'info');
-      // Reload the lab
-      App.currentLabSlug = null;
-      await App.openLab(slug);
-    } catch(e) {
-      toast('Failed to reset lab', 'error');
-    }
-  },
-
   _searchDebounce(val) {
     clearTimeout(Pages._searchTimer);
     Pages._searchTimer = setTimeout(() => Pages.filterLabSearch(val), 180);
@@ -7306,7 +7290,6 @@ const Pages = {
         <!-- Navigation row -->
         <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border);margin-top:8px">
           <button class="btn btn-outline btn-sm" onclick="Pages._examNav(-1)" ${isFirst ? 'disabled' : ''}>← Previous</button>
-          <button class="btn btn-outline btn-sm" onclick="Pages._examReset('${slug}',${q.id})" ${locked ? 'disabled style=\"opacity:.4\"' : ''}>Reset</button>
           <button class="btn ${isLast ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="Pages._examNav(1)" ${isLast ? '' : ''}>
             ${isLast ? 'Done ✓' : 'Next →'}
           </button>
@@ -7348,14 +7331,6 @@ const Pages = {
     }
     // Scroll to top of theory section
     document.getElementById('exam-theory-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  },
-
-  _examReset(slug, qId) {
-    delete Pages._labDraftAnswers[qId];
-    const container = document.getElementById('exam-choices-' + qId);
-    if (container) {
-      container.querySelectorAll('.exam-choice').forEach(l => { l.classList.remove('selected'); l.querySelector('.exam-radio')?.classList.remove('checked'); });
-    }
   },
 
   _renderQuestion(q, idx, slug, locked, totalQ) {
