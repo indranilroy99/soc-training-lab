@@ -614,7 +614,7 @@ async function router(req, res) {
     const adminPathMatch = url.match(/^\/admin\/(.+)$/);
     if (adminPathMatch) {
       const subPath = adminPathMatch[1].replace(/\/+$/, '');
-      if (/^(overview|live-classroom|students|users|progress|alerts|grading|content|reports|settings|help|performance|leaderboard|exam-results|analyst-scores|labs|inventory)$/.test(subPath)) {
+      if (/^(overview|live|live-classroom|students|users|analysts|progress|alerts|grading|content|reports|settings|help|performance|leaderboard|exam-results|analyst-scores|labs|inventory)$/.test(subPath)) {
         return serveProtectedAdminApp(req, res, { headOnly });
       }
       const analystProfilePath = subPath.match(/^analyst-profile\/(\d+)$/);

@@ -5322,8 +5322,8 @@ const App = {
       Pages.renderLabView(lab);
       // Init notes auto-save
       setTimeout(() => Notes.init(slug), 50);
-      // Only show capstone report on the graduation-capstone lab
-      if (slug === 'graduation-capstone') {
+      // Only show capstone report when the graduation capstone is actually writable.
+      if (slug === 'graduation-capstone' && !lab.locked && (!lab.training_locked || lab.training_access?.can_submit)) {
         Pages.renderCapstoneSubmission(slug);
       }
     } catch(e) { toast('Failed to load lab', 'error'); }
