@@ -220,6 +220,44 @@ test('resume position saves and returns the exact active lab question', async ()
   assert.equal(cleared.data.last_question_id, null);
 });
 
+test('resume position still saves while the training window is closed', async () => {
+  resetTrainingWindow();
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_01', 'Analyst@2024');
+  const row = db.prepare(`SELECT l.slug, q.id AS question_id
+    FROM labs l
+    JOIN questions q ON q.lab_id=l.id
+    WHERE l.slug='soc-fundamentals'
+    ORDER BY q.order_index
+    LIMIT 1`).get();
+  assert.ok(row, 'expected a seeded lab question for locked resume-position coverage');
+
+  try {
+    const closed = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'close' },
+    });
+    assert.equal(closed.status, 200, JSON.stringify(closed.data));
+
+    const saved = await api('/api/me/position', {
+      method: 'POST',
+      token: analystToken,
+      body: { lab_slug: row.slug, question_id: row.question_id },
+    });
+    assert.equal(saved.status, 200, JSON.stringify(saved.data));
+    assert.equal(saved.data.last_lab_slug, row.slug);
+    assert.equal(saved.data.last_question_id, row.question_id);
+
+    const me = await api('/api/me', { token: analystToken });
+    assert.equal(me.status, 200, JSON.stringify(me.data));
+    assert.equal(me.data.last_lab_slug, row.slug);
+    assert.equal(me.data.last_question_id, row.question_id);
+  } finally {
+    resetTrainingWindow();
+  }
+});
+
 test('protected app shells require an authenticated role-specific session', async () => {
   const unauthAnalyst = await fetch(baseUrl + '/analyst', { redirect: 'manual' });
   assert.equal(unauthAnalyst.status, 302);
@@ -257,6 +295,18 @@ test('protected app shells require an authenticated role-specific session', asyn
   });
   assert.equal(adminShell.status, 200);
   assert.match(await adminShell.text(), /id="app"/);
+
+  const adminAnalystsShell = await fetch(baseUrl + '/admin/analysts', {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(adminAnalystsShell.status, 200);
+  assert.match(await adminAnalystsShell.text(), /id="app"/);
+
+  const adminLiveAliasShell = await fetch(baseUrl + '/admin/live', {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(adminLiveAliasShell.status, 200);
+  assert.match(await adminLiveAliasShell.text(), /id="app"/);
 });
 
 test('reference data is available after server startup', async () => {

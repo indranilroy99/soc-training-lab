@@ -236,7 +236,6 @@ async function saveDraft(req, res) {
 // POST /api/me/position — track which question the user is on (for resume)
 async function savePosition(req, res) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!requireTrainingWriteAccess(user, res)) return;
   const { lab_slug, question_id } = await parseBody(req);
   if (!lab_slug) return ok(res, { ok: true }); // silent no-op if missing
   const safeSlug = sanitize(String(lab_slug)).toLowerCase();
