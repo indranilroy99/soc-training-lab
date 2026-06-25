@@ -858,6 +858,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /class="btn-arrow"[\s\S]*&rarr;/, 'login button should include the reference-style arrow cue');
   assert.match(loginHtml, /@media \(max-height: 820px\)[\s\S]*\.form-input \{[\s\S]*height: 46px/, 'login form controls should compact on short laptop viewports without shrinking the card too far');
   assert.doesNotMatch(loginHtml, /Google|Sign Up|Forgot Password|OR CONTINUE WITH/i, 'login should not render alternate auth or signup options');
+  assert.doesNotMatch(analystHtml, /confirmResetLab|_examReset|↺ Reset|Reset all your answers for this lab/, 'analyst shell should not expose self-reset controls in the scored environment');
   assert.match(analystHtml, /badgePalettes/, 'achievement badges should use the approved badge-art palette');
   assert.match(analystHtml, /categoryThemeMap/, 'achievement badges should use category theme data');
   assert.match(analystHtml, /rarityThemeMap/, 'achievement badges should use rarity theme data');

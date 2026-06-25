@@ -3,7 +3,7 @@
 const { db }           = require('../db');
 const { requireAuth }  = require('../middleware/auth');
 const { parseBody }    = require('../middleware/security');
-const { ok, notFound, badRequest } = require('../middleware/response');
+const { ok, notFound, badRequest, forbidden } = require('../middleware/response');
 const { getLabsWithProgress }      = require('../services/labs');
 const { getUserTotalScore, getHintPlan, getHintPenalty, getWrongAttemptPenalty } = require('../services/users');
 const { requireInt }   = require('../middleware/validate');
@@ -406,6 +406,9 @@ async function requestHint(req, res, slug) {
 // POST /api/labs/:slug/reset
 async function resetLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  if (user.role !== 'admin') {
+    return forbidden(res, 'Lab resets are disabled in the scored training environment. Contact your instructor if you need help.');
+  }
   if (!requireTrainingWriteAccess(user, res)) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
