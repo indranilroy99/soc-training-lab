@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -11,6 +12,78 @@ const cfg      = require('./config');
 
 function isDuplicateIndexSchemaError(error) {
   return /malformed database schema .*index .* already exists/i.test(error?.message || '');
+}
+
+function isRecoverableCorruptionError(error) {
+  return /(database disk image is malformed|malformed database schema|file is not a database|rowid .* out of order|btree|database corruption)/i.test(error?.message || '');
+}
+
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+}
+
+function removeIfExists(filePath) {
+  try {
+    if (fs.existsSync(filePath)) fs.rmSync(filePath, { force: true });
+  } catch {
+    /* best effort cleanup */
+  }
+}
+
+function archiveDatabaseFiles(dbPath, reason) {
+  const backupDir = path.join(path.dirname(dbPath), 'local-backups');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  ensureDir(backupDir);
+
+  for (const suffix of ['', '-wal', '-shm']) {
+    const source = `${dbPath}${suffix}`;
+    if (!fs.existsSync(source)) continue;
+    const archiveName = `${path.basename(dbPath)}.${reason}.${stamp}${suffix}`;
+    fs.renameSync(source, path.join(backupDir, archiveName));
+  }
+}
+
+function verifyRecoveredDatabase(dbPath) {
+  const result = spawnSync('sqlite3', [dbPath, 'PRAGMA quick_check;'], { encoding: 'utf8' });
+  if (result.error) {
+    throw new Error(`Recovered database verification failed: ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`Recovered database verification failed: ${result.stderr || result.stdout}`.trim());
+  }
+  const output = (result.stdout || '').trim();
+  if (output !== 'ok') {
+    throw new Error(`Recovered database failed quick_check: ${output}`);
+  }
+}
+
+function recoverCorruptDatabase(dbPath, cause) {
+  const dbDir = path.dirname(dbPath);
+  const recoveredPath = path.join(dbDir, `${path.basename(dbPath)}.recovered-${Date.now()}`);
+  const recoverCmd = `sqlite3 ${shellQuote(dbPath)} '.recover' | sqlite3 ${shellQuote(recoveredPath)}`;
+
+  console.warn(`[db:recover] Recovering SQLite database after startup failure: ${cause.message}`);
+  ensureDir(dbDir);
+  removeIfExists(recoveredPath);
+
+  const recoverResult = spawnSync('sh', ['-lc', recoverCmd], { encoding: 'utf8' });
+  if (recoverResult.error) {
+    throw new Error(`Unable to recover SQLite database: ${recoverResult.error.message}`);
+  }
+  if (recoverResult.status !== 0 || !fs.existsSync(recoveredPath)) {
+    throw new Error(`Unable to recover SQLite database: ${(recoverResult.stderr || recoverResult.stdout || 'sqlite3 .recover failed').trim()}`);
+  }
+
+  verifyRecoveredDatabase(recoveredPath);
+  archiveDatabaseFiles(dbPath, 'corrupt');
+  fs.renameSync(recoveredPath, dbPath);
+  removeIfExists(`${dbPath}-wal`);
+  removeIfExists(`${dbPath}-shm`);
+  console.warn(`[db:recover] Recovery complete. Archived corrupt database files and restored ${path.basename(dbPath)}`);
 }
 
 function repairDuplicateSchemaIndexes(dbPath, cause) {
@@ -69,19 +142,30 @@ function openDatabase() {
   try {
     handle.pragma('quick_check', { simple: true });
   } catch (error) {
-    if (!isDuplicateIndexSchemaError(error)) {
-      handle.close();
+    handle.close();
+    if (isDuplicateIndexSchemaError(error)) {
+      repairDuplicateSchemaIndexes(cfg.DB_PATH, error);
+      const repairedHandle = new Database(cfg.DB_PATH);
+      const check = repairedHandle.pragma('integrity_check', { simple: true });
+      if (check !== 'ok') {
+        repairedHandle.close();
+        throw new Error(`Database integrity check failed after schema repair: ${check}`);
+      }
+      return repairedHandle;
+    }
+
+    if (!isRecoverableCorruptionError(error)) {
       throw error;
     }
-    handle.close();
-    repairDuplicateSchemaIndexes(cfg.DB_PATH, error);
-    const repairedHandle = new Database(cfg.DB_PATH);
-    const check = repairedHandle.pragma('integrity_check', { simple: true });
+
+    recoverCorruptDatabase(cfg.DB_PATH, error);
+    const recoveredHandle = new Database(cfg.DB_PATH);
+    const check = recoveredHandle.pragma('quick_check', { simple: true });
     if (check !== 'ok') {
-      repairedHandle.close();
-      throw new Error(`Database integrity check failed after schema repair: ${check}`);
+      recoveredHandle.close();
+      throw new Error(`Database quick_check failed after recovery: ${check}`);
     }
-    return repairedHandle;
+    return recoveredHandle;
   }
   return handle;
 }
