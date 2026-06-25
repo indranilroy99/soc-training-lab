@@ -8,7 +8,9 @@ const { db } = require('../db');
 function getLabsWithProgress(userId) {
   // 1. All visible labs
   const labs = db.prepare(
-    `SELECT * FROM labs WHERE is_visible=1 OR is_visible IS NULL ORDER BY order_index`
+    `SELECT * FROM labs
+     WHERE is_visible=1 OR is_visible IS NULL
+     ORDER BY CASE WHEN slug='graduation-capstone' THEN 1 ELSE 0 END, order_index`
   ).all();
 
   // 2. This user's progress across all labs (one query)
