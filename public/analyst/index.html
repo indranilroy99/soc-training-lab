@@ -1428,7 +1428,10 @@ input, textarea, select { font-family: var(--font); }
   max-height: 280px;
   overflow: auto;
   white-space: pre;
+  background: rgba(5, 8, 13, 0.92);
+  border-top: 1px solid rgba(242, 242, 242, 0.04);
   color: var(--text);
+  text-shadow: none;
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.65;
@@ -1630,7 +1633,7 @@ input, textarea, select { font-family: var(--font); }
 .profile-submission-group {
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: rgba(7, 14, 25, 0.72);
+  background: rgba(6,16,31,0.72);
   padding: 12px;
 }
 .profile-submission-group-head {
@@ -7001,7 +7004,9 @@ const Pages = {
       <span class="diff diff-${lab.difficulty.toLowerCase()}">${escapeHtml(lab.difficulty)}</span>
       <span class="cat">${escapeHtml(lab.category)}</span>`;
 
-    const totalDone = lab.questions.filter(q => q.completed).length;
+    const totalDone = lab.is_exam
+      ? lab.questions.filter(q => q.answered || q.completed).length
+      : lab.questions.filter(q => q.completed).length;
     document.getElementById('lab-meta').innerHTML = `
       <div class="lab-meta-row"><span class="lab-meta-key">Category</span><span class="lab-meta-val">${escapeHtml(lab.category)}</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Difficulty</span><span class="lab-meta-val">${escapeHtml(lab.difficulty)}</span></div>
@@ -7011,7 +7016,7 @@ const Pages = {
 
     // Q dots — clickable
     document.getElementById('q-dots').innerHTML = lab.questions.map((q, i) =>
-      `<div class="q-dot ${q.completed ? 'done' : ''}" id="qdot-${q.id}" onclick="Pages.scrollToQuestion(${i})">${i+1}</div>`
+      `<div class="q-dot ${(q.completed || (lab.is_exam && q.answered)) ? 'done' : ''}" id="qdot-${q.id}" onclick="Pages.scrollToQuestion(${i})">${i+1}</div>`
     ).join('');
 
     // Completion banner
@@ -7261,7 +7266,7 @@ const Pages = {
 
     const opts   = q.options ? JSON.parse(typeof q.options === 'string' ? q.options : JSON.stringify(q.options)) : [];
     const saved  = Pages._labDraftAnswers[q.id] || '';
-    const locked = q.completed; // already answered in exam mode
+    const locked = !!(q.answered || q.completed); // already answered in exam mode
 
     const choices = opts.map(opt => `
       <label class="exam-choice ${saved === opt ? 'selected' : ''} ${locked ? 'locked' : ''}"
@@ -7332,7 +7337,7 @@ const Pages = {
     // Rebuild the theory section only
     const qs       = Pages._examQuestions;
     const slug     = Pages._examSlug;
-    const doneCnt  = qs.filter(q => q.completed || Pages._labDraftAnswers[q.id]).length;
+    const doneCnt  = qs.filter(q => q.answered || q.completed || Pages._labDraftAnswers[q.id]).length;
     const allDone  = doneCnt === total;
     const theoryEl = document.getElementById('exam-theory-section');
     if (theoryEl) {
