@@ -70,6 +70,7 @@ function getLab(req, res, slug) {
 
   const questionsWithStatus = questions.map(q => ({
     ...q,
+    answered:         !!answerMap[q.id],
     completed:        !!(answerMap[q.id]?.is_correct),
     attempts:         answerMap[q.id]?.attempt_number || 0,
     pts_earned:       answerMap[q.id]?.pts_awarded    || 0,
@@ -159,21 +160,21 @@ async function submitAnswer(req, res, slug) {
     });
   }
 
-  // ── Sequential lock: practical questions (Q41+) need theory (Q1-40) done ─
+  // ── Sequential lock: practical questions (Q41+) need theory (Q1-40) answered ─
   if (lab.slug === 'graduation-capstone' && question.order_index >= 41) {
     const theoryTotal = db.prepare(
       `SELECT COUNT(*) AS c FROM questions WHERE lab_id=? AND order_index<=40`
     ).get(lab.id).c;
     const theoryDone = db.prepare(
       `SELECT COUNT(*) AS c FROM user_answers
-       WHERE user_id=? AND is_correct=1
+       WHERE user_id=?
        AND question_id IN (SELECT id FROM questions WHERE lab_id=? AND order_index<=40)`
     ).get(user.id, lab.id).c;
     if (theoryDone < theoryTotal) {
       return ok(res, {
         correct: false, theory_locked: true, pts: 0,
         theory_done: theoryDone, theory_total: theoryTotal,
-        message: `Complete all ${theoryTotal} theory questions first. Progress: ${theoryDone}/${theoryTotal}`,
+        message: `Answer all ${theoryTotal} theory questions first. Progress: ${theoryDone}/${theoryTotal}`,
       });
     }
   }

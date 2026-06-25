@@ -236,6 +236,55 @@ test('visible labs have complete metadata, questions, alert refs, and evidence f
   assert.deepEqual(missingEvidence, [], 'all lab evidence_files should exist under public/evidence');
 });
 
+test('graduation capstone stays last and only unlocks after all visible Stack 2 and Stack 3 labs are completed', () => {
+  const { db } = require('../db');
+  const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/graduation');
+
+  const visibleSlugs = db.prepare(`
+    SELECT slug
+    FROM labs
+    WHERE is_visible=1 OR is_visible IS NULL
+    ORDER BY CASE WHEN slug=? THEN 1 ELSE 0 END, order_index
+  `).all(GRADUATION_LAB_SLUG).map(row => row.slug);
+  assert.equal(visibleSlugs.at(-1), GRADUATION_LAB_SLUG, 'graduation capstone should render after every visible lab');
+
+  ensureAnalyst('grad_gate_01');
+  const learner = db.prepare(`SELECT id FROM users WHERE username=?`).get('grad_gate_01');
+  assert.ok(learner?.id, 'expected fresh graduation gating analyst to exist');
+
+  const requiredLabs = db.prepare(`
+    SELECT id, slug
+    FROM labs
+    WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+      AND (is_visible=1 OR is_visible IS NULL)
+      AND slug != ?
+    ORDER BY order_index
+  `).all(GRADUATION_LAB_SLUG);
+  assert.ok(requiredLabs.length > 0, 'expected visible Stack 2 / Stack 3 labs to seed graduation prerequisites');
+
+  const locked = getPrerequisiteStatus(learner.id);
+  assert.equal(locked.criteria, 'stack2_stack3_complete');
+  assert.equal(locked.unlocked, false, 'fresh analyst should not have graduation access');
+  assert.equal(locked.required_count, requiredLabs.length, 'required count should match visible Stack 2 / Stack 3 labs only');
+  assert.equal(locked.completed_count, 0, 'fresh analyst should start with zero graduation prerequisites complete');
+  assert.equal(locked.missing.length, requiredLabs.length, 'fresh analyst should be missing every required Stack 2 / Stack 3 lab');
+
+  const upsertProgress = db.prepare(`
+    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
+    VALUES (?, ?, 'completed', 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id, lab_id) DO UPDATE SET
+      status='completed',
+      score=excluded.score,
+      completed_at=excluded.completed_at
+  `);
+  for (const lab of requiredLabs) upsertProgress.run(learner.id, lab.id);
+
+  const unlocked = getPrerequisiteStatus(learner.id);
+  assert.equal(unlocked.unlocked, true, 'graduation capstone should unlock after every visible Stack 2 / Stack 3 lab is completed');
+  assert.equal(unlocked.completed_count, requiredLabs.length);
+  assert.equal(unlocked.missing.length, 0);
+});
+
 test('all lab questions expose three unique progressive hints', () => {
   const { db } = require('../db');
   const { getHintPlan } = require('../services/users');
@@ -785,6 +834,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
   assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
+  assert.match(analystHtml, /\.lab-evidence-pre \{[\s\S]*background: rgba\(5, 8, 13, 0\.92\)[\s\S]*color: var\(--text\)[\s\S]*text-shadow: none/, 'assessment evidence snippets should render with explicit high-contrast text on a dedicated dark surface');
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
   assert.match(loginHtml, /initSmokeBackground/, 'login should initialize the live smoke background');
   assert.match(loginHtml, /fragmentSmokeySource/, 'login smoke background should use a shader-style smoke renderer');

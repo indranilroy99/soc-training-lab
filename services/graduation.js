@@ -2,20 +2,14 @@
 
 // ── Graduation Lab System ─────────────────────────────────────────────────
 // The Graduation Lab (slug: 'graduation-capstone') is locked behind
-// prerequisites. It only unlocks when a student has met the criteria
-// configured by the admin (or the defaults below).
-//
-// Default criteria: complete ALL labs in the 'required' category list.
-// The admin can override by setting graduation_criteria in the DB config table.
+// Stack 2 / Stack 3 completion prerequisites.
 
 const { db } = require('../db');
 
-// ── Default prerequisites ─────────────────────────────────────────────────
-// Any lab with clean Stack 2 / Stack 3 curriculum IDs must be completed.
+// ── Graduation prerequisites ──────────────────────────────────────────────
+// Any visible lab with a Stack 2 / Stack 3 curriculum ID must be completed.
 // A lab is "completed" when status = 'completed' in user_progress.
 const GRADUATION_LAB_SLUG = 'graduation-capstone';
-const MIN_LABS_REQUIRED   = 10;  // minimum count even if session_tag filtering fails
-const REQUIRED_STACKS     = ['S2', 'S3']; // lab_id prefixes
 
 function getPrerequisiteStatus(userId) {
   // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
