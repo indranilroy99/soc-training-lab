@@ -823,6 +823,10 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /Required Submissions/, 'profile should label trainee report and capstone uploads');
   assert.match(analystHtml, /renderProfileSubmissions/, 'profile should load submission slots dynamically');
   assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
+  assert.match(analystHtml, /\.labs-final-section \{[\s\S]*grid-column: 1 \/ -1[\s\S]*order: 999/, 'graduation capstone section should be forced to the end of the lab grid');
+  assert.match(analystHtml, /Questions complete — final report still needed/, 'graduation capstone should clearly explain that the report is still required after answering every question');
+  assert.match(analystHtml, /Open Final Submission/, 'graduation capstone completion banner should expose a direct final submission CTA');
+  assert.match(analystHtml, /Until that report is uploaded, the lab will stay in progress on the dashboard\./, 'graduation capstone prompt should explain why dashboard completion does not change until the final report is submitted');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
   assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');

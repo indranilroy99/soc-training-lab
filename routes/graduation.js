@@ -5,10 +5,12 @@ const { requireAdmin }           = require('../middleware/auth');
 const { ok, notFound, badRequest } = require('../middleware/response');
 const { db }                     = require('../db');
 const { getPrerequisiteStatus, generateGraduationReport, GRADUATION_LAB_SLUG } = require('../services/graduation');
+const { getLabProgressSnapshot, syncExamProgressForUser } = require('../services/lab_progress');
 
 // GET /api/graduation/status  — analyst checks if they're eligible
 function getGraduationStatus(req, res) {
   const user   = requireAuth(req, res); if (!user) return;
+  syncExamProgressForUser(user.id);
   const status = getPrerequisiteStatus(user.id);
 
   // Find the graduation lab
@@ -22,9 +24,10 @@ function getGraduationStatus(req, res) {
     const progress = db.prepare(
       `SELECT status, completed_at FROM user_progress WHERE user_id=? AND lab_id=?`
     ).get(user.id, lab.id);
-    if (progress?.status === 'completed') {
+    const snapshot = getLabProgressSnapshot(user.id, lab);
+    if (snapshot.completed) {
       completed   = true;
-      completedAt = progress.completed_at;
+      completedAt = progress?.completed_at || null;
       // Get verdict from graduation report if available
       const report = generateGraduationReport(user.id);
       verdict = report?.verdict || null;
@@ -37,6 +40,7 @@ function getGraduationStatus(req, res) {
 // GET /api/graduation/report  — analyst gets their graduation scorecard
 function getMyReport(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  syncExamProgressForUser(user.id);
   const status = getPrerequisiteStatus(user.id);
   if (!status.unlocked) {
     return badRequest(res, `Graduation lab not yet unlocked. Complete ${status.missing?.length || 'required'} more labs first.`);

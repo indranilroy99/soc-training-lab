@@ -11,10 +11,12 @@ const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/grad
 const { checkAchievements, checkLabAchievements } = require('../services/achievements');
 const { updateStreak } = require('../services/streaks');
 const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
+const { getLabProgressSnapshot, syncLabProgress, syncExamProgressForUser } = require('../services/lab_progress');
 
 // GET /api/labs
 function listLabs(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  syncExamProgressForUser(user.id);
   const access = getTrainingAccess(user);
   return ok(res, getLabsWithProgress(user.id).map(lab => ({
     ...lab,
@@ -27,6 +29,7 @@ function listLabs(req, res) {
 // GET /api/labs/:slug
 function getLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  syncExamProgressForUser(user.id);
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
   const access = getTrainingAccess(user);
@@ -82,6 +85,7 @@ function getLab(req, res, slug) {
   const prog = db.prepare(
     `SELECT status, score, started_at, completed_at FROM user_progress WHERE user_id=? AND lab_id=?`
   ).get(user.id, lab.id);
+  const snapshot = getLabProgressSnapshot(user.id, lab);
 
   let alert_refs = [];
   try { alert_refs = lab.alert_refs ? JSON.parse(lab.alert_refs) : []; } catch {}
@@ -97,7 +101,13 @@ function getLab(req, res, slug) {
     training_locked: !access.can_submit,
     training_access: access,
     questions: questionsWithStatus,
-    progress: prog || { status: 'not_started', score: 0 },
+    progress: {
+      status: snapshot.status,
+      score: snapshot.score,
+      started_at: prog?.started_at || null,
+      completed_at: prog?.completed_at || null,
+      report_submitted: snapshot.report_submitted,
+    },
   });
 }
 
@@ -262,6 +272,8 @@ async function submitAnswer(req, res, slug) {
   const ptsAwarded   = isCorrect ? potentialPts : 0;
   const now         = new Date().toISOString();
 
+  let labSnapshot;
+
   // Wrap the save + progress update in one transaction
   db.transaction(() => {
     db.prepare(
@@ -278,36 +290,11 @@ async function submitAnswer(req, res, slug) {
          wrong_count=excluded.wrong_count, submitted_at=excluded.submitted_at`
     ).run(user.id, lab.id, question.id, submitted, isCorrect ? 1 : 0,
           ptsAwarded, hintsUsed, nextAttempt, wrongCount, now);
-
-    const totalQ = db.prepare(`SELECT COUNT(*) as c FROM questions WHERE lab_id=?`).get(lab.id).c;
-    const doneQ  = db.prepare(
-      `SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND lab_id=? AND is_correct=1`
-    ).get(user.id, lab.id).c;
-    const currentScore = db.prepare(
-      `SELECT COALESCE(SUM(pts_awarded),0) as t FROM user_answers WHERE user_id=? AND lab_id=? AND is_correct=1`
-    ).get(user.id, lab.id).t;
-    const completed = doneQ >= totalQ && totalQ > 0;
-
-    const existing = db.prepare(
-      `SELECT id, started_at FROM user_progress WHERE user_id=? AND lab_id=?`
-    ).get(user.id, lab.id);
-    const startedAt = existing?.started_at || now;
-
-    if (existing) {
-      db.prepare(
-        `UPDATE user_progress SET status=?, score=?, started_at=?, completed_at=? WHERE user_id=? AND lab_id=?`
-      ).run(completed ? 'completed' : 'in_progress', currentScore, startedAt, completed ? now : null, user.id, lab.id);
-    } else {
-      db.prepare(
-        `INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at) VALUES (?,?,?,?,?,?)`
-      ).run(user.id, lab.id, completed ? 'completed' : 'in_progress', currentScore, startedAt, completed ? now : null);
-    }
+    labSnapshot = syncLabProgress(user.id, lab, now);
   })();
 
-  const totalQ = db.prepare(`SELECT COUNT(*) as c FROM questions WHERE lab_id=?`).get(lab.id).c;
-  const doneQ  = db.prepare(
-    `SELECT COUNT(*) as c FROM user_answers WHERE user_id=? AND lab_id=? AND is_correct=1`
-  ).get(user.id, lab.id).c;
+  const totalQ = labSnapshot.total_questions;
+  const doneQ  = labSnapshot.questions_done;
 
   // ── Update streak on any attempt (attendance = any activity) ──────────
   const streakResult = updateStreak(user.id);
@@ -317,23 +304,33 @@ async function submitAnswer(req, res, slug) {
   if (isCorrect) {
     newAchievements = checkAchievements(user.id);
     // Lab-level quality achievements when lab completes
-    if (doneQ >= totalQ && totalQ > 0) {
+    if (labSnapshot.completed) {
       const labAchs = checkLabAchievements(user.id, lab.id);
       newAchievements = newAchievements.concat(labAchs);
     }
   }
+
+  const graduationNeedsSubmission = lab.slug === GRADUATION_LAB_SLUG
+    && labSnapshot.questions_satisfied
+    && !labSnapshot.report_submitted;
 
   return ok(res, {
     correct: isCorrect, pts: ptsAwarded, hints_used: hintsUsed,
     streak: streakResult.current, streak_bonus: streakResult.bonus,
     attempts: nextAttempt, wrong_count: wrongCount,
     potential_points: potentialPts, locked,
-    lab_status: doneQ >= totalQ && totalQ > 0 ? 'completed' : 'in_progress',
+    lab_status: labSnapshot.status,
     completed_questions: doneQ, total_questions: totalQ,
+    report_submitted: labSnapshot.report_submitted,
+    requires_submission: labSnapshot.requires_submission,
     total_score: getUserTotalScore(user.id),
     new_achievements: newAchievements,
     message: isCorrect
-      ? (doneQ >= totalQ && totalQ > 0 ? 'Lab completed!' : 'Correct. Move to the next question.')
+      ? (labSnapshot.completed
+          ? 'Lab completed!'
+          : (graduationNeedsSubmission
+              ? 'Question saved. Submit your final assessment report to complete the lab.'
+              : 'Correct. Move to the next question.'))
       : (locked ? 'Maximum attempts reached. Request a hint to continue.' : 'Incorrect. Review the evidence and try again.'),
   });
 }

@@ -522,6 +522,101 @@ test('graduation capstone practical questions unlock after theory questions are 
   }
 });
 
+test('graduation capstone marks complete after all exam questions are answered and the final submission is uploaded', async () => {
+  const token = await login('analyst_06', 'Analyst@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_06');
+  const gradLab = db.prepare(`SELECT id, slug, is_exam FROM labs WHERE slug='graduation-capstone'`).get();
+  const requiredLabs = db.prepare(`
+    SELECT id
+      FROM labs
+     WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+       AND (is_visible=1 OR is_visible IS NULL)
+       AND slug != 'graduation-capstone'
+  `).all();
+  assert.ok(analyst, 'expected analyst fixture');
+  assert.ok(gradLab, 'expected graduation capstone lab');
+
+  db.prepare(`DELETE FROM capstone_files WHERE submission_id IN (SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?)`)
+    .run(analyst.id, gradLab.slug);
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=? AND lab_slug=?`).run(analyst.id, gradLab.slug);
+  db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+
+  const upsertProgress = db.prepare(`
+    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
+    VALUES (?, ?, 'completed', 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id, lab_id) DO UPDATE SET
+      status='completed',
+      score=excluded.score,
+      completed_at=excluded.completed_at
+  `);
+  for (const lab of requiredLabs) upsertProgress.run(analyst.id, lab.id);
+
+  const questions = db.prepare(`
+    SELECT id, points, correct_answer
+      FROM questions
+     WHERE lab_id=?
+     ORDER BY order_index
+  `).all(gradLab.id);
+  assert.equal(questions.length, 54, 'expected 54 graduation capstone questions');
+
+  const insertAnswer = db.prepare(`
+    INSERT INTO user_answers (
+      user_id, lab_id, question_id, submitted_answer,
+      is_correct, pts_awarded, hints_used, attempt_number, wrong_count, submitted_at
+    ) VALUES (?, ?, ?, ?, 1, ?, 0, 1, 0, CURRENT_TIMESTAMP)
+  `);
+  for (const question of questions) {
+    insertAnswer.run(analyst.id, gradLab.id, question.id, question.correct_answer, question.points);
+  }
+
+  try {
+    const beforeUpload = await api('/api/labs/graduation-capstone', { token });
+    assert.equal(beforeUpload.status, 200, JSON.stringify(beforeUpload.data));
+    assert.equal(beforeUpload.data.progress.status, 'in_progress');
+    assert.equal(beforeUpload.data.progress.report_submitted, false);
+    assert.equal(beforeUpload.data.questions.filter(question => question.answered).length, 54);
+
+    const form = new FormData();
+    form.append('report_text', 'Operation Nightfall final report.');
+    form.append('files', new Blob(['final report evidence\n'], { type: 'text/plain' }), 'nightfall-report.txt');
+
+    const upload = await fetch(baseUrl + '/api/labs/graduation-capstone/capstone/submit', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const uploadData = await upload.json();
+    assert.equal(upload.status, 200, JSON.stringify(uploadData));
+    assert.equal(uploadData.completed, true);
+    assert.equal(uploadData.lab_status, 'completed');
+    assert.equal(uploadData.completed_questions, 54);
+    assert.equal(uploadData.total_questions, 54);
+
+    const labs = await api('/api/labs', { token });
+    assert.equal(labs.status, 200, JSON.stringify(labs.data));
+    const gradCard = labs.data.find(lab => lab.slug === 'graduation-capstone');
+    assert.ok(gradCard, 'graduation capstone should be listed');
+    assert.equal(gradCard.status, 'completed');
+    assert.equal(gradCard.questions_done, 54);
+    assert.equal(gradCard.report_submitted, true);
+
+    const me = await api('/api/me', { token });
+    assert.equal(me.status, 200, JSON.stringify(me.data));
+    assert.equal(me.data.labs_done, labs.data.filter(lab => lab.status === 'completed').length);
+
+    const gradStatus = await api('/api/graduation/status', { token });
+    assert.equal(gradStatus.status, 200, JSON.stringify(gradStatus.data));
+    assert.equal(gradStatus.data.completed, true);
+  } finally {
+    db.prepare(`DELETE FROM capstone_files WHERE submission_id IN (SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?)`)
+      .run(analyst.id, gradLab.slug);
+    db.prepare(`DELETE FROM capstone_submissions WHERE user_id=? AND lab_slug=?`).run(analyst.id, gradLab.slug);
+    db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+    db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  }
+});
+
 test('artifact downloads serve EML JSON and PDF evidence with safe attachment headers', async () => {
   const token = await login('analyst_01', 'Analyst@2024');
   const targets = [
