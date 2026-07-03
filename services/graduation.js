@@ -5,6 +5,8 @@
 // Stack 2 / Stack 3 completion prerequisites.
 
 const { db } = require('../db');
+const { getLabsWithProgress } = require('./labs');
+const { syncExamProgressForUser } = require('./lab_progress');
 
 // ── Graduation prerequisites ──────────────────────────────────────────────
 // Any visible lab with a Stack 2 / Stack 3 curriculum ID must be completed.
@@ -12,19 +14,15 @@ const { db } = require('../db');
 const GRADUATION_LAB_SLUG = 'graduation-capstone';
 
 function getPrerequisiteStatus(userId) {
-  // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
-  const requiredLabs = db.prepare(`
-    SELECT id, slug, title FROM labs
-    WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
-      AND (is_visible = 1 OR is_visible IS NULL) AND slug != ?
-  `).all(GRADUATION_LAB_SLUG);
+  syncExamProgressForUser(userId);
 
-  const completedLabIds = new Set(
-    db.prepare(`SELECT lab_id FROM user_progress WHERE user_id=? AND status='completed'`
-    ).all(userId).map(r => r.lab_id)
+  // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
+  const requiredLabs = getLabsWithProgress(userId).filter(lab =>
+    lab.slug !== GRADUATION_LAB_SLUG
+    && (String(lab.lab_id || '').startsWith('S2-D') || String(lab.lab_id || '').startsWith('S3-D'))
   );
 
-  const missing = requiredLabs.filter(l => !completedLabIds.has(l.id));
+  const missing = requiredLabs.filter(l => l.status !== 'completed');
   const unlocked = missing.length === 0 && requiredLabs.length > 0;
 
   return {
@@ -41,6 +39,7 @@ function getPrerequisiteStatus(userId) {
 // Called when the graduation lab is completed.
 // Returns a comprehensive final report combining all platform activity.
 function generateGraduationReport(userId) {
+  syncExamProgressForUser(userId);
   const user = db.prepare(`SELECT id, username, created_at FROM users WHERE id=?`).get(userId);
   if (!user) return null;
 

@@ -7,6 +7,7 @@ const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { ok, badRequest, notFound } = require('../middleware/response');
 const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
 const { requireTrainingWriteAccess } = require('../services/training_window');
+const { syncLabProgress } = require('../services/lab_progress');
 
 const SUBMISSION_GROUPS = [
   {
@@ -295,10 +296,17 @@ async function submitCapstone(req, res, slug) {
     insertFile.run(submissionId, file.originalName, file.storedName, file.mimeType, file.size);
   });
 
+  const lab = db.prepare(`SELECT id, slug, is_exam FROM labs WHERE slug=?`).get(slug);
+  const progress = lab ? syncLabProgress(user.id, lab) : null;
+
   return ok(res, {
     submission_id: submissionId,
     files_saved: files.length,
     warnings: warnings || [],
+    lab_status: progress?.status || 'in_progress',
+    completed: !!progress?.completed,
+    completed_questions: progress?.questions_done || 0,
+    total_questions: progress?.total_questions || 0,
   });
 }
 
@@ -345,7 +353,14 @@ async function deleteMySubmission(req, res, slug) {
     db.prepare(`DELETE FROM capstone_submissions WHERE id=?`).run(existing.id);
   })();
 
-  return ok(res, { removed: true });
+  const lab = db.prepare(`SELECT id, slug, is_exam FROM labs WHERE slug=?`).get(slug);
+  const progress = lab ? syncLabProgress(user.id, lab) : null;
+
+  return ok(res, {
+    removed: true,
+    lab_status: progress?.status || 'not_started',
+    completed: !!progress?.completed,
+  });
 }
 
 // ── GET /api/admin/analysts/:id/capstone-submissions ─────────────────────────
