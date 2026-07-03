@@ -10,6 +10,7 @@ const { getUserTotalScore, getUserRankInfo } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
 const { getRawTrainingWindow, getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
 const { authActionLimiter }              = require('../middleware/rateLimit');
+const { syncExamProgressForUser }        = require('../services/lab_progress');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -41,6 +42,7 @@ function hasSubmittedFinalFeedback(userId) {
 // GET /api/me
 function getMe(req, res) {
   const user = requireAuth(req, res); if (!user) return;
+  syncExamProgressForUser(user.id);
   const score = getUserTotalScore(user.id);
   const rankInfo = getUserRankInfo(user.id);
 
