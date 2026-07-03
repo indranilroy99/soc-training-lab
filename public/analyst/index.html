@@ -1246,6 +1246,7 @@ input, textarea, select { font-family: var(--font); }
   flex-direction: column;
   gap: 10px;
   margin-top: 4px;
+  order: 999;
 }
 .labs-final-label {
   display: inline-flex;
@@ -1355,6 +1356,13 @@ input, textarea, select { font-family: var(--font); }
   overflow: hidden;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
 }
+:root[data-theme="light"] .lab-evidence-panel {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(37, 68, 130, 0.08), rgba(255,255,255,0) 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.98), rgba(242,242,242,0.98));
+  border-color: rgba(37, 68, 130, 0.20);
+  box-shadow: 0 18px 38px rgba(37, 68, 130, 0.10);
+}
 .lab-evidence-header {
   display: flex;
   align-items: flex-start;
@@ -1397,6 +1405,10 @@ input, textarea, select { font-family: var(--font); }
   background: rgba(0, 0, 0, 0.34);
   overflow: hidden;
 }
+:root[data-theme="light"] .lab-evidence-snippet {
+  background: rgba(255,255,255,0.94);
+  border-color: rgba(37, 68, 130, 0.16);
+}
 .lab-evidence-snippet-head {
   display: flex;
   align-items: center;
@@ -1436,6 +1448,11 @@ input, textarea, select { font-family: var(--font); }
   font-size: 12px;
   line-height: 1.65;
   scrollbar-gutter: stable;
+}
+:root[data-theme="light"] .lab-evidence-pre {
+  background: rgba(242,242,242,0.98);
+  border-top-color: rgba(37, 68, 130, 0.08);
+  color: rgba(1, 3, 7, 0.92);
 }
 .lab-evidence-full {
   grid-column: 1 / -1;
@@ -3201,7 +3218,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.0</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.1</span>
         </div>
       </div>
     </div>
@@ -5322,9 +5339,9 @@ const App = {
       Pages.renderLabView(lab);
       // Init notes auto-save
       setTimeout(() => Notes.init(slug), 50);
-      // Only show capstone report when the graduation capstone is actually writable.
-      if (slug === 'graduation-capstone' && !lab.locked && (!lab.training_locked || lab.training_access?.can_submit)) {
-        Pages.renderCapstoneSubmission(slug);
+      // Always show the final submission panel once the graduation capstone is unlocked.
+      if (slug === 'graduation-capstone' && !lab.locked) {
+        Pages.renderCapstoneSubmission(lab);
       }
     } catch(e) { toast('Failed to load lab', 'error'); }
   },
@@ -6838,7 +6855,22 @@ const Pages = {
     toast(`Downloading ${count} file${count!==1?'s':''}…`, 'success');
   },
 
-  async renderCapstoneSubmission(slug) {
+  async renderCapstoneSubmission(labOrSlug) {
+    const lab = typeof labOrSlug === 'string'
+      ? ((App.currentLabData && App.currentLabData.slug === labOrSlug) ? App.currentLabData : null)
+      : labOrSlug;
+    const slug = typeof labOrSlug === 'string' ? labOrSlug : labOrSlug?.slug;
+    if (!slug) return;
+    const canSubmit = !lab?.training_locked || !!lab?.training_access?.can_submit;
+    const writeLocked = !!lab?.training_locked && !canSubmit;
+    const totalQuestions = Number(lab?.questions_total || lab?.questions?.length || 0);
+    const answeredQuestions = Number(
+      lab?.questions_done
+      || (Array.isArray(lab?.questions) ? lab.questions.filter(q => q.answered || q.completed).length : 0)
+    );
+    const allQuestionsAnswered = totalQuestions > 0 && answeredQuestions >= totalQuestions;
+    const reportSubmitted = !!lab?.progress?.report_submitted;
+
     // Ensure container exists
     let container = document.getElementById('capstone-submit-panel');
     if (!container) {
@@ -6855,17 +6887,30 @@ const Pages = {
 
     const statusColors = { submitted:'#254482', reviewed:'#FF8C00', passed:'#254482', failed:'#FF8C00' };
     const statusLabels = { submitted:'Submitted — Pending Review', reviewed:'Reviewed', passed:'✓ Passed', failed:'✗ Needs Revision' };
+    const submitLabel = existing ? 'Update Final Submission' : 'Submit Final Submission';
 
     container.innerHTML = `
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
-          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">CAPSTONE REPORT SUBMISSION</span>
+          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">FINAL ASSESSMENT SUBMISSION</span>
           ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
             Write your incident investigation report below covering all 5 sections. Attach supporting files (screenshots, reports, notes) as PDF, Word, images, or text. Your instructor will review and mark your submission.
           </p>
+
+          ${writeLocked ? `
+          <div style="background:rgba(255,140,0,.10);border:1px solid rgba(255,140,0,.35);border-radius:6px;padding:12px;margin-bottom:14px">
+            <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:4px">Submission locked right now</div>
+            <div style="font-size:13px;color:var(--text)">The final submission area is visible, but uploads are paused until the training window is reopened by the instructor.</div>
+          </div>` : ''}
+
+          ${allQuestionsAnswered && !reportSubmitted ? `
+          <div style="background:rgba(37,68,130,.10);border:1px solid rgba(37,68,130,.30);border-radius:6px;padding:12px;margin-bottom:14px">
+            <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:4px">Assessment questions complete</div>
+            <div style="font-size:13px;color:var(--text)">Your answers are recorded. Submit the final investigation report below to mark the graduation capstone complete.</div>
+          </div>` : ''}
 
           ${existing && existing.admin_notes ? `
           <div style="background:rgba(255,140,0,.1);border:1px solid #FF8C00;border-radius:6px;padding:12px;margin-bottom:14px">
@@ -6890,24 +6935,28 @@ const Pages = {
    What immediate steps would you take to contain this incident?
 
 5. PREVENTION / LESSONS LEARNED
-   What controls would prevent this attack from succeeding in future?">${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
+   What controls would prevent this attack from succeeding in future?" ${writeLocked ? 'disabled' : ''}>${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
           </div>
 
           <div class="mb-6">
             <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Supporting Files</label>
             <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Accepted: PDF, Word (.docx/.doc), TXT, Markdown, PNG, JPG, GIF, WebP — max 10MB per file, max 5 files</div>
             <input type="file" id="cs-file-input" multiple accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp"
-              style="width:100%;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--dim);cursor:pointer">
+              style="width:100%;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--dim);cursor:pointer" ${writeLocked ? 'disabled' : ''}>
             ${existing && existing.files && existing.files.length ? `
             <div style="margin-top:8px;font-size:12px;color:var(--dim)">
               <strong>Previously submitted files:</strong><br>
               ${existing.files.map(f => `<span style="display:inline-block;background:var(--card);border:1px solid var(--border);border-radius:3px;padding:2px 8px;margin:2px 4px 2px 0;font-family:var(--mono)">${escapeHtml(f.original_name)} (${Math.round(f.file_size/1024)}KB)</span>`).join('')}
-              <div style="font-size:11px;color:var(--muted);margin-top:4px">Re-submitting will replace all previously uploaded files.</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Updating your final submission will replace all previously uploaded files.</div>
             </div>` : ''}
           </div>
 
-          <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:var(--blue);color:#FFFFFF;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px" id="cs-submit-btn">
-            📤 ${existing ? 'Resubmit Report' : 'Submit Report'}
+          <div style="font-size:12px;color:var(--dim);margin:-2px 0 14px">
+            Final step: submit your Operation Nightfall incident report here to mark the assessment complete.
+          </div>
+
+          <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:${writeLocked ? 'rgba(37,68,130,.35)' : 'var(--blue)'};color:#FFFFFF;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:${writeLocked ? 'not-allowed' : 'pointer'};display:inline-flex;align-items:center;gap:8px;opacity:${writeLocked ? '.7' : '1'}" id="cs-submit-btn" data-default-label="${escapeHtml(submitLabel)}" ${writeLocked ? 'disabled' : ''}>
+            📤 ${submitLabel}
           </button>
           <span id="cs-submit-status" style="margin-left:12px;font-size:12px;color:var(--dim)"></span>
         </div>
@@ -6938,17 +6987,26 @@ const Pages = {
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || 'Submission failed');
-      toast('Report submitted successfully!', 'success');
-      status.textContent = `✓ Submitted — ${data.files_saved} file(s) saved`;
-      btn.textContent = '📤 Resubmit Report';
+      toast(data.completed ? 'Final assessment completed successfully!' : 'Final submission saved successfully!', 'success');
+      status.textContent = data.completed
+        ? `✓ Final assessment complete — ${data.completed_questions}/${data.total_questions} questions recorded`
+        : `✓ Submission saved — ${data.completed_questions}/${data.total_questions} questions recorded`;
+      btn.textContent = '📤 Update Final Submission';
+      btn.dataset.defaultLabel = 'Update Final Submission';
       btn.disabled = false;
       if (data.warnings && data.warnings.length) {
         status.textContent += ' (warnings: ' + data.warnings.join('; ') + ')';
       }
+      await App.loadMe();
+      await App.loadLabs();
+      const refreshedLab = await API.get('/api/labs/' + slug);
+      App.currentLabData = refreshedLab;
+      Pages.renderLabView(refreshedLab);
+      Pages.renderCapstoneSubmission(refreshedLab);
     } catch(e) {
       toast('Submission failed: ' + e.message, 'error');
       btn.disabled = false;
-      btn.textContent = '📤 Submit Report';
+      btn.textContent = '📤 ' + (btn.dataset.defaultLabel || 'Submit Final Submission');
     }
   },
 
@@ -6991,12 +7049,22 @@ const Pages = {
     const totalDone = lab.is_exam
       ? lab.questions.filter(q => q.answered || q.completed).length
       : lab.questions.filter(q => q.completed).length;
+    const totalQuestions = Number(lab.questions_total || lab.questions.length || 0);
+    const finalSubmissionPending = lab.slug === 'graduation-capstone'
+      && totalQuestions > 0
+      && totalDone >= totalQuestions
+      && !lab.progress?.report_submitted;
+    const statusLabel = lab.progress?.status === 'completed'
+      ? 'Completed'
+      : finalSubmissionPending
+        ? 'Awaiting final submission'
+        : `${totalDone}/${lab.questions.length} answered`;
     document.getElementById('lab-meta').innerHTML = `
       <div class="lab-meta-row"><span class="lab-meta-key">Category</span><span class="lab-meta-val">${escapeHtml(lab.category)}</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Difficulty</span><span class="lab-meta-val">${escapeHtml(lab.difficulty)}</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Points</span><span class="lab-meta-val text-blue">${lab.points} pts</span></div>
       <div class="lab-meta-row"><span class="lab-meta-key">Questions</span><span class="lab-meta-val">${lab.questions.length}</span></div>
-      <div class="lab-meta-row"><span class="lab-meta-key">Status</span><span class="lab-meta-val">${totalDone}/${lab.questions.length} answered</span></div>`;
+      <div class="lab-meta-row"><span class="lab-meta-key">Status</span><span class="lab-meta-val">${escapeHtml(statusLabel)}</span></div>`;
 
     // Q dots — clickable
     document.getElementById('q-dots').innerHTML = lab.questions.map((q, i) =>
@@ -7010,6 +7078,12 @@ const Pages = {
         <div class="completion-icon">Done</div>
         <div class="completion-text"><h3>Lab Complete!</h3><p>You have completed all questions in this lab.</p></div>
         <div class="completion-score"><div class="completion-pts">${lab.progress.score}</div><div class="completion-pts-label">pts earned</div></div>
+      </div>`;
+    } else if (finalSubmissionPending) {
+      bannerEl.innerHTML = `<div class="completion-banner">
+        <div class="completion-icon">Next</div>
+        <div class="completion-text"><h3>Questions complete — final report still needed</h3><p>Your answers are saved. Submit the Operation Nightfall final report to mark this assessment complete and update the dashboard completion count.</p></div>
+        <div class="completion-score"><button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Open Final Submission</button></div>
       </div>`;
     } else {
       bannerEl.innerHTML = '';
@@ -7084,9 +7158,20 @@ const Pages = {
         </div>
       </div>`;
     }
+    const showFinalSubmissionPrompt = finalSubmissionPending;
+    const finalSubmissionPromptHtml = showFinalSubmissionPrompt ? `
+      <div style="margin-bottom:18px;border:1px solid rgba(37,68,130,.30);background:rgba(37,68,130,.10);border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:4px">Final step</div>
+          <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px">All assessment questions are answered</div>
+          <div style="font-size:12px;color:var(--dim)">Submit the final investigation report below to complete the graduation capstone. Until that report is uploaded, the lab will stay in progress on the dashboard.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Go to Final Submission</button>
+      </div>` : '';
+
     // Standard rendering — works for all labs including graduation-capstone
     const evidenceHtml = Pages.renderEvidenceText(lab) + Pages.renderEvidenceFiles(lab);
-    panel.innerHTML = referenceHtml + evidenceHtml + lab.questions.map((q, i) => {
+    panel.innerHTML = referenceHtml + finalSubmissionPromptHtml + evidenceHtml + lab.questions.map((q, i) => {
       return Pages._renderQuestion(q, i, lab.slug, labWriteLocked, lab.questions.length);
     }).join('');
 
