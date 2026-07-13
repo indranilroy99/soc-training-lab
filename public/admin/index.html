@@ -53,7 +53,7 @@
     radial-gradient(circle at 18% 0%, rgba(37,68,130,0.05), transparent 34%),
     rgba(0,0,0,0.72);
 }
-html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; line-height: 1.5; }
+html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; line-height: 1.5; font-size: 14px; }
 button { font-family: var(--font); cursor: pointer; }
 input, select, textarea { font-family: var(--font); }
 
@@ -109,13 +109,13 @@ input, select, textarea { font-family: var(--font); }
   color: var(--dim); transition: background 0.12s, color 0.12s;
   margin-bottom: 1px; user-select: none;
   border-left: 2px solid transparent;
-  font-size: 13px; font-weight: 500;
+  font-size: 14px; font-weight: 500;
 }
 .nav-item:hover { background: rgba(255,255,255,0.025); color: var(--text); }
 .nav-item.active { background: rgba(37,68,130,0.12); color: var(--text); border-left-color: var(--blue); }
 .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
 .nav-item.active svg { opacity: 1; }
-.nav-label { font-size: 13px; font-weight: 500; }
+.nav-label { font-size: 14px; font-weight: 500; }
 .sidebar-nav { padding: 14px 8px; flex: 1; }
 .sidebar-footer { padding: 12px 8px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .admin-chip {
@@ -178,7 +178,7 @@ input, select, textarea { font-family: var(--font); }
 }
 .sidebar-rail-toggle:hover { color: var(--text); border-color: var(--blue); background: rgba(37,68,130,0.14); }
 #app:not(.sidebar-collapsed) .sidebar-rail-toggle svg { transform: scaleX(-1); }
-.topbar-breadcrumb { font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.topbar-breadcrumb { font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; }
 .bc-cur { color: var(--text); font-weight: 600; }
 .history-controls {
   display: inline-flex;
@@ -212,8 +212,8 @@ input, select, textarea { font-family: var(--font); }
 
 /* ── PAGE HEADER ── */
 .page-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
-.page-hdr-left .page-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
-.page-hdr-left .page-sub { font-size: 13px; color: var(--muted); }
+.page-hdr-left .page-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.page-hdr-left .page-sub { font-size: 14px; color: var(--muted); }
 
 /* ── STATS ── */
 .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 24px; width: 100%; }
@@ -927,14 +927,14 @@ body::before {
 .page-title,
 .page-hdr-left .page-title {
   color: var(--admin-text);
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: clamp(24px, 2.1vw, 30px);
   line-height: 1.15;
 }
 .page-sub,
 .page-hdr-left .page-sub,
 .page-subtitle {
   color: var(--admin-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 .command-hero {
   position: relative;
@@ -1740,7 +1740,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.3</span>
         </div>
       </div>
     </div>
@@ -1786,7 +1786,7 @@ body::before {
       <div class="sidebar-account-actions">
         <div class="nav-item" data-page="help" title="Admin help and runbook">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 4.9 2.3c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17h.01"/></svg>
-          <span class="nav-label">Help</span>
+          <span class="nav-label">FAQ</span>
         </div>
       </div>
       <div class="admin-chip" onclick="App.navigate('settings')" title="Account settings">
@@ -1874,9 +1874,13 @@ body::before {
                   <div class="session-status-label">Leaderboard</div>
                   <div class="session-status-value" id="overview-session-board">–</div>
                 </div>
-                <div class="session-status-card" id="overview-session-feedback-card">
-                  <div class="session-status-label">Feedback</div>
-                  <div class="session-status-value" id="overview-session-feedback">–</div>
+                <div class="session-status-card" id="overview-session-assessment-card">
+                  <div class="session-status-label">Assessments</div>
+                  <div class="session-status-value" id="overview-session-assessment">–</div>
+                </div>
+                <div class="session-status-card" id="overview-session-results-card">
+                  <div class="session-status-label">Results</div>
+                  <div class="session-status-value" id="overview-session-results">–</div>
                 </div>
               </div>
               <div class="session-action-groups">
@@ -1909,11 +1913,19 @@ body::before {
                   </div>
                 </div>
                 <div class="session-action-group">
-                  <div class="session-action-title">Feedback</div>
-                  <div class="session-action-copy">Release or close the final trainee feedback form.</div>
+                  <div class="session-action-title">Assessments</div>
+                  <div class="session-action-copy">Open or lock the separate capstone exam area for the cohort.</div>
                   <div class="session-action-buttons">
-                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open</button>
-                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_assessments')">Open Exams</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_assessments')">Close Exams</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Results</div>
+                  <div class="session-action-copy">Release final assessment outcomes later, after instructor review is complete.</div>
+                  <div class="session-action-buttons">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('release_results')">Release Results</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('hide_results')">Hide Results</button>
                   </div>
                 </div>
               </div>
@@ -2062,7 +2074,7 @@ body::before {
           <div class="mini-card" onclick="App.navigate('labs')"><div class="mini-card-title">Lab Builder</div><div class="mini-card-copy">Create, edit, preview, and validate labs and questions using the current format.</div><div class="mini-card-link">Open Labs & Questions →</div></div>
           <div class="mini-card" onclick="App.navigate('alerts')"><div class="mini-card-title">Seeded Alert Review</div><div class="mini-card-copy">Review alert activity and validate triage exercises tied to SOC alerts.</div><div class="mini-card-link">Open Alerts →</div></div>
           <div class="mini-card" onclick="App.navigate('help')"><div class="mini-card-title">Templates & Runbook</div><div class="mini-card-copy">Question, evidence, alert triage, and classroom operation guidance.</div><div class="mini-card-link">Open Help →</div></div>
-          <div class="mini-card" onclick="App.navigate('reports')"><div class="mini-card-title">Feedback Review</div><div class="mini-card-copy">Review analyst feedback signals and platform improvement priorities.</div><div class="mini-card-link">Open Reports →</div></div>
+          <div class="mini-card" onclick="App.navigate('reports')"><div class="mini-card-title">Leaderboard Logic</div><div class="mini-card-copy">Review ranking inputs, submission health, and reporting visibility.</div><div class="mini-card-link">Open Reports →</div></div>
         </div>
         <div class="command-section-grid">
           <div class="panel"><div class="panel-head"><span class="panel-title">Content Health</span><span class="panel-meta">publish readiness</span></div><div class="panel-body" id="content-health-wrap"><div class="loading-state"><div class="spinner"></div>Loading content health...</div></div></div>
@@ -2078,16 +2090,16 @@ body::before {
       <div class="page" id="page-reports">
         <div class="page-hdr command-header">
           <div class="page-hdr-left">
-            <div class="page-kicker">Exports, submissions, and feedback</div>
+            <div class="page-kicker">Exports, submissions, and leaderboard ops</div>
             <h1 class="page-title">Reports</h1>
-            <p class="page-sub">Track required uploads, export gradebooks, and review analyst feedback from one place.</p>
+            <p class="page-sub">Track required uploads, export gradebooks, and review leaderboard logic from one place.</p>
           </div>
         </div>
         <div class="report-grid">
           <div class="report-card"><div class="report-card-title">Analyst Roster CSV</div><div class="report-card-copy">Export account, cohort, activity, security, and progress fields.</div><button class="btn btn-outline btn-sm" onclick="AdminCSV.exportCSV()">Export Analysts</button></div>
           <div class="report-card"><div class="report-card-title">Gradebook Export</div><div class="report-card-copy">Export final assessment, practical, capstone, and score data.</div><button class="btn btn-outline btn-sm" onclick="App.navigate('analyst-scores')">Open Export</button></div>
           <div class="report-card"><div class="report-card-title">Required Uploads</div><div class="report-card-copy">Track weekly reports, capstone deliverables, and optional assignment attachments in one submission library.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadSubmissionTracker()">Refresh Uploads</button></div>
-          <div class="report-card"><div class="report-card-title">Feedback Analytics</div><div class="report-card-copy">Refresh analyst friction, content quality, and platform improvement signals.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Feedback</button></div>
+          <div class="report-card"><div class="report-card-title">Leaderboard Logic</div><div class="report-card-copy">Review how ranking balances score, timing, submissions, and analyst performance.</div><button class="btn btn-outline btn-sm" onclick="Pages.loadReports()">Refresh Summary</button></div>
         </div>
         <div class="panel" style="margin-top:16px">
           <div class="panel-head" style="gap:12px;flex-wrap:wrap">
@@ -2109,8 +2121,8 @@ body::before {
           </div>
         </div>
         <div class="grid-2col" style="margin-top:16px">
-          <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading feedback...</div></div></div>
-          <div class="panel"><div class="panel-head"><span class="panel-title">Feedback Signals</span></div><div class="panel-body" id="reports-feedback-bars"><div class="loading-state"><div class="spinner"></div>Loading feedback charts...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Logic Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading summary...</div></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Weighting</span></div><div class="panel-body" id="reports-feedback-bars"><div class="loading-state"><div class="spinner"></div>Loading weighting...</div></div></div>
         </div>
       </div>
 
@@ -2163,8 +2175,8 @@ body::before {
       <div class="page" id="page-help">
         <div class="page-hdr">
           <div class="page-hdr-left">
-            <h1 class="page-title">Help</h1>
-            <p class="page-sub">Operator guide for the full admin console, including classroom controls, grading, required uploads, analyst support, and end-of-session review.</p>
+            <h1 class="page-title">FAQ</h1>
+            <p class="page-sub">Operator guide for the full admin console, including classroom controls, capstone release, required uploads, analyst support, and end-of-session review.</p>
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
@@ -2178,11 +2190,12 @@ body::before {
         <div class="card" style="margin-bottom:16px">
           <div class="card-hdr"><span class="card-title">Submission Workflow</span></div>
           <div class="card-body">
-            <div class="live-row"><div><div class="live-title">Where analysts upload files</div><div class="live-meta">Analysts upload from <strong>My Profile → Required Submissions</strong>. Each slot has Choose File, Submit or Replace, optional instructor note text, and Remove for re-submission later.</div></div></div>
-            <div class="live-row"><div><div class="live-title">What is currently tracked</div><div class="live-meta">The structured library tracks two required weekly reports and two required capstone deliverables, plus optional attachment slots for selected labs when supporting evidence needs to be collected.</div></div></div>
+            <div class="live-row"><div><div class="live-title">Where analysts upload files</div><div class="live-meta">Analysts upload weekly report files from <strong>My Profile → Weekly Uploads</strong>. Capstone evidence is submitted inside each capstone exam page itself once the instructor opens the assessment window.</div></div></div>
+            <div class="live-row"><div><div class="live-title">What is currently tracked</div><div class="live-meta">The structured library tracks two required weekly reports plus the two capstone deliverables that are submitted during the controlled exam window.</div></div></div>
             <div class="live-row"><div><div class="live-title">Where admins review uploads</div><div class="live-meta">Use <strong>Reports → Required Uploads</strong> to see the analyst-by-assignment tracker. Click <strong>Open</strong> on any analyst row to inspect every uploaded file, written note, review status, and instructor comment in one place.</div></div></div>
             <div class="live-row"><div><div class="live-title">How review works</div><div class="live-meta">Inside the analyst submission drill-down, mark each upload as <strong>Pending Review</strong>, <strong>Reviewed</strong>, <strong>Passed</strong>, or <strong>Needs Revision</strong>. Files can be downloaded directly, and instructor notes are saved back to the analyst view.</div></div></div>
             <div class="live-row"><div><div class="live-title">Why uploads may appear unavailable</div><div class="live-meta">Uploads are accepted only while the training window allows submissions. If the session is paused, closed, or locked in Settings, analysts can still sign in but cannot submit files, lab answers, hints, notes, or alert triage work.</div></div></div>
+            <div class="live-row"><div><div class="live-title">Feedback collection</div><div class="live-meta">The platform no longer collects in-app trainee feedback. Use the instructor-provided external feedback link for the wider training, VM, content, and instructor review.</div></div></div>
           </div>
         </div>
         <div class="grid-2col">
@@ -2196,8 +2209,8 @@ body::before {
               <div class="live-row"><div><div class="live-title">Alerts &amp; Triage</div><div class="live-meta">Review trainee alert closures, false positives, escalations, and manual-review signals.</div></div></div>
               <div class="live-row"><div><div class="live-title">Assessment</div><div class="live-meta">Assessment and gradebook area for theory, practical, graduation capstone, leaderboard, and score oversight.</div></div></div>
               <div class="live-row"><div><div class="live-title">Content Management</div><div class="live-meta">Use when editing labs, evidence, question flow, uploads, and classroom content structure.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Reports</div><div class="live-meta">Exports, required upload tracker, and feedback reporting all live here.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Settings</div><div class="live-meta">Control the training window, submission gating, leaderboard freeze, feedback release, access overrides, and admin password.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Reports</div><div class="live-meta">Exports, required upload tracker, and leaderboard logic reporting all live here.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Settings</div><div class="live-meta">Control the training window, submission gating, assessment windows, access overrides, and admin password.</div></div></div>
             </div>
           </div>
           <div class="card">
@@ -2207,7 +2220,8 @@ body::before {
               <div class="live-row"><div><div class="live-title">2. When the session begins</div><div class="live-meta">Use Settings to start the window, confirm live status, and verify the analyst top-bar reflects the active timer and access state.</div></div></div>
               <div class="live-row"><div><div class="live-title">3. During the session</div><div class="live-meta">Watch Live Classroom, Lab Progress, and Alerts &amp; Triage together. These three screens show who is active, what labs are moving, and where intervention is needed.</div></div></div>
               <div class="live-row"><div><div class="live-title">4. During report collection</div><div class="live-meta">Leave submissions open while analysts upload weekly reports and capstone evidence. Review files from Reports, and leave admin notes if revisions are needed.</div></div></div>
-              <div class="live-row"><div><div class="live-title">5. At the end of the window</div><div class="live-meta">Pause or close the session, freeze the leaderboard if final ranking is needed, and then open final feedback only when the cohort has reached the intended completion point.</div></div></div>
+              <div class="live-row"><div><div class="live-title">5. At the end of the window</div><div class="live-meta">Pause or close the session, freeze the leaderboard if final ranking is needed, and close the assessment window once both capstones are finished.</div></div></div>
+              <div class="live-row"><div><div class="live-title">6. Centralized local deployment</div><div class="live-meta">This classroom build is centralized around the DIAAS host. Analysts connect through the browser, answers and uploads stay in the shared local database, and the admin console becomes the single operational control plane for the whole cohort.</div></div></div>
             </div>
           </div>
         </div>
@@ -2218,7 +2232,7 @@ body::before {
               <div class="live-row"><div><div class="live-title">State</div><div class="live-meta"><strong>Live</strong> means the cohort is active. <strong>Paused</strong> temporarily blocks training actions without ending the event. <strong>Closed</strong> means the session is finished for normal trainee activity.</div></div></div>
               <div class="live-row"><div><div class="live-title">Submissions</div><div class="live-meta"><strong>Open</strong> allows lab answers, hints, notes, alert triage, and uploads. <strong>Locked</strong> blocks all training writes. <strong>Review Only</strong> is a read-only state for controlled observation.</div></div></div>
               <div class="live-row"><div><div class="live-title">Leaderboard</div><div class="live-meta">Freeze the board when you want rankings to stop moving during review or debrief. Unfreeze to resume live scoring.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Feedback</div><div class="live-meta">Open feedback only after the cohort reaches the intended end state. Analysts will then see the final feedback section unlocked in Profile.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Assessments</div><div class="live-meta">Open the separate assessment area only during the scheduled exam period. Analysts should not see the capstones in the regular My Labs sequence.</div></div></div>
               <div class="live-row"><div><div class="live-title">Reopen Selected Analyst</div><div class="live-meta">Use this for a temporary exception when one analyst loses time because of a classroom issue, login problem, or instructor-approved extension.</div></div></div>
             </div>
           </div>
@@ -2228,8 +2242,8 @@ body::before {
               <div class="live-row"><div><div class="live-title">Locked accounts</div><div class="live-meta">Unlock from Analysts after verifying the trainee identity. Login lockouts come from repeated failed sign-in attempts.</div></div></div>
               <div class="live-row"><div><div class="live-title">Missing uploads</div><div class="live-meta">First confirm that the session is live and submissions are open. Then check Reports to see whether the upload is missing, pending review, or already replaced.</div></div></div>
               <div class="live-row"><div><div class="live-title">Manual review alerts</div><div class="live-meta">Use the alerts review pages whenever a trainee answer needs instructor judgment, especially for IR write-ups and nuanced escalation reasoning.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Feedback analytics</div><div class="live-meta">Reports collects the final feedback form results after release. Use it to spot friction, content gaps, and classroom quality issues for the next batch.</div></div></div>
-              <div class="live-row"><div><div class="live-title">Best practice</div><div class="live-meta">Operate in this sequence: start session, monitor activity, collect uploads, review alerts and reports, freeze results if needed, then release final feedback.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Leaderboard logic</div><div class="live-meta">Reports explains how score, timing, required submissions, project quality, and analyst performance combine into the ranking model. Use the report for visibility; rankings are not meant for manual position editing.</div></div></div>
+              <div class="live-row"><div><div class="live-title">Best practice</div><div class="live-meta">Operate in this sequence: start session, monitor activity, collect uploads, review alerts and reports, freeze results if needed, then close the assessment window.</div></div></div>
             </div>
           </div>
         </div>
@@ -2543,7 +2557,7 @@ body::before {
           <div class="page-hdr-left">
             <button class="btn btn-outline btn-sm" onclick="App.navigate('overview')" style="margin-bottom:6px">← Back</button>
             <div class="page-title">Settings</div>
-            <p class="page-sub">Manage training controls, feedback release, individual access overrides, and admin password settings.</p>
+            <p class="page-sub">Manage training controls, assessment windows, individual access overrides, and admin password settings.</p>
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
@@ -2565,9 +2579,13 @@ body::before {
                     <div class="training-status-label">Leaderboard</div>
                     <div class="training-status-value" id="tw-board-state">–</div>
                   </div>
-                  <div class="training-status-tile" id="tw-feedback-tile">
-                    <div class="training-status-label">Feedback</div>
-                    <div class="training-status-value" id="tw-feedback-state">–</div>
+                  <div class="training-status-tile" id="tw-assessment-tile">
+                    <div class="training-status-label">Assessments</div>
+                    <div class="training-status-value" id="tw-assessment-state">–</div>
+                  </div>
+                  <div class="training-status-tile" id="tw-results-tile">
+                    <div class="training-status-label">Results</div>
+                    <div class="training-status-value" id="tw-results-state">–</div>
                   </div>
                 </div>
 
@@ -2639,18 +2657,21 @@ body::before {
                   </div>
                   <div class="training-action-group">
                     <div class="session-action-title">Finalize</div>
-                    <div class="training-action-copy form-hint">Freeze ranking or release final trainee feedback.</div>
+                    <div class="training-action-copy form-hint">Freeze ranking, control the exam window, then release results when the cohort is ready.</div>
                     <div class="training-action-buttons">
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Board</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
-                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback</button>
-                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Close Feedback</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_assessments')">Open Exams</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_assessments')">Close Exams</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('release_results')">Release Results</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('hide_results')">Hide Results</button>
                     </div>
                   </div>
                 </div>
 
                 <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
-                <div class="form-hint" style="margin-top:6px">Open feedback after the cohort has completed the required labs and final capstone. Learners will see the final feedback prompt and profile form only after this is opened.</div>
+                <div class="form-hint" style="margin-top:6px">Use the assessment controls to open Capstone 1 and the Graduation Capstone only during the scheduled exam window. Outside that window, both stay in the separate assessment section and remain locked for analysts.</div>
+                <div class="form-hint" style="margin-top:6px">Released scores do not appear inside the exam flow. Analysts only see final outcomes in Results after you explicitly release them here.</div>
 
                 <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
                   <div class="form-label">Reopen Selected Analyst</div>
@@ -2678,7 +2699,7 @@ body::before {
                 </div>
                 <div class="admin-profile-list">
                   <div class="admin-profile-row"><span>Signed in as</span><strong id="settings-profile-signed-in">admin</strong></div>
-                  <div class="admin-profile-row"><span>Build</span><strong id="settings-profile-build">v3.1.1</strong></div>
+                  <div class="admin-profile-row"><span>Build</span><strong id="settings-profile-build">v3.1.2</strong></div>
                   <div class="admin-profile-row"><span>Scope</span><strong>Local training cohort</strong></div>
                 </div>
               </div>
@@ -2723,7 +2744,7 @@ body::before {
                   <div class="attention-item">
                     <div>
                       <div class="item-title">Settings</div>
-                      <div class="item-meta">Control training access, submission windows, feedback release, and admin password.</div>
+                      <div class="item-meta">Control training access, submission windows, assessment windows, and admin password.</div>
                     </div>
                   </div>
                 </div>
@@ -3351,29 +3372,36 @@ function renderTrainingStatus(access) {
   const stateTone = open ? 'is-active' : (state === 'closed' ? 'is-danger' : ['paused', 'review', 'scheduled'].includes(state) ? 'is-warn' : '');
   const submitTone = open ? 'is-active' : 'is-danger';
   const boardTone = access?.leaderboard_frozen ? 'is-warn' : '';
-  const feedbackTone = access?.feedback_open ? 'is-active' : '';
+  const assessmentOpen = !!access?.assessments_open;
+  const assessmentTone = assessmentOpen ? 'is-active' : '';
+  const resultsReleased = !!access?.results_released;
+  const resultsTone = resultsReleased ? 'is-active' : '';
   const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '–'; };
 
   text('overview-session-state', access?.state_label || access?.state || 'Live');
   text('overview-session-submit', open ? 'Open' : 'Locked');
   text('overview-session-board', access?.leaderboard_frozen ? 'Frozen' : 'Live');
-  text('overview-session-feedback', access?.feedback_open ? 'Open' : 'Closed');
+  text('overview-session-assessment', assessmentOpen ? 'Open' : 'Closed');
+  text('overview-session-results', resultsReleased ? 'Released' : 'Hidden');
   text('overview-session-copy', access?.name ? `${access.name} controls` : 'Instructor controls sync to the analyst timer and submission gates.');
 
   setSessionTile('overview-session-state-card', stateTone);
   setSessionTile('overview-session-submit-card', submitTone);
   setSessionTile('overview-session-board-card', boardTone);
-  setSessionTile('overview-session-feedback-card', feedbackTone);
+  setSessionTile('overview-session-assessment-card', assessmentTone);
+  setSessionTile('overview-session-results-card', resultsTone);
 
   text('tw-current-state', access?.state_label || access?.state || 'Live');
   text('tw-submit-state', open ? 'Open' : 'Locked');
   text('tw-board-state', access?.leaderboard_frozen ? 'Frozen' : 'Live');
-  text('tw-feedback-state', access?.feedback_open ? 'Open' : 'Closed');
+  text('tw-assessment-state', assessmentOpen ? 'Open' : 'Closed');
+  text('tw-results-state', resultsReleased ? 'Released' : 'Hidden');
 
   setTrainingTile('tw-state-tile', stateTone);
   setTrainingTile('tw-submit-tile', submitTone);
   setTrainingTile('tw-board-tile', boardTone);
-  setTrainingTile('tw-feedback-tile', feedbackTone);
+  setTrainingTile('tw-assessment-tile', assessmentTone);
+  setTrainingTile('tw-results-tile', resultsTone);
 
   renderTrainingClock(access);
 }
@@ -4072,7 +4100,8 @@ const Pages = {
       text('tw-current-state', w.state_label || w.state || 'Live');
       text('tw-submit-state', w.can_submit && !w.submissions_locked ? 'Open' : 'Locked');
       text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
-      text('tw-feedback-state', w.feedback_open ? 'Open' : 'Closed');
+      text('tw-assessment-state', w.assessments_open ? 'Open' : 'Closed');
+      text('tw-results-state', w.results_released ? 'Released' : 'Hidden');
 
       const overrides = Array.isArray(data.overrides) ? data.overrides : [];
       const ov = document.getElementById('tw-overrides');
@@ -4503,60 +4532,49 @@ const Pages = {
     Pages.loadSubmissionTracker();
     const wrap = document.getElementById('reports-feedback-wrap');
     const bars = document.getElementById('reports-feedback-bars');
-    const renderAvg = ([label, value]) => {
-      const n = Number(value || 0);
-      return `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round(Math.max(0, Math.min(5, n)) / 5 * 100)}%"></div></div><strong>${n ? n.toFixed(1) : '-'}</strong></div>`;
-    };
-    const renderDist = (label, dist = {}) => {
-      const total = Object.values(dist).reduce((sum, v) => sum + Number(v || 0), 0) || 1;
-      return `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round((Number(dist[5] || 0) + Number(dist[4] || 0)) / total * 100)}%"></div></div><strong>${Number(dist[5] || 0) + Number(dist[4] || 0)}</strong></div>`;
-    };
     try {
-      const feedback = await API.get('/api/admin/feedback');
-      const summary = feedback.summary || {};
-      const averages = summary.averages || {};
-      const distributions = summary.distributions || {};
-      const sentiments = summary.sentiments || {};
-      const recent = Array.isArray(feedback.recent) ? feedback.recent : [];
-      const count = Number(summary.count || recent.length || 0);
+      const [leaderboard, submissions, training] = await Promise.all([
+        API.get('/api/leaderboard').catch(() => ({ leaderboard: [] })),
+        API.get('/api/admin/capstone-submissions').catch(() => ({ summary: {} })),
+        API.get('/api/admin/training-window').catch(() => ({ window: {} })),
+      ]);
+      const rows = Array.isArray(leaderboard.leaderboard) ? leaderboard.leaderboard : [];
+      const top = rows.slice(0, 5);
+      const summary = submissions.summary || {};
+      const access = training.window || {};
+      const weighting = [
+        ['Score', 5],
+        ['Accuracy / performance', 4],
+        ['Required submissions', 3],
+        ['Project quality', 3],
+        ['Labs completed', 2],
+        ['Earlier completion time', 1],
+      ];
       if (wrap) {
-        wrap.innerHTML = count ? `<div class="attention-list">
-          <div class="attention-item"><div><div class="item-title">${count} feedback submissions</div><div class="item-meta">Collected from the final feedback release flow and loaded only when this report is opened.</div></div><span class="status-chip online">Live</span></div>
-          <div class="attention-item"><div><div class="item-title">${Number(sentiments.positive || 0)} positive · ${Number(sentiments.neutral || 0)} neutral · ${Number(sentiments.frustrated || 0)} frustrated</div><div class="item-meta">Use this to prioritize classroom UX changes after each batch.</div></div><span class="status-chip ${Number(sentiments.frustrated || 0) ? 'warn' : 'completed'}">${Number(sentiments.frustrated || 0) ? 'Review' : 'Healthy'}</span></div>
+        wrap.innerHTML = `<div class="attention-list">
+          <div class="attention-item"><div><div class="item-title">Ranking blends more than raw points</div><div class="item-meta">Positions are calculated from score first, then analyst performance, required submission completion, project quality, completed labs, and finally completion time as a tie-breaker.</div></div><span class="status-chip online">Active</span></div>
+          <div class="attention-item"><div><div class="item-title">${Number(summary.required_assignments || 0)} required upload slots · ${Number(summary.submitted || 0)} uploaded</div><div class="item-meta">Required reports and capstone deliverables are part of the leaderboard support model and remain visible in the structured upload tracker above.</div></div><span class="status-chip ${Number(summary.pending_review || 0) ? 'warn' : 'completed'}">${Number(summary.pending_review || 0)} pending review</span></div>
+          <div class="attention-item"><div><div class="item-title">Assessment window is ${access.assessments_open ? 'open' : 'closed'}</div><div class="item-meta">Capstone 1 and the Graduation Capstone stay in the separate assessment area and only unlock when the instructor opens the exam window.</div></div><span class="status-chip ${access.assessments_open ? 'online' : 'completed'}">${access.assessments_open ? 'Exam live' : 'Locked'}</span></div>
         </div>
         <div class="feedback-recent-list">
-          ${recent.slice(0, 6).map(r => {
-            const note = [r.comments, r.blockers, r.requested_features].filter(Boolean).join('\n');
-            return `<div class="feedback-note-card">
-              <div class="feedback-note-meta"><span>${escapeHtml(r.analyst || r.username || 'Analyst')} · ${escapeHtml(r.sentiment || 'neutral')}</span><span>${escapeHtml(r.created_at || '')}</span></div>
-              <div class="feedback-note-copy">${escapeHtml(note || 'No written note submitted.')}</div>
-            </div>`;
-          }).join('')}
-        </div>` : `<div class="attention-list">
-          <div class="attention-item"><div><div class="item-title">No feedback submitted yet</div><div class="item-meta">Open final feedback from Training Window Controls when the cohort is ready.</div></div><span class="status-chip warn">Waiting</span></div>
-          <div class="attention-item"><div><div class="item-title">Reports are on demand</div><div class="item-meta">Exports and feedback aggregation do not run during normal lab usage.</div></div><span class="status-chip completed">Safe</span></div>
+          ${top.length ? top.map((row, index) => `
+            <div class="feedback-note-card">
+              <div class="feedback-note-meta"><span>#${index + 1} ${escapeHtml(row.display_name || row.username || 'Analyst')}</span><span>${Number(row.score || 0)} pts</span></div>
+              <div class="feedback-note-copy">Accuracy ${Number(row.accuracy || 0)}% · Performance ${Number(row.performance_score || 0)} · Assignment ${Number(row.assignment_score || 0)} · Project ${Number(row.project_quality || 0)} · Labs ${Number(row.labs_done || 0)}</div>
+            </div>`).join('') : '<div class="feedback-note-card"><div class="feedback-note-copy">Leaderboard data will appear here once analysts begin working.</div></div>'}
         </div>`;
       }
       if (bars) {
         bars.innerHTML = `<div class="feedback-bars">
-          ${[
-            ['Overall', averages.overall],
-            ['Lab quality', averages.labs],
-            ['Alert realism', averages.alerts],
-            ['Ease of use', averages.usability],
-          ].map(renderAvg).join('')}
+          ${weighting.map(([label, weight]) => `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round((weight / 5) * 100)}%"></div></div><strong>${weight}/5</strong></div>`).join('')}
           <div style="height:1px;background:var(--admin-border);margin:2px 0"></div>
-          ${[
-            ['Top overall', distributions.overall],
-            ['Top labs', distributions.labs],
-            ['Top alerts', distributions.alerts],
-            ['Top usability', distributions.usability],
-          ].map(([label, dist]) => renderDist(label, dist)).join('')}
+          <div class="feedback-bar-row"><span>Manual override</span><div class="mini-bar"><div style="width:0%"></div></div><strong>Off</strong></div>
+          <div class="feedback-bar-row"><span>Admin guidance</span><div class="mini-bar"><div style="width:100%"></div></div><strong>Use grading and uploads, not manual rank edits</strong></div>
         </div>`;
       }
     } catch (e) {
-      if (wrap) wrap.innerHTML = '<div class="empty-state compact"><div class="empty-title">Feedback report unavailable</div><div>Refresh after the API is reachable.</div></div>';
-      if (bars) bars.innerHTML = '<div class="empty-state compact"><div class="empty-title">No feedback charts</div><div>Live feedback charts will appear here on demand.</div></div>';
+      if (wrap) wrap.innerHTML = '<div class="empty-state compact"><div class="empty-title">Reports summary unavailable</div><div>Refresh after the API is reachable.</div></div>';
+      if (bars) bars.innerHTML = '<div class="empty-state compact"><div class="empty-title">No weighting summary</div><div>Leaderboard logic details will appear here once data loads.</div></div>';
     }
   },
 
@@ -5365,7 +5383,7 @@ const Pages = {
               <option value="passed" ${s.status==='passed'?'selected':''}>Passed</option>
               <option value="failed" ${s.status==='failed'?'selected':''}>Needs Revision</option>
             </select>
-            <input type="text" id="cs-notes-${s.id}" value="${escapeHtml(s.admin_notes||'')}" placeholder="Admin feedback (optional)"
+            <input type="text" id="cs-notes-${s.id}" value="${escapeHtml(s.admin_notes||'')}" placeholder="Instructor note (optional)"
               style="flex:1;min-width:160px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text)">
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
               <label style="font-size:11px;color:var(--dim);white-space:nowrap">IR Report Score</label>

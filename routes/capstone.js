@@ -17,21 +17,15 @@ const SUBMISSION_GROUPS = [
     description: 'Cohort report folders for scheduled weekly evidence packs and written exercises.',
   },
   {
-    key: 'capstone-deliverables',
-    label: 'Capstone Deliverables',
+    key: 'assessment-deliverables',
+    label: 'Assessment Deliverables',
     order: 2,
-    description: 'Required instructor-reviewed deliverables tied to the major incident-response labs.',
-  },
-  {
-    key: 'assignment-attachments',
-    label: 'Assignment Attachments',
-    order: 3,
-    description: 'Optional lab-specific uploads for analysts who need to attach extra evidence or supporting write-ups.',
+    description: 'Required instructor-reviewed submissions for the two controlled assessment windows.',
   },
   {
     key: 'legacy-uploads',
     label: 'Legacy Uploads',
-    order: 4,
+    order: 3,
     description: 'Older uploads retained for continuity after the assignment library upgrade.',
   },
 ];
@@ -58,56 +52,30 @@ const TRACKED_SUBMISSION_ASSIGNMENTS = [
     description: 'Upload the second weekly evidence pack, write-up, or classroom report assigned by the instructor.',
   },
   {
-    slug: 'lab-sp-22',
-    label: 'Advanced SOC — Incident Response Playbook',
-    type: 'capstone',
+    slug: 'lab-s2-20',
+    label: 'Capstone 1 — Tech Assessment',
+    type: 'assessment',
     cadence: 'Capstone 1',
-    group: 'capstone-deliverables',
+    group: 'assessment-deliverables',
     required: true,
-    linked_lab_slug: 'lab-sp-22',
-    description: 'Submit the structured IR playbook or report generated during the Advanced SOC incident-response capstone.',
+    linked_lab_slug: 'lab-s2-20',
+    description: 'Submit the required capstone 1 assessment attachment or investigation write-up from the controlled exam window.',
   },
   {
     slug: 'graduation-capstone',
     label: 'Graduation Capstone — Operation Nightfall',
-    type: 'capstone',
+    type: 'assessment',
     cadence: 'Capstone 2',
-    group: 'capstone-deliverables',
+    group: 'assessment-deliverables',
     required: true,
     linked_lab_slug: 'graduation-capstone',
     description: 'Submit the final Operation Nightfall incident report once the evidence review and written analysis are complete.',
   },
-  {
-    slug: 'lab-s2-20',
-    label: 'Capstone 1 — Tech Assessment',
-    type: 'assessment_attachment',
-    cadence: 'Assessment',
-    group: 'assignment-attachments',
-    required: false,
-    linked_lab_slug: 'lab-s2-20',
-    description: 'Optional attachment slot for any supporting notes or screenshots tied to the Stack 2 tech assessment.',
-  },
-  {
-    slug: 'lab-s3c-14',
-    label: 'Advanced SOC — Kill Chain Reconstruction',
-    type: 'assessment_attachment',
-    cadence: 'Advanced Track',
-    group: 'assignment-attachments',
-    required: false,
-    linked_lab_slug: 'lab-s3c-14',
-    description: 'Optional attachment slot for supporting evidence collected during the kill-chain reconstruction exercise.',
-  },
-  {
-    slug: 'lab-s3c-15',
-    label: 'Advanced SOC — Threat Attribution & Multi-Source Correlation',
-    type: 'assessment_attachment',
-    cadence: 'Advanced Track',
-    group: 'assignment-attachments',
-    required: false,
-    linked_lab_slug: 'lab-s3c-15',
-    description: 'Optional attachment slot for attribution notes, screenshots, or correlation evidence from the advanced investigation.',
-  },
 ];
+
+const PROFILE_SUBMISSION_ASSIGNMENTS = TRACKED_SUBMISSION_ASSIGNMENTS.filter(assignment =>
+  assignment.group === 'weekly-reports'
+);
 
 const LEGACY_SUBMISSION_ASSIGNMENTS = [
   {
@@ -218,9 +186,9 @@ function buildAssignmentGroups(assignments) {
     });
 }
 
-function buildSubmissionCatalog(bySlug, { includeLegacy = false } = {}) {
+function buildSubmissionCatalog(bySlug, { includeLegacy = false, assignments: trackedAssignments = TRACKED_SUBMISSION_ASSIGNMENTS } = {}) {
   let order = 0;
-  const assignments = TRACKED_SUBMISSION_ASSIGNMENTS.map(assignment => {
+  const assignments = trackedAssignments.map(assignment => {
     order += 1;
     return decorateAssignment(assignment, bySlug.get(assignment.slug) || null, order);
   });
@@ -327,14 +295,17 @@ async function getMySubmission(req, res, slug) {
 // ── GET /api/me/submissions ──────────────────────────────────────────────────
 async function listMySubmissionSlots(req, res) {
   const user = requireAuth(req, res); if (!user) return;
-  const placeholders = SUBMISSION_ASSIGNMENTS.map(() => '?').join(',');
+  const placeholders = PROFILE_SUBMISSION_ASSIGNMENTS.map(() => '?').join(',');
   const rows = db.prepare(`
     SELECT id, lab_slug, report_text, status, admin_notes, ir_score, reviewed_at, created_at, updated_at
     FROM capstone_submissions
     WHERE user_id=? AND lab_slug IN (${placeholders})
-  `).all(user.id, ...SUBMISSION_ASSIGNMENTS.map(assignment => assignment.slug));
+  `).all(user.id, ...PROFILE_SUBMISSION_ASSIGNMENTS.map(assignment => assignment.slug));
   const bySlug = new Map(rows.map(row => [row.lab_slug, hydrateSubmission(row)]));
-  return ok(res, buildSubmissionCatalog(bySlug, { includeLegacy: true }));
+  return ok(res, buildSubmissionCatalog(bySlug, {
+    includeLegacy: false,
+    assignments: PROFILE_SUBMISSION_ASSIGNMENTS,
+  }));
 }
 
 // ── DELETE /api/labs/:slug/capstone/submission ───────────────────────────────

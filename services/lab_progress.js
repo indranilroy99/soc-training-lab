@@ -2,7 +2,12 @@
 
 const { db } = require('../db');
 
-const FINAL_SUBMISSION_REQUIRED_SLUGS = new Set(['graduation-capstone']);
+const ASSESSMENT_LAB_SLUGS = new Set(['lab-s2-20', 'graduation-capstone']);
+const FINAL_SUBMISSION_REQUIRED_SLUGS = new Set(['lab-s2-20', 'graduation-capstone']);
+
+function isAssessmentLabSlug(slug) {
+  return ASSESSMENT_LAB_SLUGS.has(String(slug || ''));
+}
 
 function requiresFinalSubmission(slug) {
   return FINAL_SUBMISSION_REQUIRED_SLUGS.has(String(slug || ''));
@@ -107,8 +112,10 @@ function syncExamProgressForUser(userId) {
 }
 
 module.exports = {
+  ASSESSMENT_LAB_SLUGS,
   buildLabProgressSnapshot,
   getLabProgressSnapshot,
+  isAssessmentLabSlug,
   syncLabProgress,
   syncExamProgressForUser,
   requiresFinalSubmission,

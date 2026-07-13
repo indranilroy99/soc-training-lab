@@ -4,7 +4,7 @@
 // All user-related DB queries extracted from server.js.
 
 const { db } = require('../db');
-const { findRankInfo } = require('./ranking');
+const { getLeaderboardRankInfo } = require('./leaderboard_model');
 
 // ── Score ─────────────────────────────────────────────────────────────────
 function getUserTotalScore(userId) {
@@ -25,22 +25,7 @@ function getUserRank(userId) {
 }
 
 function getUserRankInfo(userId) {
-  const scores = db.prepare(
-    `SELECT u.id,
-            COALESCE(lab.total,0) + COALESCE(closure.total,0) as total
-     FROM users u
-     LEFT JOIN (
-       SELECT user_id, SUM(pts_awarded) as total
-       FROM user_answers WHERE is_correct=1 GROUP BY user_id
-     ) lab ON lab.user_id = u.id
-     LEFT JOIN (
-       SELECT user_id, SUM(points_awarded) as total
-       FROM alert_closures WHERE is_correct=1 GROUP BY user_id
-     ) closure ON closure.user_id = u.id
-     WHERE u.role='analyst' AND u.is_active=1
-     ORDER BY total DESC, u.username ASC`
-  ).all();
-  return findRankInfo(scores, userId, 'total');
+  return getLeaderboardRankInfo(userId);
 }
 
 // ── Alert state ───────────────────────────────────────────────────────────

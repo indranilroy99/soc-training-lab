@@ -6,6 +6,7 @@ const { ok, notFound, badRequest } = require('../middleware/response');
 const { db }                     = require('../db');
 const { getPrerequisiteStatus, generateGraduationReport, GRADUATION_LAB_SLUG } = require('../services/graduation');
 const { getLabProgressSnapshot, syncExamProgressForUser } = require('../services/lab_progress');
+const { buildReleasedResultsPayload, getFinalAssessmentState } = require('../services/final_results');
 
 // GET /api/graduation/status  — analyst checks if they're eligible
 function getGraduationStatus(req, res) {
@@ -28,13 +29,22 @@ function getGraduationStatus(req, res) {
     if (snapshot.completed) {
       completed   = true;
       completedAt = progress?.completed_at || null;
-      // Get verdict from graduation report if available
-      const report = generateGraduationReport(user.id);
-      verdict = report?.verdict || null;
+      const releasedResults = buildReleasedResultsPayload(user);
+      verdict = releasedResults.available ? releasedResults.graduation_report?.verdict || null : null;
     }
   }
 
-  return ok(res, { ...status, lab: lab || null, completed, verdict, completed_at: completedAt });
+  const resultState = getFinalAssessmentState(user);
+  return ok(res, {
+    ...status,
+    lab: lab || null,
+    completed,
+    verdict,
+    completed_at: completedAt,
+    results_released: !!resultState?.results_released,
+    results_released_at: resultState?.results_released_at || null,
+    result_available: !!resultState?.results_released && completed,
+  });
 }
 
 // GET /api/graduation/report  — analyst gets their graduation scorecard
@@ -45,7 +55,9 @@ function getMyReport(req, res) {
   if (!status.unlocked) {
     return badRequest(res, `Graduation lab not yet unlocked. Complete ${status.missing?.length || 'required'} more labs first.`);
   }
-  return ok(res, generateGraduationReport(user.id));
+  const releasedResults = buildReleasedResultsPayload(user);
+  if (!releasedResults.available) return ok(res, releasedResults);
+  return ok(res, releasedResults.graduation_report || generateGraduationReport(user.id));
 }
 
 // GET /api/admin/graduation/report/:userId  — admin pulls any student's report

@@ -11,19 +11,60 @@ const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/grad
 const { checkAchievements, checkLabAchievements } = require('../services/achievements');
 const { updateStreak } = require('../services/streaks');
 const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
-const { getLabProgressSnapshot, syncLabProgress, syncExamProgressForUser } = require('../services/lab_progress');
+const { getLabProgressSnapshot, syncLabProgress, syncExamProgressForUser, isAssessmentLabSlug } = require('../services/lab_progress');
+
+function withAssessmentAccess(lab, access, userId) {
+  const assessment = isAssessmentLabSlug(lab.slug);
+  if (!assessment) {
+    return {
+      ...lab,
+      is_assessment: false,
+      assessment_locked: false,
+    };
+  }
+
+  const base = {
+    ...lab,
+    is_assessment: true,
+    assessment_locked: false,
+  };
+
+  const snapshot = getLabProgressSnapshot(userId, lab);
+  if (snapshot.completed) {
+    return {
+      ...base,
+      locked: true,
+      assessment_locked: true,
+      lock_message: 'Assessment submitted. Results will be shared later by your instructor.',
+    };
+  }
+
+  if (!access?.assessments_open) {
+    return {
+      ...base,
+      locked: true,
+      assessment_locked: true,
+      lock_message: 'Assessment access opens only during the scheduled exam window.',
+    };
+  }
+
+  return base;
+}
 
 // GET /api/labs
 function listLabs(req, res) {
   const user = requireAuth(req, res); if (!user) return;
   syncExamProgressForUser(user.id);
   const access = getTrainingAccess(user);
-  return ok(res, getLabsWithProgress(user.id).map(lab => ({
-    ...lab,
+  return ok(res, getLabsWithProgress(user.id).map(lab => {
+    const gatedLab = withAssessmentAccess(lab, access, user.id);
+    return {
+    ...gatedLab,
     training_locked: !access.can_submit,
-    locked: lab.locked || !access.can_view_labs,
-    lock_message: !access.can_view_labs ? access.message : lab.lock_message,
-  })));
+    locked: gatedLab.locked || !access.can_view_labs,
+    lock_message: !access.can_view_labs ? access.message : gatedLab.lock_message,
+  };
+  }));
 }
 
 // GET /api/labs/:slug
@@ -33,9 +74,10 @@ function getLab(req, res, slug) {
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
   const access = getTrainingAccess(user);
+  const gatedLab = withAssessmentAccess(lab, access, user.id);
   if (!access.can_view_labs) {
     return ok(res, {
-      ...lab,
+      ...gatedLab,
       locked: true,
       training_locked: true,
       training_access: access,
@@ -46,14 +88,25 @@ function getLab(req, res, slug) {
   }
 
   // Graduation lab: check prerequisites
-  if (lab.slug === GRADUATION_LAB_SLUG) {
+  if (gatedLab.slug === GRADUATION_LAB_SLUG) {
     const prereq = getPrerequisiteStatus(user.id);
     if (!prereq.unlocked) {
       return ok(res, {
-        ...lab, locked: true, prereq,
+        ...gatedLab, locked: true, prereq,
         message: `Complete ${prereq.completed_count}/${prereq.required_count} required labs to unlock this assessment.`,
       });
     }
+  }
+
+  if (gatedLab.locked) {
+    return ok(res, {
+      ...gatedLab,
+      training_locked: !access.can_submit,
+      training_access: access,
+      questions: [],
+      progress: { status: gatedLab.status || 'locked', score: gatedLab.score || 0 },
+      message: gatedLab.lock_message || 'Assessment is locked right now.',
+    });
   }
 
   const questions = db.prepare(
@@ -97,7 +150,7 @@ function getLab(req, res, slug) {
   const tools          = (() => { try { return JSON.parse(lab.tools||'[]'); } catch { return []; } })();
 
   return ok(res, {
-    ...lab, alert_refs, evidence, evidence_files, tools,
+    ...gatedLab, alert_refs, evidence, evidence_files, tools,
     training_locked: !access.can_submit,
     training_access: access,
     questions: questionsWithStatus,
@@ -310,7 +363,7 @@ async function submitAnswer(req, res, slug) {
     }
   }
 
-  const graduationNeedsSubmission = lab.slug === GRADUATION_LAB_SLUG
+  const assessmentNeedsSubmission = isAssessmentLabSlug(lab.slug)
     && labSnapshot.questions_satisfied
     && !labSnapshot.report_submitted;
 
@@ -328,8 +381,8 @@ async function submitAnswer(req, res, slug) {
     message: isCorrect
       ? (labSnapshot.completed
           ? 'Lab completed!'
-          : (graduationNeedsSubmission
-              ? 'Question saved. Submit your final assessment report to complete the lab.'
+          : (assessmentNeedsSubmission
+              ? 'Question saved. Submit the required assessment attachment to complete this assessment.'
               : 'Correct. Move to the next question.'))
       : (locked ? 'Maximum attempts reached. Request a hint to continue.' : 'Incorrect. Review the evidence and try again.'),
   });

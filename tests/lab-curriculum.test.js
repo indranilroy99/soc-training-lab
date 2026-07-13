@@ -236,17 +236,30 @@ test('visible labs have complete metadata, questions, alert refs, and evidence f
   assert.deepEqual(missingEvidence, [], 'all lab evidence_files should exist under public/evidence');
 });
 
-test('graduation capstone stays last and only unlocks after all visible Stack 2 and Stack 3 labs are completed', () => {
+test('assessment labs stay out of My Labs and graduation still unlocks only after all visible Stack 2 and Stack 3 labs are completed', () => {
   const { db } = require('../db');
   const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/graduation');
 
-  const visibleSlugs = db.prepare(`
+  const visibleRegularSlugs = db.prepare(`
     SELECT slug
     FROM labs
-    WHERE is_visible=1 OR is_visible IS NULL
-    ORDER BY CASE WHEN slug=? THEN 1 ELSE 0 END, order_index
-  `).all(GRADUATION_LAB_SLUG).map(row => row.slug);
-  assert.equal(visibleSlugs.at(-1), GRADUATION_LAB_SLUG, 'graduation capstone should render after every visible lab');
+    WHERE (is_visible=1 OR is_visible IS NULL)
+      AND COALESCE(is_exam, 0)=0
+    ORDER BY order_index
+  `).all().map(row => row.slug);
+  assert.equal(
+    visibleRegularSlugs.includes(GRADUATION_LAB_SLUG),
+    false,
+    'graduation capstone should stay out of the regular My Labs grid'
+  );
+
+  const assessmentSlugs = db.prepare(`
+    SELECT slug
+    FROM labs
+    WHERE COALESCE(is_exam, 0)=1
+    ORDER BY order_index
+  `).all().map(row => row.slug);
+  assert.deepEqual(assessmentSlugs, ['lab-s2-20', GRADUATION_LAB_SLUG], 'the controlled assessment section should contain the two capstones in schedule order');
 
   ensureAnalyst('grad_gate_01');
   const learner = db.prepare(`SELECT id FROM users WHERE username=?`).get('grad_gate_01');
@@ -256,6 +269,8 @@ test('graduation capstone stays last and only unlocks after all visible Stack 2 
     SELECT id, slug
     FROM labs
     WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+      AND COALESCE(is_exam, 0)=0
+      AND slug NOT IN ('lab-s2-20', 'graduation-capstone')
       AND (is_visible=1 OR is_visible IS NULL)
       AND slug != ?
     ORDER BY order_index
@@ -820,13 +835,17 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /id="profile-earned-badges"/, 'profile should render earned badge artwork in the main profile column');
   assert.doesNotMatch(analystHtml, /id="profile-badge-strip"/, 'profile should not render the old cramped left-column badge strip');
   assert.match(analystHtml, /id="profile-submissions-list"/, 'profile should expose required submission tracking');
-  assert.match(analystHtml, /Required Submissions/, 'profile should label trainee report and capstone uploads');
+  assert.match(analystHtml, /Weekly Uploads/, 'profile should keep weekly uploads in the analyst profile');
   assert.match(analystHtml, /renderProfileSubmissions/, 'profile should load submission slots dynamically');
   assert.match(analystHtml, /\/api\/me\/submissions/, 'profile should use the authenticated submission slot API');
-  assert.match(analystHtml, /\.labs-final-section \{[\s\S]*grid-column: 1 \/ -1[\s\S]*order: 999/, 'graduation capstone section should be forced to the end of the lab grid');
-  assert.match(analystHtml, /Questions complete — final report still needed/, 'graduation capstone should clearly explain that the report is still required after answering every question');
-  assert.match(analystHtml, /Open Final Submission/, 'graduation capstone completion banner should expose a direct final submission CTA');
-  assert.match(analystHtml, /Until that report is uploaded, the lab will stay in progress on the dashboard\./, 'graduation capstone prompt should explain why dashboard completion does not change until the final report is submitted');
+  assert.match(analystHtml, /Instructor-controlled exam access for the two capstones\./, 'capstones should move to the dedicated assessments section');
+  assert.match(analystHtml, /Capstone 1 and the final assessment appear here only when your instructor opens the scheduled exam window\./, 'assessment empty state should explain the controlled capstone window');
+  assert.match(analystHtml, /Questions complete — submission still needed/, 'assessment flow should explain that the required submission still controls completion');
+  assert.match(analystHtml, /Submit Final Assessment/, 'graduation capstone should expose the final assessment submission action');
+  assert.match(analystHtml, /Results will be shared later by your instructor\./, 'assessment completion should suppress immediate result disclosure');
+  assert.match(analystHtml, /data-page="results"/, 'analyst sidebar should expose the dedicated Results destination');
+  assert.match(analystHtml, /Pages\.renderResultsPage\(\)/, 'analyst shell should render a dedicated released-results page');
+  assert.match(analystHtml, /\/api\/me\/results/, 'analyst results page should load gated released result data');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
   assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');
@@ -835,8 +854,15 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.doesNotMatch(adminHtml, /<span class="nav-label">My Profile<\/span>/, 'admin sidebar should not duplicate the Settings destination');
   assert.match(adminHtml, /\.settings-card-wrap \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) minmax\(300px, 380px\)/, 'admin settings should use a desktop grid instead of a narrow left column');
   assert.doesNotMatch(adminHtml, /\.settings-card-wrap \{[^}]*max-width: min\(520px, 100%\)/, 'admin settings should not be capped to a cramped 520px column');
-  assert.match(analystHtml, /Feedback collection is not open yet/, 'final feedback should stay locked until instructor release');
-  assert.match(analystHtml, /maybeShowFeedbackPrompt/, 'analyst shell should prompt learners when final feedback opens');
+  assert.match(analystHtml, /<h1 class="page-title">FAQ<\/h1>/, 'help and feedback should be renamed to FAQ');
+  assert.match(analystHtml, /Copy Question Draft/, 'FAQ should let analysts prepare a question for support');
+  assert.match(analystHtml, /My Profile → Weekly Uploads/, 'FAQ should explain where weekly uploads live');
+  assert.match(adminHtml, /<h1 class="page-title">FAQ<\/h1>/, 'admin help should also be renamed to FAQ');
+  assert.match(adminHtml, /external feedback link/, 'admin FAQ should explain that trainee feedback is collected outside the app');
+  assert.match(adminHtml, /Capstone evidence is submitted inside each capstone exam page itself/, 'admin FAQ should explain that capstone submissions stay inside the assessment flow');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('release_results'\)/, 'admin training controls should let instructors release final results later');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('hide_results'\)/, 'admin training controls should let instructors hide released results again if needed');
+  assert.match(adminHtml, /id="tw-results-state"/, 'admin settings should show a dedicated released-results status tile');
   assert.doesNotMatch(analystHtml, /<div class="feedback-panel"/, 'help should not show the old always-available feedback form');
   assert.match(analystHtml, /\.lab-evidence-pre \{[\s\S]*background: rgba\(5, 8, 13, 0\.92\)[\s\S]*color: var\(--text\)[\s\S]*text-shadow: none/, 'assessment evidence snippets should render with explicit high-contrast text on a dedicated dark surface');
   assert.match(loginHtml, /id="smoke-canvas"/, 'login should render the live smoke canvas');
@@ -1031,20 +1057,20 @@ test('training window controls are surfaced in admin and analyst shells', () => 
   assert.match(analystHtml, /window\.addEventListener\('focus', \(\) => App\.refreshTrainingAccess\(\)\)/, 'analyst shell should refresh training state when the tab regains focus');
   assert.match(analystHtml, /\.topbar-right \{[\s\S]*flex-wrap: nowrap/, 'topbar status, score, and rank should stay on one row');
   assert.match(analystHtml, /class="topbar-score-group"/, 'score and rank should stay grouped as one non-wrapping control cluster');
-  assert.match(analystHtml, /max-width: clamp\(138px, 26vw, 360px\)/, 'training access pill should shrink before pushing score and rank down');
+  assert.match(analystHtml, /max-width: clamp\(132px, 24vw, 292px\)/, 'training access pill should shrink before pushing score and rank down');
   assert.match(analystHtml, /\/api\/training\/window/, 'analyst shell should refresh training access from the session API');
   assert.match(analystHtml, /renderTrainingAccess\(me\.training_access\)/, 'analyst profile load should render training access state');
   assert.match(analystHtml, /r\.status === 423 && d\.training_access/, 'analyst API should refresh banner on lock responses');
   assert.match(adminHtml, /id="overview-session-control"/, 'admin command center should expose session controls');
   assert.match(adminHtml, /id="overview-session-clock"/, 'admin command center should show the session clock');
-  assert.match(adminHtml, /session-action-group[\s\S]*Run session[\s\S]*Submissions[\s\S]*Leaderboard[\s\S]*Feedback/, 'admin command center should group session actions by purpose');
+  assert.match(adminHtml, /session-action-group[\s\S]*Run session[\s\S]*Submissions[\s\S]*Leaderboard[\s\S]*Assessments/, 'admin command center should group session actions by purpose');
   assert.match(adminHtml, /Training Window Controls/, 'admin settings should expose training window controls');
   assert.match(adminHtml, /\/api\/admin\/training\/window/, 'admin shell should call training window API');
   assert.match(adminHtml, /setTrainingTile\('tw-submit-tile', submitTone\)/, 'admin settings should tone status tiles based on active state');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('unlock'\)/, 'admin shell should expose explicit submission unlock controls');
   assert.doesNotMatch(adminHtml, /btn-(?:warn|red) btn-sm" onclick="Pages\.trainingWindowAction\('(review|close)'\)"/, 'review and close actions should stay neutral unless their state is active');
   assert.match(adminHtml, /Pages\.trainingWindowAction\('freeze'\)/, 'admin shell should expose leaderboard freeze');
-  assert.match(adminHtml, /Pages\.trainingWindowAction\('open_feedback'\)/, 'admin shell should expose instructor feedback release');
+  assert.match(adminHtml, /Pages\.trainingWindowAction\('open_assessments'\)/, 'admin shell should expose instructor exam release');
   assert.match(adminHtml, /Pages\.reopenTrainingAccess\(\)/, 'admin shell should expose per-analyst reopen controls');
 });
 
