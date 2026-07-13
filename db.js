@@ -426,6 +426,10 @@ function runMigrations() {
     grace_minutes        INTEGER NOT NULL DEFAULT 0,
     review_until         TEXT,
     submissions_locked   INTEGER NOT NULL DEFAULT 0,
+    assessments_open     INTEGER NOT NULL DEFAULT 0,
+    assessments_opened_at TEXT,
+    results_released     INTEGER NOT NULL DEFAULT 0,
+    results_released_at  TEXT,
     feedback_open        INTEGER NOT NULL DEFAULT 0,
     feedback_opened_at   TEXT,
     leaderboard_frozen   INTEGER NOT NULL DEFAULT 0,
@@ -456,6 +460,10 @@ function runMigrations() {
 
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_open INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_opened_at TEXT`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN assessments_open INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN assessments_opened_at TEXT`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released_at TEXT`).run(); } catch {}
 }
 
 // ── Performance indexes (CREATE IF NOT EXISTS — idempotent) ───────────────
@@ -569,6 +577,8 @@ if (!cluster.isWorker) {
   try {
     db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
     db.prepare(`UPDATE labs SET title='Graduation Capstone — Operation Nightfall' WHERE slug='graduation-capstone'`).run();
+    db.prepare(`UPDATE labs SET is_exam=1 WHERE slug='lab-s2-20'`).run();
+    db.prepare(`UPDATE labs SET is_exam=0, is_visible=0 WHERE slug='soc-theory-exam'`).run();
   } catch {}
 }
 // Workers share the same SQLite file — all tables and indexes already exist

@@ -4,14 +4,14 @@
 // Batch queries: 4 queries to load all labs with progress instead of N*3+1.
 
 const { db } = require('../db');
-const { buildLabProgressSnapshot } = require('./lab_progress');
+const { buildLabProgressSnapshot, isAssessmentLabSlug } = require('./lab_progress');
 
 function getLabsWithProgress(userId) {
   // 1. All visible labs
   const labs = db.prepare(
     `SELECT * FROM labs
      WHERE is_visible=1 OR is_visible IS NULL
-     ORDER BY CASE WHEN slug='graduation-capstone' THEN 1 ELSE 0 END, order_index`
+     ORDER BY CASE WHEN slug IN ('lab-s2-20', 'graduation-capstone') THEN 1 ELSE 0 END, order_index`
   ).all();
 
   // 2. This user's progress across all labs (one query)
@@ -78,6 +78,7 @@ function getLabsWithProgress(userId) {
       ...lab,
       alert_refs,
       evidence,
+      is_assessment: isAssessmentLabSlug(lab.slug),
       status,
       score,
       started_at:      prog?.started_at    || null,

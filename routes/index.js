@@ -292,6 +292,9 @@ async function router(req, res) {
   if (method === 'GET' && url === '/api/me/submissions') {
     return capstoneRoutes.listMySubmissionSlots(req, res);
   }
+  if (method === 'GET' && url === '/api/me/results') {
+    return userRoutes.getMyResults(req, res);
+  }
   if (method === 'GET' && url === '/api/admin/capstone-submissions') {
     return capstoneRoutes.adminListSubmissionMatrix(req, res);
   }
@@ -328,7 +331,6 @@ async function router(req, res) {
   if (method === 'PUT'  && url === '/api/me/profile')       return userRoutes.updateProfile(req, res);
   if (method === 'POST' && url === '/api/me/draft')         return userRoutes.saveDraft(req, res);
   if (method === 'POST' && url === '/api/me/position')      return userRoutes.savePosition(req, res);
-  if (method === 'POST' && url === '/api/feedback')         return userRoutes.submitFeedback(req, res);
   if (method === 'GET'  && url === '/api/me/performance') return perfRoutes.myPerformance(req, res);
   if (method === 'GET'  && url === '/api/admin/performance/all') return perfRoutes.allPerformance(req, res);
 
@@ -482,7 +484,6 @@ async function router(req, res) {
   if (method === 'POST' && url === '/api/admin/alerts')   return adminRoutes.createAlert(req, res);
   if (method === 'GET'  && url === '/api/admin/alerts/activity') return adminRoutes.getAlertActivity(req, res);
   if (method === 'POST' && url === '/api/admin/evidence/upload') return adminRoutes.uploadEvidenceFile(req, res);
-  if (method === 'GET'  && url === '/api/admin/feedback') return adminRoutes.getFeedback(req, res);
   if (method === 'GET'  && url === '/api/admin/progress') return adminRoutes.getProgress(req, res);
   if (method === 'GET'  && url === '/api/admin/labs')     return adminRoutes.listAdminLabs(req, res);
   if (method === 'POST' && url === '/api/admin/labs')     return adminRoutes.createLab(req, res);
@@ -600,7 +601,7 @@ async function router(req, res) {
     const analystPathMatch = url.match(/^\/analyst\/(.+)$/);
     if (analystPathMatch) {
       const subPath = analystPathMatch[1].replace(/\/+$/, '');
-      if (/^(dashboard|alerts|soc|labs|artefacts|achievements|leaderboard|profile|help)$/.test(subPath)) {
+      if (/^(dashboard|alerts|soc|labs|assessments|results|artefacts|achievements|leaderboard|profile|help)$/.test(subPath)) {
         return serveProtectedAnalystApp(req, res, { headOnly });
       }
       const labPathMatch = subPath.match(/^labs\/([^/]+)$/);
