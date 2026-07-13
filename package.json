@@ -1,13 +1,13 @@
 {
   "name": "diaas-sec",
-  "version": "3.1.1",
+  "version": "3.1.3",
   "description": "DIAAS-SEC Security Operations Training Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "seed": "node database/seed.js",
     "dev": "node server.js",
-    "test": "node --test --test-concurrency=1 tests/*.test.js"
+    "test": "node --test --test-concurrency=1 tests/lab-curriculum.test.js && node --test --test-concurrency=1 tests/api.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

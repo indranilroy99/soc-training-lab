@@ -55,7 +55,7 @@
   --radius:     4px;
   --sidebar-w:  244px;
   --sidebar-collapsed-w: 68px;
-  --topbar-h:   52px;
+  --topbar-h:   58px;
   --surface-solid: #000000;
   --surface-panel: rgba(0,0,0,0.70);
   --surface-panel-strong: #000000;
@@ -161,7 +161,39 @@
   --overlay-action: rgba(242,242,242,0.78);
   --focus-ring: rgba(37,68,130,0.36);
 }
-html, body { height: 100%; font-family: var(--font); font-size: 13px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
+:root[data-theme="light"] .dashboard-stat {
+  box-shadow: 0 14px 28px rgba(37,68,130,0.10), inset 0 1px 0 rgba(255,255,255,0.92);
+}
+:root[data-theme="light"] .dashboard-stat::before {
+  background:
+    radial-gradient(circle at 18% 48%, color-mix(in srgb, var(--dash-icon-accent) 13%, transparent), transparent 28%),
+    radial-gradient(circle at 86% 0%, rgba(37,68,130,0.06), transparent 34%);
+}
+:root[data-theme="light"] .dashboard-stat-label { color: rgba(0,0,0,0.82); }
+:root[data-theme="light"] .dashboard-stat-value { color: #010307; }
+:root[data-theme="light"] .dashboard-stat-sub { color: rgba(0,0,0,0.72); }
+:root[data-theme="light"] .dashboard-context,
+:root[data-theme="light"] .analyst-status-line,
+:root[data-theme="light"] .dash-row-sub,
+:root[data-theme="light"] .lab-card-desc,
+:root[data-theme="light"] .lab-progress-label,
+:root[data-theme="light"] .filter-tab,
+:root[data-theme="light"] .profile-track-item-copy,
+:root[data-theme="light"] .profile-submission-meta,
+:root[data-theme="light"] .profile-submission-copy { color: rgba(0,0,0,0.78); }
+:root[data-theme="light"] .help-step-title,
+:root[data-theme="light"] .help-hero-title,
+:root[data-theme="light"] .lab-card-title,
+:root[data-theme="light"] .dash-row-title,
+:root[data-theme="light"] .profile-submission-title { color: #010307; }
+:root[data-theme="light"] .dash-row-sub,
+:root[data-theme="light"] .page-sub,
+:root[data-theme="light"] .help-hero-copy,
+:root[data-theme="light"] .help-faq-answer,
+:root[data-theme="light"] .help-step-copy,
+:root[data-theme="light"] .help-doc-card .card-body,
+:root[data-theme="light"] .help-faq-question { color: rgba(0,0,0,0.80); }
+html, body { height: 100%; font-family: var(--font); font-size: 15px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button { font-family: var(--font); cursor: pointer; }
 input, textarea, select { font-family: var(--font); }
@@ -250,7 +282,7 @@ input, textarea, select { font-family: var(--font); }
 }
 .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.7; }
 .nav-item.active svg { opacity: 1; color: var(--brand-white); }
-.nav-label { font-size: 13px; font-weight: 500; }
+.nav-label { font-size: 14px; font-weight: 500; }
 .nav-badge { margin-left: auto; background: var(--border); color: var(--dim); font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; min-width: 18px; text-align: center; }
 .sidebar-footer { padding: 10px 7px; border-top: 1px solid var(--border); flex-shrink: 0; }
 .analyst-chip { display: flex; align-items: center; gap: 9px; padding: 7px 8px; cursor: pointer; }
@@ -333,7 +365,7 @@ input, textarea, select { font-family: var(--font); }
   background: var(--surface-hover);
 }
 .theme-toggle svg { width: 13px; height: 13px; flex-shrink: 0; }
-.topbar-breadcrumb { font-size: 13px; color: var(--dim); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.topbar-breadcrumb { font-size: 14px; color: var(--dim); display: flex; align-items: center; gap: 6px; min-width: 0; }
 .topbar-breadcrumb .bc-cur { color: var(--text); font-weight: 500; }
 .history-controls {
   display: inline-flex;
@@ -358,12 +390,12 @@ input, textarea, select { font-family: var(--font); }
 .history-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
 .history-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 .history-btn svg { width: 15px; height: 15px; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; flex-wrap: nowrap; overflow: visible; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; overflow: visible; }
 .topbar-help-btn { min-width: auto; }
 .topbar-help-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
 .topbar-score-group { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-width: max-content; }
-.topbar-score-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--mono); background: none; }
-.topbar-rank-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--muted); background: none; }
+.topbar-score-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); font-family: var(--mono); background: none; }
+.topbar-rank-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: none; }
 
 /* ── CONTENT ── */
 #content {
@@ -452,18 +484,18 @@ input, textarea, select { font-family: var(--font); }
   background: var(--green); box-shadow: 0 0 0 2px rgba(34,197,94,0.22), 0 0 12px rgba(34,197,94,0.65);
   flex-shrink: 0;
 }
-.dashboard-title { font-size: clamp(26px, 2.35vw, 34px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
-.dashboard-context { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.dashboard-title { font-size: clamp(30px, 2.65vw, 38px); font-weight: 800; color: var(--text); line-height: 1.08; letter-spacing: 0; }
+.dashboard-context { font-size: 15px; color: var(--muted); margin-top: 6px; }
 .training-access-chip {
   display: none;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 30px;
-  flex: 0 1 280px;
+  flex: 0 1 clamp(156px, 22vw, 280px);
   width: auto;
-  max-width: clamp(138px, 26vw, 360px);
+  max-width: clamp(132px, 24vw, 292px);
   min-width: 0;
-  padding: 4px 10px;
+  padding: 4px 9px;
   border: 1px solid rgba(37, 68, 130, 0.32);
   border-radius: 999px;
   background: rgba(37, 68, 130, 0.08);
@@ -477,16 +509,16 @@ input, textarea, select { font-family: var(--font); }
 .training-access-chip.is-grace .training-access-dot { background: var(--accent); box-shadow: 0 0 12px rgba(255,140,0,0.55); }
 .training-access-chip.is-locked .training-access-dot { background: #F43F5E; box-shadow: 0 0 12px rgba(244,63,94,0.55); }
 .training-access-text { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 1 1 auto; }
-.training-access-kicker { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-.training-access-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 750; color: var(--text); }
+.training-access-kicker { flex: 0 0 auto; font-size: 8.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.training-access-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 760; color: var(--text); }
 .training-access-copy { display: none; }
 .training-access-countdown {
   flex: 0 0 auto;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 850;
   color: var(--text);
-  padding: 3px 7px;
+  padding: 3px 6px;
   border: 1px solid rgba(128,128,128,0.16);
   border-radius: 999px;
   background: rgba(0,0,0,0.18);
@@ -494,7 +526,7 @@ input, textarea, select { font-family: var(--font); }
 .training-access-chip.is-live .training-access-countdown { color: var(--green); border-color: rgba(34,197,94,0.28); }
 .training-access-chip.is-grace .training-access-countdown { color: var(--accent); border-color: rgba(255,140,0,0.32); }
 .training-access-chip.is-locked .training-access-countdown { color: var(--red); border-color: rgba(244,63,94,0.28); }
-.training-access-state { flex: 0 1 auto; min-width: max-content; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
+.training-access-state { flex: 0 1 auto; min-width: max-content; max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); padding: 3px 6px; border: 1px solid var(--border); border-radius: 999px; background: rgba(0,0,0,0.16); }
 .dashboard-stats {
   display: grid; grid-template-columns: repeat(5, minmax(138px, 1fr));
   gap: 10px; flex-shrink: 0;
@@ -566,20 +598,20 @@ input, textarea, select { font-family: var(--font); }
 .dashboard-stat-icon svg { width: 15px; height: 15px; stroke-width: 2.2; }
 .dashboard-stat[data-tone] .dashboard-stat-value { color: var(--text); }
 .dashboard-stat-label {
-  font-size: 8.8px; font-weight: 800; text-transform: uppercase;
+  font-size: 12.8px; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.95px; color: var(--muted); margin-bottom: 5px;
   position: relative; z-index: 1;
   grid-column: 2;
 }
 .dashboard-stat-value {
-  font-size: 27px; font-weight: 850; font-family: var(--mono);
+  font-size: 31px; font-weight: 850; font-family: var(--mono);
   color: var(--text); line-height: 1.05; white-space: normal;
   min-width: 0; overflow-wrap: anywhere;
   position: relative; z-index: 1;
   grid-column: 2;
 }
 .dashboard-stat-sub {
-  font-size: 10px; color: var(--dim); margin-top: 5px;
+  font-size: 14px; color: var(--dim); margin-top: 5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   position: relative; z-index: 1;
   grid-column: 2;
@@ -1139,8 +1171,8 @@ input, textarea, select { font-family: var(--font); }
 
 /* ── PAGE HEADER ── */
 .page-hdr { margin-bottom: 24px; }
-.page-title { font-size: 19px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-.page-sub { font-size: 13px; color: var(--dim); }
+.page-title { font-size: clamp(26px, 1.9vw, 30px); font-weight: 760; color: var(--text); margin-bottom: 6px; line-height: 1.12; }
+.page-sub { font-size: 15.5px; color: var(--dim); line-height: 1.6; }
 
 /* ── CARDS ── */
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
@@ -1272,9 +1304,9 @@ input, textarea, select { font-family: var(--font); }
 .lab-card-top { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .lab-card-badges { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
 .lab-card-labid { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--blue); font-family: var(--mono); background: rgba(37,68,130,.08); border: 1px solid rgba(37,68,130,.2); border-radius: 3px; padding: 1px 6px; letter-spacing: .3px; white-space: nowrap; }
-.lab-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+.lab-card-title { font-size: 15.5px; font-weight: 680; color: var(--text); margin-bottom: 6px; line-height: 1.35; }
 
-.lab-card-desc { font-size: 11.5px; color: var(--dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lab-card-desc { font-size: 13.2px; color: var(--dim); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .lab-card-bottom { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lab-progress { flex: 1; }
 .lab-progress-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); margin-bottom: 5px; }
@@ -1538,7 +1570,11 @@ input, textarea, select { font-family: var(--font); }
 .profile-password-card .form-input { min-height: 38px; }
 .profile-password-card .password-form-actions { padding-top: 2px; }
 .profile-password-card .btn { width: 100%; justify-content: center; }
-.profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.profile-avatar { width: 60px; height: 60px; border-radius: 4px; background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background-size: cover; background-position: center; overflow: hidden; }
+.profile-avatar-actions { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.profile-avatar-actions .btn { padding-inline: 10px; }
+.profile-avatar-clear { color: var(--dim); font-size: 11px; cursor: pointer; }
+.profile-avatar-clear:hover { color: var(--text); }
 .profile-username { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
 .profile-role { font-size: 11px; padding: 2px 8px; background: var(--blue-muted); border-radius: 3px; display: inline-block; color: var(--blue); border: 1px solid rgba(37,68,130,0.2); }
 .profile-progress-card {
@@ -1804,15 +1840,6 @@ input, textarea, select { font-family: var(--font); }
   border-color: rgba(128,128,128,0.24);
   color: var(--muted);
   background: rgba(255,255,255,0.03);
-}
-.final-feedback-lock {
-  border: 1px dashed var(--border);
-  border-radius: 8px;
-  padding: 18px;
-  background: var(--surface-row);
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
 }
 @media (max-width: 680px) {
   .profile-submission-group-head { flex-direction: column; align-items: stretch; }
@@ -2092,13 +2119,13 @@ input, textarea, select { font-family: var(--font); }
 }
 .help-hero-title {
   color: var(--text);
-  font-size: clamp(22px, 2.4vw, 34px);
+  font-size: clamp(24px, 2.35vw, 32px);
   line-height: 1.1;
-  font-weight: 850;
+  font-weight: 760;
 }
 .help-hero-copy {
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.55;
   max-width: 820px;
   margin-top: 10px;
@@ -2268,72 +2295,11 @@ input, textarea, select { font-family: var(--font); }
 }
 .help-step-title { font-weight: 700; color: var(--text); font-size: 13px; }
 .help-step-copy { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
-.feedback-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
-  gap: 16px;
-}
-.feedback-rating-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.feedback-rating {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.feedback-rating label,
-.feedback-textarea label {
-  color: var(--dim);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-.feedback-rating select,
-.feedback-textarea textarea {
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--input-bg);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 6px;
-  font: inherit;
-  outline: none;
-}
-.feedback-rating select { min-height: 34px; padding: 0 10px; }
-.feedback-textarea textarea {
-  min-height: 96px;
-  resize: vertical;
-  padding: 10px 12px;
-  line-height: 1.45;
-}
-.feedback-rating select:focus,
-.feedback-textarea textarea:focus {
-  border-color: var(--focus-ring);
-  box-shadow: 0 0 0 2px rgba(37,68,130,0.16);
-}
-.feedback-textarea { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.feedback-status {
-  display: none;
-  margin-top: 10px;
-  border-radius: 6px;
-  padding: 9px 11px;
-  font-size: 12.5px;
-  border: 1px solid var(--border);
-  background: var(--surface-panel);
-  color: var(--muted);
-}
-.feedback-status.success { display: block; border-color: rgba(34,197,94,0.45); color: var(--green); background: rgba(34,197,94,0.08); }
-.feedback-status.error { display: block; border-color: rgba(244,63,94,0.45); color: var(--red); background: rgba(244,63,94,0.10); }
-@media (max-width: 1000px) { .feedback-panel { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {
   .help-hero-body { grid-template-columns: 1fr; padding: 18px; }
   .help-quick-actions { justify-content: flex-start; }
 }
 @media (max-width: 560px) {
-  .feedback-rating-grid { grid-template-columns: 1fr; }
   .help-faq-grid { grid-template-columns: 1fr; }
   .help-faq-tags { gap: 6px; }
   .help-faq-chip { padding: 6px 9px; }
@@ -3111,6 +3077,99 @@ input, textarea, select { font-family: var(--font); }
   font-size: 10px; font-weight: 600; text-transform: uppercase;
   letter-spacing: .8px; color: var(--dim); margin: 16px 0 8px;
 }
+.results-hero-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+.results-metric-card {
+  background: linear-gradient(180deg, rgba(5,8,13,.92), rgba(6,16,31,.92));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.results-metric-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .9px;
+  color: var(--dim);
+}
+.results-metric-value {
+  margin-top: 10px;
+  font-size: clamp(24px, 2vw, 34px);
+  line-height: 1;
+  font-weight: 800;
+  font-family: var(--mono);
+  color: var(--text);
+}
+.results-metric-copy {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.results-summary-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:16px;
+}
+.results-note-card {
+  border: 1px dashed rgba(37,68,130,.32);
+  background: rgba(6,16,31,.72);
+  border-radius: 12px;
+  padding: 20px;
+}
+.results-note-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.results-note-copy {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.results-table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+.results-table th,
+.results-table td {
+  text-align:left;
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.results-table th {
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.9px;
+  color:var(--dim);
+}
+.results-table td:last-child,
+.results-table th:last-child {
+  text-align:right;
+}
+.results-chip-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.results-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid rgba(37,68,130,.3);
+  background:rgba(37,68,130,.12);
+  color:var(--text);
+  font-size:11px;
+  font-weight:600;
+}
+@media (max-width: 1040px) {
+  .results-summary-grid { grid-template-columns:1fr; }
+}
 
 /* ── Lab notes tab ──────────────────────────────────────────────────────── */
 .notes-tab-content { padding:16px; }
@@ -3218,7 +3277,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.1</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.3</span>
         </div>
       </div>
     </div>
@@ -3237,6 +3296,15 @@ input, textarea, select { font-family: var(--font); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
         <span class="nav-label">My Labs</span>
         <span class="nav-badge" id="badge-labs">…</span>
+      </div>
+      <div class="nav-item" data-page="assessments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nav-label">Capstones</span>
+        <span class="nav-badge" id="badge-assessments" style="display:none">Exam</span>
+      </div>
+      <div class="nav-item" data-page="results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 4-5"/></svg>
+        <span class="nav-label">Results</span>
       </div>
       <div class="nav-item" data-page="artefacts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -3316,11 +3384,11 @@ input, textarea, select { font-family: var(--font); }
           </svg>
           <span id="theme-toggle-label">Dark</span>
         </button>
-        <button class="theme-toggle topbar-help-btn" id="help-topbar-btn" type="button" aria-label="Open help and feedback" title="Help and feedback" onclick="App.navigate('help')">
+        <button class="theme-toggle topbar-help-btn" id="help-topbar-btn" type="button" aria-label="Open FAQ" title="Open FAQ" onclick="App.navigate('help')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle><path d="M9.2 9a3 3 0 1 1 5.6 1.5c-.7 1-2 1.2-2 3"></path><path d="M12 17h.01"></path>
           </svg>
-          <span>Help</span>
+          <span>FAQ</span>
         </button>
         <div class="training-access-chip" id="training-access-chip" aria-live="polite" aria-label="Checking training access">
           <span class="training-access-dot" aria-hidden="true"></span>
@@ -3516,6 +3584,37 @@ input, textarea, select { font-family: var(--font); }
         <div class="labs-grid stagger" id="labs-grid"><div class="loading-state grid-full"><div class="spinner"></div>Loading labs...</div></div>
       </div>
 
+      <!-- ASSESSMENTS -->
+      <div class="page" id="page-assessments">
+        <div class="page-hdr">
+          <h1 class="page-title">Capstone Exams</h1>
+          <p class="page-sub" id="assessments-count-sub">Instructor-controlled exam access for the two capstones.</p>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body">
+            <div class="help-step-list">
+              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Open Only During Exam Windows</div><div class="help-step-copy">Your instructor controls when each capstone opens. Outside the scheduled window the exams stay out of the regular lab flow and remain locked.</div></div></div>
+              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Submit Inside Each Capstone</div><div class="help-step-copy">Capstone 1 and the final assessment each include their own required submission step, so the requested attachment is uploaded inside the exam flow.</div></div></div>
+              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Results Shared Later</div><div class="help-step-copy">Your instructor reviews outcomes after the exam window closes. The assessment view does not reveal a final result immediately after submission, and released scores appear later in Results.</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="labs-grid stagger" id="assessments-grid"><div class="loading-state grid-full"><div class="spinner"></div>Loading assessments...</div></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="page" id="page-results">
+        <div class="page-hdr">
+          <h1 class="page-title">Results</h1>
+          <p class="page-sub" id="results-count-sub">Released final assessment outcomes and weighted programme summary.</p>
+        </div>
+        <div class="card">
+          <div class="card-body" id="results-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading results...</div>
+          </div>
+        </div>
+      </div>
+
       <!-- ARTEFACTS -->
       <div class="page" id="page-artefacts">
         <div class="page-hdr">
@@ -3553,7 +3652,17 @@ input, textarea, select { font-family: var(--font); }
       <div class="page" id="page-leaderboard">
         <div class="page-hdr">
           <h1 class="page-title">Leaderboard</h1>
-          <p class="page-sub">Live rankings across all analysts.</p>
+          <p class="page-sub">Live cohort rankings weighted by score, performance quality, required uploads, project quality, completed labs, and pace.</p>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-hdr"><span class="card-title">How Ranking Works</span></div>
+          <div class="card-body">
+            <div class="help-step-list">
+              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Score Still Leads</div><div class="help-step-copy">Total points remain the main driver, but the board also checks how cleanly and completely those points were earned.</div></div></div>
+              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Performance And Accuracy Matter</div><div class="help-step-copy">Accuracy, weighted performance, and completed lab quality help separate analysts who land on the same raw point total.</div></div></div>
+              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Required Work Counts</div><div class="help-step-copy">Required submissions and completed labs help break ties, with earlier clean completion used as the final fallback.</div></div></div>
+            </div>
+          </div>
         </div>
         <div class="card">
           <div class="card-hdr"><span class="card-title">Analyst Rankings</span><button class="btn btn-outline btn-sm" onclick="Pages.leaderboard()">↺ Refresh</button></div>
@@ -3657,6 +3766,11 @@ input, textarea, select { font-family: var(--font); }
             <div class="card profile-summary-card">
               <div class="card-body">
                 <div class="profile-avatar" id="profile-avatar">A</div>
+                <div class="profile-avatar-actions">
+                  <input type="file" id="profile-avatar-input" accept=".png,.jpg,.jpeg,.webp,.gif" style="display:none" onchange="Pages.handleAvatarUpload(this)">
+                  <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('profile-avatar-input').click()">Upload Picture</button>
+                  <button class="btn btn-outline btn-sm" type="button" onclick="Pages.clearAvatar()">Clear</button>
+                </div>
                 <div class="profile-username" id="profile-username">–</div>
                 <div class="profile-role">SOC Analyst</div>
                 <div id="profile-display-name" style="font-size:13px;font-weight:600;color:var(--text);margin-top:4px;display:none"></div>
@@ -3734,25 +3848,16 @@ input, textarea, select { font-family: var(--font); }
                 </div>
               </div>
             </div>
-            <div class="card profile-submissions-card" id="profile-submissions-card">
+            <div class="card profile-submissions-card" id="profile-submissions-card" style="display:none">
               <div class="card-hdr">
-                <span class="card-title">Required Submissions</span>
-                <span class="card-meta" id="profile-submission-count">0 / 4 required submitted</span>
+                <span class="card-title">Weekly Uploads</span>
+                <span class="card-meta" id="profile-submission-count">0 / 2 required uploaded</span>
               </div>
               <div class="card-body">
                 <div id="profile-submissions-list" class="profile-submissions-list">
                   <div class="profile-earned-empty"><div class="spinner"></div></div>
                 </div>
               </div>
-            </div>
-            <div class="card profile-feedback-card" id="profile-final-feedback-card">
-                <div class="card-hdr">
-                  <span class="card-title">Final Feedback</span>
-                  <span class="card-meta" id="profile-feedback-status">Not open yet</span>
-                </div>
-                <div class="card-body" id="profile-final-feedback-body">
-                  <div class="final-feedback-lock">Feedback collection is not open yet. Your instructor will let you know when it is available.</div>
-                </div>
             </div>
           </div>
         </div>
@@ -3790,8 +3895,8 @@ input, textarea, select { font-family: var(--font); }
       <div class="page" id="page-help">
         <div class="page-hdr">
           <div>
-            <h1 class="page-title">Help And Feedback</h1>
-            <p class="page-sub">Trainee analyst guide for labs, alerts, evidence, scoring, account support, and platform feedback.</p>
+            <h1 class="page-title">FAQ</h1>
+            <p class="page-sub">Trainee analyst guide for labs, alerts, evidence, scoring, account support, assessments, and classroom workflow.</p>
           </div>
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
@@ -3807,14 +3912,14 @@ input, textarea, select { font-family: var(--font); }
             <div class="help-hero-body">
               <div>
                 <div class="help-kicker">Analyst Help Center</div>
-                <div class="help-hero-title">Everything you need to work through labs with confidence.</div>
-                <p class="help-hero-copy">Use this guide when you are stuck on lab flow, alert triage, evidence, scoring, achievements, navigation, account access, or classroom rules. Search the FAQ before asking the instructor so support stays fast during live sessions.</p>
+                <div class="help-hero-title">Everything you need to move through labs and assessments with confidence.</div>
+                <p class="help-hero-copy">Use this guide when you are stuck on lab flow, alert triage, evidence, assessments, scoring, achievements, navigation, or account access. Search the FAQ first so support stays fast during live sessions.</p>
               </div>
               <div class="help-quick-actions" aria-label="Help quick actions">
                 <button class="btn btn-primary btn-sm" onclick="App.navigate('labs')">Open Labs</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('soc')">Open Alerts</button>
                 <button class="btn btn-outline btn-sm" onclick="App.navigate('artefacts')">Open Artefacts</button>
-                <button class="btn btn-outline btn-sm" onclick="Pages.focusFeedback()">Final Feedback</button>
+                <button class="btn btn-outline btn-sm" onclick="App.navigate('assessments')">Open Capstones</button>
               </div>
             </div>
           </div>
@@ -3840,14 +3945,14 @@ input, textarea, select { font-family: var(--font); }
               <div class="card-hdr"><span class="card-title">Scoring And Review</span></div>
               <div class="card-body help-step-list">
                 <div class="help-step"><span class="help-step-index">Q</span><div><div class="help-step-title">Question Attempts</div><div class="help-step-copy">Correct answers award points. Repeated wrong attempts and hints can reduce the score for that question.</div></div></div>
-                <div class="help-step"><span class="help-step-index">A</span><div><div class="help-step-title">Activity Visibility</div><div class="help-step-copy">Instructors can review attempts, lab progress, triage decisions, notes, timestamps, and feedback.</div></div></div>
+                <div class="help-step"><span class="help-step-index">A</span><div><div class="help-step-title">Activity Visibility</div><div class="help-step-copy">Instructors can review attempts, lab progress, triage decisions, notes, timestamps, and assessment submissions.</div></div></div>
               </div>
             </div>
             <div class="card help-doc-card">
               <div class="card-hdr"><span class="card-title">Support</span></div>
               <div class="card-body help-step-list">
                 <div class="help-step"><span class="help-step-index">ID</span><div><div class="help-step-title">Access Problems</div><div class="help-step-copy">For forgotten passwords, locked accounts, or missing access, contact the instructor or platform administrator.</div></div></div>
-                <div class="help-step"><span class="help-step-index">UI</span><div><div class="help-step-title">Broken Content</div><div class="help-step-copy">If a lab, alert, evidence file, or UI action looks wrong, include the exact page, lab, and alert ID in feedback.</div></div></div>
+                <div class="help-step"><span class="help-step-index">UI</span><div><div class="help-step-title">Broken Content</div><div class="help-step-copy">If a lab, alert, evidence file, or UI action looks wrong, include the exact page, lab, alert ID, and question number when you report it to the instructor.</div></div></div>
               </div>
             </div>
             <div class="card help-doc-card">
@@ -3862,8 +3967,8 @@ input, textarea, select { font-family: var(--font); }
               <div class="card-hdr"><span class="card-title">Troubleshooting</span></div>
               <div class="card-body help-step-list">
                 <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Button Disabled</div><div class="help-step-copy">Check required fields, selected answer, lab lock state, and whether a hint is required after repeated wrong attempts.</div></div></div>
-                <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Missing Context</div><div class="help-step-copy">Re-read the scenario, reference panel, alert, artifacts, and current question. If evidence is still missing, send feedback with the question number.</div></div></div>
-                <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Stale Page</div><div class="help-step-copy">Refresh once after saving or submitting. If the problem remains, include the browser, page, and action in feedback.</div></div></div>
+                <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Missing Context</div><div class="help-step-copy">Re-read the scenario, reference panel, alert, artifacts, and current question. If evidence is still missing, note the question number and ask the instructor or TA for help.</div></div></div>
+                <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Stale Page</div><div class="help-step-copy">The dashboard refreshes automatically, but if a page still looks stale after a few seconds, note the browser, page, and action when you ask for help.</div></div></div>
               </div>
             </div>
             <div class="card help-doc-card">
@@ -3871,7 +3976,33 @@ input, textarea, select { font-family: var(--font); }
               <div class="card-body help-step-list">
                 <div class="help-step"><span class="help-step-index">EV</span><div><div class="help-step-title">Evidence First</div><div class="help-step-copy">Do not guess by answer position. Compare alert fields, logs, timestamps, source IPs, users, and process names carefully.</div></div></div>
                 <div class="help-step"><span class="help-step-index">IOC</span><div><div class="help-step-title">Track Reasoning</div><div class="help-step-copy">Use notes to record IOCs, assumptions, commands, and why you ruled options in or out.</div></div></div>
-                <div class="help-step"><span class="help-step-index">XP</span><div><div class="help-step-title">Scores And Badges</div><div class="help-step-copy">Points, rank, bonus XP, and achievements reflect saved lab answers and triage activity. Accuracy matters more than speed.</div></div></div>
+                <div class="help-step"><span class="help-step-index">XP</span><div><div class="help-step-title">Scores And Badges</div><div class="help-step-copy">Points, rank, bonus XP, and achievements reflect saved lab answers, assessment progress, and triage activity. Accuracy matters more than speed.</div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card help-doc-card" style="margin-top:16px">
+            <div class="card-hdr"><span class="card-title">Ask A Question</span></div>
+            <div class="card-body">
+              <div class="help-step-copy" style="margin-bottom:12px">Use this quick template before calling the instructor over. It helps you explain the issue clearly and speeds up support during class.</div>
+              <div class="form-group">
+                <label class="form-label" for="faq-question-topic">Topic</label>
+                <select class="form-input" id="faq-question-topic">
+                  <option value="Lab question">Lab question</option>
+                  <option value="Assessment access">Assessment access</option>
+                  <option value="Alert triage">Alert triage</option>
+                  <option value="Evidence file">Evidence file</option>
+                  <option value="Submission help">Submission help</option>
+                  <option value="UI issue">UI issue</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="faq-question-body">What do you need help with?</label>
+                <textarea class="form-input" id="faq-question-body" rows="4" placeholder="Example: Lab S2-D1-L2, question 3. I checked the packet capture and the Windows log, but I still cannot confirm which host initiated the traffic."></textarea>
+              </div>
+              <div class="row-wrap-gap">
+                <button class="btn btn-primary btn-sm" type="button" onclick="Pages.copyQuestionTemplate()">Copy Question Draft</button>
+                <span class="text-sm text-dim" id="faq-question-status">Share the copied note with your instructor or TA.</span>
               </div>
             </div>
           </div>
@@ -3919,7 +4050,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="evidence troubleshooting">
                   <summary><span>What if an alert ID or artefact seems missing?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Search by the exact alert ID, title keyword, host, IP, or category. If it still does not appear, send feedback with the lab ID, question number, and missing reference so the instructor can verify it quickly.</div>
+                  <div class="help-faq-answer">Search by the exact alert ID, title keyword, host, IP, or category. If it still does not appear, share the lab ID, question number, and missing reference with your instructor so it can be verified quickly.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="scoring labs">
                   <summary><span>How should I answer lab questions?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3931,7 +4062,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="scoring labs">
                   <summary><span>Can I change an answer after I submit it?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Use the controls shown in the lab page. If the question is already recorded or locked, continue with the next question and use notes or feedback if the content itself seems wrong.</div>
+                  <div class="help-faq-answer">Use the controls shown in the lab page. If the question is already recorded or locked, continue with the next question and use your notes so you can show the instructor exactly what looks wrong.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="scoring">
                   <summary><span>How do hints work?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3975,7 +4106,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="evidence security">
                   <summary><span>Can I upload files or evidence?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Only upload files when the lab explicitly asks for evidence submission. Use the provided upload controls and never upload unrelated personal, private, or unsafe files.</div>
+                  <div class="help-faq-answer">Yes. Weekly report uploads live in <strong>My Profile → Weekly Uploads</strong>. Capstone attachments are submitted inside the capstone exam page itself when the instructor opens the assessment window. Never upload unrelated personal, private, or unsafe files.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="progress">
                   <summary><span>How do dashboard counts update?</span><span class="help-faq-caret">⌄</span></summary>
@@ -3987,7 +4118,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="progress scoring">
                   <summary><span>How do bonus XP and rank work?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Your visible score comes from saved lab and triage results. Bonus XP is awarded by achievements, while rank compares total score across the cohort. Analysts with equal scores share the same rank.</div>
+                  <div class="help-faq-answer">Your visible score comes from saved lab and triage work. Rank uses total points first, then performance quality, required submissions, project quality, completed labs, and finally earlier clean completion if analysts still tie.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="progress labs">
                   <summary><span>Why does the lab count differ from completed labs?</span><span class="help-faq-caret">⌄</span></summary>
@@ -4011,7 +4142,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting">
                   <summary><span>How do I report unclear labs or bugs?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Use final feedback when your instructor opens collection, or contact your instructor during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
+                  <div class="help-faq-answer">Contact your instructor or TA during the session. Include the lab ID, question number, alert ID, artefact name, expected behavior, actual behavior, and whether it blocked your progress.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="troubleshooting labs evidence">
                   <summary><span>What should I check before asking the instructor?</span><span class="help-faq-caret">⌄</span></summary>
@@ -4026,7 +4157,7 @@ input, textarea, select { font-family: var(--font); }
                   <div class="help-faq-answer">Capture IOCs, affected assets, user names, commands, event IDs, hashes, domains, reasoning, and open questions. Good notes make triage decisions easier to defend.</div>
                 </details>
               </div>
-              <div class="help-faq-empty" id="help-faq-empty">No matching help articles. Try a broader keyword or send feedback with the page and lab where you are stuck.</div>
+              <div class="help-faq-empty" id="help-faq-empty">No matching help articles. Try a broader keyword, then share the page and lab where you are stuck with your instructor.</div>
             </div>
           </div>
         </div>
@@ -4684,6 +4815,7 @@ const App = {
   trainingAccessPoller: null,
   trainingAccessFocusBound: false,
   trainingAccessRefreshPending: false,
+  activePage: 'dashboard',
   currentLabSlug: null,
   viewedAlerts: new Set(),
   levels: [
@@ -4791,6 +4923,7 @@ const App = {
 	    App.flushPendingAchievements();
 
     App.schedulePresencePulse();
+    App.startLiveRefresh();
 
     const route = App.routeFromLocation();
     const lastPage    = localStorage.getItem('diaas_last_page');
@@ -4829,6 +4962,44 @@ const App = {
         if (!document.hidden) App.refreshTrainingAccess();
       });
     }
+  },
+
+  async refreshAppData() {
+    try {
+      await Promise.all([
+        App.loadMe(),
+        App.loadLabs(),
+        App.loadDashboardAlerts(),
+      ]);
+    } catch {}
+  },
+
+  async refreshCurrentLabView() {
+    if (App.activePage !== 'lab-view' || !App.currentLabSlug) return;
+    const active = document.activeElement;
+    const isEditing = !!(active && (
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)
+      || active.isContentEditable
+    ));
+    if (isEditing) return;
+    try {
+      const refreshed = await API.get('/api/labs/' + App.currentLabSlug);
+      if (!refreshed || !Array.isArray(refreshed.questions)) return;
+      App.currentLabData = refreshed;
+      Pages.renderLabView(refreshed);
+      if (Pages.isAssessmentLab(refreshed) && !refreshed.locked) {
+        await Pages.renderCapstoneSubmission(refreshed);
+      }
+    } catch {}
+  },
+
+  startLiveRefresh() {
+    clearInterval(App.liveRefreshTimer);
+    App.liveRefreshTimer = setInterval(async () => {
+      if (document.hidden) return;
+      await App.refreshAppData();
+      await App.refreshCurrentLabView();
+    }, 5000);
   },
 
   getLevelInfo(pts) {
@@ -4943,9 +5114,6 @@ const App = {
 	        }
 	      }
 	      if (window.KpiDetails?.type && !window.KpiDetails.loading) window.KpiDetails.renderCurrent();
-      if (typeof Pages !== 'undefined' && Pages.maybeShowFeedbackPrompt) {
-        setTimeout(() => Pages.maybeShowFeedbackPrompt(), 250);
-      }
 	    } catch(e) {
 	      console.error('[loadMe error]', e);
 	      // Show visible error on dashboard so we can debug
@@ -5012,8 +5180,10 @@ const App = {
 
     document.getElementById('force-pw-modal').style.display = 'none';
     toast('Welcome, ' + firstName + '! Your account is ready.', 'success');
+    await App.loadMe();
     await App.loadLabs();
     App.navigate('dashboard');
+    GuidedTour.maybeStart();
   },
 
   async loadLabs() {
@@ -5032,17 +5202,39 @@ const App = {
             l.slug === 'graduation-capstone' ? { ...l, locked: true, prereq: grad } : l
           );
           Pages.renderLabsGrid(Pages._currentCat || 'all');
+          Pages.renderAssessmentsGrid();
           Pages.renderDashboardLabs();
         }
       }).catch(() => {});
-      const badge = App.labsData.length;
-      document.getElementById('badge-labs').textContent = badge;
+      const regularLabs = Pages.regularLabs(App.labsData);
+      const visibleAssessments = Pages.visibleAssessmentLabs(App.labsData);
+      const labsBadge = document.getElementById('badge-labs');
+      if (labsBadge) labsBadge.textContent = regularLabs.length;
+      const assessmentsBadge = document.getElementById('badge-assessments');
+      const assessmentsNav = document.querySelector('.nav-item[data-page="assessments"]');
+      if (assessmentsBadge) {
+        if (visibleAssessments.length) {
+          assessmentsBadge.style.display = 'inline-flex';
+          assessmentsBadge.textContent = visibleAssessments.some(l => l.status === 'in_progress') ? 'Live' : String(visibleAssessments.length);
+        } else {
+          assessmentsBadge.style.display = 'none';
+        }
+      }
+      if (assessmentsNav) {
+        assessmentsNav.style.display = visibleAssessments.length ? '' : 'none';
+      }
+      if (!visibleAssessments.length && App.activePage === 'assessments') {
+        App.navigate('labs', false);
+      }
       Pages.renderDashboardLabs();
       Pages.renderLabsGrid('all');
+      Pages.renderAssessmentsGrid();
     } catch(e) {
       console.error('[loadLabs error]', e);
       const el = document.getElementById('labs-grid');
       if (el) el.innerHTML = '<div style="padding:20px;color:var(--red)">Labs load error: ' + escapeHtml(e.message || 'network error') + '</div>';
+      const examEl = document.getElementById('assessments-grid');
+      if (examEl) examEl.innerHTML = '<div style="padding:20px;color:var(--red)">Assessment load error: ' + escapeHtml(e.message || 'network error') + '</div>';
     }
   },
 
@@ -5072,7 +5264,7 @@ const App = {
 
   _navHistory: [],
   _forwardHistory: [],
-  _validPages: ['dashboard','soc','labs','leaderboard','profile','achievements','artefacts','help'],
+  _validPages: ['dashboard','soc','labs','assessments','results','leaderboard','profile','achievements','artefacts','help'],
   _labSlugRe: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
   _presenceTimer: null,
 
@@ -5082,6 +5274,8 @@ const App = {
       dashboard: '/analyst',
       soc: '/analyst/alerts',
       labs: '/analyst/labs',
+      assessments: '/analyst/assessments',
+      results: '/analyst/results',
       artefacts: '/analyst/artefacts',
       achievements: '/analyst/achievements',
       leaderboard: '/analyst/leaderboard',
@@ -5112,6 +5306,8 @@ const App = {
       '/analyst/alerts': 'soc',
       '/analyst/soc': 'soc',
       '/analyst/labs': 'labs',
+      '/analyst/assessments': 'assessments',
+      '/analyst/results': 'results',
       '/analyst/artefacts': 'artefacts',
       '/analyst/achievements': 'achievements',
       '/analyst/leaderboard': 'leaderboard',
@@ -5218,6 +5414,7 @@ const App = {
   navigate(page, pushUrl = true, opts = {}) {
     if (page === 'lab-view') return; // handled by openLab
     if (!App._validPages.includes(page)) page = 'dashboard';
+    App.activePage = page;
     if (!opts.fromHistory && !opts.fromBrowser) {
       App._pushNavHistory(page);
       App._forwardHistory = [];
@@ -5261,6 +5458,8 @@ const App = {
     if (page === 'dashboard')    { App.loadMe(); Pages.renderDashboardLabs(); App.loadDashboardAlerts(); }
     if (page === 'soc')          SocDash.load();
     if (page === 'labs')         Pages.renderLabsGrid(Pages._currentCat || 'all');
+    if (page === 'assessments')  Pages.renderAssessmentsGrid();
+    if (page === 'results')      Pages.renderResultsPage();
     if (page === 'artefacts')    Pages.renderArtefacts('all');
     if (page === 'leaderboard')  Pages.leaderboard();
     if (page === 'profile')      Pages.profile();
@@ -5276,6 +5475,7 @@ const App = {
       App.navigate('labs');
       return;
     }
+    App.activePage = 'lab-view';
     Pages._currentLabSlug = slug;
     App.currentLabSlug = slug;
 
@@ -5303,7 +5503,8 @@ const App = {
     document.getElementById('topbar').style.display = 'none';   // hide main topbar in lab mode
     document.getElementById('content').style.display = 'none';
     document.getElementById('lab-view').classList.add('active');
-    document.querySelector('.nav-item[data-page="labs"]').classList.add('active');
+    const navTarget = Pages.isAssessmentLab({ slug }) ? 'assessments' : 'labs';
+    document.querySelector(`.nav-item[data-page="${navTarget}"]`)?.classList.add('active');
     const bcCur = document.getElementById('bc-cur');
     if (bcCur) bcCur.textContent = 'Learning Console';
     App.updateHistoryControls();
@@ -5339,8 +5540,8 @@ const App = {
       Pages.renderLabView(lab);
       // Init notes auto-save
       setTimeout(() => Notes.init(slug), 50);
-      // Always show the final submission panel once the graduation capstone is unlocked.
-      if (slug === 'graduation-capstone' && !lab.locked) {
+      // Assessment uploads live inside the assessment flow once the window is open.
+      if (Pages.isAssessmentLab(lab) && !lab.locked) {
         Pages.renderCapstoneSubmission(lab);
       }
     } catch(e) { toast('Failed to load lab', 'error'); }
@@ -5712,6 +5913,77 @@ const Pages = {
   _currentCat: 'all',
   _helpFaqCategory: 'all',
 
+  isAssessmentLab(lab) {
+    return !!(lab && (lab.is_assessment || lab.slug === 'lab-s2-20' || lab.slug === 'graduation-capstone'));
+  },
+
+  assessmentSubmissionLabel(lab) {
+    const slug = typeof lab === 'string' ? lab : lab?.slug;
+    return slug === 'lab-s2-20' ? 'Tech assessment submission' : 'Final assessment submission';
+  },
+
+  assessmentSubmissionCopy(lab) {
+    const slug = typeof lab === 'string' ? lab : lab?.slug;
+    if (slug === 'lab-s2-20') {
+      return {
+        heading: 'Attach your technical assessment evidence',
+        body: 'Upload your assessment notes, screenshots, or supporting files before the tech assessment is marked complete. Results stay hidden until your instructor shares them later.',
+        placeholder: `Summarize your technical assessment work:
+
+1. KEY FINDINGS
+   List the main observations you used to answer the assessment.
+
+2. SUPPORTING EVIDENCE
+   Mention the snippets, artifacts, logs, screenshots, or notes that support your answers.
+
+3. ANALYST NOTES
+   Capture anything your instructor should review alongside your submitted files.`,
+        footer: 'Final step: submit the tech assessment evidence here to mark this assessment complete.',
+        submit: 'Submit Tech Assessment',
+        update: 'Update Tech Assessment',
+      };
+    }
+    return {
+      heading: 'Attach your final investigation report',
+      body: 'Upload the incident report and supporting files that complete the graduation capstone. Results stay hidden until your instructor shares them later.',
+      placeholder: `Structure your report:
+
+1. WHAT HAPPENED
+   Describe the incident — what was the attack type, when did it start, what systems were affected?
+
+2. HOW IT HAPPENED
+   Walk through the attack chain step by step. Reference the evidence files and MITRE ATT&CK techniques.
+
+3. IMPACT
+   What data, systems, or users were affected? Quantify where possible.
+
+4. CONTAINMENT ACTIONS
+   What immediate steps would you take to contain this incident?
+
+5. PREVENTION / LESSONS LEARNED
+   What controls would prevent this attack from succeeding in future?`,
+      footer: 'Final step: submit the graduation capstone report here to mark this assessment complete.',
+      submit: 'Submit Final Assessment',
+      update: 'Update Final Assessment',
+    };
+  },
+
+  regularLabs(labs = App.labsData || []) {
+    return (Array.isArray(labs) ? labs : []).filter(lab => !Pages.isAssessmentLab(lab));
+  },
+
+  assessmentLabs(labs = App.labsData || []) {
+    return (Array.isArray(labs) ? labs : []).filter(lab => Pages.isAssessmentLab(lab));
+  },
+
+  visibleAssessmentLabs(labs = App.labsData || []) {
+    const assessmentsOpen = !!App.meData?.training_access?.assessments_open;
+    return Pages.assessmentLabs(labs)
+      .filter(() => assessmentsOpen)
+      .slice()
+      .sort((a, b) => Number(a.order_index || 0) - Number(b.order_index || 0));
+  },
+
   initHelp() {
     Pages.filterHelpFaq();
   },
@@ -5741,164 +6013,33 @@ const Pages = {
     if (empty) empty.classList.toggle('visible', shown === 0);
   },
 
-  focusFeedback() {
-    App.navigate('profile');
-    setTimeout(() => {
-      const el = document.getElementById('profile-final-feedback-card');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 80);
-  },
-
-  feedbackPromptKey() {
-    const me = App.meData || {};
-    return `diaas-feedback-release-seen:${me.id || me.username || 'analyst'}`;
-  },
-
-  closeFeedbackPrompt() {
-    const overlay = document.getElementById('feedback-release-modal');
-    if (overlay) overlay.remove();
-  },
-
-  maybeShowFeedbackPrompt() {
-    const me = App.meData || {};
-    if (!me.final_feedback_unlocked || me.final_feedback_submitted) return;
-    const key = Pages.feedbackPromptKey();
-    if (sessionStorage.getItem(key) === '1') return;
-    sessionStorage.setItem(key, '1');
-    Pages.closeFeedbackPrompt();
-    const overlay = document.createElement('div');
-    overlay.id = 'feedback-release-modal';
-    overlay.className = 'modal-overlay open';
-    overlay.addEventListener('click', e => { if (e.target === overlay) Pages.closeFeedbackPrompt(); });
-    overlay.innerHTML = `
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-release-title" onclick="event.stopPropagation()" style="max-width:440px">
-        <div class="modal-header">
-          <span class="modal-title" id="feedback-release-title">Final feedback is open</span>
-          <button class="modal-close" type="button" onclick="Pages.closeFeedbackPrompt()">✕</button>
-        </div>
-        <div class="modal-body">
-          <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0">Your instructor has opened feedback collection for this cohort. Share what worked well and what should improve before you leave the session.</p>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline" type="button" onclick="Pages.closeFeedbackPrompt()">Later</button>
-          <button class="btn btn-primary" type="button" onclick="Pages.closeFeedbackPrompt(); Pages.focusFeedback();">Give Feedback</button>
-        </div>
-      </div>`;
-    document.body.appendChild(overlay);
-  },
-
-  renderFinalFeedbackGate() {
-    const body = document.getElementById('profile-final-feedback-body');
-    const status = document.getElementById('profile-feedback-status');
-    if (!body) return;
-    const unlocked = !!(App.meData && App.meData.final_feedback_unlocked);
-    if (!unlocked) {
-      if (status) status.textContent = 'Not open yet';
-      body.innerHTML = `
-        <div class="final-feedback-lock">
-          Feedback collection is not open yet. Your instructor will let you know when it is available.
-        </div>`;
-      return;
-    }
-    if (status) status.textContent = App.meData.final_feedback_submitted ? 'Submitted' : 'Open';
-    body.innerHTML = `
-      <div class="feedback-rating-grid">
-        <div class="feedback-rating">
-          <label for="feedback-overall">Overall Experience</label>
-          <select id="feedback-overall"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-        </div>
-        <div class="feedback-rating">
-          <label for="feedback-labs">Lab Quality</label>
-          <select id="feedback-labs"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-        </div>
-        <div class="feedback-rating">
-          <label for="feedback-alerts">Alert Realism</label>
-          <select id="feedback-alerts"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-        </div>
-        <div class="feedback-rating">
-          <label for="feedback-usability">Ease Of Use</label>
-          <select id="feedback-usability"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Needs Work</option><option value="1">1 - Poor</option></select>
-        </div>
-        <div class="feedback-rating">
-          <label for="feedback-sentiment">Current Sentiment</label>
-          <select id="feedback-sentiment"><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="frustrated">Frustrated</option></select>
-        </div>
-      </div>
-      <div class="feedback-textarea">
-        <label for="feedback-comments">What worked well?</label>
-        <textarea id="feedback-comments" maxlength="2000" placeholder="Share what helped your learning."></textarea>
-      </div>
-      <div class="feedback-textarea">
-        <label for="feedback-blockers">What blocked you?</label>
-        <textarea id="feedback-blockers" maxlength="2000" placeholder="Mention confusing labs, missing evidence, unclear wording, or slow workflows."></textarea>
-      </div>
-      <div class="feedback-textarea">
-        <label for="feedback-features">What should improve next?</label>
-        <textarea id="feedback-features" maxlength="2000" placeholder="Suggest the highest-impact improvement."></textarea>
-      </div>
-      <div class="row gap-3 mt-4">
-        <button class="btn btn-primary" id="feedback-submit-btn" onclick="Pages.submitFeedback()">Submit Final Feedback</button>
-        <div id="feedback-result" class="feedback-status"></div>
-      </div>`;
-  },
-
-  async submitFeedback() {
-    const result = document.getElementById('feedback-result');
-    const btn = document.getElementById('feedback-submit-btn');
-    const value = id => document.getElementById(id)?.value || '';
-    const payload = {
-      overall: Number(value('feedback-overall')),
-      labs: Number(value('feedback-labs')),
-      alerts: Number(value('feedback-alerts')),
-      usability: Number(value('feedback-usability')),
-      sentiment: value('feedback-sentiment') || 'neutral',
-      comments: value('feedback-comments').trim(),
-      blockers: value('feedback-blockers').trim(),
-      requested_features: value('feedback-features').trim(),
-    };
-    if (!payload.comments && !payload.blockers && !payload.requested_features) {
-      if (result) {
-        result.textContent = 'Please add at least one note so the instructor can act on the feedback.';
-        result.className = 'feedback-status error';
-      }
-      return;
-    }
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-    }
-    if (result) {
-      result.textContent = '';
-      result.className = 'feedback-status';
-    }
+  async copyQuestionTemplate() {
+    const topic = document.getElementById('faq-question-topic')?.value || 'Question';
+    const body = (document.getElementById('faq-question-body')?.value || '').trim();
+    const currentLab = App.currentLabData?.title || App.currentLabData?.slug || 'Not currently inside a lab';
+    const draft = [
+      `Topic: ${topic}`,
+      `Current page: ${localStorage.getItem('diaas_last_page') || 'dashboard'}`,
+      `Current lab: ${currentLab}`,
+      `Question: ${body || 'Describe what you checked, what you expected, and where you are stuck.'}`
+    ].join('\n');
+    const status = document.getElementById('faq-question-status');
     try {
-      const res = await API.post('/api/feedback', payload);
-      if (!res.ok) throw new Error(res.data?.error || 'Unable to submit feedback');
-      if (App.meData) App.meData.final_feedback_submitted = true;
-      ['feedback-comments', 'feedback-blockers', 'feedback-features'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      if (result) {
-        result.textContent = 'Feedback submitted. Thank you for helping improve the training platform.';
-        result.className = 'feedback-status success';
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(draft);
+      } else {
+        const helper = document.createElement('textarea');
+        helper.value = draft;
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        helper.remove();
       }
-      const status = document.getElementById('profile-feedback-status');
-      if (status) status.textContent = 'Submitted';
-      sessionStorage.setItem(Pages.feedbackPromptKey(), '1');
-      toast('Feedback submitted', 'success');
-    } catch (e) {
-      if (result) {
-        result.textContent = e.message || 'Unable to submit feedback right now.';
-        result.className = 'feedback-status error';
-      }
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Submit Final Feedback';
-      }
+      if (status) status.textContent = 'Copied. Paste this into chat or share it with your instructor.';
+      toast('Question draft copied', 'success');
+    } catch {
+      if (status) status.textContent = 'Copy failed. Select the text manually and share it with your instructor.';
+      toast('Could not copy the question draft automatically.', 'error');
     }
   },
 
@@ -5933,7 +6074,7 @@ const Pages = {
       const requiredTotal = Number(summary.required_total || 0);
       const requiredSubmitted = Number(summary.required_submitted || 0);
       if (count) {
-        count.textContent = `${requiredSubmitted} / ${requiredTotal} required submitted`;
+        count.textContent = `${requiredSubmitted} / ${requiredTotal} required uploaded`;
       }
       if (!groups.length && requiredTotal === 0) {
         if (card) card.style.display = 'none';
@@ -5942,8 +6083,8 @@ const Pages = {
       if (card) card.style.display = '';
       list.innerHTML = groups.map(group => this.renderSubmissionGroup(group)).join('');
     } catch (e) {
-      if (card) card.style.display = '';
-      list.innerHTML = '<div class="profile-earned-empty">Unable to load required submissions right now.</div>';
+      if (card) card.style.display = 'none';
+      list.innerHTML = '<div class="profile-earned-empty">Unable to load weekly upload slots right now.</div>';
     }
   },
 
@@ -6062,10 +6203,12 @@ const Pages = {
   },
 
   renderDashboardLabs() {
-    const labs = Array.isArray(App.labsData) ? App.labsData : [];
+    const allLabs = Array.isArray(App.labsData) ? App.labsData : [];
+    const labs = Pages.regularLabs(allLabs);
     const me = App.meData || {};
     const total = labs.length;
     const done = labs.filter(l => l.status === 'completed').length;
+    const inProgressAll = labs.filter(l => l.status === 'in_progress');
     const inProgress = labs.filter(l => l.status === 'in_progress');
     const notStarted = labs.filter(l => l.status === 'not_started');
     const completionPct = total ? Math.round((done / total) * 100) : 0;
@@ -6073,9 +6216,9 @@ const Pages = {
     const el = id => document.getElementById(id);
 
     if (el('ds-done')) el('ds-done').textContent = done;
-    if (el('ds-progress')) el('ds-progress').textContent = inProgress.length;
+    if (el('ds-progress')) el('ds-progress').textContent = inProgressAll.length;
     if (el('ds-done-sub')) el('ds-done-sub').textContent = `${completionPct}% of ${total} labs`;
-    if (el('ds-progress-sub')) el('ds-progress-sub').textContent = inProgress.length === 1 ? 'active lab' : 'active labs';
+    if (el('ds-progress-sub')) el('ds-progress-sub').textContent = inProgressAll.length === 1 ? 'active lab' : 'active labs';
     if (el('ds-evidence')) el('ds-evidence').textContent = evidenceCount;
     if (el('dash-labs-count')) el('dash-labs-count').textContent = `${done} / ${total} completed`;
 
@@ -6089,9 +6232,9 @@ const Pages = {
 
     const ctaBtn = document.getElementById('dash-cta-btn');
     if (ctaBtn) {
-      if (inProgress.length > 0) {
+      if (inProgressAll.length > 0) {
         ctaBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Resume Lab`;
-        ctaBtn.onclick = () => App.openLab(inProgress[0].slug);
+        ctaBtn.onclick = () => App.openLab((inProgress[0] || inProgressAll[0]).slug);
       } else if (notStarted.length > 0) {
         ctaBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Start Lab`;
         ctaBtn.onclick = () => App.openLab(notStarted[0].slug);
@@ -6101,14 +6244,16 @@ const Pages = {
       }
     }
 
-    const resumeLab = me?.last_lab_slug ? labs.find(l => l.slug === me.last_lab_slug && l.status === 'in_progress') : null;
+    const resumeLab = me?.last_lab_slug
+      ? labs.find(l => l.slug === me.last_lab_slug && l.status === 'in_progress')
+      : null;
     let resumeBanner = '';
     if (resumeLab) {
       const recent = me.last_active_at ? new Date(me.last_active_at).toLocaleString([], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : 'recently';
       resumeBanner = `<div class="dash-resume-banner">
         <div class="dash-resume-copy">
           <div class="dash-row-title" style="color:var(--blue)">Continue where you left off</div>
-          <div class="dash-row-sub">${escapeHtml(resumeLab.title)} · Last active ${escapeHtml(recent)}</div>
+          <div class="dash-row-sub">${escapeHtml(resumeLab.title)} · ${Pages.isAssessmentLab(resumeLab) ? 'Assessment' : 'Lab'} · Last active ${escapeHtml(recent)}</div>
         </div>
         <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick='App.openLab(${escapeHtml(JSON.stringify(String(resumeLab.slug || '')))})'>Resume</button>
       </div>`;
@@ -6140,6 +6285,7 @@ const Pages = {
     const recEl = document.getElementById('dash-recommended');
     const countEl = document.getElementById('dash-recommended-count');
     if (!recEl) return;
+    labs = Pages.regularLabs(labs);
     if (!labs.length) {
       recEl.innerHTML = '<div class="dash-empty">Loading recommendations...</div>';
       if (countEl) countEl.textContent = 'Loading...';
@@ -6148,10 +6294,6 @@ const Pages = {
     const ready = labs
       .filter(l => l.status !== 'completed' && !l.locked)
       .sort((a, b) => {
-        const aGrad = a.slug === 'graduation-capstone';
-        const bGrad = b.slug === 'graduation-capstone';
-        if (aGrad && !bGrad) return 1;
-        if (bGrad && !aGrad) return -1;
         if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
         if (b.status === 'in_progress' && a.status !== 'in_progress') return 1;
         return Number(a.order_index || 0) - Number(b.order_index || 0);
@@ -6182,10 +6324,11 @@ const Pages = {
     }).join('');
   },
 
-	  renderDashboardCompleted(labs = App.labsData || []) {
-	    const completedEl = document.getElementById('dash-completed');
-	    if (!completedEl) return;
-	    if (!labs.length) {
+  renderDashboardCompleted(labs = App.labsData || []) {
+    const completedEl = document.getElementById('dash-completed');
+    if (!completedEl) return;
+    labs = Pages.regularLabs(labs);
+    if (!labs.length) {
 	      completedEl.innerHTML = '<div class="dash-empty">Loading completed labs...</div>';
 	      return;
 	    }
@@ -6386,7 +6529,7 @@ const Pages = {
     if (!el) return;
     // Temporarily override renderLabsGrid data, render, then restore
     const savedData = App.labsData;
-    App.labsData = labs;
+    App.labsData = Pages.regularLabs(labs);
     const savedCat = Pages._currentCat;
     Pages._currentCat = 'all';
     // Render the filtered grid, keepSearch=true so input isn't cleared
@@ -6397,14 +6540,208 @@ const Pages = {
     Pages._currentCat = savedCat;
   },
 
+  renderAssessmentsGrid() {
+    const grid = document.getElementById('assessments-grid');
+    const subEl = document.getElementById('assessments-count-sub');
+    if (!grid) return;
+    const visible = Pages.visibleAssessmentLabs(App.labsData || [])
+      .slice()
+      .sort((a, b) => Number(a.order_index || 0) - Number(b.order_index || 0));
+    if (subEl) {
+      if (!visible.length) subEl.textContent = 'Capstone links appear here only during the scheduled exam window.';
+      else {
+        const completed = visible.filter(l => l.status === 'completed').length;
+        const active = visible.filter(l => l.status === 'in_progress').length;
+        subEl.textContent = `${visible.length} capstone${visible.length === 1 ? '' : 's'} · ${active} active · ${completed} submitted`;
+      }
+    }
+    if (!visible.length) {
+      grid.innerHTML = `<div class="empty-state grid-full">
+        <div class="empty-title">No active capstones</div>
+        <div>Regular labs stay in My Labs. Capstone 1 and the final assessment appear here only when your instructor opens the scheduled exam window.</div>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = visible.map(lab => {
+      const totalQ = Number(lab.questions_total || 0);
+      const doneQ = Number(lab.questions_done || 0);
+      const pct = totalQ > 0 ? Math.round(doneQ / totalQ * 100) : 0;
+      const actionLabel = lab.status === 'completed'
+        ? 'View Record'
+        : lab.status === 'in_progress'
+          ? 'Resume Assessment'
+          : 'Open Assessment';
+      const copy = lab.locked
+        ? (lab.lock_message || 'This assessment is locked right now.')
+        : (lab.description || 'Controlled exam access managed by your instructor.');
+      return `<div class="lab-card hover-lift ${lab.status === 'completed' ? 'completed' : ''}" onclick="App.openLab('${escapeHtml(lab.slug)}')">
+        <div class="lab-card-top">
+          <div class="lab-card-badges">
+            <span class="diff diff-${escapeHtml(String(lab.difficulty || 'advanced').toLowerCase())}">${escapeHtml(lab.difficulty || 'Advanced')}</span>
+            <span class="cat">Assessment</span>
+            ${lab.lab_id ? `<span class="lab-card-labid">${escapeHtml(lab.lab_id)}</span>` : ''}
+          </div>
+          <div class="lab-card-title">${escapeHtml(lab.title || 'Assessment')}</div>
+          <div class="lab-card-desc">${escapeHtml(copy)}</div>
+        </div>
+        <div class="lab-card-bottom">
+          <div class="lab-progress">
+            <div class="lab-progress-label">
+              <span>${doneQ}/${totalQ} questions</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="lab-progress-bar"><div class="lab-progress-fill ${lab.status === 'in_progress' ? 'orange' : ''}" style="width:${pct}%"></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+            <span class="lab-pts">${lab.status === 'completed' ? 'Submitted' : (lab.locked ? 'Locked' : 'Scheduled')}</span>
+            <span class="btn ${lab.locked ? 'btn-outline' : 'btn-green'} btn-sm">${escapeHtml(actionLabel)}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  },
+
+  async renderResultsPage() {
+    const wrap = document.getElementById('results-wrap');
+    const subEl = document.getElementById('results-count-sub');
+    if (!wrap) return;
+    wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading results...</div>';
+    if (subEl) subEl.textContent = 'Released final assessment outcomes and weighted programme summary.';
+    try {
+      const data = await API.get('/api/me/results');
+      const progress = data?.progress || {};
+      const submission = data?.submission || null;
+      const submitted = !!data?.assessment_submitted;
+      const completed = !!data?.assessment_completed;
+      const released = !!data?.released;
+      const available = !!data?.available;
+      const finalScore = data?.final_score || null;
+      const report = data?.graduation_report || null;
+      const components = finalScore?.components || {};
+      const bonus = finalScore?.bonus || {};
+      const releasedAt = data?.results_released_at
+        ? new Date(data.results_released_at).toLocaleString()
+        : '';
+
+      if (subEl) {
+        if (!submitted) subEl.textContent = 'Finish the final assessment and submit it to unlock the results workflow.';
+        else if (!released) subEl.textContent = 'Final assessment submitted. Results stay hidden until your instructor releases them.';
+        else subEl.textContent = `Released final assessment outcomes${releasedAt ? ` · published ${releasedAt}` : ''}.`;
+      }
+
+      if (!submitted || !available) {
+        const title = !submitted
+          ? 'No released result yet'
+          : 'Submitted — awaiting release';
+        const copy = escapeHtml(data?.message || 'Your instructor will share the final outcome later.');
+        const done = Number(progress.questions_done || 0);
+        const total = Number(progress.total_questions || 0);
+        wrap.innerHTML = `
+          <div class="results-note-card">
+            <div class="results-note-title">${title}</div>
+            <div class="results-note-copy">${copy}</div>
+            <div class="results-chip-row">
+              <span class="results-chip">${done}/${total || 0} questions recorded</span>
+              <span class="results-chip">${submission ? 'assessment submitted' : 'submission pending'}</span>
+              <span class="results-chip">${completed ? 'marked complete' : 'still in progress'}</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const scoreCards = [
+        {
+          label: 'Final score',
+          value: Number(finalScore.final_score || 0),
+          copy: 'Overall released score'
+        },
+        {
+          label: 'Primary score',
+          value: Number(finalScore.primary_score || 0),
+          copy: 'Weighted mandatory score'
+        },
+        {
+          label: 'Bonus',
+          value: Number(finalScore.bonus_points || 0),
+          copy: 'Extra lab and alert credit'
+        },
+        {
+          label: 'Grade',
+          value: escapeHtml(finalScore.grade || 'Pending'),
+          copy: finalScore.ir_pending ? 'IR review still pending' : 'Final released grade'
+        }
+      ];
+
+      const componentRows = [
+        ['Curriculum labs', `${Number(components.curriculum_labs?.pct || 0)}%`, `${Math.round(Number((components.curriculum_labs?.weight || 0) * 100))}%`, `${Number(components.curriculum_labs?.earned || 0)} / ${Number(components.curriculum_labs?.max || 0)}`],
+        ['Alert triage', `${Number(components.alert_triage?.pct || 0)}%`, `${Math.round(Number((components.alert_triage?.weight || 0) * 100))}%`, 'weighted into final score'],
+        ['Theory', `${Number(components.theory?.pct || 0)}%`, `${Math.round(Number((components.theory?.weight || 0) * 100))}%`, 'questions 1-40'],
+        ['Practical', `${Number(components.practical?.pct || 0)}%`, `${Math.round(Number((components.practical?.weight || 0) * 100))}%`, 'questions 41-54'],
+        ['IR report', components.ir_report?.pending ? 'Pending' : `${Number(components.ir_report?.score || 0)} / 100`, `${Math.round(Number((components.ir_report?.weight || 0) * 100))}%`, components.ir_report?.pending ? 'awaiting manual review' : 'manual instructor scoring'],
+      ];
+
+      wrap.innerHTML = `
+        <div class="results-hero-grid">
+          ${scoreCards.map(card => `
+            <div class="results-metric-card">
+              <div class="results-metric-label">${card.label}</div>
+              <div class="results-metric-value">${card.value}</div>
+              <div class="results-metric-copy">${card.copy}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="results-summary-grid" style="margin-top:16px">
+          <div class="results-note-card">
+            <div class="results-note-title">Release summary</div>
+            <div class="results-note-copy">Your instructor has released the final assessment outcome. The exam itself stays locked after submission, and this page becomes the single place to review the published result.</div>
+            <div class="results-chip-row">
+              <span class="results-chip">${escapeHtml(report?.verdict || finalScore.grade || 'Result available')}</span>
+              <span class="results-chip">${Number(report?.questions?.accuracy || 0)}% question accuracy</span>
+              <span class="results-chip">${Number(report?.alerts?.triage_accuracy || 0)}% alert accuracy</span>
+              <span class="results-chip">${Number(bonus.total || 0)} bonus pts</span>
+            </div>
+          </div>
+          <div class="results-note-card">
+            <div class="results-note-title">Programme snapshot</div>
+            <div class="results-note-copy">This summary combines curriculum labs, alert triage, theory, practical investigation, and the final IR report workflow into one released scorecard.</div>
+            <div class="results-chip-row">
+              <span class="results-chip">${Number(report?.labs?.completed || 0)} labs completed</span>
+              <span class="results-chip">${Number(report?.questions?.correct || 0)} correct answers</span>
+              <span class="results-chip">${Number(report?.alerts?.correct || 0)} correct triage decisions</span>
+              <span class="results-chip">${releasedAt ? `released ${escapeHtml(releasedAt)}` : 'released now'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-note-card" style="margin-top:16px">
+          <div class="results-note-title">Weighted breakdown</div>
+          <div class="results-note-copy">The released score blends mandatory lab performance, alert quality, theory, practical work, and the final report workflow.</div>
+          <table class="results-table" style="margin-top:14px">
+            <thead>
+              <tr><th>Component</th><th>Outcome</th><th>Weight</th><th>Detail</th></tr>
+            </thead>
+            <tbody>
+              ${componentRows.map(row => `<tr>${row.map(col => `<td>${col}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } catch (e) {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Results unavailable</div><div>We could not load the released results right now. Please refresh and try again.</div></div>';
+    }
+  },
+
   renderLabsGrid(cat, keepSearch = false) {
     Pages._currentCat = cat;
+    const regularLabsData = Pages.regularLabs();
     // Update dynamic subtitle
     const subEl = document.getElementById('labs-count-sub');
     if (subEl) {
-      const total = App.labsData.length;
-      const done = App.labsData.filter(l=>l.status==='completed').length;
-      const inProg = App.labsData.filter(l=>l.status==='in_progress').length;
+      const total = regularLabsData.length;
+      const done = regularLabsData.filter(l=>l.status==='completed').length;
+      const inProg = regularLabsData.filter(l=>l.status==='in_progress').length;
       subEl.textContent = `${total} labs · ${done} completed · ${inProg} in progress`;
     }
     // Only clear search when switching category tabs, not when rendering filtered results
@@ -6417,47 +6754,20 @@ const Pages = {
     document.querySelectorAll('.filter-tab').forEach(t => {
       t.classList.toggle('active', t.dataset.cat === cat);
     });
-    const labs = (cat === 'all' ? App.labsData : App.labsData.filter(l => l.category === cat))
+    const labs = (cat === 'all' ? regularLabsData : regularLabsData.filter(l => l.category === cat))
       .slice()
-      .sort((a, b) => {
-        const aGrad = a.slug === 'graduation-capstone';
-        const bGrad = b.slug === 'graduation-capstone';
-        if (aGrad && !bGrad) return 1;
-        if (bGrad && !aGrad) return -1;
-        return Number(a.order_index || 0) - Number(b.order_index || 0);
-      });
+      .sort((a, b) => Number(a.order_index || 0) - Number(b.order_index || 0));
     const grid = document.getElementById('labs-grid');
     if (labs.length === 0) {
       grid.innerHTML = '<div class="empty-state grid-full"><div class="empty-title">No labs in this category</div></div>';
       return;
     }
-
-    const graduationLab = labs.find(l => l.slug === 'graduation-capstone');
-    const regularLabs = labs.filter(l => l.slug !== 'graduation-capstone');
-
     const renderLabCard = (l) => {
-      if (l.locked) {
-        const lockPct = l.prereq ? Math.round((l.prereq.completed_count / l.prereq.required_count) * 100) : 0;
-        return `<div class="lab-card hover-lift graduation locked" style="padding-top:18px;position:relative;overflow:hidden" title="Complete required labs to unlock">
-          <div style="position:absolute;top:0;left:0;right:0;background:var(--accent);color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px">FINAL ASSESSMENT</div>
-          <div class="p-5">
-            <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">${escapeHtml(l.title)}</div>
-            <div style="font-size:11.5px;color:var(--dim);margin-bottom:10px">Unlock by completing all Stack 2 &amp; Stack 3 labs</div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${l.prereq ? (l.prereq.completed_count + '/' + l.prereq.required_count + ' required labs done') : 'Prerequisites required'}</div>
-            <div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-              <div style="height:100%;background:var(--accent);width:${lockPct}%;border-radius:3px;transition:width .5s"></div>
-            </div>
-          </div>
-        </div>`;
-      }
-
       const diff = l.difficulty.toLowerCase();
       const pct  = l.questions_total > 0 ? Math.round(l.questions_done / l.questions_total * 100) : 0;
       const btnText = l.status === 'completed' ? 'Review' : l.status === 'in_progress' ? 'Continue' : 'Start Lab';
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
-      const isGrad = l.slug === 'graduation-capstone';
-      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''} ${isGrad ? 'graduation' : ''}" style="${isGrad ? 'padding-top:18px;position:relative' : ''}" onclick="App.openLab('${l.slug}')">
-        ${isGrad ? '<div style=\'position:absolute;top:0;left:0;right:0;background:var(--accent);color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:1.5px;text-align:center;padding:3px\'>FINAL ASSESSMENT</div>' : ''}
+      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''}" onclick="App.openLab('${l.slug}')">
         <div class="lab-card-top">
           <div class="lab-card-badges">
             <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
@@ -6484,16 +6794,7 @@ const Pages = {
       </div>`;
     };
 
-    const regularMarkup = regularLabs.map(renderLabCard).join('');
-    const graduationMarkup = graduationLab ? `
-      <section class="labs-final-section">
-        <div class="labs-final-label">Final Assessment</div>
-        <div class="labs-final-card">
-          ${renderLabCard(graduationLab)}
-        </div>
-      </section>` : '';
-
-    grid.innerHTML = regularMarkup + graduationMarkup;
+    grid.innerHTML = labs.map(renderLabCard).join('');
   },
 
   renderEvidenceFiles(lab) {
@@ -6870,6 +7171,8 @@ const Pages = {
     );
     const allQuestionsAnswered = totalQuestions > 0 && answeredQuestions >= totalQuestions;
     const reportSubmitted = !!lab?.progress?.report_submitted;
+    const submissionCopy = Pages.assessmentSubmissionCopy(lab || { slug });
+    const submissionLabel = Pages.assessmentSubmissionLabel(lab || { slug });
 
     // Ensure container exists
     let container = document.getElementById('capstone-submit-panel');
@@ -6887,17 +7190,17 @@ const Pages = {
 
     const statusColors = { submitted:'#254482', reviewed:'#FF8C00', passed:'#254482', failed:'#FF8C00' };
     const statusLabels = { submitted:'Submitted — Pending Review', reviewed:'Reviewed', passed:'✓ Passed', failed:'✗ Needs Revision' };
-    const submitLabel = existing ? 'Update Final Submission' : 'Submit Final Submission';
+    const submitLabel = existing ? submissionCopy.update : submissionCopy.submit;
 
     container.innerHTML = `
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
-          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">FINAL ASSESSMENT SUBMISSION</span>
+          <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">${escapeHtml(submissionLabel.toUpperCase())}</span>
           ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
-            Write your incident investigation report below covering all 5 sections. Attach supporting files (screenshots, reports, notes) as PDF, Word, images, or text. Your instructor will review and mark your submission.
+            ${escapeHtml(submissionCopy.body)}
           </p>
 
           ${writeLocked ? `
@@ -6909,7 +7212,7 @@ const Pages = {
           ${allQuestionsAnswered && !reportSubmitted ? `
           <div style="background:rgba(37,68,130,.10);border:1px solid rgba(37,68,130,.30);border-radius:6px;padding:12px;margin-bottom:14px">
             <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:4px">Assessment questions complete</div>
-            <div style="font-size:13px;color:var(--text)">Your answers are recorded. Submit the final investigation report below to mark the graduation capstone complete.</div>
+            <div style="font-size:13px;color:var(--text)">Your answers are recorded. Submit the required assessment attachment below to mark this assessment complete.</div>
           </div>` : ''}
 
           ${existing && existing.admin_notes ? `
@@ -6919,23 +7222,8 @@ const Pages = {
           </div>` : ''}
 
           <div class="mb-5">
-            <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">Investigation Report</label>
-            <textarea id="cs-report-text" style="width:100%;min-height:420px;height:420px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:13px;color:var(--text);font-family:var(--mono);resize:vertical;box-sizing:border-box;line-height:1.6" placeholder="Structure your report:
-
-1. WHAT HAPPENED
-   Describe the incident — what was the attack type, when did it start, what systems were affected?
-
-2. HOW IT HAPPENED
-   Walk through the attack chain step by step. Reference the evidence files and MITRE ATT&CK techniques.
-
-3. IMPACT
-   What data, systems, or users were affected? Quantify where possible.
-
-4. CONTAINMENT ACTIONS
-   What immediate steps would you take to contain this incident?
-
-5. PREVENTION / LESSONS LEARNED
-   What controls would prevent this attack from succeeding in future?" ${writeLocked ? 'disabled' : ''}>${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
+            <label style="font-size:12px;font-weight:600;color:var(--dim);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">${escapeHtml(submissionCopy.heading)}</label>
+            <textarea id="cs-report-text" style="width:100%;min-height:420px;height:420px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:13px;color:var(--text);font-family:var(--mono);resize:vertical;box-sizing:border-box;line-height:1.6" placeholder="${escapeHtml(submissionCopy.placeholder)}" ${writeLocked ? 'disabled' : ''}>${existing ? escapeHtml(existing.report_text||'') : ''}</textarea>
           </div>
 
           <div class="mb-6">
@@ -6952,7 +7240,7 @@ const Pages = {
           </div>
 
           <div style="font-size:12px;color:var(--dim);margin:-2px 0 14px">
-            Final step: submit your Operation Nightfall incident report here to mark the assessment complete.
+            ${escapeHtml(submissionCopy.footer)}
           </div>
 
           <button onclick="Pages.submitCapstoneReport('${escapeHtml(slug)}')" style="background:${writeLocked ? 'rgba(37,68,130,.35)' : 'var(--blue)'};color:#FFFFFF;border:none;padding:10px 24px;border-radius:6px;font-size:13px;font-weight:600;cursor:${writeLocked ? 'not-allowed' : 'pointer'};display:inline-flex;align-items:center;gap:8px;opacity:${writeLocked ? '.7' : '1'}" id="cs-submit-btn" data-default-label="${escapeHtml(submitLabel)}" ${writeLocked ? 'disabled' : ''}>
@@ -6968,8 +7256,9 @@ const Pages = {
     const status = document.getElementById('cs-submit-status');
     const text   = document.getElementById('cs-report-text');
     const files  = document.getElementById('cs-file-input');
+    const submissionCopy = Pages.assessmentSubmissionCopy({ slug });
 
-    if (!text.value.trim()) { toast('Please write your investigation report before submitting.', 'error'); return; }
+    if (!text.value.trim()) { toast('Please add your assessment notes before submitting.', 'error'); return; }
 
     btn.disabled = true; btn.textContent = '⏳ Uploading...';
     status.textContent = '';
@@ -6987,12 +7276,12 @@ const Pages = {
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || 'Submission failed');
-      toast(data.completed ? 'Final assessment completed successfully!' : 'Final submission saved successfully!', 'success');
+      toast(data.completed ? 'Assessment submitted successfully!' : 'Assessment draft saved successfully!', 'success');
       status.textContent = data.completed
-        ? `✓ Final assessment complete — ${data.completed_questions}/${data.total_questions} questions recorded`
-        : `✓ Submission saved — ${data.completed_questions}/${data.total_questions} questions recorded`;
-      btn.textContent = '📤 Update Final Submission';
-      btn.dataset.defaultLabel = 'Update Final Submission';
+        ? `Submitted for instructor review — ${data.completed_questions}/${data.total_questions} questions recorded`
+        : `Draft saved — ${data.completed_questions}/${data.total_questions} questions recorded`;
+      btn.textContent = '📤 ' + submissionCopy.update;
+      btn.dataset.defaultLabel = submissionCopy.update;
       btn.disabled = false;
       if (data.warnings && data.warnings.length) {
         status.textContent += ' (warnings: ' + data.warnings.join('; ') + ')';
@@ -7006,7 +7295,7 @@ const Pages = {
     } catch(e) {
       toast('Submission failed: ' + e.message, 'error');
       btn.disabled = false;
-      btn.textContent = '📤 ' + (btn.dataset.defaultLabel || 'Submit Final Submission');
+      btn.textContent = '📤 ' + (btn.dataset.defaultLabel || submissionCopy.submit);
     }
   },
 
@@ -7014,19 +7303,24 @@ const Pages = {
     // Handle locked lab (prerequisites not met)
     if (lab.locked) {
       const isTrainingLock = !!lab.training_locked;
+      const isAssessmentLab = Pages.isAssessmentLab(lab);
       document.getElementById('lab-breadcrumb').textContent = lab.title;
       document.getElementById('lab-view-title').textContent = lab.title;
       document.getElementById('lab-view-desc').textContent  = lab.description || '';
-      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-advanced">Advanced</span><span class="cat">Final Assessment</span>`;
+      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-${String(lab.difficulty || 'advanced').toLowerCase()}">${escapeHtml(lab.difficulty || 'Advanced')}</span><span class="cat">${escapeHtml(isAssessmentLab ? 'Assessment' : (lab.category || 'Lab'))}</span>`;
       document.getElementById('lab-meta').innerHTML = '';
       document.getElementById('q-dots').innerHTML = '';
       document.getElementById('lab-completion-banner').innerHTML = '';
       const pct = lab.prereq ? Math.round((lab.prereq.completed_count / lab.prereq.required_count) * 100) : 0;
+      const lockedTitle = isTrainingLock ? 'Training Window Locked' : (isAssessmentLab ? 'Assessment Locked' : 'Lab Locked');
+      const lockedMessage = isTrainingLock
+        ? (lab.message || lab.lock_message || 'Training is not open for submissions yet.')
+        : (lab.message || lab.lock_message || 'This lab is locked right now.');
       document.getElementById('questions-panel').innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:48px 32px;text-align:center">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:16px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">${isTrainingLock ? 'Training Window Locked' : 'Final Assessment Locked'}</div>
-          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:420px;line-height:1.6">${escapeHtml(isTrainingLock ? (lab.message || lab.lock_message || 'Training is not open for submissions yet.') : 'Complete all Stack 2 & Stack 3 labs to unlock the Operation Nightfall Final Assessment.')}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px">${escapeHtml(lockedTitle)}</div>
+          <div style="font-size:13px;color:var(--dim);margin-bottom:20px;max-width:420px;line-height:1.6">${escapeHtml(lockedMessage)}</div>
           <div style="width:100%;max-width:320px;margin-bottom:8px;display:${isTrainingLock ? 'none' : 'block'}">
             <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px">
               <span>Progress</span><span style="color:var(--text);font-weight:600">${lab.prereq?.completed_count || 0} / ${lab.prereq?.required_count || 84} labs</span>
@@ -7035,7 +7329,7 @@ const Pages = {
               <div style="height:100%;background:var(--blue);width:${pct}%;border-radius:3px;transition:width .5s"></div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--dim);display:${isTrainingLock ? 'none' : 'block'}">${100 - pct}% remaining</div>
+          <div style="font-size:11px;color:var(--dim);display:${(!isTrainingLock && lab.prereq) ? 'block' : 'none'}">${100 - pct}% remaining</div>
           <button class="btn btn-primary btn-sm" style="margin-top:24px" onclick="App.navigate('labs')">← Back to Labs</button>
         </div>`;
       return;
@@ -7050,7 +7344,8 @@ const Pages = {
       ? lab.questions.filter(q => q.answered || q.completed).length
       : lab.questions.filter(q => q.completed).length;
     const totalQuestions = Number(lab.questions_total || lab.questions.length || 0);
-    const finalSubmissionPending = lab.slug === 'graduation-capstone'
+    const isAssessmentLab = Pages.isAssessmentLab(lab);
+    const finalSubmissionPending = isAssessmentLab
       && totalQuestions > 0
       && totalDone >= totalQuestions
       && !lab.progress?.report_submitted;
@@ -7074,16 +7369,23 @@ const Pages = {
     // Completion banner
     const bannerEl = document.getElementById('lab-completion-banner');
     if (lab.progress && lab.progress.status === 'completed') {
-      bannerEl.innerHTML = `<div class="completion-banner">
-        <div class="completion-icon">Done</div>
-        <div class="completion-text"><h3>Lab Complete!</h3><p>You have completed all questions in this lab.</p></div>
-        <div class="completion-score"><div class="completion-pts">${lab.progress.score}</div><div class="completion-pts-label">pts earned</div></div>
-      </div>`;
+      if (isAssessmentLab) {
+        bannerEl.innerHTML = `<div class="completion-banner">
+          <div class="completion-icon">Done</div>
+          <div class="completion-text"><h3>Assessment Submitted</h3><p>Your answers and supporting submission are recorded. Results will be shared later by your instructor.</p></div>
+        </div>`;
+      } else {
+        bannerEl.innerHTML = `<div class="completion-banner">
+          <div class="completion-icon">Done</div>
+          <div class="completion-text"><h3>Lab Complete!</h3><p>You have completed all questions in this lab.</p></div>
+          <div class="completion-score"><div class="completion-pts">${lab.progress.score}</div><div class="completion-pts-label">pts earned</div></div>
+        </div>`;
+      }
     } else if (finalSubmissionPending) {
       bannerEl.innerHTML = `<div class="completion-banner">
         <div class="completion-icon">Next</div>
-        <div class="completion-text"><h3>Questions complete — final report still needed</h3><p>Your answers are saved. Submit the Operation Nightfall final report to mark this assessment complete and update the dashboard completion count.</p></div>
-        <div class="completion-score"><button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Open Final Submission</button></div>
+        <div class="completion-text"><h3>Questions complete — submission still needed</h3><p>Your answers are saved. Submit the required assessment attachment below to mark this assessment complete and update the dashboard completion count.</p></div>
+        <div class="completion-score"><button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Open Submission</button></div>
       </div>`;
     } else {
       bannerEl.innerHTML = '';
@@ -7164,9 +7466,9 @@ const Pages = {
         <div>
           <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:4px">Final step</div>
           <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px">All assessment questions are answered</div>
-          <div style="font-size:12px;color:var(--dim)">Submit the final investigation report below to complete the graduation capstone. Until that report is uploaded, the lab will stay in progress on the dashboard.</div>
+          <div style="font-size:12px;color:var(--dim)">Submit the required assessment attachment below to complete this assessment. Until that upload is submitted, the assessment will stay in progress on the dashboard.</div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Go to Final Submission</button>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('capstone-submit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Go to Submission</button>
       </div>` : '';
 
     // Standard rendering — works for all labs including graduation-capstone
@@ -7533,6 +7835,7 @@ const Pages = {
       submitBtn.style.opacity = '';
       submitBtn.style.cursor = '';
     }
+    void App.refreshAppData();
     toast('Hint unlocked. You can now answer again.', 'info');
   },
 
@@ -7619,8 +7922,7 @@ const Pages = {
               <div class="completion-text"><h3>Lab Complete!</h3><p>You solved every question. Final score depends on how many hints you used.</p></div>
               <div class="completion-score"><div class="completion-pts">${d.total_score}</div><div class="completion-pts-label">total pts</div></div>
             </div>`;
-            App.loadMe();
-            App.loadLabs();
+            void App.refreshAppData();
           }, 300);
         }
       } else {
@@ -7651,6 +7953,7 @@ const Pages = {
             const inp = document.getElementById('q-input-' + questionId);
             if (inp) inp.disabled = true;
             document.querySelectorAll(`#q-choices-${questionId} .q-choice`).forEach(el => { el.style.pointerEvents = 'none'; el.style.opacity = '0.6'; });
+            void App.refreshAppData();
             toast('Exam mode — question locked after first attempt.', 'error');
             return;
           }
@@ -7697,6 +8000,7 @@ const Pages = {
           toast('Maximum attempts reached. Request a hint to continue.', 'error');
         }
       }
+      void App.refreshAppData();
     } catch(e) {
       toast('Network error', 'error');
       if (btn) { btn.disabled = false; btn.textContent = 'Submit Answer'; }
@@ -7744,7 +8048,10 @@ const Pages = {
     if (!me) return;
     try {
       const grad = await API.get('/api/graduation/report');
-      if (!grad || !grad.verdict) { toast('Complete the graduation lab first', 'error'); return; }
+      if (!grad || !grad.verdict) {
+        toast(grad?.message || 'Your instructor has not released final assessment results yet.', 'error');
+        return;
+      }
 
       const name         = me.display_name || me.username;
       const verdict      = grad.verdict || 'Pass';
@@ -7777,30 +8084,18 @@ const Pages = {
       const _avatarEl   = document.getElementById('profile-avatar');
       if (_dispNameEl) { _dispNameEl.textContent = me.display_name || ''; _dispNameEl.style.display = me.display_name ? 'block' : 'none'; }
       if (_instEl)     { _instEl.textContent     = me.institution  || ''; _instEl.style.display     = me.institution  ? 'block' : 'none'; }
-      if (_avatarEl)   { _avatarEl.textContent   = me.display_name ? me.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase() : (me.username||'A').slice(0,2).toUpperCase(); }
-      // Avatar
-      const initials = (me.display_name || me.username || 'A').charAt(0).toUpperCase();
-      const avatarEl  = document.getElementById('profile-avatar-initials');
-      const previewEl = document.getElementById('profile-avatar-preview');
-      if (avatarEl) avatarEl.textContent = initials;
-      if (previewEl && me.profile_image) {
-        previewEl.style.backgroundImage = `url(${me.profile_image})`;
-        previewEl.style.backgroundSize  = 'cover';
-        previewEl.style.backgroundPosition = 'center';
-        if (avatarEl) avatarEl.style.display = 'none';
+      if (_avatarEl) {
+        const initials = me.display_name
+          ? me.display_name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase()
+          : (me.username || 'A').slice(0, 2).toUpperCase();
+        _avatarEl.textContent = initials;
+        _avatarEl.style.backgroundImage = me.profile_image ? `url(${me.profile_image})` : '';
+        _avatarEl.style.backgroundSize = me.profile_image ? 'cover' : '';
+        _avatarEl.style.backgroundPosition = me.profile_image ? 'center' : '';
       }
     }
-    // Load graduation status and show final certificate/feedback gates.
-	    API.get('/api/graduation/status').then(grad => {
-	      const certArea = document.getElementById('prof-cert-area');
-	      // Only show certificate section when graduation capstone is completed with a verdict
-	      if (certArea && grad && grad.completed && grad.verdict) {
-	        certArea.style.display = '';
-	      }
-      Pages.renderFinalFeedbackGate(grad || {});
-	    }).catch(() => {
-      Pages.renderFinalFeedbackGate({});
-    });
+    const certArea = document.getElementById('prof-cert-area');
+    if (certArea) certArea.style.display = 'none';
 
 		    Pages.renderProfileProgress();
     Pages.renderProfileSubmissions();
@@ -7810,7 +8105,7 @@ const Pages = {
 	    const labs = Array.isArray(App.labsData) ? App.labsData : [];
 	    const done = labs.filter(l => l.status === 'completed').length;
 	    const active = labs.filter(l => l.status === 'in_progress').length;
-	    const rows = Pages._skillRows(labs).slice(0, 7);
+	    const rows = Pages._skillRows(Pages.regularLabs(labs)).slice(0, 7);
 	    const set = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
 	    set('prof-progress-labs', done);
 	    set('prof-progress-active', active);
@@ -8174,13 +8469,12 @@ const Pages = {
     const reader = new FileReader();
     reader.onload = (e) => {
       const dataUrl = e.target.result;
-      const previewEl = document.getElementById('profile-avatar-preview');
-      const initialsEl = document.getElementById('profile-avatar-initials');
-      if (previewEl) {
-        previewEl.style.backgroundImage = `url(${dataUrl})`;
-        previewEl.style.backgroundSize  = 'cover';
-        previewEl.style.backgroundPosition = 'center';
-        if (initialsEl) initialsEl.style.display = 'none';
+      const avatarEl = document.getElementById('profile-avatar');
+      if (avatarEl) {
+        avatarEl.style.backgroundImage = `url(${dataUrl})`;
+        avatarEl.style.backgroundSize  = 'cover';
+        avatarEl.style.backgroundPosition = 'center';
+        avatarEl.textContent = '';
       }
       Pages._pendingAvatar = dataUrl;
     };
@@ -8188,6 +8482,23 @@ const Pages = {
   },
 
   _pendingAvatar: null,
+
+  clearAvatar() {
+    Pages._pendingAvatar = '';
+    const avatarEl = document.getElementById('profile-avatar');
+    const input = document.getElementById('profile-avatar-input');
+    const me = App.meData || {};
+    const initials = me.display_name
+      ? me.display_name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase()
+      : (me.username || 'A').slice(0, 2).toUpperCase();
+    if (avatarEl) {
+      avatarEl.style.backgroundImage = '';
+      avatarEl.style.backgroundSize = '';
+      avatarEl.style.backgroundPosition = '';
+      avatarEl.textContent = initials;
+    }
+    if (input) input.value = '';
+  },
 
   async saveProfile() {
     const btn = document.getElementById('save-profile-btn');
@@ -8199,7 +8510,7 @@ const Pages = {
       institution:  document.getElementById('prof-institution')?.value  || null,
       bio:          document.getElementById('prof-bio')?.value          || null,
     };
-    if (this._pendingAvatar) body.profile_image = this._pendingAvatar;
+    if (this._pendingAvatar !== null) body.profile_image = this._pendingAvatar;
     const r = await API.put('/api/me/profile', body);
     if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
     if (!r.ok) { toast(r.data?.error || 'Failed to save profile', 'error'); return; }
@@ -8222,7 +8533,19 @@ const Pages = {
     if (_ins) { _ins.textContent = body.institution  || ''; _ins.style.display = body.institution  ? 'block' : 'none'; }
     if (body.display_name) {
       const initials = body.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
-      if (_av) _av.textContent = initials;
+      if (_av) {
+        if (body.profile_image) {
+          _av.style.backgroundImage = `url(${body.profile_image})`;
+          _av.style.backgroundSize = 'cover';
+          _av.style.backgroundPosition = 'center';
+          _av.textContent = '';
+        } else {
+          _av.style.backgroundImage = '';
+          _av.style.backgroundSize = '';
+          _av.style.backgroundPosition = '';
+          _av.textContent = initials;
+        }
+      }
       if (_su) _su.textContent = body.display_name;
       if (_sa) _sa.textContent = initials;
     }

@@ -69,6 +69,10 @@ function resetTrainingWindow() {
             grace_minutes=0,
             review_until=NULL,
             submissions_locked=0,
+            assessments_open=0,
+            assessments_opened_at=NULL,
+            results_released=0,
+            results_released_at=NULL,
             feedback_open=0,
             feedback_opened_at=NULL,
             leaderboard_frozen=0,
@@ -455,8 +459,9 @@ test('graduation capstone practical questions unlock after theory questions are 
     SELECT id
       FROM labs
      WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+       AND COALESCE(is_exam, 0)=0
+       AND slug NOT IN ('lab-s2-20', 'graduation-capstone')
        AND (is_visible=1 OR is_visible IS NULL)
-       AND slug != 'graduation-capstone'
   `).all();
   assert.ok(analyst, 'expected analyst fixture');
   assert.ok(gradLab, 'expected graduation capstone lab');
@@ -499,6 +504,8 @@ test('graduation capstone practical questions unlock after theory questions are 
   }
 
   try {
+    db.prepare(`UPDATE training_windows SET assessments_open=1, assessments_opened_at=datetime('now') WHERE id=1`).run();
+
     const labView = await api('/api/labs/graduation-capstone', { token });
     assert.equal(labView.status, 200, JSON.stringify(labView.data));
     const firstTheory = labView.data.questions.find(q => q.order_index === 1);
@@ -530,8 +537,9 @@ test('graduation capstone marks complete after all exam questions are answered a
     SELECT id
       FROM labs
      WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+       AND COALESCE(is_exam, 0)=0
+       AND slug NOT IN ('lab-s2-20', 'graduation-capstone')
        AND (is_visible=1 OR is_visible IS NULL)
-       AND slug != 'graduation-capstone'
   `).all();
   assert.ok(analyst, 'expected analyst fixture');
   assert.ok(gradLab, 'expected graduation capstone lab');
@@ -571,6 +579,8 @@ test('graduation capstone marks complete after all exam questions are answered a
   }
 
   try {
+    db.prepare(`UPDATE training_windows SET assessments_open=1, assessments_opened_at=datetime('now') WHERE id=1`).run();
+
     const beforeUpload = await api('/api/labs/graduation-capstone', { token });
     assert.equal(beforeUpload.status, 200, JSON.stringify(beforeUpload.data));
     assert.equal(beforeUpload.data.progress.status, 'in_progress');
@@ -603,12 +613,120 @@ test('graduation capstone marks complete after all exam questions are answered a
 
     const me = await api('/api/me', { token });
     assert.equal(me.status, 200, JSON.stringify(me.data));
-    assert.equal(me.data.labs_done, labs.data.filter(lab => lab.status === 'completed').length);
+    assert.equal(
+      me.data.labs_done,
+      labs.data.filter(lab => lab.status === 'completed' && !lab.is_assessment).length
+    );
 
     const gradStatus = await api('/api/graduation/status', { token });
     assert.equal(gradStatus.status, 200, JSON.stringify(gradStatus.data));
     assert.equal(gradStatus.data.completed, true);
   } finally {
+    db.prepare(`DELETE FROM capstone_files WHERE submission_id IN (SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?)`)
+      .run(analyst.id, gradLab.slug);
+    db.prepare(`DELETE FROM capstone_submissions WHERE user_id=? AND lab_slug=?`).run(analyst.id, gradLab.slug);
+    db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+    db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  }
+});
+
+test('final assessment results stay hidden until an admin releases them', async () => {
+  resetTrainingWindow();
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_07', 'Analyst@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_07');
+  const gradLab = db.prepare(`SELECT id, slug FROM labs WHERE slug='graduation-capstone'`).get();
+  const requiredLabs = db.prepare(`
+    SELECT id
+      FROM labs
+     WHERE (lab_id LIKE 'S2-D%' OR lab_id LIKE 'S3-D%')
+       AND COALESCE(is_exam, 0)=0
+       AND slug NOT IN ('lab-s2-20', 'graduation-capstone')
+       AND (is_visible=1 OR is_visible IS NULL)
+  `).all();
+  assert.ok(analyst, 'expected analyst fixture');
+  assert.ok(gradLab, 'expected graduation capstone lab');
+
+  db.prepare(`DELETE FROM capstone_files WHERE submission_id IN (SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?)`)
+    .run(analyst.id, gradLab.slug);
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=? AND lab_slug=?`).run(analyst.id, gradLab.slug);
+  db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+  db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
+
+  const upsertProgress = db.prepare(`
+    INSERT INTO user_progress (user_id, lab_id, status, score, started_at, completed_at)
+    VALUES (?, ?, 'completed', 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON CONFLICT(user_id, lab_id) DO UPDATE SET
+      status='completed',
+      score=excluded.score,
+      completed_at=excluded.completed_at
+  `);
+  for (const lab of requiredLabs) upsertProgress.run(analyst.id, lab.id);
+
+  const questions = db.prepare(`
+    SELECT id, points, correct_answer
+      FROM questions
+     WHERE lab_id=?
+     ORDER BY order_index
+  `).all(gradLab.id);
+  assert.equal(questions.length, 54, 'expected 54 graduation capstone questions');
+
+  const insertAnswer = db.prepare(`
+    INSERT INTO user_answers (
+      user_id, lab_id, question_id, submitted_answer,
+      is_correct, pts_awarded, hints_used, attempt_number, wrong_count, submitted_at
+    ) VALUES (?, ?, ?, ?, 1, ?, 0, 1, 0, CURRENT_TIMESTAMP)
+  `);
+  for (const question of questions) {
+    insertAnswer.run(analyst.id, gradLab.id, question.id, question.correct_answer, question.points);
+  }
+
+  try {
+    db.prepare(`UPDATE training_windows SET assessments_open=1, assessments_opened_at=datetime('now') WHERE id=1`).run();
+
+    const form = new FormData();
+    form.append('report_text', 'Operation Nightfall release-gating report.');
+    form.append('files', new Blob(['released later\n'], { type: 'text/plain' }), 'nightfall-release.txt');
+
+    const upload = await fetch(baseUrl + '/api/labs/graduation-capstone/capstone/submit', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${analystToken}` },
+      body: form,
+    });
+    const uploadData = await upload.json();
+    assert.equal(upload.status, 200, JSON.stringify(uploadData));
+    assert.equal(uploadData.completed, true);
+
+    const beforeRelease = await api('/api/me/results', { token: analystToken });
+    assert.equal(beforeRelease.status, 200, JSON.stringify(beforeRelease.data));
+    assert.equal(beforeRelease.data.available, false);
+    assert.equal(beforeRelease.data.released, false);
+    assert.match(String(beforeRelease.data.message || ''), /results will appear here after your instructor releases them/i);
+
+    const hiddenReport = await api('/api/graduation/report', { token: analystToken });
+    assert.equal(hiddenReport.status, 200, JSON.stringify(hiddenReport.data));
+    assert.equal(hiddenReport.data.available, false);
+    assert.match(String(hiddenReport.data.message || ''), /results will appear here after your instructor releases them/i);
+
+    const release = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'release_results' },
+    });
+    assert.equal(release.status, 200, JSON.stringify(release.data));
+
+    const afterRelease = await api('/api/me/results', { token: analystToken });
+    assert.equal(afterRelease.status, 200, JSON.stringify(afterRelease.data));
+    assert.equal(afterRelease.data.available, true);
+    assert.equal(afterRelease.data.released, true);
+    assert.equal(typeof afterRelease.data.final_score?.final_score, 'number');
+    assert.ok(afterRelease.data.graduation_report?.verdict, 'released results should expose the graduation verdict');
+
+    const releasedReport = await api('/api/graduation/report', { token: analystToken });
+    assert.equal(releasedReport.status, 200, JSON.stringify(releasedReport.data));
+    assert.ok(releasedReport.data.verdict, 'released graduation report should return the report body');
+  } finally {
+    resetTrainingWindow();
     db.prepare(`DELETE FROM capstone_files WHERE submission_id IN (SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?)`)
       .run(analyst.id, gradLab.slug);
     db.prepare(`DELETE FROM capstone_submissions WHERE user_id=? AND lab_slug=?`).run(analyst.id, gradLab.slug);
@@ -793,16 +911,11 @@ test('profile submission slots support upload, replacement tracking, and removal
   const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_08');
   const start = await api('/api/me/submissions', { token });
   assert.equal(start.status, 200, JSON.stringify(start.data));
-  assert.equal(start.data.summary.required_total, 4);
-  assert.equal(start.data.groups.length >= 3, true);
+  assert.equal(start.data.summary.required_total, 2);
+  assert.equal(start.data.groups.length, 1);
   assert.deepEqual(start.data.slots.map(slot => slot.slug), [
     'week-1-lab-report',
     'week-2-lab-report',
-    'lab-sp-22',
-    'graduation-capstone',
-    'lab-s2-20',
-    'lab-s3c-14',
-    'lab-s3c-15',
   ]);
 
   const form = new FormData();
@@ -827,7 +940,7 @@ test('profile submission slots support upload, replacement tracking, and removal
   const adminView = await api(`/api/admin/analysts/${analyst.id}/capstone-submissions`, { token: adminToken });
   assert.equal(adminView.status, 200, JSON.stringify(adminView.data));
   assert.equal(adminView.data.summary.required_total, 4);
-  assert.equal(adminView.data.slots.length, 7);
+  assert.equal(adminView.data.slots.length, 4);
   const adminWeekOne = adminView.data.slots.find(slot => slot.slug === 'week-1-lab-report');
   assert.equal(adminWeekOne.submitted, true);
   assert.equal(adminWeekOne.submission.lab_title, 'Week 1 Lab Report');
@@ -836,7 +949,7 @@ test('profile submission slots support upload, replacement tracking, and removal
   const adminMatrix = await api('/api/admin/capstone-submissions', { token: adminToken });
   assert.equal(adminMatrix.status, 200, JSON.stringify(adminMatrix.data));
   assert.equal(adminMatrix.data.summary.required_assignments, 4);
-  assert.equal(adminMatrix.data.slots.length, 7);
+  assert.equal(adminMatrix.data.slots.length, 4);
   assert.ok(adminMatrix.data.summary.total_expected >= adminMatrix.data.summary.required_assignments);
   const analystRow = adminMatrix.data.rows.find(row => row.user.id === analyst.id);
   assert.ok(analystRow, 'aggregate submission matrix should include the analyst');
@@ -892,14 +1005,12 @@ test('admin reset archives analyst progress and upload history before wiping act
   assert.equal(db.prepare(`SELECT COUNT(*) AS c FROM capstone_submissions WHERE user_id=?`).get(analyst.id).c, 0);
 });
 
-test('final platform feedback opens only after instructor release', async () => {
+test('in-app feedback stays disabled and /api/me omits feedback flags', async () => {
   const token = await login('analyst_09', 'Analyst@2024');
-  const adminToken = await login('admin', 'Admin@2024');
-  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_09');
-  assert.ok(analyst, 'expected analyst fixture');
-
-  resetTrainingWindow();
-  db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
+  const me = await api('/api/me', { token });
+  assert.equal(me.status, 200, JSON.stringify(me.data));
+  assert.equal(Object.prototype.hasOwnProperty.call(me.data, 'final_feedback_unlocked'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(me.data, 'final_feedback_submitted'), false);
 
   const payload = {
     overall: 5,
@@ -909,34 +1020,8 @@ test('final platform feedback opens only after instructor release', async () => 
     sentiment: 'positive',
     comments: 'The final exercise was useful.',
   };
-  const locked = await api('/api/feedback', { method: 'POST', token, body: payload });
-  assert.equal(locked.status, 403, JSON.stringify(locked.data));
-  assert.match(locked.data.error, /feedback collection is not open/i);
-
-  const meLocked = await api('/api/me', { token });
-  assert.equal(meLocked.data.final_feedback_unlocked, false);
-  assert.equal(meLocked.data.final_feedback_submitted, false);
-
-  const release = await api('/api/admin/training/window/action', {
-    method: 'POST',
-    token: adminToken,
-    body: { action: 'open_feedback' },
-  });
-  assert.equal(release.status, 200, JSON.stringify(release.data));
-  assert.equal(release.data.window.feedback_open, true);
-
-  const meUnlocked = await api('/api/me', { token });
-  assert.equal(meUnlocked.data.final_feedback_unlocked, true);
-
-  const submitted = await api('/api/feedback', { method: 'POST', token, body: payload });
-  assert.equal(submitted.status, 200, JSON.stringify(submitted.data));
-  assert.equal(submitted.data.submitted, true);
-
-  const meSubmitted = await api('/api/me', { token });
-  assert.equal(meSubmitted.data.final_feedback_submitted, true);
-
-  db.prepare(`DELETE FROM platform_feedback WHERE user_id=?`).run(analyst.id);
-  resetTrainingWindow();
+  const disabled = await api('/api/feedback', { method: 'POST', token, body: payload });
+  assert.equal(disabled.status, 404, JSON.stringify(disabled.data));
 });
 
 test('password change invalidates old session and allows login with new password', async () => {
@@ -1434,13 +1519,17 @@ test('concurrent analyst login and read flows succeed under classroom-sized burs
 });
 
 test('reseeding upgrades older questions tables missing hint_levels', async () => {
-  db.exec(`
+  const BetterSqlite = require('better-sqlite3');
+  const tempDbPath = path.join(repoRoot, 'database', `diaas.reseed-test.${Date.now()}.db`);
+  fs.copyFileSync(dbPath, tempDbPath);
+  const tempDb = new BetterSqlite(tempDbPath);
+  tempDb.exec(`
     DELETE FROM users WHERE role='analyst';
     DELETE FROM user_answers;
     DELETE FROM user_progress;
   `);
-  db.exec('DROP TABLE IF EXISTS questions');
-  db.exec(`CREATE TABLE questions (
+  tempDb.exec('DROP TABLE IF EXISTS questions');
+  tempDb.exec(`CREATE TABLE questions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     lab_id INTEGER NOT NULL,
     order_index INTEGER DEFAULT 0,
@@ -1453,13 +1542,19 @@ test('reseeding upgrades older questions tables missing hint_levels', async () =
     hint TEXT,
     explanation TEXT
   )`);
+  tempDb.close();
 
-  execFileSync(process.execPath, ['database/seed.js'], { cwd: repoRoot, stdio: 'pipe' });
+  execFileSync(process.execPath, ['database/seed.js'], {
+    cwd: repoRoot,
+    stdio: 'pipe',
+    env: { ...process.env, DB_PATH: tempDbPath },
+  });
 
-  const columns = db.prepare('PRAGMA table_info(questions)').all();
+  const seededDb = new BetterSqlite(tempDbPath, { readonly: true });
+  const columns = seededDb.prepare('PRAGMA table_info(questions)').all();
   assert.ok(columns.some(col => col.name === 'hint_levels'), 'expected hint_levels column after reseed');
 
-  const seededHintRow = db.prepare(`SELECT q.hint_levels
+  const seededHintRow = seededDb.prepare(`SELECT q.hint_levels
     FROM questions q
     JOIN labs l ON l.id = q.lab_id
     WHERE l.slug = ?
@@ -1467,4 +1562,6 @@ test('reseeding upgrades older questions tables missing hint_levels', async () =
     LIMIT 1`).get('soc-fundamentals');
   assert.ok(seededHintRow, 'expected reseeded questions');
   assert.equal(typeof seededHintRow.hint_levels, 'string');
+  seededDb.close();
+  fs.rmSync(tempDbPath, { force: true });
 });
