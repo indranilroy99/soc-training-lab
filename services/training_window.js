@@ -2,7 +2,7 @@
 
 const { db } = require('../db');
 const { jsonRes } = require('../middleware/response');
-const { assignCompetitionRanks } = require('./ranking');
+const { buildLeaderboardRows } = require('./leaderboard_model');
 
 const TRAINING_WINDOW_ID = 1;
 const VALID_STATES = new Set(['scheduled', 'live', 'paused', 'review', 'closed']);
@@ -32,9 +32,9 @@ function addMinutesIso(value, minutes) {
 function ensureTrainingWindow() {
   db.prepare(
     `INSERT OR IGNORE INTO training_windows
-       (id, name, state, grace_minutes, submissions_locked, leaderboard_frozen, created_at, updated_at)
-     VALUES (?,?,?,?,?,?,?,?)`
-  ).run(TRAINING_WINDOW_ID, 'Default training window', 'live', 0, 0, 0, nowIso(), nowIso());
+       (id, name, state, grace_minutes, submissions_locked, leaderboard_frozen, assessments_open, results_released, created_at, updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`
+  ).run(TRAINING_WINDOW_ID, 'Default training window', 'live', 0, 0, 0, 0, 0, nowIso(), nowIso());
 }
 
 function getRawTrainingWindow() {
@@ -133,8 +133,10 @@ function serializeWindow(row = getRawTrainingWindow(), userId = null) {
     grace_until: graceUntilFor(row),
     review_until: row.review_until || null,
     submissions_locked: submissionsLocked,
-    feedback_open: Number(row.feedback_open || 0) === 1,
-    feedback_opened_at: row.feedback_opened_at || null,
+    assessments_open: Number(row.assessments_open || 0) === 1,
+    assessments_opened_at: row.assessments_opened_at || null,
+    results_released: Number(row.results_released || 0) === 1,
+    results_released_at: row.results_released_at || null,
     leaderboard_frozen: Number(row.leaderboard_frozen || 0) === 1,
     freeze_at: row.freeze_at || null,
     paused_at: row.paused_at || null,
@@ -179,42 +181,18 @@ function requireTrainingWriteAccess(user, res) {
 }
 
 function buildLeaderboardSnapshot() {
-  const rows = db.prepare(
-    `SELECT u.id, u.username, u.display_name,
-       COALESCE(lab.score,0) + COALESCE(closure.score,0) as score,
-       COALESCE(lab.correct_answers,0) as correct_answers,
-       COALESCE(progress.labs_done,0) as labs_done,
-       COALESCE(lab.total_answers,0)  as total_answers
-     FROM users u
-     LEFT JOIN (
-       SELECT user_id,
-              SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) as score,
-              COUNT(DISTINCT CASE WHEN is_correct=1 THEN question_id END) as correct_answers,
-              COUNT(DISTINCT question_id) as total_answers
-       FROM user_answers GROUP BY user_id
-     ) lab ON lab.user_id = u.id
-     LEFT JOIN (
-       SELECT user_id, SUM(points_awarded) as score
-       FROM alert_closures WHERE is_correct=1 GROUP BY user_id
-     ) closure ON closure.user_id = u.id
-     LEFT JOIN (
-       SELECT user_id, COUNT(DISTINCT lab_id) as labs_done
-       FROM user_progress WHERE status='completed' GROUP BY user_id
-     ) progress ON progress.user_id = u.id
-     WHERE u.role='analyst' AND u.is_active=1
-     ORDER BY score DESC, u.username ASC LIMIT 50`
-  ).all();
-
-  return assignCompetitionRanks(rows).map(r => ({
+  return buildLeaderboardRows().slice(0, 50).map(r => ({
     rank: r.rank,
     is_tied: r.is_tied,
     tie_count: r.tie_count,
     id: r.id,
-    username: r.display_name || r.username,
+    username: r.username,
     score: r.score,
     labs_done: r.labs_done,
     correct_answers: r.correct_answers,
-    accuracy: r.total_answers > 0 ? Math.round((r.correct_answers / r.total_answers) * 100) : 0,
+    accuracy: r.accuracy,
+    performance_score: r.performance_score,
+    assignment_score: r.assignment_score,
   }));
 }
 
@@ -278,11 +256,17 @@ function applyTrainingAction(action, body = {}, adminId = null) {
   } else if (normalized === 'lock') {
     db.prepare(`UPDATE training_windows SET submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
-  } else if (normalized === 'open_feedback') {
-    db.prepare(`UPDATE training_windows SET feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
+  } else if (normalized === 'open_assessments') {
+    db.prepare(`UPDATE training_windows SET assessments_open=1, assessments_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
       .run(now, adminId || null, now, TRAINING_WINDOW_ID);
-  } else if (normalized === 'close_feedback') {
-    db.prepare(`UPDATE training_windows SET feedback_open=0, updated_by=?, updated_at=? WHERE id=?`)
+  } else if (normalized === 'close_assessments') {
+    db.prepare(`UPDATE training_windows SET assessments_open=0, updated_by=?, updated_at=? WHERE id=?`)
+      .run(adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'release_results') {
+    db.prepare(`UPDATE training_windows SET results_released=1, results_released_at=?, updated_by=?, updated_at=? WHERE id=?`)
+      .run(now, adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'hide_results') {
+    db.prepare(`UPDATE training_windows SET results_released=0, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'review') {
     db.prepare(`UPDATE training_windows SET state='review', submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)

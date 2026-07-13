@@ -119,6 +119,31 @@ CREATE TABLE IF NOT EXISTS user_answers (
   FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS training_windows (
+  id                   INTEGER PRIMARY KEY CHECK(id = 1),
+  name                 TEXT NOT NULL DEFAULT 'Default training window',
+  state                TEXT NOT NULL DEFAULT 'live',
+  start_at             TEXT,
+  end_at               TEXT,
+  grace_minutes        INTEGER NOT NULL DEFAULT 0,
+  review_until         TEXT,
+  submissions_locked   INTEGER NOT NULL DEFAULT 0,
+  assessments_open     INTEGER NOT NULL DEFAULT 0,
+  assessments_opened_at TEXT,
+  results_released     INTEGER NOT NULL DEFAULT 0,
+  results_released_at  TEXT,
+  feedback_open        INTEGER NOT NULL DEFAULT 0,
+  feedback_opened_at   TEXT,
+  leaderboard_frozen   INTEGER NOT NULL DEFAULT 0,
+  leaderboard_snapshot TEXT,
+  freeze_at            TEXT,
+  paused_at            TEXT,
+  updated_by           INTEGER,
+  created_at           TEXT DEFAULT (datetime('now')),
+  updated_at           TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY(updated_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
 -- Draft answers for autosave (not yet submitted)
 CREATE TABLE IF NOT EXISTS draft_answers (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

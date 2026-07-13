@@ -6,7 +6,7 @@
 
 const { db } = require('../db');
 const { getLabsWithProgress } = require('./labs');
-const { syncExamProgressForUser } = require('./lab_progress');
+const { syncExamProgressForUser, isAssessmentLabSlug } = require('./lab_progress');
 
 // ── Graduation prerequisites ──────────────────────────────────────────────
 // Any visible lab with a Stack 2 / Stack 3 curriculum ID must be completed.
@@ -19,6 +19,8 @@ function getPrerequisiteStatus(userId) {
   // Graduation lab unlocks only when all Stack 2 and Stack 3 labs are completed.
   const requiredLabs = getLabsWithProgress(userId).filter(lab =>
     lab.slug !== GRADUATION_LAB_SLUG
+    && !isAssessmentLabSlug(lab.slug)
+    && Number(lab.is_exam || 0) !== 1
     && (String(lab.lab_id || '').startsWith('S2-D') || String(lab.lab_id || '').startsWith('S3-D'))
   );
 

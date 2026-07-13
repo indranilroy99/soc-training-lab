@@ -8,35 +8,16 @@ const { parseBody } = require('../middleware/security');
 const { validateNewPassword, sanitize, requireInt } = require('../middleware/validate');
 const { getUserTotalScore, getUserRankInfo } = require('../services/users');
 const { getStreak }                      = require('../services/streaks');
-const { getRawTrainingWindow, getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
+const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
 const { authActionLimiter }              = require('../middleware/rateLimit');
 const { syncExamProgressForUser }        = require('../services/lab_progress');
+const { buildReleasedResultsPayload }    = require('../services/final_results');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
-}
-
-function clampRating(value) {
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < 1 || n > 5) return null;
-  return n;
-}
-
-function cleanFeedbackText(value, max = 1200) {
-  return sanitize(String(value || '')).trim().slice(0, max);
-}
-
-function isFinalFeedbackUnlocked() {
-  const row = getRawTrainingWindow();
-  return Number(row?.feedback_open || 0) === 1;
-}
-
-function hasSubmittedFinalFeedback(userId) {
-  const row = db.prepare(`SELECT id FROM platform_feedback WHERE user_id=? LIMIT 1`).get(userId);
-  return !!row;
 }
 
 // GET /api/me
@@ -52,8 +33,18 @@ function getMe(req, res) {
      FROM user_answers WHERE user_id=?`
   ).get(user.id);
 
-  const labsDone       = db.prepare(`SELECT COUNT(*) AS c FROM user_progress WHERE user_id=? AND status='completed'`).get(user.id).c;
-  const labsInProgress = db.prepare(`SELECT COUNT(*) AS c FROM user_progress WHERE user_id=? AND status='in_progress'`).get(user.id).c;
+  const labsDone = db.prepare(
+    `SELECT COUNT(*) AS c
+       FROM user_progress up
+       JOIN labs l ON l.id = up.lab_id
+      WHERE up.user_id=? AND up.status='completed' AND COALESCE(l.is_exam,0)=0`
+  ).get(user.id).c;
+  const labsInProgress = db.prepare(
+    `SELECT COUNT(*) AS c
+       FROM user_progress up
+       JOIN labs l ON l.id = up.lab_id
+      WHERE up.user_id=? AND up.status='in_progress' AND COALESCE(l.is_exam,0)=0`
+  ).get(user.id).c;
 
   const totalAnswered   = stats?.total_answered   || 0;
   const correctAnswered = stats?.correct_answered || 0;
@@ -91,8 +82,6 @@ function getMe(req, res) {
     total_answered: totalAnswered, correct_answered: correctAnswered, accuracy,
     streak,
     training_access: getTrainingAccess(user),
-    final_feedback_unlocked: isFinalFeedbackUnlocked(),
-    final_feedback_submitted: hasSubmittedFinalFeedback(user.id),
     last_lab_slug:     profile?.last_lab_slug     || null,
     last_question_id:  profile?.last_question_id  || null,
     last_active_at:    profile?.last_active_at    || null,
@@ -123,6 +112,11 @@ function getMyClosures(req, res) {
       triage_reason: c.triage_reason, fp_reason: c.fp_reason, closed_at: c.closed_at,
     })),
   });
+}
+
+function getMyResults(req, res) {
+  const user = requireAuth(req, res); if (!user) return;
+  return ok(res, buildReleasedResultsPayload(user));
 }
 
 // PUT /api/me/profile  — update optional profile fields
@@ -269,38 +263,7 @@ async function savePosition(req, res) {
 
 async function submitFeedback(req, res) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!isFinalFeedbackUnlocked()) {
-    return forbidden(res, 'Feedback collection is not open yet. Your instructor will let you know when it is available.');
-  }
-  const body = await parseBody(req);
-
-  const overall = clampRating(body.overall ?? body.rating_overall);
-  const labs = clampRating(body.labs ?? body.rating_labs);
-  const alerts = clampRating(body.alerts ?? body.rating_alerts);
-  const usability = clampRating(body.usability ?? body.rating_usability);
-  if (!overall || !labs || !alerts || !usability) {
-    return badRequest(res, 'Ratings must be whole numbers from 1 to 5');
-  }
-
-  const allowedSentiments = new Set(['positive', 'neutral', 'frustrated']);
-  const sentiment = allowedSentiments.has(String(body.sentiment || '').toLowerCase())
-    ? String(body.sentiment).toLowerCase()
-    : 'neutral';
-
-  const comments = cleanFeedbackText(body.comments);
-  const blockers = cleanFeedbackText(body.blockers);
-  const requested = cleanFeedbackText(body.requested_features ?? body.features);
-  if (!comments && !blockers && !requested) {
-    return badRequest(res, 'Please add at least one feedback note');
-  }
-
-  const row = db.prepare(`
-    INSERT INTO platform_feedback
-      (user_id, rating_overall, rating_labs, rating_alerts, rating_usability, sentiment, comments, blockers, requested_features)
-    VALUES (?,?,?,?,?,?,?,?,?)
-  `).run(user.id, overall, labs, alerts, usability, sentiment, comments, blockers, requested);
-
-  return ok(res, { submitted: true, id: row.lastInsertRowid });
+  return forbidden(res, 'In-app feedback collection is disabled. Use the instructor-provided feedback link instead.');
 }
 
-module.exports = { getMe, getMyClosures, updateProfile, changePassword, saveDraft, savePosition, submitFeedback };
+module.exports = { getMe, getMyClosures, getMyResults, updateProfile, changePassword, saveDraft, savePosition, submitFeedback };
