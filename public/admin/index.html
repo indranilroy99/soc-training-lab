@@ -1034,7 +1034,7 @@ body::before {
 }
 .session-status-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 10px;
 }
 .session-status-card,
@@ -1092,7 +1092,7 @@ body::before {
 .session-action-groups,
 .training-action-groups {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
 }
 .session-action-group,
@@ -1906,6 +1906,10 @@ body::before {
                   <div class="session-status-label">Results</div>
                   <div class="session-status-value" id="overview-session-results">–</div>
                 </div>
+                <div class="session-status-card" id="overview-session-feedback-card">
+                  <div class="session-status-label">Feedback</div>
+                  <div class="session-status-value" id="overview-session-feedback">–</div>
+                </div>
               </div>
               <div class="session-action-groups">
                 <div class="session-action-group">
@@ -1942,6 +1946,22 @@ body::before {
                   <div class="session-action-buttons">
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_assessments')">Open Exams</button>
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_assessments')">Close Exams</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Feedback link</div>
+                  <div class="session-action-copy">Save the external cohort feedback form here, then show or hide it for analysts.</div>
+                  <div class="feedback-link-field">
+                    <div class="form-group" style="margin-bottom:0">
+                      <label class="form-label">External Feedback Form Link</label>
+                      <input class="form-input" type="url" id="overview-feedback-link" placeholder="https://forms.example.com/diaas-cohort-feedback">
+                    </div>
+                    <button class="btn btn-outline btn-sm" type="button" onclick="Pages.saveOverviewFeedbackLink()">Save Link</button>
+                  </div>
+                  <div class="feedback-link-preview" id="overview-feedback-preview">No feedback link configured yet.</div>
+                  <div class="session-action-buttons" style="margin-top:10px">
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback Link</button>
+                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Hide Feedback Link</button>
                   </div>
                 </div>
                 <div class="session-action-group">
@@ -3427,6 +3447,7 @@ function renderTrainingStatus(access) {
   text('overview-session-board', access?.leaderboard_frozen ? 'Frozen' : 'Live');
   text('overview-session-assessment', assessmentOpen ? 'Open' : 'Closed');
   text('overview-session-results', resultsReleased ? 'Released' : 'Hidden');
+  text('overview-session-feedback', feedbackVisible ? 'Visible' : (feedbackReady ? 'Ready' : 'Not set'));
   text('overview-session-copy', access?.name ? `${access.name} controls` : 'Instructor controls sync to the analyst timer and submission gates.');
 
   setSessionTile('overview-session-state-card', stateTone);
@@ -3434,6 +3455,7 @@ function renderTrainingStatus(access) {
   setSessionTile('overview-session-board-card', boardTone);
   setSessionTile('overview-session-assessment-card', assessmentTone);
   setSessionTile('overview-session-results-card', resultsTone);
+  setSessionTile('overview-session-feedback-card', feedbackTone);
 
   text('tw-current-state', access?.state_label || access?.state || 'Live');
   text('tw-submit-state', open ? 'Open' : 'Locked');
@@ -4142,6 +4164,7 @@ const Pages = {
       set('tw-grace', Number(w.grace_minutes || 0));
       set('tw-review', isoToLocalInput(w.review_until));
       set('tw-feedback-link', w.feedback_link || '');
+      set('overview-feedback-link', w.feedback_link || '');
       const lock = document.getElementById('tw-lock');
       if (lock) lock.checked = !!w.submissions_locked;
       text('tw-current-state', w.state_label || w.state || 'Live');
@@ -4154,6 +4177,13 @@ const Pages = {
       if (preview) {
         const href = String(w.feedback_link || '').trim();
         preview.innerHTML = href
+          ? `Analysts will receive this external link when feedback is opened: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
+          : 'No feedback link configured yet.';
+      }
+      const overviewPreview = document.getElementById('overview-feedback-preview');
+      if (overviewPreview) {
+        const href = String(w.feedback_link || '').trim();
+        overviewPreview.innerHTML = href
           ? `Analysts will receive this external link when feedback is opened: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
           : 'No feedback link configured yet.';
       }
@@ -4188,6 +4218,14 @@ const Pages = {
   },
 
   async saveTrainingWindow() {
+    const overviewFeedbackField = document.getElementById('overview-feedback-link');
+    const settingsFeedbackField = document.getElementById('tw-feedback-link');
+    const feedbackLinkValue = overviewFeedbackField
+      ? overviewFeedbackField.value
+      : (settingsFeedbackField?.value || '');
+    if (settingsFeedbackField && overviewFeedbackField) {
+      settingsFeedbackField.value = overviewFeedbackField.value;
+    }
     const payload = {
       name: document.getElementById('tw-name')?.value || 'Training window',
       state: document.getElementById('tw-state')?.value || 'live',
@@ -4196,12 +4234,19 @@ const Pages = {
       grace_minutes: parseInt(document.getElementById('tw-grace')?.value || '0', 10) || 0,
       review_until: localInputToIso(document.getElementById('tw-review')?.value || ''),
       submissions_locked: !!document.getElementById('tw-lock')?.checked,
-      feedback_link: document.getElementById('tw-feedback-link')?.value || '',
+      feedback_link: feedbackLinkValue || '',
     };
     const res = await API.put('/api/admin/training/window', payload);
     if (!res.ok) { toast(res.data?.error || 'Failed to save training window', 'error'); return; }
     toast('Training window saved', 'success');
     Pages.loadTrainingWindow();
+  },
+
+  async saveOverviewFeedbackLink() {
+    const overviewField = document.getElementById('overview-feedback-link');
+    const settingsField = document.getElementById('tw-feedback-link');
+    if (overviewField && settingsField) settingsField.value = overviewField.value;
+    await Pages.saveTrainingWindow();
   },
 
   async trainingWindowAction(action, minutes = null) {
