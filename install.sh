@@ -12,7 +12,7 @@ set -e
 
 REPO="https://github.com/indranilroy99/soc-training-lab"
 INSTALL_DIR="/var/www/diaas-sec"
-APP_VERSION="3.1.4"
+APP_VERSION="3.1.5"
 NODE_MIN=20
 PORT=3000
 
