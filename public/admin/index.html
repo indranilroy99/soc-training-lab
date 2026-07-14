@@ -1122,6 +1122,28 @@ body::before {
   gap: 10px;
   margin-bottom: 14px;
 }
+.feedback-link-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin: 8px 0 4px;
+}
+.feedback-link-preview {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--admin-muted);
+  line-height: 1.55;
+}
+.feedback-link-preview a {
+  color: var(--admin-sky);
+  font-weight: 700;
+  text-decoration: none;
+  word-break: break-all;
+}
+.feedback-link-preview a:hover {
+  text-decoration: underline;
+}
 .training-status-tile {
   border-radius: 6px;
   padding: 10px 12px;
@@ -1680,6 +1702,7 @@ body::before {
   .session-control-grid { grid-template-columns: 1fr; }
   .session-action-groups,
   .training-action-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feedback-link-field { grid-template-columns: 1fr; }
   .command-hero-content { align-items: flex-start; flex-direction: column; }
   .command-actions { justify-content: flex-start; }
 }
@@ -1712,6 +1735,7 @@ body::before {
   .session-status-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .session-action-groups,
   .training-action-groups { grid-template-columns: 1fr; }
+  .feedback-link-field { grid-template-columns: 1fr; }
   .page-action-grid { grid-template-columns: 1fr; }
   .attention-item, .timeline-item { grid-template-columns: 1fr; }
   .compact-grid-2, .grid-2col { grid-template-columns: 1fr; }
@@ -2243,6 +2267,7 @@ body::before {
               <div class="live-row"><div><div class="live-title">Missing uploads</div><div class="live-meta">First confirm that the session is live and submissions are open. Then check Reports to see whether the upload is missing, pending review, or already replaced.</div></div></div>
               <div class="live-row"><div><div class="live-title">Manual review alerts</div><div class="live-meta">Use the alerts review pages whenever a trainee answer needs instructor judgment, especially for IR write-ups and nuanced escalation reasoning.</div></div></div>
               <div class="live-row"><div><div class="live-title">Leaderboard logic</div><div class="live-meta">Reports explains how score, timing, required submissions, project quality, and analyst performance combine into the ranking model. Use the report for visibility; rankings are not meant for manual position editing.</div></div></div>
+              <div class="live-row"><div><div class="live-title">External feedback form</div><div class="live-meta">Save the cohort feedback URL in Settings, then use Open Feedback Link only when you want analysts to see it in their top bar and profile. DIAAS does not collect the feedback inside the platform.</div></div></div>
               <div class="live-row"><div><div class="live-title">Best practice</div><div class="live-meta">Operate in this sequence: start session, monitor activity, collect uploads, review alerts and reports, freeze results if needed, then close the assessment window.</div></div></div>
             </div>
           </div>
@@ -2587,6 +2612,10 @@ body::before {
                     <div class="training-status-label">Results</div>
                     <div class="training-status-value" id="tw-results-state">–</div>
                   </div>
+                  <div class="training-status-tile" id="tw-feedback-tile">
+                    <div class="training-status-label">Feedback Link</div>
+                    <div class="training-status-value" id="tw-feedback-state">–</div>
+                  </div>
                 </div>
 
                 <div class="training-control-grid">
@@ -2627,6 +2656,15 @@ body::before {
                   Lock submissions even if the window is live
                 </label>
 
+                <div class="feedback-link-field">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label">External Feedback Form Link</label>
+                    <input class="form-input" type="url" id="tw-feedback-link" placeholder="https://forms.example.com/diaas-cohort-feedback">
+                  </div>
+                  <button class="btn btn-outline btn-sm" type="button" onclick="Pages.saveTrainingWindow()">Save Link</button>
+                </div>
+                <div class="feedback-link-preview" id="tw-feedback-preview">No feedback link configured yet.</div>
+
                 <div class="training-action-groups">
                   <div class="training-action-group">
                     <div class="session-action-title">Schedule</div>
@@ -2657,12 +2695,14 @@ body::before {
                   </div>
                   <div class="training-action-group">
                     <div class="session-action-title">Finalize</div>
-                    <div class="training-action-copy form-hint">Freeze ranking, control the exam window, then release results when the cohort is ready.</div>
+                    <div class="training-action-copy form-hint">Freeze ranking, control the exam window, publish the external feedback form, then release results when the cohort is ready.</div>
                     <div class="training-action-buttons">
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('freeze')">Freeze Board</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('unfreeze')">Unfreeze</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_assessments')">Open Exams</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_assessments')">Close Exams</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback Link</button>
+                      <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Hide Feedback Link</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('release_results')">Release Results</button>
                       <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('hide_results')">Hide Results</button>
                     </div>
@@ -2672,6 +2712,7 @@ body::before {
                 <div class="form-hint" style="margin-top:10px">Learners can sign in during any state, but lab answers, hints, notes, capstone uploads, and alert triage are accepted only while submissions are open or a user has a temporary override.</div>
                 <div class="form-hint" style="margin-top:6px">Use the assessment controls to open Capstone 1 and the Graduation Capstone only during the scheduled exam window. Outside that window, both stay in the separate assessment section and remain locked for analysts.</div>
                 <div class="form-hint" style="margin-top:6px">Released scores do not appear inside the exam flow. Analysts only see final outcomes in Results after you explicitly release them here.</div>
+                <div class="form-hint" style="margin-top:6px">Feedback is handled outside DIAAS. Save the external form link here, then open it for the cohort only when you are ready to collect final training feedback.</div>
 
                 <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px">
                   <div class="form-label">Reopen Selected Analyst</div>
@@ -3376,6 +3417,9 @@ function renderTrainingStatus(access) {
   const assessmentTone = assessmentOpen ? 'is-active' : '';
   const resultsReleased = !!access?.results_released;
   const resultsTone = resultsReleased ? 'is-active' : '';
+  const feedbackVisible = !!access?.feedback_open;
+  const feedbackReady = !!String(access?.feedback_link || '').trim();
+  const feedbackTone = feedbackVisible ? 'is-active' : (feedbackReady ? 'is-warn' : '');
   const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '–'; };
 
   text('overview-session-state', access?.state_label || access?.state || 'Live');
@@ -3396,12 +3440,14 @@ function renderTrainingStatus(access) {
   text('tw-board-state', access?.leaderboard_frozen ? 'Frozen' : 'Live');
   text('tw-assessment-state', assessmentOpen ? 'Open' : 'Closed');
   text('tw-results-state', resultsReleased ? 'Released' : 'Hidden');
+  text('tw-feedback-state', feedbackVisible ? 'Visible' : (feedbackReady ? 'Ready' : 'Not set'));
 
   setTrainingTile('tw-state-tile', stateTone);
   setTrainingTile('tw-submit-tile', submitTone);
   setTrainingTile('tw-board-tile', boardTone);
   setTrainingTile('tw-assessment-tile', assessmentTone);
   setTrainingTile('tw-results-tile', resultsTone);
+  setTrainingTile('tw-feedback-tile', feedbackTone);
 
   renderTrainingClock(access);
 }
@@ -4095,6 +4141,7 @@ const Pages = {
       set('tw-end', isoToLocalInput(w.end_at));
       set('tw-grace', Number(w.grace_minutes || 0));
       set('tw-review', isoToLocalInput(w.review_until));
+      set('tw-feedback-link', w.feedback_link || '');
       const lock = document.getElementById('tw-lock');
       if (lock) lock.checked = !!w.submissions_locked;
       text('tw-current-state', w.state_label || w.state || 'Live');
@@ -4102,6 +4149,14 @@ const Pages = {
       text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
       text('tw-assessment-state', w.assessments_open ? 'Open' : 'Closed');
       text('tw-results-state', w.results_released ? 'Released' : 'Hidden');
+      text('tw-feedback-state', w.feedback_open ? 'Visible' : (String(w.feedback_link || '').trim() ? 'Ready' : 'Not set'));
+      const preview = document.getElementById('tw-feedback-preview');
+      if (preview) {
+        const href = String(w.feedback_link || '').trim();
+        preview.innerHTML = href
+          ? `Analysts will receive this external link when feedback is opened: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
+          : 'No feedback link configured yet.';
+      }
 
       const overrides = Array.isArray(data.overrides) ? data.overrides : [];
       const ov = document.getElementById('tw-overrides');
@@ -4141,6 +4196,7 @@ const Pages = {
       grace_minutes: parseInt(document.getElementById('tw-grace')?.value || '0', 10) || 0,
       review_until: localInputToIso(document.getElementById('tw-review')?.value || ''),
       submissions_locked: !!document.getElementById('tw-lock')?.checked,
+      feedback_link: document.getElementById('tw-feedback-link')?.value || '',
     };
     const res = await API.put('/api/admin/training/window', payload);
     if (!res.ok) { toast(res.data?.error || 'Failed to save training window', 'error'); return; }

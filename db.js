@@ -432,6 +432,7 @@ function runMigrations() {
     results_released_at  TEXT,
     feedback_open        INTEGER NOT NULL DEFAULT 0,
     feedback_opened_at   TEXT,
+    feedback_link        TEXT,
     leaderboard_frozen   INTEGER NOT NULL DEFAULT 0,
     leaderboard_snapshot TEXT,
     freeze_at            TEXT,
@@ -460,6 +461,7 @@ function runMigrations() {
 
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_open INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_opened_at TEXT`).run(); } catch {}
+  try { db.prepare(`ALTER TABLE training_windows ADD COLUMN feedback_link TEXT`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN assessments_open INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN assessments_opened_at TEXT`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
