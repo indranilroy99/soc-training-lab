@@ -970,26 +970,34 @@ test('admin CSV import and gradebook export controls cover QA reporting formats'
   assert.doesNotMatch(adminHtml, /text\.trim\(\)\.split\(\/\\r\?\\n\//, 'analyst import should not split CSV rows before parsing quoted fields');
 });
 
-test('guided tours persist completion per user and role', () => {
+test('guided tours start once per account and remain replayable', () => {
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
 
   assert.match(analystHtml, /completionFlag:\s*'analystTourCompleted'/, 'analyst tour should store the analyst completion flag');
   assert.match(adminHtml, /completionFlag:\s*'adminTourCompleted'/, 'admin tour should store the admin completion flag');
+  assert.match(analystHtml, /tourKey:\s*'analyst-onboarding-v1'/, 'analyst shell should declare its account-level tour key');
+  assert.match(adminHtml, /tourKey:\s*'admin-onboarding-v1'/, 'admin shell should declare its account-level tour key');
   assert.match(analystHtml + adminHtml, /diaassec_tour_completed_\$\{role\}_\$\{userId\}/, 'tour storage key should be user-specific and role-specific');
   assert.match(analystHtml, /App\.meData\?\.id \|\| user\.id \|\| user\.username/, 'analyst tour should prefer a stable user id when available');
   assert.match(adminHtml, /user\.id \|\| user\.username \|\| user\.email/, 'admin tour should scope fallback storage to the current admin');
-  assert.match(analystHtml, /GuidedTour\.maybeStart\(\)/, 'analyst shell should evaluate first-login tour after navigation');
-  assert.match(adminHtml, /GuidedTour\.maybeStart\(\)/, 'admin shell should evaluate first-login tour after navigation');
-  assert.match(analystHtml + adminHtml, /data-tour-action="skip"[\s\S]*markCompleted\(\)/, 'Skip should save completion before closing the tour');
-  assert.match(analystHtml + adminHtml, /data-tour-action="\$\{isLast \? 'finish' : 'next'\}"[\s\S]*markCompleted\(\)/, 'Finish should save completion before closing the tour');
+  assert.match(analystHtml + adminHtml, /API\.get\('\/api\/me\/tour'\)/, 'tour startup should check account-level completion');
+  assert.match(analystHtml + adminHtml, /API\.put\('\/api\/me\/tour', \{ status \}\)/, 'tour completion should be stored server-side');
+  assert.match(analystHtml + adminHtml, /this\.active \|\| this\._checked \|\| this\._checking \|\| this\._timer/, 'tour startup should guard against duplicate calls');
+  assert.match(analystHtml, /GuidedTour\.maybeStart\(\)/, 'analyst shell should evaluate the first-login tour');
+  assert.match(adminHtml, /GuidedTour\.maybeStart\(\)/, 'admin shell should evaluate the first-login tour');
+  assert.match(analystHtml + adminHtml, /markCompleted\('skipped'\)/, 'Skip should persist a skipped state before closing the tour');
+  assert.match(analystHtml + adminHtml, /markCompleted\('completed'\)/, 'Finish should persist completion before closing the tour');
   assert.match(analystHtml + adminHtml, /e\.key === 'Escape'[\s\S]*this\.skip\(\)/, 'Escape should close the tour through the same persisted skip path');
-  assert.match(analystHtml, /Dashboard Overview/, 'analyst tour should include the dashboard overview step');
-  assert.match(analystHtml, /Achievements and Milestones/, 'analyst tour should include achievements guidance');
-  assert.match(adminHtml, /Command Center/, 'admin tour should include command center guidance');
+  assert.match(analystHtml + adminHtml, /e\.key === 'ArrowRight'/, 'tour should support forward keyboard navigation');
+  assert.match(analystHtml, /Welcome to Your Learning Console/, 'analyst tour should include a clear welcome step');
+  assert.match(analystHtml, /Profile, Uploads, and Account/, 'analyst tour should explain profile and submissions');
+  assert.match(adminHtml, /Welcome to the Admin Console/, 'admin tour should include a clear command-center welcome');
   assert.match(adminHtml, /Assessment Review/, 'admin tour should include assessment guidance');
-  assert.match(analystHtml + adminHtml, /Restart Tour/, 'Help or Profile should expose a manual restart control');
+  assert.match(analystHtml + adminHtml, /Replay guided tour/, 'FAQ or Profile should expose a manual replay control');
+  assert.match(analystHtml + adminHtml, /starts automatically only for a new/, 'the opening step should explain first-login behavior');
+  assert.match(analystHtml + adminHtml, /guided-tour-progress/, 'tour should expose visual progress');
   assert.match(analystHtml + adminHtml, /guided-tour-popover/, 'tour should render a styled popover');
   assert.doesNotMatch(loginHtml, /GuidedTour|guided-tour/, 'guided tour should not touch the login page');
 });
