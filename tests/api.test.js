@@ -75,6 +75,7 @@ function resetTrainingWindow() {
             results_released_at=NULL,
             feedback_open=0,
             feedback_opened_at=NULL,
+            feedback_link=NULL,
             leaderboard_frozen=0,
             leaderboard_snapshot=NULL,
             freeze_at=NULL,
@@ -417,6 +418,54 @@ test('training window controls block learner writes and support instructor reope
   } finally {
     db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
     db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, lab.lab_id);
+    resetTrainingWindow();
+  }
+});
+
+test('admin can publish and hide a verified external feedback link for analysts', async () => {
+  resetTrainingWindow();
+  const adminToken = await login('admin', 'Admin@2024');
+  const analystToken = await login('analyst_01', 'Analyst@2024');
+  const feedbackLink = 'https://forms.example.com/cohort-feedback';
+
+  try {
+    const invalid = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'publish_feedback', feedback_link: 'javascript:alert(1)' },
+    });
+    assert.equal(invalid.status, 400);
+
+    const published = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'publish_feedback', feedback_link: feedbackLink },
+    });
+    assert.equal(published.status, 200, JSON.stringify(published.data));
+    assert.equal(published.data.window.feedback_open, true);
+    assert.equal(published.data.window.feedback_configured, true);
+    assert.equal(published.data.window.feedback_link, feedbackLink);
+
+    const analystAccess = await api('/api/training/window', { token: analystToken });
+    assert.equal(analystAccess.status, 200);
+    assert.equal(analystAccess.data.training_access.feedback_open, true);
+    assert.equal(analystAccess.data.training_access.feedback_link, feedbackLink);
+
+    const hidden = await api('/api/admin/training/window/action', {
+      method: 'POST',
+      token: adminToken,
+      body: { action: 'hide_feedback' },
+    });
+    assert.equal(hidden.status, 200, JSON.stringify(hidden.data));
+    assert.equal(hidden.data.window.feedback_open, false);
+    assert.equal(hidden.data.window.feedback_configured, true);
+    assert.equal(hidden.data.window.feedback_link, feedbackLink, 'admin should retain the saved draft');
+
+    const hiddenAnalystAccess = await api('/api/training/window', { token: analystToken });
+    assert.equal(hiddenAnalystAccess.status, 200);
+    assert.equal(hiddenAnalystAccess.data.training_access.feedback_open, false);
+    assert.equal(hiddenAnalystAccess.data.training_access.feedback_link, null);
+  } finally {
     resetTrainingWindow();
   }
 });
