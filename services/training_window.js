@@ -23,26 +23,25 @@ function toIso(value) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
-function normalizeFeedbackLink(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return { value: '' };
-  if (raw.length > 600) return { error: 'feedback_link must be 600 characters or fewer' };
-  let parsed;
-  try {
-    parsed = new URL(raw);
-  } catch {
-    return { error: 'feedback_link must be a valid http or https URL' };
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    return { error: 'feedback_link must start with http:// or https://' };
-  }
-  return { value: parsed.toString() };
-}
-
 function addMinutesIso(value, minutes) {
   const ms = parseTime(value);
   if (!ms) return null;
   return new Date(ms + minutes * 60_000).toISOString();
+}
+
+function normalizeFeedbackLink(value) {
+  const link = String(value || '').trim();
+  if (!link) return { value: null };
+  if (link.length > 600) return { error: 'Feedback link must be 600 characters or fewer' };
+  try {
+    const parsed = new URL(link);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return { error: 'Feedback link must use http or https' };
+    }
+    return { value: parsed.toString() };
+  } catch {
+    return { error: 'Enter a valid feedback form URL' };
+  }
 }
 
 function ensureTrainingWindow() {
@@ -129,13 +128,16 @@ function stateMessage(state, row, override = null) {
   return 'Training is live. Submissions are open.';
 }
 
-function serializeWindow(row = getRawTrainingWindow(), userId = null) {
+function serializeWindow(row = getRawTrainingWindow(), userId = null, options = {}) {
   const referenceMs = Date.now();
   const currentState = effectiveState(row, referenceMs);
   const override = getUserOverride(userId, referenceMs);
   const submissionsLocked = Number(row?.submissions_locked || 0) === 1;
   const overrideOpen = !!override;
   const canSubmit = overrideOpen || (['live', 'grace'].includes(currentState) && !submissionsLocked);
+  const feedbackLink = String(row?.feedback_link || '').trim();
+  const feedbackOpen = Number(row?.feedback_open || 0) === 1 && !!feedbackLink;
+  const includeFeedbackDraft = options.includeFeedbackDraft === true;
 
   return {
     id: row.id,
@@ -153,9 +155,10 @@ function serializeWindow(row = getRawTrainingWindow(), userId = null) {
     assessments_opened_at: row.assessments_opened_at || null,
     results_released: Number(row.results_released || 0) === 1,
     results_released_at: row.results_released_at || null,
-    feedback_open: Number(row.feedback_open || 0) === 1,
-    feedback_opened_at: row.feedback_opened_at || null,
-    feedback_link: row.feedback_link || '',
+    feedback_configured: !!feedbackLink,
+    feedback_open: feedbackOpen,
+    feedback_opened_at: feedbackOpen ? (row.feedback_opened_at || null) : null,
+    feedback_link: (includeFeedbackDraft || feedbackOpen) ? (feedbackLink || null) : null,
     leaderboard_frozen: Number(row.leaderboard_frozen || 0) === 1,
     freeze_at: row.freeze_at || null,
     paused_at: row.paused_at || null,
@@ -180,13 +183,13 @@ function serializeWindow(row = getRawTrainingWindow(), userId = null) {
 function getTrainingAccess(userOrId = null) {
   const userId = typeof userOrId === 'object' ? userOrId?.id : userOrId;
   const role = typeof userOrId === 'object' ? userOrId?.role : null;
-  const access = serializeWindow(getRawTrainingWindow(), userId);
+  const access = serializeWindow(getRawTrainingWindow(), userId, { includeFeedbackDraft: role === 'admin' });
   if (role === 'admin') {
     return { ...access, can_view: true, can_view_labs: true, can_submit: true, can_write: true, can_triage: true, can_reset: true };
   }
   return {
     ...access,
-    feedback_link: access.feedback_open ? access.feedback_link : '',
+    feedback_link: access.feedback_open ? access.feedback_link : null,
   };
 }
 
@@ -262,11 +265,11 @@ function updateTrainingWindow(body = {}, adminId = null) {
   const { patch, error } = cleanWindowPayload(body, adminId);
   if (error) return { error };
   const fields = Object.keys(patch);
-  if (!fields.length) return { window: serializeWindow(getRawTrainingWindow()) };
+  if (!fields.length) return { window: serializeWindow(getRawTrainingWindow(), null, { includeFeedbackDraft: true }) };
   db.prepare(
     `UPDATE training_windows SET ${fields.map(f => `${f}=?`).join(', ')} WHERE id=?`
   ).run(...fields.map(f => patch[f]), TRAINING_WINDOW_ID);
-  return { window: serializeWindow(getRawTrainingWindow()) };
+  return { window: serializeWindow(getRawTrainingWindow(), null, { includeFeedbackDraft: true }) };
 }
 
 function applyTrainingAction(action, body = {}, adminId = null) {
@@ -299,14 +302,20 @@ function applyTrainingAction(action, body = {}, adminId = null) {
   } else if (normalized === 'hide_results') {
     db.prepare(`UPDATE training_windows SET results_released=0, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'publish_feedback') {
+    const normalizedLink = normalizeFeedbackLink(body.feedback_link);
+    if (normalizedLink.error) return { error: normalizedLink.error };
+    if (!normalizedLink.value) return { error: 'Enter a feedback form URL before publishing' };
+    db.prepare(`UPDATE training_windows SET feedback_link=?, feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
+      .run(normalizedLink.value, now, adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'open_feedback') {
-    if (!String(current.feedback_link || '').trim()) {
-      return { error: 'Add the external feedback form link before opening feedback.' };
-    }
-    db.prepare(`UPDATE training_windows SET feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
-      .run(now, adminId || null, now, TRAINING_WINDOW_ID);
-  } else if (normalized === 'close_feedback') {
-    db.prepare(`UPDATE training_windows SET feedback_open=0, updated_by=?, updated_at=? WHERE id=?`)
+    const normalizedLink = normalizeFeedbackLink(current.feedback_link);
+    if (normalizedLink.error) return { error: normalizedLink.error };
+    if (!normalizedLink.value) return { error: 'Add the external feedback form link before opening feedback.' };
+    db.prepare(`UPDATE training_windows SET feedback_link=?, feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
+      .run(normalizedLink.value, now, adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'hide_feedback' || normalized === 'close_feedback') {
+    db.prepare(`UPDATE training_windows SET feedback_open=0, feedback_opened_at=NULL, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'review') {
     db.prepare(`UPDATE training_windows SET state='review', submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
@@ -329,7 +338,7 @@ function applyTrainingAction(action, body = {}, adminId = null) {
     return { error: 'Unsupported training window action' };
   }
 
-  return { window: serializeWindow(getRawTrainingWindow()) };
+  return { window: serializeWindow(getRawTrainingWindow(), null, { includeFeedbackDraft: true }) };
 }
 
 function reopenUserAccess(userId, body = {}, adminId = null) {

@@ -165,7 +165,7 @@ function getTrainingWindow(req, res) {
      ORDER BY o.access_until ASC
   `).all(new Date().toISOString());
   return ok(res, {
-    window: serializeWindow(getRawTrainingWindow()),
+    window: serializeWindow(getRawTrainingWindow(), null, { includeFeedbackDraft: true }),
     overrides,
   });
 }
