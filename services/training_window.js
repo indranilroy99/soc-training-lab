@@ -23,6 +23,22 @@ function toIso(value) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
+function normalizeFeedbackLink(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return { value: '' };
+  if (raw.length > 600) return { error: 'feedback_link must be 600 characters or fewer' };
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return { error: 'feedback_link must be a valid http or https URL' };
+  }
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    return { error: 'feedback_link must start with http:// or https://' };
+  }
+  return { value: parsed.toString() };
+}
+
 function addMinutesIso(value, minutes) {
   const ms = parseTime(value);
   if (!ms) return null;
@@ -137,6 +153,9 @@ function serializeWindow(row = getRawTrainingWindow(), userId = null) {
     assessments_opened_at: row.assessments_opened_at || null,
     results_released: Number(row.results_released || 0) === 1,
     results_released_at: row.results_released_at || null,
+    feedback_open: Number(row.feedback_open || 0) === 1,
+    feedback_opened_at: row.feedback_opened_at || null,
+    feedback_link: row.feedback_link || '',
     leaderboard_frozen: Number(row.leaderboard_frozen || 0) === 1,
     freeze_at: row.freeze_at || null,
     paused_at: row.paused_at || null,
@@ -165,7 +184,10 @@ function getTrainingAccess(userOrId = null) {
   if (role === 'admin') {
     return { ...access, can_view: true, can_view_labs: true, can_submit: true, can_write: true, can_triage: true, can_reset: true };
   }
-  return access;
+  return {
+    ...access,
+    feedback_link: access.feedback_open ? access.feedback_link : '',
+  };
 }
 
 function requireTrainingWriteAccess(user, res) {
@@ -221,6 +243,15 @@ function cleanWindowPayload(body = {}, adminId = null) {
   if (body.review_until !== undefined) patch.review_until = toIso(body.review_until);
   if (grace !== undefined) patch.grace_minutes = grace;
   if (body.submissions_locked !== undefined) patch.submissions_locked = body.submissions_locked ? 1 : 0;
+  if (body.feedback_link !== undefined) {
+    const normalizedLink = normalizeFeedbackLink(body.feedback_link);
+    if (normalizedLink.error) return { error: normalizedLink.error };
+    patch.feedback_link = normalizedLink.value;
+    if (!normalizedLink.value) {
+      patch.feedback_open = 0;
+      patch.feedback_opened_at = null;
+    }
+  }
   patch.updated_by = adminId || null;
   patch.updated_at = nowIso();
   return { patch };
@@ -267,6 +298,15 @@ function applyTrainingAction(action, body = {}, adminId = null) {
       .run(now, adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'hide_results') {
     db.prepare(`UPDATE training_windows SET results_released=0, updated_by=?, updated_at=? WHERE id=?`)
+      .run(adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'open_feedback') {
+    if (!String(current.feedback_link || '').trim()) {
+      return { error: 'Add the external feedback form link before opening feedback.' };
+    }
+    db.prepare(`UPDATE training_windows SET feedback_open=1, feedback_opened_at=?, updated_by=?, updated_at=? WHERE id=?`)
+      .run(now, adminId || null, now, TRAINING_WINDOW_ID);
+  } else if (normalized === 'close_feedback') {
+    db.prepare(`UPDATE training_windows SET feedback_open=0, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'review') {
     db.prepare(`UPDATE training_windows SET state='review', submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
