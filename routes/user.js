@@ -15,6 +15,10 @@ const { buildReleasedResultsPayload }    = require('../services/final_results');
 
 const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const GUIDED_TOUR_KEYS = Object.freeze({
+  admin: 'admin-onboarding-v1',
+  analyst: 'analyst-onboarding-v1',
+});
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
@@ -85,6 +89,54 @@ function getMe(req, res) {
     last_lab_slug:     profile?.last_lab_slug     || null,
     last_question_id:  profile?.last_question_id  || null,
     last_active_at:    profile?.last_active_at    || null,
+  });
+}
+
+function guidedTourKeyFor(user) {
+  return GUIDED_TOUR_KEYS[user.role] || GUIDED_TOUR_KEYS.analyst;
+}
+
+// GET /api/me/tour
+function getGuidedTour(req, res) {
+  const user = requireAuth(req, res); if (!user) return;
+  const tourKey = guidedTourKeyFor(user);
+  const record = db.prepare(
+    `SELECT status, completed_at, updated_at
+       FROM user_guided_tours
+      WHERE user_id=? AND tour_key=?`
+  ).get(user.id, tourKey);
+
+  return ok(res, {
+    tour_key: tourKey,
+    status: record?.status || null,
+    completed: !!record,
+    completed_at: record?.completed_at || null,
+    updated_at: record?.updated_at || null,
+  });
+}
+
+// PUT /api/me/tour
+async function updateGuidedTour(req, res) {
+  const user = requireAuth(req, res); if (!user) return;
+  const { status } = await parseBody(req);
+  if (!['completed', 'skipped'].includes(status)) {
+    return badRequest(res, 'status must be completed or skipped');
+  }
+
+  const tourKey = guidedTourKeyFor(user);
+  db.prepare(`
+    INSERT INTO user_guided_tours (user_id, tour_key, status, completed_at, updated_at)
+    VALUES (?, ?, ?, datetime('now'), datetime('now'))
+    ON CONFLICT(user_id, tour_key) DO UPDATE SET
+      status=excluded.status,
+      completed_at=excluded.completed_at,
+      updated_at=excluded.updated_at
+  `).run(user.id, tourKey, status);
+
+  return ok(res, {
+    tour_key: tourKey,
+    status,
+    completed: true,
   });
 }
 
@@ -266,4 +318,15 @@ async function submitFeedback(req, res) {
   return forbidden(res, 'In-app feedback collection is disabled. Use the instructor-provided feedback link instead.');
 }
 
-module.exports = { getMe, getMyClosures, getMyResults, updateProfile, changePassword, saveDraft, savePosition, submitFeedback };
+module.exports = {
+  getMe,
+  getGuidedTour,
+  updateGuidedTour,
+  getMyClosures,
+  getMyResults,
+  updateProfile,
+  changePassword,
+  saveDraft,
+  savePosition,
+  submitFeedback,
+};

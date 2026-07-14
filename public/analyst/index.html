@@ -3267,40 +3267,65 @@ input, textarea, select { font-family: var(--font); }
   position: fixed;
   inset: 0;
   z-index: 9100;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .guided-tour-layer[hidden] { display: none; }
 .guided-tour-highlight {
   position: fixed;
   border: 1px solid rgba(148,163,184,0.32);
-  border-radius: 16px;
+  border-radius: 10px;
   box-shadow: 0 0 0 9999px rgba(0,0,0,0.42), 0 0 0 4px rgba(37,68,130,0.18), 0 20px 70px rgba(0,0,0,0.42);
   pointer-events: none;
   transition: transform .18s ease, width .18s ease, height .18s ease, opacity .18s ease;
 }
 .guided-tour-popover {
   position: fixed;
-  width: min(368px, calc(100vw - 32px));
+  width: min(392px, calc(100vw - 32px));
   background: var(--surface-panel-strong);
   border: 1px solid rgba(148,163,184,0.22);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 24px 80px rgba(0,0,0,0.54);
-  padding: 18px;
+  padding: 20px;
   pointer-events: auto;
   color: var(--text);
   isolation: isolate;
 }
+.guided-tour-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.guided-tour-kicker,
 .guided-tour-step {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .11em;
   text-transform: uppercase;
+}
+.guided-tour-kicker { color: var(--muted); }
+.guided-tour-step {
   color: var(--blue);
-  margin-bottom: 8px;
+  white-space: nowrap;
+}
+.guided-tour-progress {
+  height: 3px;
+  overflow: hidden;
+  background: rgba(148,163,184,0.16);
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+.guided-tour-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: inherit;
+  transition: width .18s ease;
 }
 .guided-tour-title {
-  font-size: 18px;
-  font-weight: 750;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.2;
   margin-bottom: 8px;
 }
@@ -3308,7 +3333,16 @@ input, textarea, select { font-family: var(--font); }
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+.guided-tour-tip {
+  padding: 10px 12px;
+  margin: 0 0 16px;
+  border-left: 2px solid var(--blue);
+  background: rgba(37,68,130,0.10);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .guided-tour-actions {
   display: flex;
@@ -3329,6 +3363,10 @@ input, textarea, select { font-family: var(--font); }
   margin-bottom: 16px;
 }
 .tour-restart-copy { color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .guided-tour-highlight,
+  .guided-tour-progress-fill { transition: none; }
+}
 @media (max-width: 560px) {
   .guided-tour-popover { left: 16px !important; right: 16px; width: auto; }
   .guided-tour-actions { flex-wrap: wrap; }
@@ -3361,7 +3399,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.4</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.5</span>
         </div>
       </div>
     </div>
@@ -3849,7 +3887,7 @@ input, textarea, select { font-family: var(--font); }
             <h1 class="page-title">My Profile</h1>
             <p class="page-sub">Your analyst identity, progress, badges, and account settings.</p>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
         </div>
         <div class="profile-layout">
           <div class="profile-side-column">
@@ -4004,15 +4042,15 @@ input, textarea, select { font-family: var(--font); }
             <h1 class="page-title">FAQ</h1>
             <p class="page-sub">Trainee analyst guide for labs, alerts, evidence, scoring, account support, assessments, and classroom workflow.</p>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
         </div>
         <div class="help-hub">
           <div class="tour-restart-card">
             <div>
-              <div class="card-title">Dashboard Tour</div>
-              <div class="tour-restart-copy">Replay the guided walkthrough for analyst navigation, labs, alerts, artifacts, notes, achievements, and support.</div>
+              <div class="card-title">Analyst guided tour</div>
+              <div class="tour-restart-copy">Replay the full workspace walkthrough whenever you need a refresher. Your progress and submissions are not affected.</div>
             </div>
-            <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
           </div>
           <div class="card help-hero-card">
             <div class="help-hero-body">
@@ -4669,53 +4707,76 @@ function recordMatchesSearch(query, values) {
 
 const GuidedTour = {
   role: 'analyst',
+  tourKey: 'analyst-onboarding-v1',
   completionFlag: 'analystTourCompleted',
+  workspaceLabel: 'Analyst workspace tour',
   index: 0,
   active: false,
   layer: null,
   highlight: null,
   popover: null,
+  _checked: false,
+  _checking: false,
+  _timer: null,
+  _returnFocus: null,
+  _sidebarWasCollapsed: false,
   steps: [
     {
-      title: 'Dashboard Overview',
+      title: 'Welcome to Your Learning Console',
       selector: '#page-dashboard .dashboard-top',
-      body: 'This is your analyst command center. Use it to track progress, continue active labs, review alerts, and monitor your learning path.'
+      body: 'Your dashboard brings in-progress labs, recommendations, triage history, and your learning path into one place.',
+      tip: 'This tour starts automatically only for a new analyst account. You can replay it anytime from FAQ without changing your progress.'
     },
     {
-      title: 'Track Your Progress',
+      title: 'Check Training Access',
+      selector: '#training-access-chip',
+      body: 'This live status shows whether training and submissions are open, paused, in review, or closed. The countdown stays synchronized with instructor controls.'
+    },
+    {
+      title: 'Understand Your Progress',
       selector: '#page-dashboard .dashboard-stats',
-      body: 'Points, rank, completed labs, and accuracy show how you are progressing through the SOC training path.'
+      body: 'Open any KPI to inspect score activity, completed and active labs, alerts triaged, and answer accuracy in more detail.'
     },
     {
-      title: 'Start and Resume Labs',
-      selector: '.nav-item[data-page="labs"], #dash-cta-btn',
-      body: 'Open assigned labs, continue in-progress work, and complete hands-on exercises using the evidence provided.'
+      title: 'Resume In-Progress Work',
+      selector: '#page-dashboard .dashboard-learning-panel',
+      body: 'Continue where you left off, scan active labs, and revisit recently completed work without losing your place.'
     },
     {
-      title: 'Investigate Alerts',
+      title: 'Choose the Next Lab',
+      selector: '#page-dashboard .dashboard-grid > .dash-panel:nth-child(2)',
+      body: 'Recommended Next Labs prioritizes useful work from the curriculum while preserving your current progress.'
+    },
+    {
+      title: 'Follow Your Learning Path',
+      selector: '#page-dashboard .dashboard-roadmap-panel',
+      body: 'The level roadmap explains your current level, points to the next milestone, and keeps long-term progress visible.'
+    },
+    {
+      title: 'Investigate Alerts and Evidence',
       selector: '.nav-item[data-page="soc"]',
-      body: 'Use Alerts & Triage to review simulated SOC alerts, inspect evidence, and decide whether activity is suspicious, benign, or needs escalation.'
+      body: 'Use Alerts to investigate simulated SOC activity and record decisions. Artefacts contains the supporting logs, files, and evidence used across labs.'
     },
     {
-      title: 'Review Evidence Artifacts',
-      selector: '.nav-item[data-page="artefacts"]',
-      body: 'Artifacts contain supporting evidence such as logs, email samples, JSON events, PDFs, and other investigation materials.'
+      title: 'Labs, Capstones, and Results',
+      selector: '.nav-item[data-page="labs"]',
+      body: 'My Labs contains daily practice. Capstones appear separately during the instructor-controlled exam window, and Results appear only after release.'
     },
     {
-      title: 'Capture Your Reasoning',
-      selector: '.nav-item[data-page="labs"], #page-labs',
-      body: 'Use investigation notes to track IOCs, observations, and decisions. Good notes help you explain your answer and improve triage quality.'
+      title: 'Achievements and Leaderboard',
+      selector: '.nav-item[data-page="achievements"]',
+      body: 'Achievements recognize meaningful milestones. Leaderboard combines released performance data and explains how cohort position is calculated.'
     },
     {
-      title: 'Achievements and Milestones',
-      selector: '.nav-item[data-page="achievements"], #page-achievements .ach-stats-row',
-      body: 'Badges recognize meaningful progress, accuracy, streaks, and specialist skills as you complete the training path.'
+      title: 'Profile, Uploads, and Account',
+      selector: '.nav-item[data-page="profile"]',
+      body: 'My Profile holds your identity, required weekly uploads, badges, training summary, picture, and password controls.'
     },
     {
-      title: 'Help and Support',
-      selector: '#help-topbar-btn, .nav-item[data-page="help"]',
-      body: 'Use Help when you need guidance on labs, artifacts, alerts, scoring, or access issues.',
-      finish: 'You are ready to begin. Start with My Labs or continue your current lab from the dashboard.'
+      title: 'FAQ and Tour Replay',
+      selector: '#help-topbar-btn',
+      body: 'FAQ explains lab flow, evidence, scoring, assessments, access, and troubleshooting. Use Replay guided tour there whenever you want this walkthrough again.',
+      tip: 'You are ready to begin. Open My Labs or resume your current work from the dashboard.'
     }
   ],
 
@@ -4738,27 +4799,72 @@ const GuidedTour = {
     }
   },
 
-  markCompleted() {
+  writeLocalCompletion(status = 'completed') {
     try {
       localStorage.setItem(this.storageKey(), JSON.stringify({
         [this.completionFlag]: true,
+        status,
         completedAt: new Date().toISOString()
       }));
     } catch {}
   },
 
-  maybeStart() {
-    if (this.isCompleted()) return;
-    setTimeout(() => this.start({ manual: false }), 450);
+  async markCompleted(status = 'completed') {
+    this.writeLocalCompletion(status);
+    try {
+      await API.put('/api/me/tour', { status });
+    } catch {}
+  },
+
+  async maybeStart() {
+    if (this.active || this._checked || this._checking || this._timer) return;
+    this._checking = true;
+    const localCompleted = this.isCompleted();
+    try {
+      const state = await API.get('/api/me/tour');
+      if (state?.completed) {
+        this.writeLocalCompletion(state.status || 'completed');
+        this._checked = true;
+        return;
+      }
+      if (localCompleted) {
+        await API.put('/api/me/tour', { status: 'completed' });
+        this._checked = true;
+        return;
+      }
+      this._checked = true;
+      this.scheduleAutoStart();
+    } catch {
+      this._checked = true;
+      if (!localCompleted) this.scheduleAutoStart();
+    } finally {
+      this._checking = false;
+    }
+  },
+
+  scheduleAutoStart() {
+    if (this.active || this._timer) return;
+    this._timer = setTimeout(() => {
+      this._timer = null;
+      this.start({ manual: false });
+    }, 450);
   },
 
   restart() {
+    if (this._timer) clearTimeout(this._timer);
+    this._timer = null;
     this.start({ manual: true });
   },
 
-  start() {
+  start({ manual = false } = {}) {
+    if (this.active) return;
     this.index = 0;
     this.active = true;
+    this._manual = manual;
+    this._returnFocus = document.activeElement;
+    const app = document.getElementById('app');
+    this._sidebarWasCollapsed = !!app?.classList.contains('sidebar-collapsed');
+    if (this._sidebarWasCollapsed) app.classList.remove('sidebar-collapsed');
     if (App._validPages?.includes('dashboard')) App.navigate('dashboard');
     this.ensureLayer();
     this.bindEvents();
@@ -4770,7 +4876,7 @@ const GuidedTour = {
     this.layer = document.createElement('div');
     this.layer.className = 'guided-tour-layer';
     this.layer.hidden = true;
-    this.layer.innerHTML = '<div class="guided-tour-highlight" aria-hidden="true"></div><section class="guided-tour-popover" role="dialog" aria-live="polite" aria-label="Guided tour" tabindex="-1"></section>';
+    this.layer.innerHTML = '<div class="guided-tour-highlight" aria-hidden="true"></div><section class="guided-tour-popover" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="guided-tour-title" aria-describedby="guided-tour-copy" tabindex="-1"></section>';
     document.body.appendChild(this.layer);
     this.highlight = this.layer.querySelector('.guided-tour-highlight');
     this.popover = this.layer.querySelector('.guided-tour-popover');
@@ -4783,6 +4889,12 @@ const GuidedTour = {
       if (e.key === 'Escape') {
         e.preventDefault();
         this.skip();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        this.handleAction(this.index === this.steps.length - 1 ? 'finish' : 'next');
+      } else if (e.key === 'ArrowLeft' && this.index > 0) {
+        e.preventDefault();
+        this.handleAction('back');
       }
     };
     this._onPosition = () => { if (this.active) this.position(); };
@@ -4805,15 +4917,21 @@ const GuidedTour = {
     const step = this.steps[this.index];
     if (!step) return this.finish();
     const isLast = this.index === this.steps.length - 1;
+    const progress = Math.round(((this.index + 1) / this.steps.length) * 100);
     this.layer.hidden = false;
     this.popover.innerHTML = `
-      <div class="guided-tour-step">Step ${this.index + 1} of ${this.steps.length}</div>
-      <div class="guided-tour-title">${this.escapeText(step.title)}</div>
-      <div class="guided-tour-copy">${this.escapeText(isLast && step.finish ? step.finish : step.body)}</div>
+      <div class="guided-tour-meta">
+        <span class="guided-tour-kicker">${this.escapeText(this.workspaceLabel)}</span>
+        <span class="guided-tour-step">${this.index + 1} of ${this.steps.length}</span>
+      </div>
+      <div class="guided-tour-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${this.steps.length}" aria-valuenow="${this.index + 1}"><span class="guided-tour-progress-fill" style="width:${progress}%"></span></div>
+      <div class="guided-tour-title" id="guided-tour-title">${this.escapeText(step.title)}</div>
+      <div class="guided-tour-copy" id="guided-tour-copy">${this.escapeText(step.body)}</div>
+      ${step.tip ? `<div class="guided-tour-tip">${this.escapeText(step.tip)}</div>` : ''}
       <div class="guided-tour-actions">
-        <button class="btn btn-outline btn-sm" type="button" data-tour-action="skip" aria-label="Skip guided tour">Skip</button>
+        <button class="btn btn-outline btn-sm" type="button" data-tour-action="skip" aria-label="Skip guided tour">Skip for now</button>
         <button class="btn btn-outline btn-sm" type="button" data-tour-action="back" ${this.index === 0 ? 'disabled' : ''}>Back</button>
-        <button class="btn btn-primary btn-sm" type="button" data-tour-action="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish' : 'Next'}</button>
+        <button class="btn btn-primary btn-sm" type="button" data-tour-action="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish tour' : 'Next'}</button>
       </div>
     `;
     this.popover.querySelectorAll('[data-tour-action]').forEach(btn => {
@@ -4860,14 +4978,14 @@ const GuidedTour = {
       const left = Math.max(pad, targetRect.left - 8);
       this.highlight.style.opacity = '1';
       this.highlight.style.transform = `translate(${left}px, ${top}px)`;
-      this.highlight.style.width = `${Math.min(vw - pad * 2, targetRect.width + 16)}px`;
-      this.highlight.style.height = `${Math.min(vh - pad * 2, targetRect.height + 16)}px`;
+      this.highlight.style.width = `${Math.max(0, Math.min(vw - left - pad, targetRect.width + 16))}px`;
+      this.highlight.style.height = `${Math.max(0, Math.min(vh - top - pad, targetRect.height + 16))}px`;
 
       const wideTarget = targetRect.width > vw * 0.44;
       let x = wideTarget ? targetRect.left + 18 : targetRect.right + gap;
       let y = wideTarget ? targetRect.bottom + gap : targetRect.top;
       if (!wideTarget && x + popRect.width + pad > vw) x = targetRect.left - popRect.width - gap;
-      if (wideTarget && y + popRect.height + pad > vh) y = targetRect.top + gap;
+      if (wideTarget && y + popRect.height + pad > vh) y = targetRect.top - popRect.height - gap;
       if (x < pad) x = Math.min(vw - popRect.width - pad, Math.max(pad, targetRect.left));
       if (y + popRect.height + pad > vh) y = vh - popRect.height - pad;
       if (y < pad) y = pad;
@@ -4884,21 +5002,28 @@ const GuidedTour = {
   },
 
   skip() {
-    this.markCompleted();
+    this.markCompleted('skipped');
     this.close();
-    toast('Tour skipped', 'info', 1800);
+    toast('Tour skipped. Replay it anytime from FAQ.', 'info', 2400);
   },
 
   finish() {
-    this.markCompleted();
+    this.markCompleted('completed');
     this.close();
-    toast('Tour completed', 'success', 1800);
+    toast('Tour complete. Replay it anytime from FAQ.', 'success', 2400);
   },
 
   close() {
     this.active = false;
     if (this.layer) this.layer.hidden = true;
     this.unbindEvents();
+    const app = document.getElementById('app');
+    if (this._sidebarWasCollapsed) app?.classList.add('sidebar-collapsed');
+    this._sidebarWasCollapsed = false;
+    if (this._returnFocus?.isConnected && this._returnFocus.offsetParent !== null) {
+      this._returnFocus.focus({ preventScroll: true });
+    }
+    this._returnFocus = null;
   },
 
   escapeText(value) {
@@ -5035,6 +5160,7 @@ const App = {
 
     App.schedulePresencePulse();
     App.startLiveRefresh();
+    GuidedTour.maybeStart();
 
     const route = App.routeFromLocation();
     const lastPage    = localStorage.getItem('diaas_last_page');
@@ -5053,7 +5179,6 @@ const App = {
     } else {
       App.navigate('dashboard');
     }
-    GuidedTour.maybeStart();
   },
 
   async refreshTrainingAccess() {

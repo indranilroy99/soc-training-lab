@@ -52,6 +52,16 @@ CREATE TABLE IF NOT EXISTS login_events (
   FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS user_guided_tours (
+  user_id      INTEGER NOT NULL,
+  tour_key     TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK(status IN ('completed', 'skipped')),
+  completed_at TEXT,
+  updated_at   TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY(user_id, tour_key),
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS labs (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   slug        TEXT UNIQUE NOT NULL,

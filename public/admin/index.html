@@ -596,40 +596,65 @@ td.td-mono { font-family: var(--mono); font-size: 12.5px; }
   position: fixed;
   inset: 0;
   z-index: 9100;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .guided-tour-layer[hidden] { display: none; }
 .guided-tour-highlight {
   position: fixed;
   border: 1px solid rgba(148,163,184,0.32);
-  border-radius: 16px;
+  border-radius: 10px;
   box-shadow: 0 0 0 9999px rgba(0,0,0,0.42), 0 0 0 4px rgba(37,68,130,0.18), 0 20px 70px rgba(0,0,0,0.42);
   pointer-events: none;
   transition: transform .18s ease, width .18s ease, height .18s ease, opacity .18s ease;
 }
 .guided-tour-popover {
   position: fixed;
-  width: min(368px, calc(100vw - 32px));
+  width: min(392px, calc(100vw - 32px));
   background: var(--brand-black);
   border: 1px solid rgba(148,163,184,0.22);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: 0 24px 80px rgba(0,0,0,0.54);
-  padding: 18px;
+  padding: 20px;
   pointer-events: auto;
   color: var(--text);
   isolation: isolate;
 }
+.guided-tour-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.guided-tour-kicker,
 .guided-tour-step {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .11em;
   text-transform: uppercase;
+}
+.guided-tour-kicker { color: var(--muted); }
+.guided-tour-step {
   color: var(--admin-accent);
-  margin-bottom: 8px;
+  white-space: nowrap;
+}
+.guided-tour-progress {
+  height: 3px;
+  overflow: hidden;
+  background: rgba(148,163,184,0.16);
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+.guided-tour-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--admin-accent);
+  border-radius: inherit;
+  transition: width .18s ease;
 }
 .guided-tour-title {
-  font-size: 18px;
-  font-weight: 750;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.2;
   margin-bottom: 8px;
 }
@@ -637,7 +662,16 @@ td.td-mono { font-family: var(--mono); font-size: 12.5px; }
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+.guided-tour-tip {
+  padding: 10px 12px;
+  margin: 0 0 16px;
+  border-left: 2px solid var(--admin-accent);
+  background: rgba(37,68,130,0.10);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .guided-tour-actions {
   display: flex;
@@ -658,6 +692,10 @@ td.td-mono { font-family: var(--mono); font-size: 12.5px; }
   margin-bottom: 16px;
 }
 .tour-restart-copy { color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) {
+  .guided-tour-highlight,
+  .guided-tour-progress-fill { transition: none; }
+}
 @media (max-width: 560px) {
   .guided-tour-popover { left: 16px !important; right: 16px; width: auto; }
   .guided-tour-actions { flex-wrap: wrap; }
@@ -1769,7 +1807,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.4</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.5</span>
         </div>
       </div>
     </div>
@@ -2225,14 +2263,14 @@ body::before {
             <h1 class="page-title">FAQ</h1>
             <p class="page-sub">Operator guide for the full admin console, including classroom controls, capstone release, required uploads, analyst support, and end-of-session review.</p>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
         </div>
         <div class="tour-restart-card">
           <div>
-            <div class="card-title">Admin Tour</div>
-            <div class="tour-restart-copy">Replay the guided walkthrough for command center, classroom monitoring, analyst management, grading, content, reports, and support.</div>
+            <div class="card-title">Admin guided tour</div>
+            <div class="tour-restart-copy">Replay the full console walkthrough whenever you need a refresher. It will not reset data or change any controls.</div>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
         </div>
         <div class="card" style="margin-bottom:16px">
           <div class="card-hdr"><span class="card-title">Submission Workflow</span></div>
@@ -2607,7 +2645,7 @@ body::before {
             <div class="page-title">Settings</div>
             <p class="page-sub">Manage training controls, assessment windows, individual access overrides, and admin password settings.</p>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Replay guided tour</button>
         </div>
         <div class="settings-card-wrap">
           <div class="settings-main">
@@ -3514,57 +3552,81 @@ function renderTrainingWindowHero(data) {
 
 const GuidedTour = {
   role: 'admin',
+  tourKey: 'admin-onboarding-v1',
   completionFlag: 'adminTourCompleted',
+  workspaceLabel: 'Admin workspace tour',
   index: 0,
   active: false,
   layer: null,
   highlight: null,
   popover: null,
+  _checked: false,
+  _checking: false,
+  _timer: null,
+  _returnFocus: null,
+  _sidebarWasCollapsed: false,
   steps: [
     {
-      title: 'Command Center',
+      title: 'Welcome to the Admin Console',
       selector: '#page-overview .command-hero, .nav-item[data-page="overview"]',
-      body: 'This is your administrator overview. Monitor platform health, analyst activity, lab progress, alerts, and operational status from one place.'
+      body: 'The Command Center is your live operating view for the cohort. It brings session controls, classroom activity, progress, review queues, and platform health together.',
+      tip: 'This tour starts automatically only for a new admin account. You can replay it anytime from FAQ without changing any data.'
+    },
+    {
+      title: 'Run the Training Session',
+      selector: '#overview-session-control',
+      body: 'Start, pause, resume, extend, review, or close the training window here. These controls immediately govern analyst access, submissions, assessments, and the session timer.'
+    },
+    {
+      title: 'Read the Live Status',
+      selector: '#overview-session-control .session-status-row',
+      body: 'These status tiles confirm what is active right now: the session, submissions, leaderboard, assessments, results, and external feedback link.'
     },
     {
       title: 'Live Classroom',
-      selector: '.nav-item[data-page="live-classroom"]',
-      body: 'Track online analysts, active labs, idle users, stuck signals, and classroom activity during training delivery.'
+      selector: '#overview-live-users, .nav-item[data-page="live-classroom"]',
+      body: 'See who is online, where each analyst is working, and who may be idle or stuck. Open Live Classroom for the full operational view.'
     },
     {
       title: 'Analyst Management',
       selector: '.nav-item[data-page="users"]',
-      body: 'Manage analyst accounts, reset passwords, review access status, inspect progress, and perform account actions when needed.'
+      body: 'Create or import accounts, reset passwords, unlock access, inspect an analyst profile, and handle account support from Analysts.'
     },
     {
       title: 'Lab Progress',
       selector: '.nav-item[data-page="progress"]',
-      body: 'Review completion status, active labs, learner progress, and areas where analysts may need support.'
+      body: 'Scan the cohort status matrix to identify completed, in-progress, and unopened labs, then focus support where it is needed.'
     },
     {
       title: 'Triage Review',
       selector: '.nav-item[data-page="alerts"]',
-      body: 'Review submitted alert decisions, false positives, escalations, closures, and analyst reasoning.'
+      body: 'Review alert decisions, false positives, escalations, closures, investigation quality, and any manual-review signals.'
     },
     {
       title: 'Assessment Review',
       selector: '.nav-item[data-page="grading"]',
-      body: 'Use Assessment to review scores, practical performance, manual review signals, final assessment progress, and leaderboard outcomes.'
+      body: 'Use Assessment for theory and practical scores, final capstone review, withheld result release, and leaderboard outcomes.'
     },
     {
       title: 'Content Management',
       selector: '.nav-item[data-page="content"]',
-      body: 'Review lab schema, questions, artifacts, seeded alerts, templates, and publish readiness without changing curriculum mappings.'
+      body: 'Manage labs, questions, evidence, alerts, upload requirements, and publish readiness while preserving curriculum mappings.'
     },
     {
-      title: 'Reports',
+      title: 'Reports and Submissions',
       selector: '.nav-item[data-page="reports"]',
-      body: 'Use reports to review platform outcomes, analyst performance, completion trends, and training readiness.'
+      body: 'Track required uploads by analyst, inspect submitted files, review cohort outcomes, and export the records needed after training.'
     },
     {
-      title: 'Settings and Support',
-      selector: '.nav-item[data-page="settings"], .nav-item[data-page="help"]',
-      body: 'Use Settings for platform preferences and Help for operational guidance, troubleshooting, and support documentation.'
+      title: 'Settings and Access Controls',
+      selector: '.nav-item[data-page="settings"]',
+      body: 'Configure schedules, submission gates, assessment access, result release, feedback publishing, individual overrides, and your admin password.'
+    },
+    {
+      title: 'FAQ and Tour Replay',
+      selector: '.nav-item[data-page="help"]',
+      body: 'FAQ contains the full admin runbook and troubleshooting guidance. Use Replay guided tour there whenever you want this walkthrough again.',
+      tip: 'You are ready to operate the console. Start in Command Center, and use FAQ whenever you need a refresher.'
     }
   ],
 
@@ -3587,27 +3649,72 @@ const GuidedTour = {
     }
   },
 
-  markCompleted() {
+  writeLocalCompletion(status = 'completed') {
     try {
       localStorage.setItem(this.storageKey(), JSON.stringify({
         [this.completionFlag]: true,
+        status,
         completedAt: new Date().toISOString()
       }));
     } catch {}
   },
 
-  maybeStart() {
-    if (this.isCompleted()) return;
-    setTimeout(() => this.start({ manual: false }), 450);
+  async markCompleted(status = 'completed') {
+    this.writeLocalCompletion(status);
+    try {
+      await API.put('/api/me/tour', { status });
+    } catch {}
+  },
+
+  async maybeStart() {
+    if (this.active || this._checked || this._checking || this._timer) return;
+    this._checking = true;
+    const localCompleted = this.isCompleted();
+    try {
+      const state = await API.get('/api/me/tour');
+      if (state?.completed) {
+        this.writeLocalCompletion(state.status || 'completed');
+        this._checked = true;
+        return;
+      }
+      if (localCompleted) {
+        await API.put('/api/me/tour', { status: 'completed' });
+        this._checked = true;
+        return;
+      }
+      this._checked = true;
+      this.scheduleAutoStart();
+    } catch {
+      this._checked = true;
+      if (!localCompleted) this.scheduleAutoStart();
+    } finally {
+      this._checking = false;
+    }
+  },
+
+  scheduleAutoStart() {
+    if (this.active || this._timer) return;
+    this._timer = setTimeout(() => {
+      this._timer = null;
+      this.start({ manual: false });
+    }, 450);
   },
 
   restart() {
+    if (this._timer) clearTimeout(this._timer);
+    this._timer = null;
     this.start({ manual: true });
   },
 
-  start() {
+  start({ manual = false } = {}) {
+    if (this.active) return;
     this.index = 0;
     this.active = true;
+    this._manual = manual;
+    this._returnFocus = document.activeElement;
+    const app = document.getElementById('app');
+    this._sidebarWasCollapsed = !!app?.classList.contains('sidebar-collapsed');
+    if (this._sidebarWasCollapsed) app.classList.remove('sidebar-collapsed');
     if (App._validPages?.includes('overview')) App.navigate('overview');
     this.ensureLayer();
     this.bindEvents();
@@ -3619,7 +3726,7 @@ const GuidedTour = {
     this.layer = document.createElement('div');
     this.layer.className = 'guided-tour-layer';
     this.layer.hidden = true;
-    this.layer.innerHTML = '<div class="guided-tour-highlight" aria-hidden="true"></div><section class="guided-tour-popover" role="dialog" aria-live="polite" aria-label="Guided tour" tabindex="-1"></section>';
+    this.layer.innerHTML = '<div class="guided-tour-highlight" aria-hidden="true"></div><section class="guided-tour-popover" role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="guided-tour-title" aria-describedby="guided-tour-copy" tabindex="-1"></section>';
     document.body.appendChild(this.layer);
     this.highlight = this.layer.querySelector('.guided-tour-highlight');
     this.popover = this.layer.querySelector('.guided-tour-popover');
@@ -3632,6 +3739,12 @@ const GuidedTour = {
       if (e.key === 'Escape') {
         e.preventDefault();
         this.skip();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        this.handleAction(this.index === this.steps.length - 1 ? 'finish' : 'next');
+      } else if (e.key === 'ArrowLeft' && this.index > 0) {
+        e.preventDefault();
+        this.handleAction('back');
       }
     };
     this._onPosition = () => { if (this.active) this.position(); };
@@ -3654,15 +3767,21 @@ const GuidedTour = {
     const step = this.steps[this.index];
     if (!step) return this.finish();
     const isLast = this.index === this.steps.length - 1;
+    const progress = Math.round(((this.index + 1) / this.steps.length) * 100);
     this.layer.hidden = false;
     this.popover.innerHTML = `
-      <div class="guided-tour-step">Step ${this.index + 1} of ${this.steps.length}</div>
-      <div class="guided-tour-title">${this.escapeText(step.title)}</div>
-      <div class="guided-tour-copy">${this.escapeText(step.body)}</div>
+      <div class="guided-tour-meta">
+        <span class="guided-tour-kicker">${this.escapeText(this.workspaceLabel)}</span>
+        <span class="guided-tour-step">${this.index + 1} of ${this.steps.length}</span>
+      </div>
+      <div class="guided-tour-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${this.steps.length}" aria-valuenow="${this.index + 1}"><span class="guided-tour-progress-fill" style="width:${progress}%"></span></div>
+      <div class="guided-tour-title" id="guided-tour-title">${this.escapeText(step.title)}</div>
+      <div class="guided-tour-copy" id="guided-tour-copy">${this.escapeText(step.body)}</div>
+      ${step.tip ? `<div class="guided-tour-tip">${this.escapeText(step.tip)}</div>` : ''}
       <div class="guided-tour-actions">
-        <button class="btn btn-outline btn-sm" type="button" data-tour-action="skip" aria-label="Skip guided tour">Skip</button>
+        <button class="btn btn-outline btn-sm" type="button" data-tour-action="skip" aria-label="Skip guided tour">Skip for now</button>
         <button class="btn btn-outline btn-sm" type="button" data-tour-action="back" ${this.index === 0 ? 'disabled' : ''}>Back</button>
-        <button class="btn btn-primary btn-sm" type="button" data-tour-action="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish' : 'Next'}</button>
+        <button class="btn btn-primary btn-sm" type="button" data-tour-action="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish tour' : 'Next'}</button>
       </div>
     `;
     this.popover.querySelectorAll('[data-tour-action]').forEach(btn => {
@@ -3709,14 +3828,14 @@ const GuidedTour = {
       const left = Math.max(pad, targetRect.left - 8);
       this.highlight.style.opacity = '1';
       this.highlight.style.transform = `translate(${left}px, ${top}px)`;
-      this.highlight.style.width = `${Math.min(vw - pad * 2, targetRect.width + 16)}px`;
-      this.highlight.style.height = `${Math.min(vh - pad * 2, targetRect.height + 16)}px`;
+      this.highlight.style.width = `${Math.max(0, Math.min(vw - left - pad, targetRect.width + 16))}px`;
+      this.highlight.style.height = `${Math.max(0, Math.min(vh - top - pad, targetRect.height + 16))}px`;
 
       const wideTarget = targetRect.width > vw * 0.44;
       let x = wideTarget ? targetRect.left + 18 : targetRect.right + gap;
       let y = wideTarget ? targetRect.bottom + gap : targetRect.top;
       if (!wideTarget && x + popRect.width + pad > vw) x = targetRect.left - popRect.width - gap;
-      if (wideTarget && y + popRect.height + pad > vh) y = targetRect.top + gap;
+      if (wideTarget && y + popRect.height + pad > vh) y = targetRect.top - popRect.height - gap;
       if (x < pad) x = Math.min(vw - popRect.width - pad, Math.max(pad, targetRect.left));
       if (y + popRect.height + pad > vh) y = vh - popRect.height - pad;
       if (y < pad) y = pad;
@@ -3733,21 +3852,28 @@ const GuidedTour = {
   },
 
   skip() {
-    this.markCompleted();
+    this.markCompleted('skipped');
     this.close();
-    toast('Tour skipped', 'info', 1800);
+    toast('Tour skipped. Replay it anytime from FAQ.', 'info', 2400);
   },
 
   finish() {
-    this.markCompleted();
+    this.markCompleted('completed');
     this.close();
-    toast('Tour completed', 'success', 1800);
+    toast('Tour complete. Replay it anytime from FAQ.', 'success', 2400);
   },
 
   close() {
     this.active = false;
     if (this.layer) this.layer.hidden = true;
     this.unbindEvents();
+    const app = document.getElementById('app');
+    if (this._sidebarWasCollapsed) app?.classList.add('sidebar-collapsed');
+    this._sidebarWasCollapsed = false;
+    if (this._returnFocus?.isConnected && this._returnFocus.offsetParent !== null) {
+      this._returnFocus.focus({ preventScroll: true });
+    }
+    this._returnFocus = null;
   },
 
   escapeText(value) {
@@ -4005,6 +4131,7 @@ const App = {
     const route = App.routeFromLocation(initialPage);
     if (route.page === 'analyst-profile' && route.subId) {
       App.navigate('analyst-profile', route.subId, false);
+      GuidedTour.maybeStart();
       return;
     }
     App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
