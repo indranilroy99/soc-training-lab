@@ -1114,6 +1114,11 @@ body::before {
   flex-wrap: wrap;
   gap: 7px;
 }
+.feedback-publisher { display: grid; gap: 9px; }
+.feedback-publisher .form-input { min-height: 38px; font-size: 12px; }
+.feedback-publisher-status { min-height: 18px; color: var(--admin-muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.feedback-publisher-status.is-published { color: var(--admin-green); }
+.feedback-publisher-status.is-draft { color: var(--admin-amber); }
 .training-control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .training-control-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .training-control-status {
@@ -1764,7 +1769,7 @@ body::before {
         <div class="brand-wordmark" aria-label="Diaas Sec"><img src="/assets/diaas-logo-dark-transparent.png" alt="Diaas SEC"></div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.3</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.4</span>
         </div>
       </div>
     </div>
@@ -1908,7 +1913,7 @@ body::before {
                 </div>
                 <div class="session-status-card" id="overview-session-feedback-card">
                   <div class="session-status-label">Feedback</div>
-                  <div class="session-status-value" id="overview-session-feedback">–</div>
+                  <div class="session-status-value" id="overview-session-feedback">Not configured</div>
                 </div>
               </div>
               <div class="session-action-groups">
@@ -1949,27 +1954,25 @@ body::before {
                   </div>
                 </div>
                 <div class="session-action-group">
-                  <div class="session-action-title">Feedback link</div>
-                  <div class="session-action-copy">Save the external cohort feedback form here, then show or hide it for analysts.</div>
-                  <div class="feedback-link-field">
-                    <div class="form-group" style="margin-bottom:0">
-                      <label class="form-label">External Feedback Form Link</label>
-                      <input class="form-input" type="url" id="overview-feedback-link" placeholder="https://forms.example.com/diaas-cohort-feedback">
-                    </div>
-                    <button class="btn btn-outline btn-sm" type="button" onclick="Pages.saveOverviewFeedbackLink()">Save Link</button>
-                  </div>
-                  <div class="feedback-link-preview" id="overview-feedback-preview">No feedback link configured yet.</div>
-                  <div class="session-action-buttons" style="margin-top:10px">
-                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('open_feedback')">Open Feedback Link</button>
-                    <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('close_feedback')">Hide Feedback Link</button>
-                  </div>
-                </div>
-                <div class="session-action-group">
                   <div class="session-action-title">Results</div>
                   <div class="session-action-copy">Release final assessment outcomes later, after instructor review is complete.</div>
                   <div class="session-action-buttons">
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('release_results')">Release Results</button>
                     <button class="btn btn-outline btn-sm" onclick="Pages.trainingWindowAction('hide_results')">Hide Results</button>
+                  </div>
+                </div>
+                <div class="session-action-group">
+                  <div class="session-action-title">Feedback link</div>
+                  <div class="session-action-copy">Publish one external cohort feedback form to every analyst.</div>
+                  <div class="feedback-publisher">
+                    <label class="form-label" for="overview-feedback-link">External form URL</label>
+                    <input class="form-input" id="overview-feedback-link" type="url" inputmode="url" autocomplete="url" maxlength="600" placeholder="https://forms.example.com/cohort-feedback">
+                    <div class="feedback-publisher-status" id="overview-feedback-status" aria-live="polite">No feedback link configured.</div>
+                    <div class="session-action-buttons">
+                      <button class="btn btn-outline btn-sm" id="overview-feedback-preview" type="button" onclick="Pages.previewFeedbackLink()" disabled>Preview</button>
+                      <button class="btn btn-primary btn-sm" id="overview-feedback-publish" type="button" onclick="Pages.publishFeedbackLink()">Publish to analysts</button>
+                      <button class="btn btn-outline btn-sm" id="overview-feedback-hide" type="button" onclick="Pages.hideFeedbackLink()" disabled>Hide</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3437,9 +3440,9 @@ function renderTrainingStatus(access) {
   const assessmentTone = assessmentOpen ? 'is-active' : '';
   const resultsReleased = !!access?.results_released;
   const resultsTone = resultsReleased ? 'is-active' : '';
-  const feedbackVisible = !!access?.feedback_open;
-  const feedbackReady = !!String(access?.feedback_link || '').trim();
-  const feedbackTone = feedbackVisible ? 'is-active' : (feedbackReady ? 'is-warn' : '');
+  const feedbackConfigured = !!access?.feedback_configured;
+  const feedbackOpen = !!(access?.feedback_open && access?.feedback_link);
+  const feedbackTone = feedbackOpen ? 'is-active' : (feedbackConfigured ? 'is-warn' : '');
   const text = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value ?? '–'; };
 
   text('overview-session-state', access?.state_label || access?.state || 'Live');
@@ -3447,7 +3450,7 @@ function renderTrainingStatus(access) {
   text('overview-session-board', access?.leaderboard_frozen ? 'Frozen' : 'Live');
   text('overview-session-assessment', assessmentOpen ? 'Open' : 'Closed');
   text('overview-session-results', resultsReleased ? 'Released' : 'Hidden');
-  text('overview-session-feedback', feedbackVisible ? 'Visible' : (feedbackReady ? 'Ready' : 'Not set'));
+  text('overview-session-feedback', feedbackOpen ? 'Published' : (feedbackConfigured ? 'Draft' : 'Not configured'));
   text('overview-session-copy', access?.name ? `${access.name} controls` : 'Instructor controls sync to the analyst timer and submission gates.');
 
   setSessionTile('overview-session-state-card', stateTone);
@@ -3462,7 +3465,7 @@ function renderTrainingStatus(access) {
   text('tw-board-state', access?.leaderboard_frozen ? 'Frozen' : 'Live');
   text('tw-assessment-state', assessmentOpen ? 'Open' : 'Closed');
   text('tw-results-state', resultsReleased ? 'Released' : 'Hidden');
-  text('tw-feedback-state', feedbackVisible ? 'Visible' : (feedbackReady ? 'Ready' : 'Not set'));
+  text('tw-feedback-state', feedbackOpen ? 'Published' : (feedbackConfigured ? 'Draft' : 'Not configured'));
 
   setTrainingTile('tw-state-tile', stateTone);
   setTrainingTile('tw-submit-tile', submitTone);
@@ -3471,7 +3474,30 @@ function renderTrainingStatus(access) {
   setTrainingTile('tw-results-tile', resultsTone);
   setTrainingTile('tw-feedback-tile', feedbackTone);
 
+  renderFeedbackPublisher(access);
+
   renderTrainingClock(access);
+}
+
+function renderFeedbackPublisher(access) {
+  const input = document.getElementById('overview-feedback-link');
+  const status = document.getElementById('overview-feedback-status');
+  const preview = document.getElementById('overview-feedback-preview');
+  const hide = document.getElementById('overview-feedback-hide');
+  const link = String(access?.feedback_link || '').trim();
+  const published = !!(access?.feedback_open && link);
+
+  if (input && document.activeElement !== input) input.value = link;
+  if (preview) preview.disabled = !link;
+  if (hide) hide.disabled = !published;
+  if (status) {
+    status.className = `feedback-publisher-status${published ? ' is-published' : link ? ' is-draft' : ''}`;
+    status.textContent = published
+      ? 'Published. Analysts can open this form from the top bar and My Profile.'
+      : link
+        ? 'Saved as a draft. Publish it when the cohort is ready.'
+        : 'No feedback link configured.';
+  }
 }
 
 function renderTrainingWindowHero(data) {
@@ -4172,7 +4198,7 @@ const Pages = {
       text('tw-board-state', w.leaderboard_frozen ? 'Frozen' : 'Live');
       text('tw-assessment-state', w.assessments_open ? 'Open' : 'Closed');
       text('tw-results-state', w.results_released ? 'Released' : 'Hidden');
-      text('tw-feedback-state', w.feedback_open ? 'Visible' : (String(w.feedback_link || '').trim() ? 'Ready' : 'Not set'));
+      text('tw-feedback-state', w.feedback_open && w.feedback_link ? 'Published' : (w.feedback_configured ? 'Draft' : 'Not configured'));
       const preview = document.getElementById('tw-feedback-preview');
       if (preview) {
         const href = String(w.feedback_link || '').trim();
@@ -4180,13 +4206,7 @@ const Pages = {
           ? `Analysts will receive this external link when feedback is opened: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
           : 'No feedback link configured yet.';
       }
-      const overviewPreview = document.getElementById('overview-feedback-preview');
-      if (overviewPreview) {
-        const href = String(w.feedback_link || '').trim();
-        overviewPreview.innerHTML = href
-          ? `Analysts will receive this external link when feedback is opened: <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(href)}</a>`
-          : 'No feedback link configured yet.';
-      }
+      renderFeedbackPublisher(w);
 
       const overrides = Array.isArray(data.overrides) ? data.overrides : [];
       const ov = document.getElementById('tw-overrides');
@@ -4256,6 +4276,54 @@ const Pages = {
     if (!res.ok) { toast(res.data?.error || 'Training action failed', 'error'); return; }
     toast('Training window updated', 'success');
     Pages.loadTrainingWindow();
+    if (App._currentPage === 'overview') Pages.loadOverview();
+  },
+
+  feedbackLinkValue() {
+    return String(document.getElementById('overview-feedback-link')?.value || '').trim();
+  },
+
+  previewFeedbackLink() {
+    const link = Pages.feedbackLinkValue();
+    if (!link) { toast('Enter a feedback form URL first', 'error'); return; }
+    try {
+      const parsed = new URL(link);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Unsupported protocol');
+      window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+    } catch {
+      toast('Enter a valid http or https feedback form URL', 'error');
+    }
+  },
+
+  async publishFeedbackLink() {
+    const feedbackLink = Pages.feedbackLinkValue();
+    if (!feedbackLink) { toast('Enter a feedback form URL before publishing', 'error'); return; }
+    const button = document.getElementById('overview-feedback-publish');
+    if (button) { button.disabled = true; button.textContent = 'Publishing...'; }
+    try {
+      const res = await API.post('/api/admin/training/window/action', {
+        action: 'publish_feedback',
+        feedback_link: feedbackLink,
+      });
+      if (!res.ok) { toast(res.data?.error || 'Failed to publish feedback link', 'error'); return; }
+      const saved = res.data?.window || {};
+      if (!saved.feedback_open || !saved.feedback_link) {
+        toast('The server did not persist the feedback link. Restart the DIAAS service and try again.', 'error', 6500);
+        return;
+      }
+      renderTrainingStatus(saved);
+      toast('Feedback link published to analysts', 'success');
+      if (App._currentPage === 'overview') Pages.loadOverview();
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Publish to analysts'; }
+    }
+  },
+
+  async hideFeedbackLink() {
+    const res = await API.post('/api/admin/training/window/action', { action: 'hide_feedback' });
+    if (!res.ok) { toast(res.data?.error || 'Failed to hide feedback link', 'error'); return; }
+    renderTrainingStatus(res.data?.window || {});
+    toast('Feedback link hidden from analysts', 'success');
     if (App._currentPage === 'overview') Pages.loadOverview();
   },
 
