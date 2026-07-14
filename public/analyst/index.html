@@ -3361,7 +3361,7 @@ input, textarea, select { font-family: var(--font); }
         </div>
         <img class="brand-favicon" src="/favicon.png" alt="Diaas Sec">
         <div class="brand-copy">
-          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.3</span>
+          <span class="sidebar-logo-ver" id="app-version-badge">v3.1.4</span>
         </div>
       </div>
     </div>
@@ -6024,6 +6024,22 @@ const Pages = {
   _currentCat: 'all',
   _helpFaqCategory: 'all',
 
+  openFeedbackLink() {
+    const access = window.__diaasTrainingAccess || App.meData?.training_access || App.trainingAccess || null;
+    const link = String(access?.feedback_link || '').trim();
+    if (!link) {
+      toast('Feedback form is not available yet.', 'info');
+      return;
+    }
+    try {
+      const parsed = new URL(link);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Unsupported protocol');
+      window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+    } catch {
+      toast('Feedback form link is invalid. Contact your instructor.', 'error');
+    }
+  },
+
   isAssessmentLab(lab) {
     return !!(lab && (lab.is_assessment || lab.slug === 'lab-s2-20' || lab.slug === 'graduation-capstone'));
   },
@@ -6093,16 +6109,6 @@ const Pages = {
       .filter(() => assessmentsOpen)
       .slice()
       .sort((a, b) => Number(a.order_index || 0) - Number(b.order_index || 0));
-  },
-
-  openFeedbackLink() {
-    const access = window.__diaasTrainingAccess || App.meData?.training_access || App.trainingAccess || null;
-    const href = String(access?.feedback_link || '').trim();
-    if (!href) {
-      toast('Feedback form is not available yet.', 'info');
-      return;
-    }
-    window.open(href, '_blank', 'noopener,noreferrer');
   },
 
   renderFeedbackLink(access = window.__diaasTrainingAccess || App.meData?.training_access || App.trainingAccess || null) {
