@@ -192,6 +192,45 @@ test('login returns token and api/me returns analyst profile', async () => {
   assert.equal(typeof me.data.score, 'number');
 });
 
+test('guided tour completion is persisted per account and role', async () => {
+  const analystRow = db.prepare(`SELECT id FROM users WHERE username='analyst_02'`).get();
+  const adminRow = db.prepare(`SELECT id FROM users WHERE username='admin'`).get();
+  db.prepare(`DELETE FROM user_guided_tours WHERE user_id IN (?, ?)`).run(analystRow.id, adminRow.id);
+
+  const analystToken = await login('analyst_02', 'Analyst@2024');
+  const initial = await api('/api/me/tour', { token: analystToken });
+  assert.equal(initial.status, 200, JSON.stringify(initial.data));
+  assert.equal(initial.data.tour_key, 'analyst-onboarding-v1');
+  assert.equal(initial.data.completed, false);
+  assert.equal(initial.data.status, null);
+
+  const invalid = await api('/api/me/tour', {
+    method: 'PUT',
+    token: analystToken,
+    body: { status: 'started' },
+  });
+  assert.equal(invalid.status, 400, JSON.stringify(invalid.data));
+
+  const saved = await api('/api/me/tour', {
+    method: 'PUT',
+    token: analystToken,
+    body: { status: 'completed' },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.equal(saved.data.completed, true);
+
+  const persisted = await api('/api/me/tour', { token: analystToken });
+  assert.equal(persisted.data.completed, true);
+  assert.equal(persisted.data.status, 'completed');
+  assert.ok(persisted.data.completed_at);
+
+  const adminToken = await login('admin', 'Admin@2024');
+  const adminState = await api('/api/me/tour', { token: adminToken });
+  assert.equal(adminState.status, 200, JSON.stringify(adminState.data));
+  assert.equal(adminState.data.tour_key, 'admin-onboarding-v1');
+  assert.equal(adminState.data.completed, false);
+});
+
 test('resume position saves and returns the exact active lab question', async () => {
   const token = await login('analyst_01', 'Analyst@2024');
   const row = db.prepare(`SELECT l.slug, q.id AS question_id

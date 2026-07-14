@@ -275,6 +275,8 @@ async function router(req, res) {
 
   // ── User ──────────────────────────────────────────────────────────────
   if (method === 'GET'  && url === '/api/me')            return userRoutes.getMe(req, res);
+  if (method === 'GET'  && url === '/api/me/tour')       return userRoutes.getGuidedTour(req, res);
+  if (method === 'PUT'  && url === '/api/me/tour')       return userRoutes.updateGuidedTour(req, res);
   if (method === 'GET'  && url === '/api/training/window') {
     const { requireAuth } = require('../middleware/auth');
     const { getTrainingAccess } = require('../services/training_window');
