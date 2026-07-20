@@ -18,10 +18,13 @@ function requireString(val, name, { min = 1, max = 1024 } = {}) {
   return null;
 }
 
-function requireInt(val, name, { min = 0 } = {}) {
+// `max` is honoured — callers (routes/user.js saveDraft/savePosition) already
+// pass it and previously got no upper bound at all.
+function requireInt(val, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
   const n = parseInt(val, 10);
   if (isNaN(n)) return `${name} must be a valid integer`;
   if (n < min)  return `${name} must be at least ${min}`;
+  if (n > max)  return `${name} must be at most ${max}`;
   return null;
 }
 

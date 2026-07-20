@@ -127,26 +127,38 @@ function verifyRecoveredDatabase(recoveredPath, originalPath) {
     throw new Error(`Recovered database failed quick_check: ${output}`);
   }
 
+  // Collect every shortfall before failing, so the operator sees the full
+  // picture (which tables survived, which were lost) rather than only the
+  // first problem.
+  const problems = [];
+  const summary = [];
   for (const [table, minRows] of RECOVERY_REQUIRED_TABLES) {
     const exists = sqliteScalar(recoveredPath, `SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='${table}';`);
     if (exists !== '1') {
-      throw new Error(`Recovered database is missing the '${table}' table — refusing to promote it over the original`);
+      problems.push(`'${table}' table is missing entirely`);
+      summary.push(`${table}: MISSING`);
+      continue;
     }
     const count = Number(sqliteScalar(recoveredPath, `SELECT COUNT(*) FROM ${table};`) || 0);
-    if (count < minRows) {
-      throw new Error(`Recovered database has ${count} row(s) in '${table}' (expected at least ${minRows}) — refusing to promote it`);
-    }
-
     // If the corrupt original can still be read for this table, a large drop in
     // rows means recovery silently lost trainee work. Better to stop and let an
     // operator restore from the hourly backup than to overwrite the original.
     const originalCount = Number(sqliteScalar(originalPath, `SELECT COUNT(*) FROM ${table};`) || NaN);
-    if (Number.isFinite(originalCount) && originalCount > 0 && count < originalCount * 0.5) {
-      throw new Error(
-        `Recovered database kept only ${count}/${originalCount} rows in '${table}' — refusing to promote it. ` +
-        `Restore from the hourly backup instead (${BACKUP_PATH}).`
-      );
+    summary.push(`${table}: ${count}${Number.isFinite(originalCount) ? `/${originalCount}` : ''}`);
+
+    if (count < minRows) {
+      problems.push(`'${table}' has ${count} row(s), expected at least ${minRows}`);
+    } else if (Number.isFinite(originalCount) && originalCount > 0 && count < originalCount * 0.5) {
+      problems.push(`'${table}' kept only ${count}/${originalCount} rows`);
     }
+  }
+
+  if (problems.length) {
+    throw new Error(
+      `Refusing to promote a lossy recovery — ${problems.join('; ')}. ` +
+      `Recovered row counts: ${summary.join(', ')}. ` +
+      `The original database was left untouched; restore from the hourly backup instead (${BACKUP_PATH}).`
+    );
   }
 }
 
@@ -600,6 +612,19 @@ function runMigrations() {
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released_at TEXT`).run(); } catch {}
 
+  // Incidents are per-analyst. The original unique index was on alert_id
+  // alone, so the second trainee to save an IR incident for an alert hit
+  // "UNIQUE constraint failed: incidents.alert_id" and got an opaque 500.
+  try {
+    const legacy = db.prepare(
+      `SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_incidents_alert'`
+    ).get();
+    if (legacy) {
+      db.prepare(`DROP INDEX idx_incidents_alert`).run();
+      console.warn('[db:migrate] Replaced single-column incidents index with (alert_id, user_id)');
+    }
+  } catch { /* index absent or already replaced */ }
+
   db.prepare(`CREATE TABLE IF NOT EXISTS faq_questions (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id      INTEGER NOT NULL,
@@ -668,6 +693,7 @@ function ensureIndexes() {
     `CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_status_created      ON capstone_submissions(status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_files_submission    ON capstone_files(submission_id, uploaded_at)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_alert_user  ON incidents(alert_id, user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_faq_questions_user_created   ON faq_questions(user_id, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_faq_questions_status_created ON faq_questions(status, created_at)`,
   ];

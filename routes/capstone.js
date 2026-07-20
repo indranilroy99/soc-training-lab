@@ -245,13 +245,30 @@ async function submitCapstone(req, res, slug) {
   }
 
   const existing = db.prepare(
-    `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
+    `SELECT id, ir_score, reviewed_at, status FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
+
+  // Same protection as deleteMySubmission: a reviewed submission is the
+  // instructor's record. Without this, a trainee could erase a failing grade
+  // simply by re-uploading, since the update clears ir_score and status.
+  if (existing && user.role !== 'admin') {
+    const reviewed = existing.ir_score !== null || existing.reviewed_at
+      || ['passed', 'failed', 'reviewed'].includes(String(existing.status || ''));
+    if (reviewed) {
+      return forbidden(res, 'This submission has already been reviewed by your instructor. Ask them to reopen it before resubmitting.');
+    }
+  }
 
   let submissionId;
   if (existing) {
+    // Clear the previous review. Keeping ir_score/reviewed_at meant a brand-new,
+    // unreviewed report was scored with the OLD report's grade, and the admin
+    // queue showed it as already graded.
     db.prepare(
-      `UPDATE capstone_submissions SET report_text=?, status='submitted', updated_at=datetime('now') WHERE id=?`
+      `UPDATE capstone_submissions
+          SET report_text=?, status='submitted', updated_at=datetime('now'),
+              ir_score=NULL, reviewed_at=NULL, reviewed_by=NULL, admin_notes=NULL
+        WHERE id=?`
     ).run(reportText, existing.id);
     submissionId = existing.id;
     deleteSubmissionFiles(existing.id);
@@ -326,9 +343,16 @@ async function deleteMySubmission(req, res, slug) {
     return forbidden(res, 'Assessment submissions can only be changed during the scheduled exam window.');
   }
   const existing = db.prepare(
-    `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
+    `SELECT id, ir_score, reviewed_at, status FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
   if (!existing) return ok(res, { removed: false });
+  // A graded submission is the instructor's record, not the trainee's to
+  // destroy — deleting it also wiped the review (ir_score, notes, reviewer).
+  const reviewed = existing.ir_score !== null || existing.reviewed_at
+    || ['passed', 'failed', 'reviewed'].includes(String(existing.status || ''));
+  if (reviewed && user.role !== 'admin') {
+    return forbidden(res, 'This submission has already been reviewed by your instructor and can no longer be removed.');
+  }
 
   db.transaction(() => {
     deleteSubmissionFiles(existing.id);

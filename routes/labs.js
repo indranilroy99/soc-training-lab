@@ -117,7 +117,7 @@ function getLab(req, res, slug) {
 
   const answeredRows = db.prepare(
     `SELECT question_id, is_correct, pts_awarded, attempt_number,
-            hints_used, submitted_answer
+            hints_used, wrong_count, submitted_answer
      FROM user_answers WHERE user_id=? AND lab_id=? ORDER BY submitted_at DESC`
   ).all(user.id, lab.id);
 
@@ -137,6 +137,9 @@ function getLab(req, res, slug) {
       answered:         !!answerMap[q.id],
       completed:        !!(answerMap[q.id]?.is_correct),
       attempts:         answerMap[q.id]?.attempt_number || 0,
+      // Needed by the analyst card's live "points available" preview, which
+      // applies the wrong-attempt deduction.
+      wrong_count:      answerMap[q.id]?.wrong_count     || 0,
       pts_earned:       answerMap[q.id]?.pts_awarded    || 0,
       hints_used:       hintsUsed,
       submitted_answer: answerMap[q.id]?.submitted_answer || '',
@@ -213,7 +216,11 @@ async function submitAnswer(req, res, slug) {
   if (prior?.is_correct) {
     return ok(res, {
       correct: true, already_completed: true,
-      pts: prior.pts_awarded || getHintPenalty(question.points, prior.hints_used || 0),
+      // Use the stored award as-is. The old `|| getHintPenalty(...)` fallback
+      // fired whenever pts_awarded was legitimately 0 and recomputed a
+      // hint-only figure that ignored wrong-attempt penalties, so a 0-point
+      // completion was redisplayed as positive.
+      pts: prior.pts_awarded ?? 0,
       hints_used: prior.hints_used || 0,
       total_score: getUserTotalScore(user.id),
       message: 'Question already completed.',

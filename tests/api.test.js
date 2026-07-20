@@ -161,9 +161,19 @@ test.before(async () => {
   if (fs.existsSync(dbPath)) fs.copyFileSync(dbPath, dbBackupPath);
   if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
 
-  execFileSync(process.execPath, ['database/seed.js'], { cwd: repoRoot, stdio: 'inherit' });
+  // seed.js no longer ships a hardcoded admin password — it generates a random
+  // one unless DIAAS_ADMIN_PASSWORD is set. Pin it here so the suite has a
+  // known credential.
+  execFileSync(process.execPath, ['database/seed.js'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    env: { ...process.env, DIAAS_ADMIN_PASSWORD: 'Admin@2024' },
+  });
 
   ({ db } = require('../db'));
+  // The seeded admin has force_pw_change=1; clear it so tests can exercise
+  // admin endpoints directly.
+  db.prepare(`UPDATE users SET force_pw_change=0 WHERE username='admin'`).run();
   ({ startServer: global.startServer, stopServer: global.stopServer } = require('../app'));
   require('../middleware/rateLimit').clearAllLoginFailures();
   ensureTestAnalysts(10);

@@ -37,7 +37,10 @@ function listAlerts(req, res) {
   const status   = qs.get('status');
   const requestedLimit = parseInt(qs.get('limit') || '100', 10);
   const limit    = Math.min(Math.max(Number.isFinite(requestedLimit) ? requestedLimit : 100, 1), 500);
-  const offset   = Math.max(0, parseInt(qs.get('offset') || '0', 10));
+  // Guard NaN like `limit` above — Math.max(0, NaN) is NaN, which binds into
+  // "LIMIT ? OFFSET ?" and makes better-sqlite3 throw a datatype mismatch (500).
+  const requestedOffset = parseInt(qs.get('offset') || '0', 10);
+  const offset   = Math.max(0, Number.isFinite(requestedOffset) ? requestedOffset : 0);
 
   const where = []; const args = [];
   if (severity) { where.push(`LOWER(COALESCE(severity,''))=?`); args.push(String(severity).toLowerCase()); }
@@ -241,13 +244,26 @@ async function upsertIncident(req, res, alertId) {
   const VALID_STAGES = ['identification','containment','eradication','recovery','rca','closed'];
   if (!VALID_STAGES.includes(stage)) return badRequest(res, 'Invalid stage');
 
+  // foreign_keys is ON, so inserting against a missing alert throws a FK error
+  // that surfaces as an opaque 500. escalateAlert already checks this.
+  const alertExists = db.prepare('SELECT 1 FROM soc_alerts WHERE id=?').get(alertId);
+  if (!alertExists) return notFound(res, 'Alert not found');
+
   const existing = db.prepare('SELECT * FROM incidents WHERE alert_id=? AND user_id=?').get(alertId, user.id);
   const now      = new Date().toISOString();
   const stageCol = { containment:'containment_at', eradication:'eradication_at', recovery:'recovery_at', rca:'rca_at', closed:'closed_at' }[stage];
 
   if (!existing) {
-    db.prepare(`INSERT INTO incidents (alert_id, user_id, title, stage, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?)`)
-      .run(alertId, user.id, title || null, stage, JSON.stringify({ identification: notes || '' }), now, now);
+    // File the notes under the stage actually submitted, and stamp that
+    // stage's timestamp. Hardcoding 'identification' misfiled the first save
+    // whenever the trainee started at a later stage.
+    const initialNotes = notes ? { [stage]: notes } : {};
+    const cols = ['alert_id', 'user_id', 'title', 'stage', 'notes', 'created_at', 'updated_at'];
+    const vals = [alertId, user.id, title || null, stage, JSON.stringify(initialNotes), now, now];
+    if (stageCol) { cols.push(stageCol); vals.push(now); }
+    db.prepare(
+      `INSERT INTO incidents (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(',')})`
+    ).run(...vals);
   } else {
     let parsedNotes = {};
     try { parsedNotes = JSON.parse(existing.notes || '{}'); } catch {}

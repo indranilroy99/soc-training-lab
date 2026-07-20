@@ -78,13 +78,22 @@ function getStudentPerformance(userId) {
   // ── Pillar 4: Coverage & Breadth (10%) ───────────────────────────────
   const totalLabs   = db.prepare(`SELECT COUNT(*) as c FROM labs WHERE is_visible=1 OR is_visible IS NULL`).get().c;
   const totalAlerts = db.prepare(`SELECT COUNT(*) as c FROM soc_alerts`).get().c;
-  const labsDone    = db.prepare(`SELECT COUNT(*) as c FROM user_progress WHERE user_id=? AND status='completed'`).get(userId).c;
+  // Numerator must count the same lab population as the denominator above —
+  // counting completions of hidden labs against a visible-only total pushed
+  // coverage past 100 and inflated the composite.
+  const labsDone    = db.prepare(`
+    SELECT COUNT(*) as c
+      FROM user_progress up
+      JOIN labs l ON l.id = up.lab_id
+     WHERE up.user_id=? AND up.status='completed'
+       AND (l.is_visible=1 OR l.is_visible IS NULL)
+  `).get(userId).c;
   const alertsDone  = db.prepare(`SELECT COUNT(DISTINCT alert_id) as c FROM alert_closures WHERE user_id=?`).get(userId).c;
 
   let coverageScore = 0;
   if (totalLabs > 0 || totalAlerts > 0) {
-    const labCov   = totalLabs   > 0 ? (labsDone   / totalLabs)   * 100 : 0;
-    const alertCov = totalAlerts > 0 ? (alertsDone / totalAlerts) * 100 : 0;
+    const labCov   = totalLabs   > 0 ? Math.min(100, (labsDone   / totalLabs)   * 100) : 0;
+    const alertCov = totalAlerts > 0 ? Math.min(100, (alertsDone / totalAlerts) * 100) : 0;
     // Weight labs more, alerts secondary
     coverageScore  = labCov * 0.7 + alertCov * 0.3;
   }

@@ -67,6 +67,15 @@ function createLimiter({ windowMs, max, message }) {
 // Keyed on username+IP to prevent targeted account brute force.
 const loginAttempts = new Map();
 
+// Sweep expired entries. Without this the map only shrank on a successful
+// login, so failed attempts against random usernames grew it without bound.
+setInterval(() => {
+  const cutoff = Date.now() - cfg.LOGIN_WINDOW_MS;
+  for (const [key, entry] of loginAttempts) {
+    if (entry.firstTs < cutoff) loginAttempts.delete(key);
+  }
+}, cfg.LOGIN_WINDOW_MS).unref();
+
 function isLoginThrottled(username, ip) {
   const key   = `${String(username || '').toLowerCase()}|${ip}`;
   const entry = loginAttempts.get(key);
