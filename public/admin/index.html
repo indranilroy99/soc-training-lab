@@ -5455,7 +5455,7 @@ const Pages = {
         </tr></thead>
         <tbody>${board.map(r => `<tr>
           <td class="lb-rank ${r.rank<=3&&r.rank>0?'r'+r.rank:''}">${formatRankLabel(r)}</td>
-          <td class="text-text font-medium">${r.username}</td>
+          <td class="text-text font-medium">${escapeHtml(r.username)}</td>
           <td class="mono-score">${r.score}</td>
           <td>${r.labs_done}</td>
           <td style="font-family:var(--mono)">${r.correct_answers}</td>
@@ -5519,7 +5519,7 @@ const Pages = {
             <span style="font-weight:600;font-size:13px">${escapeHtml(s.lab_title||s.lab_slug)}</span>
             <span style="font-size:11px;color:var(--dim);margin-left:8px">${new Date(s.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>
           </div>
-          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[s.status]||'#808080'};color:#FFFFFF">${statusLabels[s.status]||s.status}</span>
+          <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[s.status]||'#808080'};color:#FFFFFF">${escapeHtml(statusLabels[s.status]||s.status)}</span>
         </div>
         <div style="padding:12px 14px">
           ${s.report_text ? `
@@ -5645,7 +5645,7 @@ const Pages = {
         if (el) el.innerHTML = Object.values(d.performance.breakdown).map(b => `
           <div class="mb-5">
             <div class="row-between mb-1">
-              <span class="text-md font-medium text-text">${b.label}</span>
+              <span class="text-md font-medium text-text">${escapeHtml(b.label)}</span>
               <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:${b.score>=70?'var(--green)':b.score>=50?'var(--blue)':'var(--red)'}">${b.score}% <span style="font-size:10px;color:var(--dim);font-weight:400">× ${b.weight}%</span></span>
             </div>
             <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
@@ -5727,7 +5727,7 @@ const Pages = {
               return `<div style="border-bottom:1px solid var(--border)">
                 <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:var(--card)"
                      onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
-                  <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:${lab.status==='completed'?'rgba(37,68,130,.1)':lab.status==='in_progress'?'rgba(37,68,130,.1)':'rgba(255,255,255,.05)'};color:${statusColor};text-transform:capitalize;border:1px solid ${statusColor}40">${lab.status.replace('_',' ')}</span>
+                  <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;background:${lab.status==='completed'?'rgba(37,68,130,.1)':lab.status==='in_progress'?'rgba(37,68,130,.1)':'rgba(255,255,255,.05)'};color:${statusColor};text-transform:capitalize;border:1px solid ${statusColor}40">${escapeHtml(String(lab.status||'').replace('_',' '))}</span>
                   <span style="font-size:13px;font-weight:600;color:var(--text);flex:1">${escapeHtml(lab.title)}</span>
                   <span style="font-size:11.5px;color:var(--dim)">${escapeHtml(lab.category || '')}</span>
                   <span style="font-family:var(--mono);font-size:12px;color:var(--blue)">${lab.score_earned}/${lab.max_score} pts</span>
@@ -5886,7 +5886,7 @@ const Pages = {
           <td class="td-mono text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
           <td class="text-base text-muted">${esc(l.category||'–')}</td>
-          <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
+          <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${escapeHtml(l.difficulty||'–')}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
           <td class="td-mono text-blue">${l.points}</td>
@@ -5953,8 +5953,8 @@ const Pages = {
           <div class="q-meta">
             <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${typeLabel}</span>
             ${optsHtml}
-            <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${q.difficulty||'medium'}</span>
-            <span class="text-blue">${q.points} pts</span>
+            <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${escapeHtml(q.difficulty||'medium')}</span>
+            <span class="text-blue">${Number(q.points)||0} pts</span>
             <span class="text-green mono-bold text-xs">✓ ${esc(q.correct_answer)}</span>
             ${q.hint ? `<span class="text-dim">Hint: ${esc(q.hint)}</span>` : ''}
           </div>
@@ -6595,7 +6595,7 @@ const LabModals = {
     const builder = document.getElementById('options-builder');
     builder.innerHTML = this._options.map((opt, i) => `
       <div class="option-row">
-        <input type="text" class="form-input option-input" value="${opt.replace(/"/g,'&quot;')}"
+        <input type="text" class="form-input option-input" value="${esc(opt)}"
           placeholder="Option ${i + 1}"
           oninput="LabModals._options[${i}] = this.value">
         <button type="button" class="btn btn-red btn-xs" onclick="LabModals.removeOption(${i})">✕</button>
@@ -6699,7 +6699,7 @@ const LabPages = {
           <td class="td-mono text-dim">${i + 1}</td>
           <td class="td-main">${esc(l.title)}</td>
           <td class="text-base text-muted">${esc(l.category||'–')}</td>
-          <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${l.difficulty||'–'}</span></td>
+          <td><span style="font-size:11px;font-weight:500;font-family:var(--mono);color:${dc}">${escapeHtml(l.difficulty||'–')}</span></td>
           <td class="td-mono">${l.question_count}</td>
           <td class="td-mono">${l.completions}</td>
           <td class="td-mono text-blue">${l.points}</td>
@@ -6766,8 +6766,8 @@ const LabPages = {
           <div class="q-meta">
             <span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${typeLabel}</span>
             ${optsHtml}
-            <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${q.difficulty||'medium'}</span>
-            <span class="text-blue">${q.points} pts</span>
+            <span class="diff-chip ${diffColor[q.difficulty]||'diff-medium'}">${escapeHtml(q.difficulty||'medium')}</span>
+            <span class="text-blue">${Number(q.points)||0} pts</span>
             <span class="text-green mono-bold text-xs">✓ ${esc(q.correct_answer)}</span>
             ${q.hint ? `<span class="text-dim">Hint: ${esc(q.hint)}</span>` : ''}
           </div>
@@ -7029,9 +7029,14 @@ const LabPages = {
 };
 
 
+// Must escape single quotes too: esc() output is interpolated into
+// single-quoted onclick arguments (e.g. deleteLab(id, '${esc(title)}')), where
+// an unescaped apostrophe breaks out of the string and into script context.
 function esc(str) {
   if (!str) return '';
-  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 window.LabPages  = LabPages;
@@ -7223,7 +7228,7 @@ const AdminCSV = {
       el.innerHTML = `<div style="background:var(--green-dim);border:1px solid rgba(37,68,130,.3);border-radius:4px;padding:12px">
         <div style="font-size:13px;font-weight:600;color:var(--green)">Import complete</div>
         <div style="font-size:12px;color:var(--muted);margin-top:3px">${d.created} analyst accounts created.${d.errors?.length ? ' ' + d.errors.length + ' rows had errors.' : ''}</div>
-        ${d.errors?.length ? '<div style="margin-top:8px;font-size:11.5px;color:var(--red)">' + d.errors.map(e => `Row ${e.row}: ${e.error}`).join('<br>') + '</div>' : ''}
+        ${d.errors?.length ? '<div style="margin-top:8px;font-size:11.5px;color:var(--red)">' + d.errors.map(e => `Row ${escapeHtml(e.row)}: ${escapeHtml(e.error)}`).join('<br>') + '</div>' : ''}
       </div>`;
       Pages.loadUsers();
       toast(d.created + ' analysts imported', 'success');
@@ -7361,7 +7366,7 @@ const AnalystScores = {
         <td style="padding:10px 12px;width:36px">
           <input type="checkbox" class="score-cb" data-uid="${r.user_id}" ${sel?'checked':''} onclick="event.stopPropagation();AnalystScores.toggleRow(${r.user_id},this.closest('tr'))">
         </td>
-        <td style="padding:10px 12px;font-weight:600;color:var(--text);font-size:13px">${r.username}</td>
+        <td style="padding:10px 12px;font-weight:600;color:var(--text);font-size:13px">${escapeHtml(r.username)}</td>
         <td style="padding:10px 12px;font-size:12px">
           <span style="font-weight:600;color:var(--text)">${r.theory_score}</span>
           <span style="color:var(--muted)">/${r.theory_max}</span>
@@ -7423,8 +7428,8 @@ const AnalystScores = {
         if (!el) return;
         const pending = f.ir_pending;
         el.innerHTML = `
-          <span style="font-size:13px;font-weight:700;color:${f.grade_color}">${f.primary_score}</span>
-          <span style="font-size:11px;font-weight:600;color:${f.grade_color};margin-left:4px">${f.grade}</span>
+          <span style="font-size:13px;font-weight:700;color:${escapeHtml(f.grade_color)}">${f.primary_score}</span>
+          <span style="font-size:11px;font-weight:600;color:${escapeHtml(f.grade_color)};margin-left:4px">${escapeHtml(f.grade)}</span>
           ${f.bonus_points > 0 ? `<span style="font-size:11px;color:#254482;margin-left:4px">+${f.bonus_points} bonus</span>` : ''}
           ${pending ? '<br><span style="font-size:10px;color:#FF8C00">IR pending</span>' : ''}`;
       });
@@ -7742,9 +7747,9 @@ const AdminExam = {
       const qShort = r.question_preview.replace(/^GROUP \d+ —[^\n]*/,'').trim().slice(0, 70);
       return `<tr>
         <td style="color:var(--muted);font-size:11px;white-space:nowrap">Q${r.order_index}</td>
-        <td style="font-size:12px;color:var(--text);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.question_preview}">${qShort || r.question_preview.slice(0,70)}</td>
-        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.submitted_answer||''}">${r.submitted_answer ? r.submitted_answer.slice(0,60) : '<span style="color:#808080">—</span>'}</td>
-        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.correct_answer}">${r.correct_answer.slice(0,60)}</td>
+        <td style="font-size:12px;color:var(--text);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(r.question_preview)}">${escapeHtml(qShort || r.question_preview.slice(0,70))}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(r.submitted_answer||'')}">${r.submitted_answer ? escapeHtml(r.submitted_answer.slice(0,60)) : '<span style="color:#808080">—</span>'}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(r.correct_answer)}">${escapeHtml(r.correct_answer.slice(0,60))}</td>
         <td style="text-align:center;font-size:14px;font-weight:700;color:${iconColor}">${icon}</td>
         <td style="text-align:right;font-size:12px;font-weight:600;color:${r.pts_awarded > 0 ? 'var(--blue)' : 'var(--muted)'}">${r.pts_awarded > 0 ? '+' + r.pts_awarded : '—'}</td>
       </tr>`;

@@ -4546,6 +4546,21 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+// Safely embed a string as a JS argument inside an HTML event attribute:
+// JSON.stringify supplies the quotes and escapes, escapeHtml neutralises the
+// attribute delimiters. Use instead of hand-rolled '${x.replace(...)}' quoting.
+function jsonArg(value) {
+  return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
+// Neutralise a value before it goes inside a CSS url("..."). Only base64 image
+// data URLs are ever expected here; anything else is dropped rather than given
+// a chance to close the url() and inject further CSS.
+function cssUrlValue(value) {
+  const text = String(value ?? '');
+  return /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(text) ? text : '';
+}
+
 function formatRankLabel(row) {
   const rank = Number(row?.rank || 0);
   if (!rank) return '–';
@@ -5851,8 +5866,8 @@ function BadgeImage(raw, options = {}) {
   const slug = getAchievementBadgeAsset(a);
   const locked = options.locked ?? !a.earned;
   return `<picture class="achievement-badge-picture">
-    <source srcset="/badges/webp/${slug}.webp" type="image/webp">
-    <img class="ach-badge-art" src="/badges/icons_png/${slug}.png" alt="${escapeHtml(a.title)} badge" width="155" height="155" loading="lazy" decoding="async" data-locked="${locked ? 'true' : 'false'}">
+    <source srcset="/badges/webp/${encodeURIComponent(slug)}.webp" type="image/webp">
+    <img class="ach-badge-art" src="/badges/icons_png/${encodeURIComponent(slug)}.png" alt="${escapeHtml(a.title)} badge" width="155" height="155" loading="lazy" decoding="async" data-locked="${locked ? 'true' : 'false'}">
   </picture>`;
 }
 
@@ -6995,10 +7010,10 @@ const Pages = {
       const pct  = l.questions_total > 0 ? Math.round(l.questions_done / l.questions_total * 100) : 0;
       const btnText = l.status === 'completed' ? 'Review' : l.status === 'in_progress' ? 'Continue' : 'Start Lab';
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
-      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''}" onclick="App.openLab('${l.slug}')">
+      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''}" onclick="App.openLab(${jsonArg(l.slug)})">
         <div class="lab-card-top">
           <div class="lab-card-badges">
-            <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
+            <span class="diff diff-${escapeHtml(diff)}">${escapeHtml(l.difficulty)}</span>
             <span class="cat">${escapeHtml(l.category)}</span>
             ${l.lab_id ? `<span class="lab-card-labid">${escapeHtml(l.lab_id)}</span>` : ''}
             ${l.status === 'completed' ? '<span style="font-size:10px;color:var(--blue);font-weight:700;margin-left:4px">✓</span>' : ''}
@@ -7424,7 +7439,7 @@ const Pages = {
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
           <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">${escapeHtml(submissionLabel.toUpperCase())}</span>
-          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
+          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${escapeHtml(statusLabels[existing.status]||existing.status)}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
@@ -7535,7 +7550,7 @@ const Pages = {
       document.getElementById('lab-breadcrumb').textContent = lab.title;
       document.getElementById('lab-view-title').textContent = lab.title;
       document.getElementById('lab-view-desc').textContent  = lab.description || '';
-      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-${String(lab.difficulty || 'advanced').toLowerCase()}">${escapeHtml(lab.difficulty || 'Advanced')}</span><span class="cat">${escapeHtml(isAssessmentLab ? 'Assessment' : (lab.category || 'Lab'))}</span>`;
+      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-${escapeHtml(String(lab.difficulty || 'advanced').toLowerCase())}">${escapeHtml(lab.difficulty || 'Advanced')}</span><span class="cat">${escapeHtml(isAssessmentLab ? 'Assessment' : (lab.category || 'Lab'))}</span>`;
       document.getElementById('lab-meta').innerHTML = '';
       document.getElementById('q-dots').innerHTML = '';
       document.getElementById('lab-completion-banner').innerHTML = '';
@@ -7565,7 +7580,7 @@ const Pages = {
     document.getElementById('lab-view-title').textContent = lab.title;
     document.getElementById('lab-view-desc').textContent  = lab.description;
     document.getElementById('lab-badges').innerHTML = `
-      <span class="diff diff-${lab.difficulty.toLowerCase()}">${escapeHtml(lab.difficulty)}</span>
+      <span class="diff diff-${escapeHtml(String(lab.difficulty||"").toLowerCase())}">${escapeHtml(lab.difficulty)}</span>
       <span class="cat">${escapeHtml(lab.category)}</span>`;
 
     const totalDone = lab.is_exam
@@ -7869,7 +7884,7 @@ const Pages = {
 
     const choices = opts.map(opt => `
       <label class="exam-choice ${saved === opt ? 'selected' : ''} ${locked ? 'locked' : ''}"
-             onclick="${locked ? '' : `Pages._examSelect('${slug}',${q.id},'${opt.replace(/'/g,"\\'")}',this)`}">
+             onclick="${locked ? '' : `Pages._examSelect('${escapeHtml(slug)}',${q.id},${jsonArg(opt)},this)`}">
         <span class="exam-radio ${saved === opt ? 'checked' : ''}"></span>
         <span class="exam-opt-text">${escapeHtml(opt)}</span>
       </label>`).join('');
@@ -7987,10 +8002,11 @@ const Pages = {
       </div>
       <div class="q-card-body">
         ${inputHtml}
+        ${q.hints_allowed === false ? '' : `
         <div class="mb-4">
-          <button class="q-hint-btn" onclick="Pages.requestHint('${slug}', ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
+          <button class="q-hint-btn" onclick="Pages.requestHint(${jsonArg(slug)}, ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
           <div class="q-hint-text ${hintsUsed > 0 ? 'visible' : ''}" id="q-hint-${q.id}">${hintsUsed > 0 ? escapeHtml(q.hint_plan?.[hintsUsed - 1] || '') : ''}</div>
-        </div>
+        </div>`}
         ${(App.currentLabData && App.currentLabData.evidence_files && App.currentLabData.evidence_files.length) ? `
         <div style="margin:10px 0;padding:10px 12px;background:rgba(37,68,130,.06);border:1px solid rgba(37,68,130,.2);border-radius:6px">
           <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">Lab Artefacts</div>
@@ -8006,7 +8022,7 @@ const Pages = {
         <div class="q-actions">
           ${done
             ? `<span class="text-blue font-semibold">✓ Solved (+${q.pts_earned} pts)</span>`
-            : `<button class="btn btn-green btn-sm" onclick="Pages.submitAnswer('${slug}', ${q.id}, '${q.answer_type}')" ${locked ? 'disabled' : ''}>Submit Answer</button>
+            : `<button class="btn btn-green btn-sm" onclick="Pages.submitAnswer(${jsonArg(slug)}, ${q.id}, ${jsonArg(q.answer_type)})" ${locked ? 'disabled' : ''}>Submit Answer</button>
                <span class="q-attempts">${hintsUsed > 0 ? `Hints used: ${hintsUsed}/3` : ''}</span>
                <span class="autosave-indicator" id="autosave-${q.id}" style="font-size:11px;color:var(--muted);margin-left:8px;font-style:italic"></span>`
           }
@@ -8317,7 +8333,7 @@ const Pages = {
           ? me.display_name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase()
           : (me.username || 'A').slice(0, 2).toUpperCase();
         _avatarEl.textContent = initials;
-        _avatarEl.style.backgroundImage = me.profile_image ? `url(${me.profile_image})` : '';
+        _avatarEl.style.backgroundImage = me.profile_image ? `url("${cssUrlValue(me.profile_image)}")` : '';
         _avatarEl.style.backgroundSize = me.profile_image ? 'cover' : '';
         _avatarEl.style.backgroundPosition = me.profile_image ? 'center' : '';
       }
@@ -8699,7 +8715,7 @@ const Pages = {
       const dataUrl = e.target.result;
       const avatarEl = document.getElementById('profile-avatar');
       if (avatarEl) {
-        avatarEl.style.backgroundImage = `url(${dataUrl})`;
+        avatarEl.style.backgroundImage = `url("${cssUrlValue(dataUrl)}")`;
         avatarEl.style.backgroundSize  = 'cover';
         avatarEl.style.backgroundPosition = 'center';
         avatarEl.textContent = '';
@@ -8763,7 +8779,7 @@ const Pages = {
       const initials = body.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
       if (_av) {
         if (body.profile_image) {
-          _av.style.backgroundImage = `url(${body.profile_image})`;
+          _av.style.backgroundImage = `url("${cssUrlValue(body.profile_image)}")`;
           _av.style.backgroundSize = 'cover';
           _av.style.backgroundPosition = 'center';
           _av.textContent = '';

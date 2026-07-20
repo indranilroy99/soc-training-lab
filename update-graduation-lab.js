@@ -28,7 +28,17 @@ db.transaction(() => {
       // Re-assign to graduation-capstone with temp order_index to avoid conflicts
       db.prepare('UPDATE questions SET lab_id=?, order_index=order_index+1000 WHERE lab_id=?')
         .run(gradLab.id, theoryLab.id);
+      // user_answers and draft_answers denormalise lab_id. Leaving them pointed
+      // at the old lab orphans every prior submission: per-lab progress and
+      // scoring filter on lab_id, so the answers would stop counting.
+      const movedAnswers = db.prepare('UPDATE user_answers SET lab_id=? WHERE lab_id=?')
+        .run(gradLab.id, theoryLab.id).changes;
+      const movedDrafts = db.prepare('UPDATE draft_answers SET lab_id=? WHERE lab_id=?')
+        .run(gradLab.id, theoryLab.id).changes;
       console.log(`  \u2713 Moved ${remaining} remaining theory questions to graduation-capstone`);
+      if (movedAnswers || movedDrafts) {
+        console.log(`  \u2713 Re-pointed ${movedAnswers} answer(s) and ${movedDrafts} draft(s) to graduation-capstone`);
+      }
     }
     db.prepare("UPDATE labs SET is_visible=0 WHERE slug='soc-theory-exam'").run();
   }

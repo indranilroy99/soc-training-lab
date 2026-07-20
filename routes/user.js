@@ -150,9 +150,12 @@ async function updateProfile(req, res) {
         return badRequest(res, `Profile image too large. Maximum ${Math.round(MAX_IMAGE_BYTES / 1024)}KB.`);
       }
     }
-    const ALLOWED_IMG = ['data:image/jpeg;base64,','data:image/jpg;base64,','data:image/png;base64,','data:image/webp;base64,','data:image/gif;base64,'];
-    if (body.profile_image && !ALLOWED_IMG.some(t => body.profile_image.startsWith(t))) {
-      return badRequest(res, 'Profile image must be JPEG, PNG, WebP, or GIF. SVG is not allowed.');
+    // Validate the WHOLE data URL, not just its prefix. The stored value is
+    // interpolated into a CSS url(...) on the client, so a prefix-only check
+    // let anything after the comma through — including ")" and further CSS.
+    const DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+    if (body.profile_image && !DATA_URL_RE.test(body.profile_image)) {
+      return badRequest(res, 'Profile image must be a base64-encoded JPEG, PNG, WebP, or GIF. SVG is not allowed.');
     }
     setClauses.push('profile_image=?');
     vals.push(body.profile_image || null);
