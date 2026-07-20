@@ -855,7 +855,9 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(adminHtml, /\.settings-card-wrap \{[\s\S]*grid-template-columns: minmax\(0, 1fr\) minmax\(300px, 380px\)/, 'admin settings should use a desktop grid instead of a narrow left column');
   assert.doesNotMatch(adminHtml, /\.settings-card-wrap \{[^}]*max-width: min\(520px, 100%\)/, 'admin settings should not be capped to a cramped 520px column');
   assert.match(analystHtml, /<h1 class="page-title">FAQ<\/h1>/, 'help and feedback should be renamed to FAQ');
-  assert.match(analystHtml, /Copy Question Draft/, 'FAQ should let analysts prepare a question for support');
+  assert.match(analystHtml, /Send To Instructor/, 'FAQ should let analysts send a question to the instructor');
+  assert.match(analystHtml, /\/api\/faq\/questions/, 'FAQ question form should submit to the backend');
+  assert.match(analystHtml, /Copy Draft Instead/, 'FAQ should keep the offline copy-draft fallback');
   assert.match(analystHtml, /My Profile → Weekly Uploads/, 'FAQ should explain where weekly uploads live');
   assert.match(adminHtml, /<h1 class="page-title">FAQ<\/h1>/, 'admin help should also be renamed to FAQ');
   assert.match(adminHtml, /external feedback link/, 'admin FAQ should explain that trainee feedback is collected outside the app');
@@ -878,7 +880,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(loginHtml, /experimental-webgl/, 'login smoke should try the legacy WebGL context for Firefox compatibility');
   assert.match(loginHtml, /Welcome back/, 'login hero copy should use premium sentence-case heading');
   assert.match(loginHtml, /Sign in to continue/, 'login hero copy should match the glass reference subheading');
-  assert.match(loginHtml, /\.tagline \{[\s\S]*font-size: clamp\(18px, 1\.2vw, 20px\)[\s\S]*font-weight: 500[\s\S]*color: rgba\(229,237,247,0\.86\)/, 'login heading should stay quiet and not compete with the Diaas logo');
+  assert.match(loginHtml, /\.tagline \{[\s\S]*font-size: clamp\(19px, 1\.3vw, 21px\)[\s\S]*font-weight: 500[\s\S]*color: rgba\(229,237,247,0\.86\)/, 'login heading should stay quiet and not compete with the Diaas logo');
   assert.match(loginHtml, /\.login-card \{[\s\S]*background: rgba\(5,8,13,0\.42\)[\s\S]*backdrop-filter: blur\(12px\) saturate\(1\.28\)/, 'login card should use a darker uniform translucent glass surface');
   assert.match(loginHtml, /\.login-card::before \{[\s\S]*content: none[\s\S]*display: none/, 'login card should not render uneven internal highlight overlays');
   assert.match(loginHtml, /\.login-card \{[\s\S]*max-height: calc\(100svh - 76px\)[\s\S]*overflow-y: auto/, 'login card should stay scroll-safe on smaller laptop screens');

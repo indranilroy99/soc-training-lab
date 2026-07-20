@@ -164,12 +164,22 @@ function getLab(req, res, slug) {
   });
 }
 
+// Assessment answers/hints are writable only while the admin-controlled exam
+// window is open — GET withholds questions while locked, but IDs captured
+// during an open window must not stay submittable after it closes.
+function assessmentWindowClosed(lab, access, user) {
+  return isAssessmentLabSlug(lab.slug) && user.role !== 'admin' && !access?.assessments_open;
+}
+
 // POST /api/labs/:slug/submit
 async function submitAnswer(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!requireTrainingWriteAccess(user, res)) return;
+  const access = requireTrainingWriteAccess(user, res); if (!access) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
+  if (assessmentWindowClosed(lab, access, user)) {
+    return forbidden(res, 'Assessment access opens only during the scheduled exam window.');
+  }
 
   const body        = await parseBody(req);
   const { question_id, answer } = body;
@@ -391,9 +401,12 @@ async function submitAnswer(req, res, slug) {
 // POST /api/labs/:slug/hint
 async function requestHint(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!requireTrainingWriteAccess(user, res)) return;
+  const access = requireTrainingWriteAccess(user, res); if (!access) return;
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
+  if (assessmentWindowClosed(lab, access, user)) {
+    return forbidden(res, 'Assessment access opens only during the scheduled exam window.');
+  }
 
   const { question_id } = await parseBody(req);
   const questionId = parseInt(question_id, 10);

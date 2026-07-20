@@ -476,6 +476,22 @@ function runMigrations() {
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN assessments_opened_at TEXT`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released_at TEXT`).run(); } catch {}
+
+  db.prepare(`CREATE TABLE IF NOT EXISTS faq_questions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL,
+    topic        TEXT NOT NULL DEFAULT 'General',
+    question     TEXT NOT NULL,
+    context_page TEXT,
+    context_lab  TEXT,
+    status       TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','answered','closed')),
+    answer       TEXT,
+    answered_by  INTEGER,
+    answered_at  TEXT,
+    created_at   TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY(user_id)     REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY(answered_by) REFERENCES users(id) ON DELETE SET NULL
+  )`).run();
 }
 
 // ── Performance indexes (CREATE IF NOT EXISTS — idempotent) ───────────────
@@ -529,6 +545,8 @@ function ensureIndexes() {
     `CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_status_created      ON capstone_submissions(status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_files_submission    ON capstone_files(submission_id, uploaded_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_faq_questions_user_created   ON faq_questions(user_id, created_at)`,
+    `CREATE INDEX IF NOT EXISTS idx_faq_questions_status_created ON faq_questions(status, created_at)`,
   ];
   for (const sql of indexes) db.prepare(sql).run();
   console.log(`[db:indexes] ${indexes.length} indexes ensured`);
