@@ -61,7 +61,11 @@ function updateStreak(userId) {
        last_active_date=excluded.last_active_date`
   ).run(userId, current, longest, today);
 
-  // Award streak attendance bonus
+  // Award streak attendance bonus.
+  // NOTE: users.points is an engagement/XP counter only. Every displayed score
+  // (profile, leaderboard, admin roster, final score) is derived from
+  // user_answers.pts_awarded, so this bonus deliberately does not affect the
+  // official Training Score — it is surfaced separately as XP.
   if (isNew) {
     bonus = STREAK_BONUS_PTS;
     db.prepare(`UPDATE users SET points=COALESCE(points,0)+? WHERE id=?`).run(bonus, userId);

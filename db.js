@@ -10,6 +10,10 @@ const { spawnSync } = require('child_process');
 const Database = require('better-sqlite3');
 const cfg      = require('./config');
 
+// Declared here (not next to the backup timer) because recovery verification
+// points operators at it when a recovery is rejected.
+const BACKUP_PATH = process.env.DB_BACKUP_PATH || path.join(__dirname, 'database', 'diaas.backup.db');
+
 function isDuplicateIndexSchemaError(error) {
   return /malformed database schema .*index .* already exists/i.test(error?.message || '');
 }
@@ -20,6 +24,49 @@ function isRecoverableCorruptionError(error) {
 
 function shellQuote(value) {
   return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+function isPrimaryProcess() {
+  try {
+    return require('cluster').isPrimary !== false;
+  } catch {
+    return true;
+  }
+}
+
+// Repair and recovery rewrite the database file itself. Every cluster worker
+// loads this module at once, so without a lock several processes race to
+// recover the same file and rename it out from under each other.
+function withRecoveryLock(dbPath, label, fn) {
+  const lockPath = `${dbPath}.recovery.lock`;
+  let fd;
+  try {
+    fd = fs.openSync(lockPath, 'wx');
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    // Another process is already recovering. Give it time to finish, then let
+    // the caller retry opening the repaired file.
+    const stale = Date.now() - (fs.existsSync(lockPath) ? fs.statSync(lockPath).mtimeMs : 0) > 5 * 60 * 1000;
+    if (!stale) {
+      const deadline = Date.now() + 60_000;
+      while (fs.existsSync(lockPath) && Date.now() < deadline) {
+        spawnSync('sleep', ['0.25']);
+      }
+      return false;
+    }
+    console.warn(`[db:${label}] Clearing stale recovery lock at ${lockPath}`);
+    removeIfExists(lockPath);
+    fd = fs.openSync(lockPath, 'wx');
+  }
+
+  try {
+    fs.writeSync(fd, String(process.pid));
+    fn();
+    return true;
+  } finally {
+    try { fs.closeSync(fd); } catch { /* already closed */ }
+    removeIfExists(lockPath);
+  }
 }
 
 function ensureDir(dirPath) {
@@ -47,8 +94,28 @@ function archiveDatabaseFiles(dbPath, reason) {
   }
 }
 
-function verifyRecoveredDatabase(dbPath) {
-  const result = spawnSync('sqlite3', [dbPath, 'PRAGMA quick_check;'], { encoding: 'utf8' });
+// Tables that must survive a recovery for it to be worth promoting, with the
+// minimum row count that proves the table still holds real data.
+const RECOVERY_REQUIRED_TABLES = [
+  ['users', 1],
+  ['labs', 1],
+  ['questions', 1],
+  ['user_answers', 0],
+  ['user_progress', 0],
+  ['soc_alerts', 1],
+];
+
+function sqliteScalar(dbPath, sql) {
+  const result = spawnSync('sqlite3', [dbPath, sql], { encoding: 'utf8' });
+  if (result.error || result.status !== 0) return null;
+  return (result.stdout || '').trim();
+}
+
+// quick_check alone passes on a structurally valid database that lost entire
+// tables during .recover — verify the schema and row counts survived too, and
+// compare against the corrupt original wherever it is still readable.
+function verifyRecoveredDatabase(recoveredPath, originalPath) {
+  const result = spawnSync('sqlite3', [recoveredPath, 'PRAGMA quick_check;'], { encoding: 'utf8' });
   if (result.error) {
     throw new Error(`Recovered database verification failed: ${result.error.message}`);
   }
@@ -59,31 +126,105 @@ function verifyRecoveredDatabase(dbPath) {
   if (output !== 'ok') {
     throw new Error(`Recovered database failed quick_check: ${output}`);
   }
+
+  // Collect every shortfall before failing, so the operator sees the full
+  // picture (which tables survived, which were lost) rather than only the
+  // first problem.
+  const problems = [];
+  const summary = [];
+  for (const [table, minRows] of RECOVERY_REQUIRED_TABLES) {
+    const exists = sqliteScalar(recoveredPath, `SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='${table}';`);
+    if (exists !== '1') {
+      problems.push(`'${table}' table is missing entirely`);
+      summary.push(`${table}: MISSING`);
+      continue;
+    }
+    const count = Number(sqliteScalar(recoveredPath, `SELECT COUNT(*) FROM ${table};`) || 0);
+    // If the corrupt original can still be read for this table, a large drop in
+    // rows means recovery silently lost trainee work. Better to stop and let an
+    // operator restore from the hourly backup than to overwrite the original.
+    const originalCount = Number(sqliteScalar(originalPath, `SELECT COUNT(*) FROM ${table};`) || NaN);
+    summary.push(`${table}: ${count}${Number.isFinite(originalCount) ? `/${originalCount}` : ''}`);
+
+    if (count < minRows) {
+      problems.push(`'${table}' has ${count} row(s), expected at least ${minRows}`);
+    } else if (Number.isFinite(originalCount) && originalCount > 0 && count < originalCount * 0.5) {
+      problems.push(`'${table}' kept only ${count}/${originalCount} rows`);
+    }
+  }
+
+  if (problems.length) {
+    throw new Error(
+      `Refusing to promote a lossy recovery — ${problems.join('; ')}. ` +
+      `Recovered row counts: ${summary.join(', ')}. ` +
+      `The original database was left untouched; restore from the hourly backup instead (${BACKUP_PATH}).`
+    );
+  }
 }
 
 function recoverCorruptDatabase(dbPath, cause) {
   const dbDir = path.dirname(dbPath);
-  const recoveredPath = path.join(dbDir, `${path.basename(dbPath)}.recovered-${Date.now()}`);
-  const recoverCmd = `sqlite3 ${shellQuote(dbPath)} '.recover' | sqlite3 ${shellQuote(recoveredPath)}`;
+  const stamp = Date.now();
+  const recoveredPath = path.join(dbDir, `${path.basename(dbPath)}.recovered-${stamp}`);
+  const dumpPath = path.join(dbDir, `${path.basename(dbPath)}.recover-${stamp}.sql`);
 
   console.warn(`[db:recover] Recovering SQLite database after startup failure: ${cause.message}`);
   ensureDir(dbDir);
   removeIfExists(recoveredPath);
+  removeIfExists(dumpPath);
 
-  const recoverResult = spawnSync('sh', ['-lc', recoverCmd], { encoding: 'utf8' });
-  if (recoverResult.error) {
-    throw new Error(`Unable to recover SQLite database: ${recoverResult.error.message}`);
-  }
-  if (recoverResult.status !== 0 || !fs.existsSync(recoveredPath)) {
-    throw new Error(`Unable to recover SQLite database: ${(recoverResult.stderr || recoverResult.stdout || 'sqlite3 .recover failed').trim()}`);
-  }
+  try {
+    // Two separate stages, each with its own exit status. The previous single
+    // piped command reported only the consumer's status, so a failed .recover
+    // was silently masked and a half-empty database got promoted.
+    const dumpResult = spawnSync('sh', ['-lc', `sqlite3 ${shellQuote(dbPath)} '.recover' > ${shellQuote(dumpPath)}`], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (dumpResult.error) {
+      throw new Error(`Unable to dump recoverable data: ${dumpResult.error.message}`);
+    }
+    if (dumpResult.status !== 0 || !fs.existsSync(dumpPath) || fs.statSync(dumpPath).size === 0) {
+      throw new Error(`Unable to dump recoverable data: ${(dumpResult.stderr || 'sqlite3 .recover produced no output').trim()}`);
+    }
 
-  verifyRecoveredDatabase(recoveredPath);
-  archiveDatabaseFiles(dbPath, 'corrupt');
-  fs.renameSync(recoveredPath, dbPath);
-  removeIfExists(`${dbPath}-wal`);
-  removeIfExists(`${dbPath}-shm`);
-  console.warn(`[db:recover] Recovery complete. Archived corrupt database files and restored ${path.basename(dbPath)}`);
+    // .recover emits bare "(null);" statements for rows it cannot reconstruct;
+    // sqlite3 aborts the whole load on them. Drop those lines and report how
+    // much was unrecoverable rather than failing the entire recovery.
+    const dump = fs.readFileSync(dumpPath, 'utf8');
+    const lines = dump.split('\n');
+    const cleaned = lines.filter(line => line.trim() !== '(null);');
+    const dropped = lines.length - cleaned.length;
+    if (dropped > 0) {
+      console.warn(`[db:recover] Dropped ${dropped} unrecoverable row statement(s) from the recovery dump`);
+      fs.writeFileSync(dumpPath, cleaned.join('\n'));
+    }
+
+    const loadResult = spawnSync('sh', ['-lc', `sqlite3 ${shellQuote(recoveredPath)} < ${shellQuote(dumpPath)}`], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (loadResult.error) {
+      throw new Error(`Unable to rebuild database from recovery dump: ${loadResult.error.message}`);
+    }
+    if (loadResult.status !== 0 || !fs.existsSync(recoveredPath)) {
+      throw new Error(`Unable to rebuild database from recovery dump: ${(loadResult.stderr || loadResult.stdout || 'sqlite3 load failed').trim()}`);
+    }
+
+    verifyRecoveredDatabase(recoveredPath, dbPath);
+    archiveDatabaseFiles(dbPath, 'corrupt');
+    fs.renameSync(recoveredPath, dbPath);
+    removeIfExists(`${dbPath}-wal`);
+    removeIfExists(`${dbPath}-shm`);
+    console.warn(`[db:recover] Recovery complete. Archived corrupt database files and restored ${path.basename(dbPath)}`);
+  } catch (error) {
+    // Never leave a partially rebuilt database lying around where a later boot
+    // could mistake it for the real one.
+    removeIfExists(recoveredPath);
+    throw error;
+  } finally {
+    removeIfExists(dumpPath);
+  }
 }
 
 function repairDuplicateSchemaIndexes(dbPath, cause) {
@@ -144,7 +285,7 @@ function openDatabase() {
   } catch (error) {
     handle.close();
     if (isDuplicateIndexSchemaError(error)) {
-      repairDuplicateSchemaIndexes(cfg.DB_PATH, error);
+      withRecoveryLock(cfg.DB_PATH, 'repair', () => repairDuplicateSchemaIndexes(cfg.DB_PATH, error));
       const repairedHandle = new Database(cfg.DB_PATH);
       const check = repairedHandle.pragma('integrity_check', { simple: true });
       if (check !== 'ok') {
@@ -158,7 +299,7 @@ function openDatabase() {
       throw error;
     }
 
-    recoverCorruptDatabase(cfg.DB_PATH, error);
+    withRecoveryLock(cfg.DB_PATH, 'recover', () => recoverCorruptDatabase(cfg.DB_PATH, error));
     const recoveredHandle = new Database(cfg.DB_PATH);
     const check = recoveredHandle.pragma('quick_check', { simple: true });
     if (check !== 'ok') {
@@ -181,13 +322,17 @@ db.pragma('wal_autocheckpoint = 1000'); // checkpoint every 1000 pages (WAL size
 
 // ── Hourly DB backup ──────────────────────────────────────────────────────
 // Runs an atomic online backup every hour. Zero impact on active queries.
-const BACKUP_PATH = process.env.DB_BACKUP_PATH || path.join(__dirname, 'database', 'diaas.backup.db');
-setInterval(() => {
-  db.backup(BACKUP_PATH).catch(e => {
-    // Non-fatal — log and continue
-    console.error('[db:backup] Backup failed:', e.message);
-  });
-}, 60 * 60 * 1000).unref(); // .unref() so this never prevents process exit
+// Only one process may run it: every cluster worker loads this module, and N
+// simultaneous backups to the same path make N-1 fail with SQLITE_BUSY and can
+// leave the backup file half-written.
+if (isPrimaryProcess()) {
+  setInterval(() => {
+    db.backup(BACKUP_PATH).catch(e => {
+      // Non-fatal — log and continue
+      console.error('[db:backup] Backup failed:', e.message);
+    });
+  }, 60 * 60 * 1000).unref(); // .unref() so this never prevents process exit
+}
 
 // ── Periodic WAL checkpoint ───────────────────────────────────────────────
 // Force a WAL truncate every 10 minutes to keep WAL file small.
@@ -477,6 +622,19 @@ function runMigrations() {
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released INTEGER NOT NULL DEFAULT 0`).run(); } catch {}
   try { db.prepare(`ALTER TABLE training_windows ADD COLUMN results_released_at TEXT`).run(); } catch {}
 
+  // Incidents are per-analyst. The original unique index was on alert_id
+  // alone, so the second trainee to save an IR incident for an alert hit
+  // "UNIQUE constraint failed: incidents.alert_id" and got an opaque 500.
+  try {
+    const legacy = db.prepare(
+      `SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_incidents_alert'`
+    ).get();
+    if (legacy) {
+      db.prepare(`DROP INDEX idx_incidents_alert`).run();
+      console.warn('[db:migrate] Replaced single-column incidents index with (alert_id, user_id)');
+    }
+  } catch { /* index absent or already replaced */ }
+
   db.prepare(`CREATE TABLE IF NOT EXISTS faq_questions (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id      INTEGER NOT NULL,
@@ -545,6 +703,7 @@ function ensureIndexes() {
     `CREATE INDEX IF NOT EXISTS idx_capstone_user_status_created ON capstone_submissions(user_id, status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_status_created      ON capstone_submissions(status, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_capstone_files_submission    ON capstone_files(submission_id, uploaded_at)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_alert_user  ON incidents(alert_id, user_id)`,
     `CREATE INDEX IF NOT EXISTS idx_faq_questions_user_created   ON faq_questions(user_id, created_at)`,
     `CREATE INDEX IF NOT EXISTS idx_faq_questions_status_created ON faq_questions(status, created_at)`,
   ];
@@ -603,12 +762,25 @@ const cluster = require('cluster');
 if (!cluster.isWorker) {
   runMigrations();
   try { ensureIndexes(); } catch (e) { console.error('[db:indexes] warning:', e.message); }
-  // ── Data integrity fixes (safe, idempotent) ─────────────────────────────
+  // ── One-time data integrity fixes ───────────────────────────────────────
+  // These used to run on every boot, silently reverting any lab title, order,
+  // visibility or exam-mode change an admin made through the console. They are
+  // seed corrections, so they now apply once and are recorded in app_meta.
   try {
-    db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
-    db.prepare(`UPDATE labs SET title='Graduation Capstone — Operation Nightfall' WHERE slug='graduation-capstone'`).run();
-    db.prepare(`UPDATE labs SET is_exam=1 WHERE slug='lab-s2-20'`).run();
-    db.prepare(`UPDATE labs SET is_exam=0, is_visible=0 WHERE slug='soc-theory-exam'`).run();
+    db.prepare(`CREATE TABLE IF NOT EXISTS app_meta (
+      key   TEXT PRIMARY KEY,
+      value TEXT,
+      applied_at TEXT DEFAULT (datetime('now'))
+    )`).run();
+    const applied = db.prepare(`SELECT 1 FROM app_meta WHERE key=?`).get('lab_integrity_fixes_v1');
+    if (!applied) {
+      db.prepare(`UPDATE labs SET order_index=999 WHERE slug='graduation-capstone' AND order_index != 999`).run();
+      db.prepare(`UPDATE labs SET title='Graduation Capstone — Operation Nightfall' WHERE slug='graduation-capstone'`).run();
+      db.prepare(`UPDATE labs SET is_exam=1 WHERE slug='lab-s2-20'`).run();
+      db.prepare(`UPDATE labs SET is_exam=0, is_visible=0 WHERE slug='soc-theory-exam'`).run();
+      db.prepare(`INSERT OR REPLACE INTO app_meta (key, value) VALUES (?, ?)`)
+        .run('lab_integrity_fixes_v1', 'applied');
+    }
   } catch {}
 }
 // Workers share the same SQLite file — all tables and indexes already exist

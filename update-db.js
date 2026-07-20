@@ -102,11 +102,24 @@ const newAlerts = [
   {id:'ALT-230',severity:'low',category:'Lateral Movement',title:'SSH Connection from DevOps Engineer to AWS EC2',source:'Firewall / Palo Alto',host:'FIREWALL-01',src_ip:'10.10.12.44',dst_ip:'18.185.22.99',username:null,process:null,event_id:null,mitre_tactic:'Lateral Movement',mitre_technique:'T1021.004',status:'open',timestamp:'2024-06-19T14:22:08Z',description:'Palo Alto firewall logged an outbound SSH connection from internal workstation 10.10.12.44 to external IP 18.185.22.99 on port 22. External IP resolves to ec2-18-185-22-99.eu-west-1.compute.amazonaws.com.',raw_log:'Palo Alto Firewall Log:\nTimeCreated: 2024-06-19T14:22:08Z\nAction: Allow (rule: Outbound-Internet)\nProto: TCP\nSrcIP: 10.10.12.44 SrcPort: 52341\nDstIP: 18.185.22.99 DstPort: 22\nApplication: ssh\nUser: CORP\\d.mitchell\nSessionDuration: 1,847 seconds (30 min)\nBytesIn: 44,220 BytesOut: 1,204,880\n\nDNS resolution: 18.185.22.99 -> ec2-18-185-22-99.eu-west-1.compute.amazonaws.com\nCMDB lookup: 18.185.22.99 -> "corp-staging-web-02" (registered asset, owner: DevOps team)\nChange ticket: CHG-4491 — "Deploy v2.3.1 to staging" — approved 2024-06-19, assignee: d.mitchell',iocs:'["10.10.12.44","18.185.22.99","d.mitchell","SSH port 22","ec2 amazonaws.com"]',timeline:'14:22:08 — SSH connection initiated by d.mitchell\n14:22:08 to 14:52:55 — 30-minute session\n14:22:08 — Firewall logs the connection (allowed by policy)',recommendations:'["Check CMDB: confirm 18.185.22.99 is a registered corp asset","Check change management: confirm CHG-4491 authorises this activity","If both confirmed: close as false positive","If no CMDB match or no change ticket: escalate — treat as suspicious lateral movement"]'},
 ];
 
-const insertAlert = db.prepare(`INSERT OR REPLACE INTO soc_alerts
+// Upsert, never INSERT OR REPLACE: REPLACE deletes the existing row first, and
+// that implicit DELETE cascades away every trainee's alert_closures,
+// user_alert_state and incidents for the alert. DO UPDATE edits in place.
+// `status` is deliberately not updated — an analyst's queue state is per-user
+// and the global column is only a seed default.
+const insertAlert = db.prepare(`INSERT INTO soc_alerts
   (id,severity,category,title,source,host,src_ip,dst_ip,username,process,
    event_id,mitre_tactic,mitre_technique,status,timestamp,description,
    raw_log,iocs,timeline,recommendations)
-  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+  ON CONFLICT(id) DO UPDATE SET
+    severity=excluded.severity, category=excluded.category, title=excluded.title,
+    source=excluded.source, host=excluded.host, src_ip=excluded.src_ip,
+    dst_ip=excluded.dst_ip, username=excluded.username, process=excluded.process,
+    event_id=excluded.event_id, mitre_tactic=excluded.mitre_tactic,
+    mitre_technique=excluded.mitre_technique, timestamp=excluded.timestamp,
+    description=excluded.description, raw_log=excluded.raw_log, iocs=excluded.iocs,
+    timeline=excluded.timeline, recommendations=excluded.recommendations`);
 const tx = db.transaction(() => {
   for (const a of newAlerts) {
     insertAlert.run(a.id,a.severity,a.category,a.title,a.source,a.host,
@@ -158,14 +171,15 @@ function normalizeAlertPresentationLabels() {
        SET category=COALESCE(?, category),
            title=COALESCE(?, title),
            mitre_tactic=COALESCE(?, mitre_tactic),
-           is_true_positive=?,
-           status='open'
+           is_true_positive=?
      WHERE id=?
   `);
   for (const [id, category, title, mitre, isTruePositive] of updates) {
     stmt.run(category, title, mitre, isTruePositive, id);
   }
-  db.prepare(`UPDATE soc_alerts SET status='open' WHERE status='closed'`).run();
+  // Deliberately does NOT reopen closed alerts. Re-running this script on a
+  // live cohort used to flip every closed alert back to 'open', undoing triage
+  // state that sync-lab-content.js goes out of its way to preserve.
   console.log(`  ✓ Normalized ${updates.length} alert labels and triage baselines`);
 }
 

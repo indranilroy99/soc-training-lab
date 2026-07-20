@@ -68,8 +68,13 @@ function generateGraduationReport(userId) {
   const accuracy = questionSummary.attempted > 0
     ? Math.round((questionSummary.correct / questionSummary.attempted) * 100)
     : 0;
-  const efficiency = questionSummary.correct > 0
-    ? Math.round(((questionSummary.correct - questionSummary.questions_with_hints) / questionSummary.correct) * 100)
+  // questions_with_hints counts hints across ALL answered questions, including
+  // ones never solved, so subtracting it from `correct` alone could go negative.
+  // Measure unaided answers as a share of everything attempted, and clamp.
+  const efficiency = questionSummary.attempted > 0
+    ? Math.max(0, Math.min(100, Math.round(
+        ((questionSummary.attempted - questionSummary.questions_with_hints) / questionSummary.attempted) * 100
+      )))
     : 0;
 
   // ── Alert triage performance ──────────────────────────────────────────
@@ -78,7 +83,9 @@ function generateGraduationReport(userId) {
       COUNT(*)                                        AS total,
       SUM(CASE WHEN is_correct=1 THEN 1 ELSE 0 END)  AS correct,
       SUM(points_awarded)                             AS total_pts,
-      COALESCE(AVG(CASE WHEN is_correct=1 THEN investigation_score END), 0) AS avg_ir_score
+      -- False-positive closures carry no IR score; including their zeros here
+      -- understated the average for analysts who triaged them correctly.
+      COALESCE(AVG(CASE WHEN is_correct=1 AND classification='resolved' THEN investigation_score END), 0) AS avg_ir_score
     FROM alert_closures WHERE user_id=?
   `).get(userId);
 
@@ -102,18 +109,25 @@ function generateGraduationReport(userId) {
   const perf        = getStudentPerformance(userId);
   const totalScore  = (questionSummary.pts_earned || 0) + (alertSummary.total_pts || 0);
 
-  // Graduation grade (more demanding than regular grade)
-  const gradGrade =
-    perf.dps >= 85 ? 'Distinction' :
-    perf.dps >= 70 ? 'Merit'       :
-    perf.dps >= 55 ? 'Pass'        : 'Refer';
+  // Single source of truth for the grade. This report used to derive its own
+  // verdict from the DPS performance score while the Results page Grade card
+  // used getGrade(primary_score) from final_score.js, so one trainee could be
+  // shown two different grades on the same screen.
+  const { computeFinalScore } = require('./final_score');
+  const finalScore = computeFinalScore(userId);
+  const gradGrade = finalScore.grade;
 
   return {
     user: { id: user.id, username: user.username, joined: user.created_at },
     generated_at: new Date().toISOString(),
     verdict: gradGrade,
     dps: perf.dps,
-    grade: perf.grade,
+    // `grade` mirrors verdict; getStudentPerformance() returns no grade field,
+    // so the old `perf.grade` was always undefined and dropped from the JSON.
+    grade: gradGrade,
+    grade_color: finalScore.grade_color,
+    primary_score: finalScore.primary_score,
+    overall_score: finalScore.primary_score,
 
     score_summary: {
       total_score:  totalScore,

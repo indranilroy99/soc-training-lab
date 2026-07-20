@@ -6,11 +6,32 @@
 
 const cfg = require('../config');
 
+// Normalise IPv4-mapped IPv6 form ("::ffff:10.0.0.5") so a TRUSTED_PROXY of
+// "10.0.0.5" matches what Node reports on a dual-stack listener.
+function normaliseIp(ip) {
+  const text = String(ip || '').trim().toLowerCase();
+  return text.startsWith('::ffff:') ? text.slice(7) : text;
+}
+
+function isTrustedProxy(req) {
+  const configured = String(process.env.TRUSTED_PROXY || '').trim();
+  if (!configured) return null; // not configured — caller decides
+  const allowed = configured.split(',').map(v => normaliseIp(v)).filter(Boolean);
+  return allowed.includes(normaliseIp(req.socket?.remoteAddress));
+}
+
 function isSecureRequest(req) {
-  return !!(
-    req.socket?.encrypted ||
-    String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https'
-  );
+  if (req.socket?.encrypted) return true;
+  const forwardedHttps =
+    String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https';
+  if (!forwardedHttps) return false;
+  // X-Forwarded-Proto is client-supplied. When TRUSTED_PROXY is configured we
+  // only honour it from that peer. When it is NOT configured we still honour
+  // it: the documented deployment terminates TLS at Apache/nginx without
+  // setting TRUSTED_PROXY, and rejecting the header there sends every request
+  // into an enforceHttps redirect loop.
+  const trusted = isTrustedProxy(req);
+  return trusted === null ? true : trusted;
 }
 
 function enforceHttps(req, res, next) {

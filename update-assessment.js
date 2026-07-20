@@ -5,6 +5,7 @@
 
 const path = require('path');
 const DB   = require('better-sqlite3');
+const { assertSafeToRewriteLab } = require('./services/maintenance_guard');
 const db   = new DB(path.join(__dirname, 'database/diaas.db'));
 db.pragma('journal_mode = WAL');
 
@@ -141,7 +142,9 @@ db.transaction(() => {
     EVIDENCE
   );
 
-  // Replace all questions
+  // Replace all questions. This DELETE cascades to user_answers and
+  // draft_answers, so refuse to run once trainees have been graded.
+  if (!assertSafeToRewriteLab(db, labRow.id, 'Tech Assessment (lab-s2-20)')) return;
   db.prepare('DELETE FROM questions WHERE lab_id=?').run(labRow.id);
   const ins = db.prepare(
     'INSERT INTO questions (lab_id,order_index,points,difficulty,answer_type,question,correct_answer,options,hint,hint_levels) VALUES (?,?,?,?,?,?,?,?,null,null)'

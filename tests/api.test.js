@@ -162,9 +162,19 @@ test.before(async () => {
   if (fs.existsSync(dbPath)) fs.copyFileSync(dbPath, dbBackupPath);
   if (fs.existsSync(dbPath)) fs.unlinkSync(dbPath);
 
-  execFileSync(process.execPath, ['database/seed.js'], { cwd: repoRoot, stdio: 'inherit' });
+  // seed.js no longer ships a hardcoded admin password — it generates a random
+  // one unless DIAAS_ADMIN_PASSWORD is set. Pin it here so the suite has a
+  // known credential.
+  execFileSync(process.execPath, ['database/seed.js'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+    env: { ...process.env, DIAAS_ADMIN_PASSWORD: 'Admin@2024' },
+  });
 
   ({ db } = require('../db'));
+  // The seeded admin has force_pw_change=1; clear it so tests can exercise
+  // admin endpoints directly.
+  db.prepare(`UPDATE users SET force_pw_change=0 WHERE username='admin'`).run();
   ({ startServer: global.startServer, stopServer: global.stopServer } = require('../app'));
   require('../middleware/rateLimit').clearAllLoginFailures();
   ensureTestAnalysts(10);
@@ -1122,6 +1132,134 @@ test('in-app feedback stays disabled and /api/me omits feedback flags', async ()
   assert.equal(disabled.status, 404, JSON.stringify(disabled.data));
 });
 
+test('alert detail withholds the grading key from analysts', async () => {
+  const token = await login('analyst_07', 'Analyst@2024');
+  const adminToken = await login('admin', 'Admin@2024');
+  const alert = db.prepare(`SELECT id FROM soc_alerts LIMIT 1`).get();
+  if (!alert) return;
+
+  const asAnalyst = await api(`/api/alerts/${alert.id}`, { token });
+  assert.equal(asAnalyst.status, 200, JSON.stringify(asAnalyst.data));
+  assert.equal(asAnalyst.data.is_true_positive, undefined, 'answer key must not reach analysts');
+  assert.equal(asAnalyst.data.recommendations, undefined, 'instructor guidance must not reach analysts');
+
+  const asAdmin = await api(`/api/alerts/${alert.id}`, { token: adminToken });
+  assert.notEqual(asAdmin.data.is_true_positive, undefined, 'admins still need the grading key');
+});
+
+test('escalations are scoped to the requesting analyst', async () => {
+  const tokenA = await login('analyst_07', 'Analyst@2024');
+  const tokenB = await login('analyst_08', 'Analyst@2024');
+  const adminToken = await login('admin', 'Admin@2024');
+  const alert = db.prepare(`SELECT id FROM soc_alerts LIMIT 1`).get();
+  if (!alert) return;
+
+  const userA = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_07');
+  const userB = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_08');
+  db.prepare(`DELETE FROM escalations WHERE alert_id=?`).run(alert.id);
+  const ins = db.prepare(
+    `INSERT INTO escalations (alert_id, user_id, level, justification, status) VALUES (?,?,?,?,?)`
+  );
+  ins.run(alert.id, userA.id, 'tier2', 'analyst A private justification', 'open');
+  ins.run(alert.id, userB.id, 'tier2', 'analyst B private justification', 'open');
+
+  const seenByA = await api(`/api/alerts/${alert.id}/escalations`, { token: tokenA });
+  assert.equal(seenByA.status, 200);
+  assert.equal(seenByA.data.length, 1, 'analyst should only see their own escalation');
+  assert.match(seenByA.data[0].justification, /analyst A/);
+
+  const seenByB = await api(`/api/alerts/${alert.id}/escalations`, { token: tokenB });
+  assert.equal(seenByB.data.length, 1);
+  assert.match(seenByB.data[0].justification, /analyst B/);
+
+  const seenByAdmin = await api(`/api/alerts/${alert.id}/escalations`, { token: adminToken });
+  assert.equal(seenByAdmin.data.length, 2, 'admin sees the full escalation history');
+
+  db.prepare(`DELETE FROM escalations WHERE alert_id=?`).run(alert.id);
+});
+
+test('user CSV export neutralises spreadsheet formula injection', async () => {
+  const adminToken = await login('admin', 'Admin@2024');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_08');
+  const original = db.prepare(`SELECT display_name, institution FROM users WHERE id=?`).get(analyst.id);
+  db.prepare(`UPDATE users SET display_name=?, institution=? WHERE id=?`)
+    .run('=cmd|calc!A1', '+HYPERLINK("http://evil","click")', analyst.id);
+
+  try {
+    const res = await fetch(baseUrl + '/api/admin/users/export', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    const csv = await res.text();
+    assert.equal(res.status, 200);
+    assert.ok(!/,"=cmd/.test(csv), 'formula cell must not start with =');
+    assert.ok(!/,"\+HYPERLINK/.test(csv), 'formula cell must not start with +');
+    assert.match(csv, /"'=cmd\|calc!A1"/, 'dangerous cell should be quote-prefixed');
+  } finally {
+    db.prepare(`UPDATE users SET display_name=?, institution=? WHERE id=?`)
+      .run(original.display_name, original.institution, analyst.id);
+  }
+});
+
+test('exam labs refuse hints so a hint cannot burn the single attempt', async () => {
+  const token = await login('analyst_07', 'Analyst@2024');
+  db.prepare(`UPDATE training_windows SET assessments_open=1 WHERE id=1`).run();
+
+  try {
+    const examLab = db.prepare(`SELECT id, slug FROM labs WHERE COALESCE(is_exam,0)=1 LIMIT 1`).get();
+    assert.ok(examLab, 'expected a seeded exam lab');
+    const question = db.prepare(
+      `SELECT id FROM questions WHERE lab_id=? ORDER BY order_index LIMIT 1`
+    ).get(examLab.id);
+    assert.ok(question, 'expected a question on the exam lab');
+
+    const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_07');
+    db.prepare(`DELETE FROM user_answers WHERE user_id=? AND question_id=?`).run(analyst.id, question.id);
+
+    // Hints must be rejected outright — the old code inserted a user_answers
+    // row here, which the one-attempt exam gate then counted as a used attempt.
+    const hint = await api(`/api/labs/${examLab.slug}/hint`, {
+      method: 'POST', token, body: { question_id: question.id },
+    });
+    assert.equal(hint.status, 403, JSON.stringify(hint.data));
+    const burned = db.prepare(`SELECT COUNT(*) AS c FROM user_answers WHERE user_id=? AND question_id=?`)
+      .get(analyst.id, question.id).c;
+    assert.equal(burned, 0, 'a rejected hint must not create an answer row');
+
+    // Exam questions advertise no hints and ship no hint text.
+    const detail = await api(`/api/labs/${examLab.slug}`, { token });
+    assert.equal(detail.status, 200, JSON.stringify(detail.data));
+    const examQuestion = detail.data.questions.find(q => q.id === question.id);
+    assert.equal(examQuestion.hints_allowed, false);
+    assert.equal(examQuestion.max_hints, 0);
+    assert.deepEqual(examQuestion.hint_plan, []);
+  } finally {
+    resetTrainingWindow();
+  }
+});
+
+test('correct false-positive closures do not drag down the alert quality score', async () => {
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_07');
+  const { getStudentPerformance } = require('../services/scoring_weighted');
+  const alerts = db.prepare(`SELECT id FROM soc_alerts LIMIT 2`).all();
+  if (alerts.length < 2) return;
+
+  db.prepare(`DELETE FROM alert_closures WHERE user_id=?`).run(analyst.id);
+  const insert = db.prepare(
+    `INSERT INTO alert_closures (alert_id, user_id, classification, is_correct, points_awarded, investigation_score)
+     VALUES (?,?,?,?,?,?)`
+  );
+  insert.run(alerts[0].id, analyst.id, 'resolved', 1, 8, 80);
+  const tpOnly = getStudentPerformance(analyst.id).breakdown.alert_quality.score;
+
+  // A correct false-positive close stores investigation_score 0 because there
+  // is no investigation to grade; it must not be averaged into IR quality.
+  insert.run(alerts[1].id, analyst.id, 'false_positive', 1, 3, 0);
+  const withFp = getStudentPerformance(analyst.id).breakdown.alert_quality.score;
+
+  assert.equal(withFp, tpOnly, 'correctly triaging a false positive must not lower the score');
+  db.prepare(`DELETE FROM alert_closures WHERE user_id=?`).run(analyst.id);
+});
+
 test('FAQ questions: analyst submits, admin answers, analyst sees the answer', async () => {
   const token = await login('analyst_09', 'Analyst@2024');
   const adminToken = await login('admin', 'Admin@2024');
@@ -1503,7 +1641,14 @@ test('guided hints reduce points progressively without revealing the full answer
   const question = detail.data.questions.find(q => q.id === labRow.question_id);
   assert.ok(question, 'question missing from lab detail');
   assert.ok(Array.isArray(question.hint_plan));
-  assert.ok(question.hint_plan.length >= 2, 'need progressive hints');
+  // Unpurchased hints must never be shipped to the browser — the final hint is
+  // a masked form of the correct answer. Availability is advertised via
+  // max_hints; the text itself arrives one level at a time from POST /hint.
+  assert.equal(question.hint_plan.length, 0, 'unused hints must not be sent to the client');
+  assert.ok(question.max_hints >= 2, 'need progressive hints available');
+  assert.equal(question.hints_allowed, true);
+  assert.equal(question.hint, undefined, 'raw hint column must not be exposed');
+  assert.equal(question.hint_levels, undefined, 'raw hint_levels column must not be exposed');
 
   const hint1 = await api(`/api/labs/${labRow.slug}/hint`, {
     method: 'POST',
@@ -1534,6 +1679,11 @@ test('guided hints reduce points progressively without revealing the full answer
   assert.equal(correct.data.correct, true);
   assert.equal(correct.data.hints_used, 2);
   assert.equal(correct.data.pts, hint2.data.remaining_points);
+
+  // Purchased hints come back on reload so the UI can redisplay them.
+  const afterHints = await api(`/api/labs/${labRow.slug}`, { token });
+  const reloaded = afterHints.data.questions.find(q => q.id === labRow.question_id);
+  assert.equal(reloaded.hint_plan.length, 2, 'purchased hints should be returned');
 
   const repeatHint = await api(`/api/labs/${labRow.slug}/hint`, {
     method: 'POST',
