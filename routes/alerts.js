@@ -115,6 +115,11 @@ function getAlert(req, res, alertId) {
 
   if (user.role !== 'admin') {
     alert.status = getUserAlertStatus(user.id, alert.id, 'open');
+    // is_true_positive is the grading key for triage classification, and
+    // recommendations is the instructor's answer guidance — SELECT * shipped
+    // both to trainees, letting them read the answer before classifying.
+    delete alert.is_true_positive;
+    delete alert.recommendations;
   }
   return ok(res, alert);
 }
@@ -279,11 +284,19 @@ async function escalateAlert(req, res, alertId) {
 // GET /api/alerts/:id/escalations
 function getEscalations(req, res, alertId) {
   const user = requireAuth(req, res); if (!user) return;
-  const rows = db.prepare(
-    `SELECT e.id, e.alert_id, e.level, e.justification, e.status, e.created_at, u.username
-     FROM escalations e JOIN users u ON u.id = e.user_id
-     WHERE e.alert_id=? ORDER BY e.created_at ASC`
-  ).all(alertId);
+  // Analysts see only their own escalations; filtering by alert_id alone let
+  // every trainee read each other's justifications and identities.
+  const rows = user.role === 'admin'
+    ? db.prepare(
+        `SELECT e.id, e.alert_id, e.level, e.justification, e.status, e.created_at, u.username
+         FROM escalations e JOIN users u ON u.id = e.user_id
+         WHERE e.alert_id=? ORDER BY e.created_at ASC`
+      ).all(alertId)
+    : db.prepare(
+        `SELECT e.id, e.alert_id, e.level, e.justification, e.status, e.created_at, u.username
+         FROM escalations e JOIN users u ON u.id = e.user_id
+         WHERE e.alert_id=? AND e.user_id=? ORDER BY e.created_at ASC`
+      ).all(alertId, user.id);
   return ok(res, rows);
 }
 

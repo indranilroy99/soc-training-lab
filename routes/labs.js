@@ -124,16 +124,27 @@ function getLab(req, res, slug) {
   const answerMap = {};
   answeredRows.forEach(a => { if (!answerMap[a.question_id]) answerMap[a.question_id] = a; });
 
-  const questionsWithStatus = questions.map(q => ({
-    ...q,
-    answered:         !!answerMap[q.id],
-    completed:        !!(answerMap[q.id]?.is_correct),
-    attempts:         answerMap[q.id]?.attempt_number || 0,
-    pts_earned:       answerMap[q.id]?.pts_awarded    || 0,
-    hints_used:       answerMap[q.id]?.hints_used     || 0,
-    submitted_answer: answerMap[q.id]?.submitted_answer || '',
-    hint_plan:        getHintPlan(q),
-  }));
+  const questionsWithStatus = questions.map(q => {
+    const hintsUsed = answerMap[q.id]?.hints_used || 0;
+    const plan = getHintPlan(q);
+    // Never ship unpurchased hints to the browser. The final hint is a masked
+    // form of the correct answer, so sending the whole plan up front handed the
+    // answer key to anyone opening devtools. Only hints already paid for are
+    // returned; the rest arrive one at a time via POST /hint.
+    const { hint, hint_levels, ...safeQuestion } = q;
+    return {
+      ...safeQuestion,
+      answered:         !!answerMap[q.id],
+      completed:        !!(answerMap[q.id]?.is_correct),
+      attempts:         answerMap[q.id]?.attempt_number || 0,
+      pts_earned:       answerMap[q.id]?.pts_awarded    || 0,
+      hints_used:       hintsUsed,
+      submitted_answer: answerMap[q.id]?.submitted_answer || '',
+      hint_plan:        lab.is_exam ? [] : plan.slice(0, hintsUsed),
+      max_hints:        lab.is_exam ? 0 : plan.length,
+      hints_allowed:    !lab.is_exam,
+    };
+  });
 
   const prog = db.prepare(
     `SELECT status, score, started_at, completed_at FROM user_progress WHERE user_id=? AND lab_id=?`
@@ -406,6 +417,13 @@ async function requestHint(req, res, slug) {
   if (!lab) return notFound(res, 'Lab not found');
   if (assessmentWindowClosed(lab, access, user)) {
     return forbidden(res, 'Assessment access opens only during the scheduled exam window.');
+  }
+  // Exam labs are single-attempt with no hints. Without this guard the hint
+  // insert below created a user_answers row, which submitAnswer's one-attempt
+  // check then treated as a used attempt — permanently scoring the question 0
+  // even when the student went on to answer it correctly.
+  if (lab.is_exam) {
+    return forbidden(res, 'Hints are disabled in exam mode.');
   }
 
   const { question_id } = await parseBody(req);

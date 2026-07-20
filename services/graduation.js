@@ -78,7 +78,9 @@ function generateGraduationReport(userId) {
       COUNT(*)                                        AS total,
       SUM(CASE WHEN is_correct=1 THEN 1 ELSE 0 END)  AS correct,
       SUM(points_awarded)                             AS total_pts,
-      COALESCE(AVG(CASE WHEN is_correct=1 THEN investigation_score END), 0) AS avg_ir_score
+      -- False-positive closures carry no IR score; including their zeros here
+      -- understated the average for analysts who triaged them correctly.
+      COALESCE(AVG(CASE WHEN is_correct=1 AND classification='resolved' THEN investigation_score END), 0) AS avg_ir_score
     FROM alert_closures WHERE user_id=?
   `).get(userId);
 

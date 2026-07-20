@@ -40,7 +40,10 @@ function getFinalAssessmentState(userOrId) {
   ).get(userId, GRADUATION_LAB_SLUG);
 
   const answeredQuestions = Number(snapshot?.questions_done || 0);
-  const assessmentSubmitted = !!(submission || snapshot?.report_submitted || progress?.started_at || answeredQuestions > 0);
+  // "Submitted" must mean the deliverable was actually handed in — starting the
+  // lab or answering a question is progress, not a submission.
+  const assessmentSubmitted = !!(submission || snapshot?.report_submitted);
+  const assessmentStarted = !!(progress?.started_at || answeredQuestions > 0 || assessmentSubmitted);
   const assessmentCompleted = !!snapshot?.completed;
 
   return {
@@ -64,9 +67,27 @@ function getFinalAssessmentState(userOrId) {
       admin_notes: submission.admin_notes || null,
     } : null,
     assessment_submitted: assessmentSubmitted,
+    assessment_started: assessmentStarted,
     assessment_completed: assessmentCompleted,
     results_released: !!trainingAccess?.results_released,
     results_released_at: trainingAccess?.results_released_at || null,
+  };
+}
+
+// Strips everything a trainee must not see before the instructor releases
+// results: the grade verdict, the rubric score, and the instructor's notes.
+// Spreading the raw state into the "not released yet" branches leaked all three.
+function withheldState(state) {
+  if (!state) return state;
+  const { submission, progress, ...rest } = state;
+  return {
+    ...rest,
+    progress: progress ? { ...progress, score: null } : progress,
+    submission: submission ? {
+      created_at: submission.created_at,
+      updated_at: submission.updated_at,
+      submitted: true,
+    } : null,
   };
 }
 
@@ -83,7 +104,7 @@ function buildReleasedResultsPayload(userOrId) {
 
   if (!state.assessment_submitted) {
     return {
-      ...state,
+      ...withheldState(state),
       available: false,
       released: false,
       message: 'Complete and submit the final assessment. Your released results will appear here afterward.',
@@ -92,7 +113,7 @@ function buildReleasedResultsPayload(userOrId) {
 
   if (!state.results_released) {
     return {
-      ...state,
+      ...withheldState(state),
       available: false,
       released: false,
       message: 'Your final assessment is submitted. Results will appear here after your instructor releases them.',

@@ -71,11 +71,17 @@ function buildLeaderboardRows() {
        progress.last_completed_at as last_completed_at
      FROM users u
      LEFT JOIN (
-       SELECT user_id,
-              SUM(CASE WHEN is_correct=1 THEN pts_awarded ELSE 0 END) as score,
-              COUNT(DISTINCT CASE WHEN is_correct=1 THEN question_id END) as correct_answers,
-              COUNT(DISTINCT question_id) as total_answers
-       FROM user_answers GROUP BY user_id
+       -- Exam answers are excluded: assessment results stay hidden until the
+       -- instructor releases them, so they must not move the public
+       -- leaderboard in real time (labs_done below already excludes exams).
+       SELECT ua.user_id,
+              SUM(CASE WHEN ua.is_correct=1 THEN ua.pts_awarded ELSE 0 END) as score,
+              COUNT(DISTINCT CASE WHEN ua.is_correct=1 THEN ua.question_id END) as correct_answers,
+              COUNT(DISTINCT ua.question_id) as total_answers
+       FROM user_answers ua
+       JOIN labs l ON l.id = ua.lab_id
+       WHERE COALESCE(l.is_exam,0)=0
+       GROUP BY ua.user_id
      ) lab ON lab.user_id = u.id
      LEFT JOIN (
        SELECT user_id, SUM(points_awarded) as score

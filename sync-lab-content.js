@@ -304,10 +304,15 @@ function normalizedHintText(value) {
   return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-function hintLevelsValue(question) {
+// isExamLab: exam labs are single-attempt with no hints, so no hint content is
+// generated for them. The auto-generated fallback below is a masked form of the
+// correct answer, which must never be attached to an exam question.
+function hintLevelsValue(question, isExamLab = false) {
   const primaryHint = normalizedHintText(question.hint);
   const levels = [];
   const seen = new Set(primaryHint ? [primaryHint] : []);
+
+  if (isExamLab) return JSON.stringify([]);
 
   if (Array.isArray(question.hint_levels) && question.hint_levels.length) {
     for (const hint of question.hint_levels) {
@@ -457,12 +462,14 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
       }
     }
 
-    const labRows = db.prepare('SELECT id, slug FROM labs').all();
+    const labRows = db.prepare('SELECT id, slug, is_exam FROM labs').all();
     const labMap = new Map(labRows.map(row => [row.slug, row.id]));
+    const examLabIds = new Set(labRows.filter(row => Number(row.is_exam) === 1).map(row => row.id));
 
     for (const q of questions) {
       const labId = labMap.get(q.lab_slug);
       if (!labId) continue;
+      const isExamLab = examLabIds.has(labId);
 
       const row = [
         q.points || 20,
@@ -471,8 +478,8 @@ function syncLabContent({ quiet = false, dbPath = path.join(__dirname, 'database
         q.question,
         optionsValue(q.options),
         String(q.correct_answer),
-        q.hint || null,
-        hintLevelsValue(q),
+        isExamLab ? null : (q.hint || null),
+        hintLevelsValue(q, isExamLab),
         q.explanation || null,
       ];
       const result = updateQuestion.run(...row, labId, q.order_index);
