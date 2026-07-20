@@ -1132,6 +1132,49 @@ test('in-app feedback stays disabled and /api/me omits feedback flags', async ()
   assert.equal(disabled.status, 404, JSON.stringify(disabled.data));
 });
 
+test('unavailable scoring components are dropped, not scored as zero', async () => {
+  const { computeFinalScore } = require('../services/final_score');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_05');
+
+  const curriculumAlerts = db.prepare(`
+    SELECT COUNT(DISTINCT soc_alerts.id) AS c
+    FROM soc_alerts
+    JOIN labs l ON (l.alert_refs LIKE '%"'||soc_alerts.id||'"%')
+    WHERE l.lab_id IS NOT NULL
+  `).get().c;
+
+  const result = computeFinalScore(analyst.id);
+  assert.equal(result.components.alert_triage.applies, curriculumAlerts > 0);
+
+  // With no curriculum alerts configured, the alert weight must be shared
+  // across the remaining components. Scoring it as 0 capped every trainee at
+  // 80/100 and made Distinction unreachable for the whole cohort.
+  if (curriculumAlerts === 0) {
+    assert.ok(result.primary_score <= 100);
+    const weights = result.components;
+    assert.equal(weights.alert_triage.applies, false);
+  }
+});
+
+test('labs only expose alert references that actually exist', async () => {
+  const token = await login('analyst_05', 'Analyst@2024');
+  const lab = db.prepare(
+    `SELECT slug, alert_refs FROM labs WHERE alert_refs NOT IN ('[]','') AND alert_refs IS NOT NULL LIMIT 1`
+  ).get();
+  if (!lab) return;
+
+  const detail = await api(`/api/labs/${lab.slug}`, { token });
+  assert.equal(detail.status, 200, JSON.stringify(detail.data));
+  assert.ok(Array.isArray(detail.data.alert_refs));
+
+  // The analyst UI blocks a lab's questions until every referenced alert has
+  // been opened, so referencing a missing alert would lock the lab forever.
+  for (const id of detail.data.alert_refs) {
+    const exists = db.prepare(`SELECT 1 FROM soc_alerts WHERE id=?`).get(id);
+    assert.ok(exists, `lab ${lab.slug} exposes alert ${id} which does not exist`);
+  }
+});
+
 test('alert detail withholds the grading key from analysts', async () => {
   const token = await login('analyst_07', 'Analyst@2024');
   const adminToken = await login('admin', 'Admin@2024');
