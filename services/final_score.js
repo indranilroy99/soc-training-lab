@@ -127,27 +127,26 @@ function computeFinalScore(userId) {
   }
 
   // ── 4. Primary weighted score ─────────────────────────────────────────────
-  let primaryScore;
+  // Components that cannot be earned are dropped and their weight is shared
+  // across the rest, rather than scored as 0. Scoring an unavailable component
+  // as 0 silently capped every trainee's grade: with no curriculum alerts
+  // configured, the 20% alert weight made 80/100 the maximum achievable score
+  // and Distinction (>=85) unreachable for the whole cohort.
   const irPending = irScore === null;
+  const alertsAvailable = curriculumAlertIds.length > 0;
 
-  if (irPending) {
-    // Redistribute IR weight across auto-scored components
-    const adjWeight = 1 - WEIGHTS.ir_report;
-    primaryScore = (
-      (labsPct     * WEIGHTS.labs      / adjWeight) +
-      (alertsPct   * WEIGHTS.alerts    / adjWeight) +
-      (theoryPct   * WEIGHTS.theory    / adjWeight) +
-      (practicalPct * WEIGHTS.practical / adjWeight)
-    );
-  } else {
-    primaryScore = (
-      (labsPct      * WEIGHTS.labs)     +
-      (alertsPct    * WEIGHTS.alerts)   +
-      (theoryPct    * WEIGHTS.theory)   +
-      (practicalPct * WEIGHTS.practical) +
-      (irScore      * WEIGHTS.ir_report)
-    );
-  }
+  const activeComponents = [
+    { pct: labsPct,      weight: WEIGHTS.labs },
+    { pct: theoryPct,    weight: WEIGHTS.theory },
+    { pct: practicalPct, weight: WEIGHTS.practical },
+  ];
+  if (alertsAvailable)  activeComponents.push({ pct: alertsPct, weight: WEIGHTS.alerts });
+  if (!irPending)       activeComponents.push({ pct: irScore,   weight: WEIGHTS.ir_report });
+
+  const activeWeight = activeComponents.reduce((sum, c) => sum + c.weight, 0);
+  let primaryScore = activeWeight > 0
+    ? activeComponents.reduce((sum, c) => sum + (c.pct * c.weight / activeWeight), 0)
+    : 0;
   primaryScore = Math.round(Math.min(100, Math.max(0, primaryScore)));
 
   // ── 5. Bonus — extra labs (untagged / Advanced Track) ────────────────────
@@ -204,7 +203,9 @@ function computeFinalScore(userId) {
     ir_pending:     irPending,
     components: {
       curriculum_labs: { pct: Math.round(labsPct),      weight: WEIGHTS.labs,      earned: curriculumEarned, max: curriculumMax },
-      alert_triage:    { pct: Math.round(alertsPct),    weight: WEIGHTS.alerts                                                   },
+      // applies=false means the component was excluded and its weight shared
+      // across the others — the UI should show "not applicable", not 0%.
+      alert_triage:    { pct: Math.round(alertsPct),    weight: WEIGHTS.alerts,    applies: alertsAvailable, available: curriculumAlertIds.length },
       theory:          { pct: Math.round(theoryPct),    weight: WEIGHTS.theory                                                   },
       practical:       { pct: Math.round(practicalPct), weight: WEIGHTS.practical                                                },
       ir_report:       { score: irScore,                weight: WEIGHTS.ir_report,  pending: irPending                           },

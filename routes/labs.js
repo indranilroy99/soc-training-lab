@@ -154,8 +154,22 @@ function getLab(req, res, slug) {
   ).get(user.id, lab.id);
   const snapshot = getLabProgressSnapshot(user.id, lab);
 
+  // Only advertise alerts that actually exist. The analyst UI gates a lab's
+  // questions until every referenced alert has been opened, so a reference to a
+  // missing alert would lock the lab permanently — labs currently reference
+  // ~123 ALT-### ids that are not present in soc_alerts.
   let alert_refs = [];
-  try { alert_refs = lab.alert_refs ? JSON.parse(lab.alert_refs) : []; } catch {}
+  try {
+    const refs = lab.alert_refs ? JSON.parse(lab.alert_refs) : [];
+    if (Array.isArray(refs) && refs.length) {
+      const placeholders = refs.map(() => '?').join(',');
+      const present = new Set(
+        db.prepare(`SELECT id FROM soc_alerts WHERE id IN (${placeholders})`)
+          .all(...refs).map(r => String(r.id))
+      );
+      alert_refs = refs.filter(id => present.has(String(id)));
+    }
+  } catch {}
 
   // Evidence may be a plain text string OR a JSON array — return as-is
   // JSON.parse would silently fail for plain text, so we preserve the original
