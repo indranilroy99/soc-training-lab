@@ -13,7 +13,7 @@ const { authActionLimiter }              = require('../middleware/rateLimit');
 const { syncExamProgressForUser }        = require('../services/lab_progress');
 const { buildReleasedResultsPayload }    = require('../services/final_results');
 
-const MAX_IMAGE_BYTES = 500_000; // 500KB base64 limit for profile pictures
+const MAX_IMAGE_BYTES = 500_000; // 500KB decoded-image limit for profile pictures
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const GUIDED_TOUR_KEYS = Object.freeze({
   admin: 'admin-onboarding-v1',
@@ -192,8 +192,15 @@ async function updateProfile(req, res) {
 
   // Profile image: allowlist safe types only — SVG excluded (can embed <script> tags)
   if (body.profile_image !== undefined) {
-    if (body.profile_image && body.profile_image.length > MAX_IMAGE_BYTES) {
-      return badRequest(res, `Profile image too large. Maximum ${Math.round(MAX_IMAGE_BYTES / 1024)}KB.`);
+    if (body.profile_image) {
+      // Client checks the raw file size, so compare decoded bytes here —
+      // base64 is ~33% larger and a string-length check rejects valid files.
+      const b64 = String(body.profile_image).slice(String(body.profile_image).indexOf(',') + 1);
+      const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
+      const decodedBytes = Math.floor(b64.length * 3 / 4) - padding;
+      if (decodedBytes > MAX_IMAGE_BYTES) {
+        return badRequest(res, `Profile image too large. Maximum ${Math.round(MAX_IMAGE_BYTES / 1024)}KB.`);
+      }
     }
     const ALLOWED_IMG = ['data:image/jpeg;base64,','data:image/jpg;base64,','data:image/png;base64,','data:image/webp;base64,','data:image/gif;base64,'];
     if (body.profile_image && !ALLOWED_IMG.some(t => body.profile_image.startsWith(t))) {

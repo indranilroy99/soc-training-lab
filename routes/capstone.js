@@ -4,10 +4,10 @@ const path   = require('path');
 const fs     = require('fs');
 const { db } = require('../db');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
-const { ok, badRequest, notFound } = require('../middleware/response');
+const { ok, badRequest, notFound, forbidden } = require('../middleware/response');
 const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
 const { requireTrainingWriteAccess } = require('../services/training_window');
-const { syncLabProgress } = require('../services/lab_progress');
+const { syncLabProgress, isAssessmentLabSlug } = require('../services/lab_progress');
 
 const SUBMISSION_GROUPS = [
   {
@@ -223,9 +223,14 @@ function buildSubmissionCatalog(bySlug, { includeLegacy = false, assignments: tr
 // ── POST /api/labs/:slug/capstone/submit ──────────────────────────────────────
 async function submitCapstone(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!requireTrainingWriteAccess(user, res)) return;
+  const access = requireTrainingWriteAccess(user, res); if (!access) return;
 
   if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled assignment');
+  // Capstone deliverables accept uploads only while the exam window is open;
+  // weekly reports are not window-gated.
+  if (isAssessmentLabSlug(slug) && user.role !== 'admin' && !access.assessments_open) {
+    return forbidden(res, 'Assessment submissions open only during the scheduled exam window.');
+  }
 
   let fields, files, warnings;
   try {
@@ -311,9 +316,15 @@ async function listMySubmissionSlots(req, res) {
 // ── DELETE /api/labs/:slug/capstone/submission ───────────────────────────────
 async function deleteMySubmission(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  if (!requireTrainingWriteAccess(user, res)) return;
+  const access = requireTrainingWriteAccess(user, res); if (!access) return;
 
   if (!CAPSTONE_SLUGS.has(slug)) return notFound(res, 'Not a submission-enabled assignment');
+  // Same gate as submitCapstone — a closed exam window must freeze the
+  // destructive write too, or a graded deliverable can be deleted with no
+  // resubmission path.
+  if (isAssessmentLabSlug(slug) && user.role !== 'admin' && !access.assessments_open) {
+    return forbidden(res, 'Assessment submissions can only be changed during the scheduled exam window.');
+  }
   const existing = db.prepare(
     `SELECT id FROM capstone_submissions WHERE user_id=? AND lab_slug=?`
   ).get(user.id, slug);
