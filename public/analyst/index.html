@@ -4090,7 +4090,7 @@ input, textarea, select { font-family: var(--font); }
           <div class="card help-doc-card" style="margin-top:16px">
             <div class="card-hdr"><span class="card-title">Ask A Question</span></div>
             <div class="card-body">
-              <div class="help-step-copy" style="margin-bottom:12px">Use this quick template before calling the instructor over. It helps you explain the issue clearly and speeds up support during class.</div>
+              <div class="help-step-copy" style="margin-bottom:12px">Send your question to the instructor team. You will see the answer here once it is reviewed. Explain what you checked, what you expected, and where you are stuck.</div>
               <div class="form-group">
                 <label class="form-label" for="faq-question-topic">Topic</label>
                 <select class="form-input" id="faq-question-topic">
@@ -4107,9 +4107,20 @@ input, textarea, select { font-family: var(--font); }
                 <textarea class="form-input" id="faq-question-body" rows="4" placeholder="Example: Lab S2-D1-L2, question 3. I checked the packet capture and the Windows log, but I still cannot confirm which host initiated the traffic."></textarea>
               </div>
               <div class="row-wrap-gap">
-                <button class="btn btn-primary btn-sm" type="button" onclick="Pages.copyQuestionTemplate()">Copy Question Draft</button>
-                <span class="text-sm text-dim" id="faq-question-status">Share the copied note with your instructor or TA.</span>
+                <button class="btn btn-primary btn-sm" type="button" id="faq-question-send" onclick="Pages.submitFaqQuestion()">Send To Instructor</button>
+                <button class="btn btn-outline btn-sm" type="button" onclick="Pages.copyQuestionTemplate()">Copy Draft Instead</button>
+                <span class="text-sm text-dim" id="faq-question-status">Sent questions appear below with the instructor's answer.</span>
               </div>
+            </div>
+          </div>
+
+          <div class="card help-doc-card" style="margin-top:16px">
+            <div class="card-hdr">
+              <span class="card-title">My Questions</span>
+              <span class="card-meta" id="faq-my-questions-meta"></span>
+            </div>
+            <div class="card-body" id="faq-my-questions">
+              <div class="help-step-copy">No questions sent yet.</div>
             </div>
           </div>
 
@@ -6134,6 +6145,75 @@ const Pages = {
 
   initHelp() {
     Pages.filterHelpFaq();
+    Pages.loadMyFaqQuestions();
+  },
+
+  async loadMyFaqQuestions() {
+    const wrap = document.getElementById('faq-my-questions');
+    if (!wrap) return;
+    try {
+      const d = await API.get('/api/faq/questions');
+      Pages.renderMyFaqQuestions(Array.isArray(d?.questions) ? d.questions : []);
+    } catch {
+      wrap.innerHTML = '<div class="help-step-copy">Could not load your questions. Refresh to try again.</div>';
+    }
+  },
+
+  renderMyFaqQuestions(questions) {
+    const wrap = document.getElementById('faq-my-questions');
+    const meta = document.getElementById('faq-my-questions-meta');
+    if (!wrap) return;
+    if (meta) {
+      const open = questions.filter(q => q.status === 'open').length;
+      meta.textContent = questions.length ? `${questions.length} sent · ${open} awaiting answer` : '';
+    }
+    if (!questions.length) {
+      wrap.innerHTML = '<div class="help-step-copy">No questions sent yet.</div>';
+      return;
+    }
+    const statusLabel = { open: 'Awaiting answer', answered: 'Answered', closed: 'Closed' };
+    wrap.innerHTML = questions.map(q => `
+      <div class="live-row">
+        <div style="min-width:0">
+          <div class="live-title">${escapeHtml(q.topic)} · <span class="text-sm text-dim">${escapeHtml((q.created_at || '').slice(0, 16).replace('T', ' '))}</span> · <span class="text-sm ${q.status === 'answered' ? '' : 'text-dim'}"${q.status === 'answered' ? ' style="color:var(--green)"' : ''}>${escapeHtml(statusLabel[q.status] || q.status)}</span></div>
+          <div class="live-meta">${escapeHtml(q.question)}</div>
+          ${q.answer ? `<div class="live-meta" style="margin-top:6px"><strong>Instructor:</strong> ${escapeHtml(q.answer)}</div>` : ''}
+        </div>
+      </div>`).join('');
+  },
+
+  async submitFaqQuestion() {
+    const topic = document.getElementById('faq-question-topic')?.value || 'General';
+    const bodyEl = document.getElementById('faq-question-body');
+    const question = (bodyEl?.value || '').trim();
+    const status = document.getElementById('faq-question-status');
+    if (!question) {
+      toast('Write your question first.', 'error');
+      bodyEl?.focus();
+      return;
+    }
+    const sendBtn = document.getElementById('faq-question-send');
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+      const r = await API.post('/api/faq/questions', {
+        topic,
+        question,
+        context_page: localStorage.getItem('diaas_last_page') || null,
+        context_lab: App.currentLabData?.slug || null,
+      });
+      if (r.ok) {
+        if (bodyEl) bodyEl.value = '';
+        if (status) status.textContent = 'Sent. Your instructor will answer here.';
+        toast('Question sent to your instructor', 'success');
+        Pages.loadMyFaqQuestions();
+      } else {
+        toast(r.data?.error || 'Could not send the question.', 'error');
+      }
+    } catch {
+      toast('Could not send the question.', 'error');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
   },
 
   setHelpFaqCategory(category = 'all') {

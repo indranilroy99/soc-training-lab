@@ -4,15 +4,15 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Typography Scale ──────────────────────────────────────────────────────── */
-.text-2xs   { font-size: 9px;   }
-.text-xs    { font-size: 10px;  }
-.text-sm    { font-size: 11px;  }
-.text-base  { font-size: 12px;  }
-.text-md    { font-size: 13px;  }
-.text-lg    { font-size: 14px;  }
-.text-xl    { font-size: 16px;  }
-.text-2xl   { font-size: 18px;  }
-.text-3xl   { font-size: 22px;  }
+.text-2xs   { font-size: 10px;  }
+.text-xs    { font-size: 11px;  }
+.text-sm    { font-size: 12px;  }
+.text-base  { font-size: 13px;  }
+.text-md    { font-size: 14px;  }
+.text-lg    { font-size: 15px;  }
+.text-xl    { font-size: 17px;  }
+.text-2xl   { font-size: 19px;  }
+.text-3xl   { font-size: 23px;  }
 
 .font-normal  { font-weight: 400; }
 .font-medium  { font-weight: 500; }

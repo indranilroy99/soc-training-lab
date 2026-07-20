@@ -895,12 +895,22 @@ test('admin analyst CSV import and export create usable analyst roster data', as
 
 test('capstone submit route is wired and validates upload content type', async () => {
   const token = await login('analyst_08', 'Analyst@2024');
-  const res = await api('/api/labs/lab-s2-20/capstone/submit', {
+
+  // Capstone deliverables are gated on the exam window (closed by default)
+  const gated = await api('/api/labs/lab-s2-20/capstone/submit', {
     method: 'POST',
     token,
     body: { report_text: 'not multipart' }
   });
+  assert.equal(gated.status, 403, JSON.stringify(gated.data));
+  assert.match(gated.data.error, /exam window/i);
 
+  // Weekly reports are not window-gated — content-type validation applies
+  const res = await api('/api/labs/week-1-lab-report/capstone/submit', {
+    method: 'POST',
+    token,
+    body: { report_text: 'not multipart' }
+  });
   assert.equal(res.status, 400, JSON.stringify(res.data));
   assert.match(res.data.error, /multipart/i);
 });
@@ -1022,6 +1032,84 @@ test('in-app feedback stays disabled and /api/me omits feedback flags', async ()
   };
   const disabled = await api('/api/feedback', { method: 'POST', token, body: payload });
   assert.equal(disabled.status, 404, JSON.stringify(disabled.data));
+});
+
+test('FAQ questions: analyst submits, admin answers, analyst sees the answer', async () => {
+  const token = await login('analyst_09', 'Analyst@2024');
+  const adminToken = await login('admin', 'Admin@2024');
+
+  const empty = await api('/api/faq/questions', { method: 'POST', token, body: { topic: 'Lab question', question: '   ' } });
+  assert.equal(empty.status, 400, JSON.stringify(empty.data));
+
+  const sent = await api('/api/faq/questions', {
+    method: 'POST', token,
+    body: { topic: 'Lab question', question: 'Lab S2-D1-L2 Q3: cannot confirm the initiating host.', context_lab: 'lab-s2-01' },
+  });
+  assert.equal(sent.status, 200, JSON.stringify(sent.data));
+  assert.equal(sent.data.question.status, 'open');
+  const questionId = sent.data.question.id;
+
+  const mine = await api('/api/faq/questions', { token });
+  assert.equal(mine.status, 200);
+  assert.ok(mine.data.questions.some(q => q.id === questionId), 'analyst should see own question');
+
+  const inboxForbidden = await api('/api/admin/faq/questions', { token });
+  assert.equal(inboxForbidden.status, 403, JSON.stringify(inboxForbidden.data));
+
+  const inbox = await api('/api/admin/faq/questions', { token: adminToken });
+  assert.equal(inbox.status, 200);
+  const inboxRow = inbox.data.questions.find(q => q.id === questionId);
+  assert.ok(inboxRow, 'admin inbox should list the question');
+  assert.equal(inboxRow.username, 'analyst_09');
+
+  const emptyAnswer = await api(`/api/admin/faq/questions/${questionId}`, {
+    method: 'PUT', token: adminToken, body: { answer: '   ' },
+  });
+  assert.equal(emptyAnswer.status, 400, JSON.stringify(emptyAnswer.data));
+
+  const answered = await api(`/api/admin/faq/questions/${questionId}`, {
+    method: 'PUT', token: adminToken, body: { answer: 'Check the SYN direction in the pcap first.' },
+  });
+  assert.equal(answered.status, 200, JSON.stringify(answered.data));
+  assert.equal(answered.data.question.status, 'answered');
+
+  const mineAfter = await api('/api/faq/questions', { token });
+  const answeredRow = mineAfter.data.questions.find(q => q.id === questionId);
+  assert.equal(answeredRow.status, 'answered');
+  assert.match(answeredRow.answer, /SYN direction/);
+
+  const closed = await api(`/api/admin/faq/questions/${questionId}`, {
+    method: 'PUT', token: adminToken, body: { status: 'closed' },
+  });
+  assert.equal(closed.status, 200);
+  assert.equal(closed.data.question.status, 'closed');
+
+  db.prepare(`DELETE FROM faq_questions WHERE id=?`).run(questionId);
+});
+
+test('assessment answer submissions are rejected while the exam window is closed', async () => {
+  const token = await login('analyst_09', 'Analyst@2024');
+  resetTrainingWindow(); // assessments_open = 0
+
+  const lab = db.prepare(`SELECT id FROM labs WHERE slug='lab-s2-20'`).get();
+  if (lab) {
+    const question = db.prepare(`SELECT id FROM questions WHERE lab_id=? ORDER BY order_index LIMIT 1`).get(lab.id);
+    if (question) {
+      const submit = await api('/api/labs/lab-s2-20/submit', {
+        method: 'POST', token, body: { question_id: question.id, answer: 'window-closed probe' },
+      });
+      assert.equal(submit.status, 403, JSON.stringify(submit.data));
+      const hint = await api('/api/labs/lab-s2-20/hint', {
+        method: 'POST', token, body: { question_id: question.id },
+      });
+      assert.equal(hint.status, 403, JSON.stringify(hint.data));
+    }
+  }
+
+  // Destructive sibling must be frozen too — deleting a graded capstone
+  // submission outside the window would be unrecoverable.
+  const del = await api('/api/labs/lab-s2-20/capstone/submission', { method: 'DELETE', token });
+  assert.equal(del.status, 403, JSON.stringify(del.data));
 });
 
 test('password change invalidates old session and allows login with new password', async () => {

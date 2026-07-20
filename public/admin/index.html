@@ -2232,6 +2232,15 @@ body::before {
           <button class="btn btn-outline btn-sm" type="button" onclick="GuidedTour.restart()">Restart Tour</button>
         </div>
         <div class="card" style="margin-bottom:16px">
+          <div class="card-hdr">
+            <span class="card-title">Analyst Questions</span>
+            <span class="card-meta" id="faq-inbox-meta"></span>
+          </div>
+          <div class="card-body" id="faq-inbox-list">
+            <div class="live-meta">Loading questions…</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
           <div class="card-hdr"><span class="card-title">Submission Workflow</span></div>
           <div class="card-body">
             <div class="live-row"><div><div class="live-title">Where analysts upload files</div><div class="live-meta">Analysts upload weekly report files from <strong>My Profile → Weekly Uploads</strong>. Capstone evidence is submitted inside each capstone exam page itself once the instructor opens the assessment window.</div></div></div>
@@ -4020,6 +4029,7 @@ const App = {
     if (page === 'reports')     Pages.loadReports?.();
     if (page === 'leaderboard')  Pages.loadLeaderboard?.();
     if (page === 'settings')    Pages.loadSettings?.();
+    if (page === 'help')        Pages.loadFaqInbox?.();
     if (page === 'exam-results')     AdminExam.load();
     if (page === 'analyst-scores')   AnalystScores.load();
     if (page === 'labs')        LabPages.load();
@@ -4141,6 +4151,60 @@ const Pages = {
     const el = document.getElementById(id);
     if (!el) return;
     el.innerHTML = `<div class="empty-state"><div class="empty-title">${escapeHtml(title)}</div><div>${escapeHtml(detail)}</div></div>`;
+  },
+
+  async loadFaqInbox() {
+    const wrap = document.getElementById('faq-inbox-list');
+    if (!wrap) return;
+    try {
+      const d = await API.get('/api/admin/faq/questions');
+      Pages.renderFaqInbox(Array.isArray(d?.questions) ? d.questions : []);
+    } catch {
+      wrap.innerHTML = '<div class="live-meta">Could not load analyst questions. Refresh to try again.</div>';
+    }
+  },
+
+  renderFaqInbox(questions) {
+    const wrap = document.getElementById('faq-inbox-list');
+    const meta = document.getElementById('faq-inbox-meta');
+    if (!wrap) return;
+    const open = questions.filter(q => q.status === 'open').length;
+    if (meta) meta.textContent = questions.length ? `${open} open · ${questions.length} total` : 'No questions yet';
+    if (!questions.length) {
+      wrap.innerHTML = '<div class="live-meta">Analysts have not sent any questions yet. Questions from the analyst FAQ page appear here.</div>';
+      return;
+    }
+    const statusLabel = { open: 'Open', answered: 'Answered', closed: 'Closed' };
+    wrap.innerHTML = questions.map(q => `
+      <div class="live-row" data-faq-id="${q.id}">
+        <div style="min-width:0;flex:1">
+          <div class="live-title">${escapeHtml(q.display_name || q.username)} · ${escapeHtml(q.topic)} · <span class="text-muted text-sm">${escapeHtml((q.created_at || '').slice(0, 16).replace('T', ' '))}</span> · <span class="text-sm">${escapeHtml(statusLabel[q.status] || q.status)}</span></div>
+          <div class="live-meta">${escapeHtml(q.question)}</div>
+          ${q.context_lab ? `<div class="live-meta text-sm">Context: ${escapeHtml(q.context_lab)}</div>` : ''}
+          ${q.answer ? `<div class="live-meta" style="margin-top:6px"><strong>Answer:</strong> ${escapeHtml(q.answer)}</div>` : ''}
+          ${q.status === 'closed' ? '' : `
+          <div class="row-wrap-gap" style="margin-top:8px">
+            <input class="form-input" style="flex:1;min-width:220px" id="faq-answer-${q.id}" placeholder="Write an answer for the analyst" value="">
+            <button class="btn btn-primary btn-sm" type="button" onclick="Pages.answerFaqQuestion(${q.id})">Send Answer</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="Pages.setFaqStatus(${q.id}, 'closed')">Close</button>
+          </div>`}
+        </div>
+      </div>`).join('');
+  },
+
+  async answerFaqQuestion(id) {
+    const input = document.getElementById('faq-answer-' + id);
+    const answer = (input?.value || '').trim();
+    if (!answer) { toast('Write an answer first.', 'error'); input?.focus(); return; }
+    const r = await API.put('/api/admin/faq/questions/' + id, { answer });
+    if (r.ok) { toast('Answer sent', 'success'); Pages.loadFaqInbox(); }
+    else toast(r.data?.error || 'Could not save the answer.', 'error');
+  },
+
+  async setFaqStatus(id, status) {
+    const r = await API.put('/api/admin/faq/questions/' + id, { status });
+    if (r.ok) { toast('Question updated', 'success'); Pages.loadFaqInbox(); }
+    else toast(r.data?.error || 'Could not update the question.', 'error');
   },
 
   async loadSettings() {
