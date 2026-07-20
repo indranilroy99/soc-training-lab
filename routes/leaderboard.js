@@ -22,7 +22,14 @@ function getLeaderboard(req, res) {
   const user = requireAuth(req, res); if (!user) return;
   const frozen = getFrozenLeaderboard();
   if (frozen) {
-    return ok(res, frozen.map(r => ({ ...r, is_me: r.id === user.id, frozen: true })));
+    // Snapshots are stored without leaderboard_logic; attach it here so the
+    // frozen board renders identically to the live one.
+    return ok(res, frozen.map(r => ({
+      ...r,
+      leaderboard_logic: r.leaderboard_logic || leaderboardLogic,
+      is_me: r.id === user.id,
+      frozen: true,
+    })));
   }
 
   const now  = Date.now();

@@ -4282,14 +4282,23 @@ const Pages = {
   },
 
   async saveTrainingWindow() {
+    // Both fields always exist in this SPA, so preferring the overview field
+    // meant anything typed in Settings was ignored — and then overwritten.
+    // Use whichever field the admin is actually editing.
     const overviewFeedbackField = document.getElementById('overview-feedback-link');
     const settingsFeedbackField = document.getElementById('tw-feedback-link');
-    const feedbackLinkValue = overviewFeedbackField
-      ? overviewFeedbackField.value
-      : (settingsFeedbackField?.value || '');
-    if (settingsFeedbackField && overviewFeedbackField) {
-      settingsFeedbackField.value = overviewFeedbackField.value;
-    }
+    const activeEl = document.activeElement;
+    const editedField = (activeEl === settingsFeedbackField && settingsFeedbackField)
+      || (activeEl === overviewFeedbackField && overviewFeedbackField)
+      || null;
+    const feedbackLinkValue = editedField
+      ? editedField.value
+      // ?? not || — an intentionally cleared field is an empty string, and a
+      // falsy check fell through to the other field's stale value, making it
+      // impossible to remove the feedback link.
+      : (settingsFeedbackField?.value ?? overviewFeedbackField?.value ?? '');
+    if (settingsFeedbackField) settingsFeedbackField.value = feedbackLinkValue;
+    if (overviewFeedbackField) overviewFeedbackField.value = feedbackLinkValue;
     const payload = {
       name: document.getElementById('tw-name')?.value || 'Training window',
       state: document.getElementById('tw-state')?.value || 'live',
@@ -4701,9 +4710,9 @@ const Pages = {
       const [leaderboard, submissions, training] = await Promise.all([
         API.get('/api/leaderboard').catch(() => ({ leaderboard: [] })),
         API.get('/api/admin/capstone-submissions').catch(() => ({ summary: {} })),
-        API.get('/api/admin/training-window').catch(() => ({ window: {} })),
+        API.get('/api/admin/training/window').catch(() => ({ window: {} })),
       ]);
-      const rows = Array.isArray(leaderboard.leaderboard) ? leaderboard.leaderboard : [];
+      const rows = Array.isArray(leaderboard) ? leaderboard : (Array.isArray(leaderboard?.leaderboard) ? leaderboard.leaderboard : []);
       const top = rows.slice(0, 5);
       const summary = submissions.summary || {};
       const access = training.window || {};
@@ -5594,8 +5603,15 @@ const Pages = {
     const irInput = document.getElementById('cs-ir-'     + subId);
     const irScore = irInput && irInput.value !== '' ? parseInt(irInput.value, 10) : null;
     try {
-      await API.put('/api/admin/capstone-submissions/' + subId + '/review',
+      // API.put only throws on 401 — every other failure (400/404/500)
+      // resolves with { ok:false }, so the success toast used to fire even when
+      // the grade was never saved.
+      const res = await API.put('/api/admin/capstone-submissions/' + subId + '/review',
         { status, admin_notes: notes, ir_score: irScore });
+      if (!res.ok) {
+        toast('Failed to save review: ' + (res.data?.error || `HTTP ${res.status}`), 'error');
+        return;
+      }
       toast(irScore !== null ? `Review saved — IR score: ${irScore}/100` : 'Review saved', 'success');
     } catch(e) { toast('Failed to save review: ' + e.message, 'error'); }
   },
@@ -5900,7 +5916,7 @@ const Pages = {
             <div class="flex gap-2">
               <button class="btn btn-outline btn-xs" onclick="LabPages.viewQuestions(${l.id})">Questions</button>
               <button class="btn btn-outline btn-xs" onclick="LabPages.editLab(${l.id})">Edit</button>
-              <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, '${esc(l.title)}')">Delete</button>
+              <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, ${jsArg(l.title)})">Delete</button>
             </div>
           </td>
         </tr>`;
@@ -6145,7 +6161,7 @@ const Pages = {
     const template = JSON.stringify([
       {
         question: 'What type of vulnerability is CVE-2023-34362 in MOVEit Transfer?',
-        answer_type: 'mcq',
+        answer_type: 'choice',
         options: ['Buffer overflow', 'SQL injection', 'XSS reflected', 'Path traversal'],
         correct_answer: 'SQL injection',
         hint: 'The exploit uses crafted HTTP requests to manipulate the database',
@@ -6192,7 +6208,7 @@ const Pages = {
     for (const q of data) {
       const payload = {
         question: q.question || '',
-        answer_type: q.answer_type || 'mcq',
+        answer_type: normalizeAnswerType(q.answer_type, q.options),
         options: Array.isArray(q.options) ? q.options : [],
         correct_answer: q.correct_answer || '',
         hint: q.hint || '',
@@ -6713,7 +6729,7 @@ const LabPages = {
             <div class="flex gap-2">
               <button class="btn btn-outline btn-xs" onclick="LabPages.viewQuestions(${l.id})">Questions</button>
               <button class="btn btn-outline btn-xs" onclick="LabPages.editLab(${l.id})">Edit</button>
-              <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, '${esc(l.title)}')">Delete</button>
+              <button class="btn btn-red btn-xs" onclick="LabPages.deleteLab(${l.id}, ${jsArg(l.title)})">Delete</button>
             </div>
           </td>
         </tr>`;
@@ -6958,7 +6974,7 @@ const LabPages = {
     const template = JSON.stringify([
       {
         question: 'What type of vulnerability is CVE-2023-34362 in MOVEit Transfer?',
-        answer_type: 'mcq',
+        answer_type: 'choice',
         options: ['Buffer overflow', 'SQL injection', 'XSS reflected', 'Path traversal'],
         correct_answer: 'SQL injection',
         hint: 'The exploit uses crafted HTTP requests to manipulate the database',
@@ -7005,7 +7021,7 @@ const LabPages = {
     for (const q of data) {
       const payload = {
         question: q.question || '',
-        answer_type: q.answer_type || 'mcq',
+        answer_type: normalizeAnswerType(q.answer_type, q.options),
         options: Array.isArray(q.options) ? q.options : [],
         correct_answer: q.correct_answer || '',
         hint: q.hint || '',
@@ -7032,6 +7048,29 @@ const LabPages = {
 // Must escape single quotes too: esc() output is interpolated into
 // single-quoted onclick arguments (e.g. deleteLab(id, '${esc(title)}')), where
 // an unescaped apostrophe breaks out of the string and into script context.
+// The platform keys multiple-choice rendering and grading off 'choice'
+// (analyst UI, routes/labs.js scoring, admin question list). Imports used to
+// store 'mcq' verbatim, so imported questions rendered as free-text and were
+// graded by keyword matching instead of option matching.
+function normalizeAnswerType(value, options) {
+  const t = String(value || '').trim().toLowerCase();
+  if (['mcq', 'multiple_choice', 'multiple-choice', 'choice', 'select', 'single_choice'].includes(t)) return 'choice';
+  if (['text', 'short_answer', 'short-answer', 'short', 'free_text', 'free-text', 'freetext', 'long_text', 'essay'].includes(t)) return 'text';
+  // Unknown or missing: infer from the payload rather than defaulting to
+  // 'choice', which rendered option-less questions as an unanswerable radio
+  // group with no options.
+  return Array.isArray(options) && options.length ? 'choice' : 'text';
+}
+
+// Safely embed a string as a JS argument inside an HTML event attribute.
+// esc() is NOT enough here: the HTML parser decodes &#39; back to an apostrophe
+// before the JS is compiled, so an escaped quote still breaks out of a
+// single-quoted argument. JSON.stringify supplies its own quoting/escaping and
+// esc() then neutralises the attribute delimiters.
+function jsArg(value) {
+  return esc(JSON.stringify(String(value ?? '')));
+}
+
 function esc(str) {
   if (!str) return '';
   return String(str)

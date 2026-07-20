@@ -263,7 +263,9 @@ CREATE TABLE IF NOT EXISTS incidents (
   FOREIGN KEY(user_id)  REFERENCES users(id)      ON DELETE CASCADE,
   FOREIGN KEY(alert_id) REFERENCES soc_alerts(id) ON DELETE CASCADE
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_alert ON incidents(alert_id);
+-- Incidents are per-analyst: uniqueness on alert_id alone made the second
+-- trainee to save an IR incident for a given alert hit a UNIQUE constraint.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_incidents_alert_user ON incidents(alert_id, user_id);
 CREATE INDEX IF NOT EXISTS idx_incidents_stage ON incidents(stage);
 
 -- ── Alert Closures (per-analyst triage decisions with IR steps) ──────────────

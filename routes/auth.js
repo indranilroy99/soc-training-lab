@@ -12,7 +12,12 @@ const { validateCredentials } = require('../middleware/validate');
 const { logger }     = require('../middleware/logger');
 const { award }      = require('../services/achievements');
 
-const ACCOUNT_LOCK_ATTEMPTS = 5;
+// Must exceed the per-IP login throttle (cfg.LOGIN_MAX_ATTEMPTS), otherwise a
+// single machine reaches the account lock before its own throttle engages and
+// can lock any classmate out of the platform with a handful of bad guesses.
+// With this ordering a lone attacker is throttled first and the account lock
+// only trips when failures keep arriving from sources still allowed to try.
+const ACCOUNT_LOCK_ATTEMPTS = cfg.LOGIN_MAX_ATTEMPTS + 5;
 const ACCOUNT_LOCK_MS = 15 * 60 * 1000;
 
 function isLocked(user) {
@@ -36,13 +41,19 @@ function recordLoginEvent(user, username, eventType, ip, req, details = {}) {
   } catch { /* audit table is best-effort during migration windows */ }
 }
 
-function bumpAccountFailure(user) {
+// distinctSource is false when this failure came from an IP that the per-IP
+// login throttle has already shut down. Counting those toward the account lock
+// let anyone lock any account out of the platform with a handful of bad
+// guesses from a single machine — a trivial denial of service against a
+// classmate. A throttled attacker is already blocked; only failures from
+// sources that are still allowed to try can escalate to an account lock.
+function bumpAccountFailure(user, distinctSource = true) {
   if (!user?.id) return { count: 0, lockedUntil: null };
   const now = new Date();
   const lastTs = user.last_failed_login_at ? Date.parse(user.last_failed_login_at) : 0;
   const withinWindow = Number.isFinite(lastTs) && (Date.now() - lastTs) <= ACCOUNT_LOCK_MS;
   const nextCount = withinWindow ? (Number(user.failed_login_count) || 0) + 1 : 1;
-  const shouldLock = nextCount >= ACCOUNT_LOCK_ATTEMPTS;
+  const shouldLock = distinctSource && nextCount >= ACCOUNT_LOCK_ATTEMPTS;
   const lockedUntil = shouldLock ? new Date(Date.now() + ACCOUNT_LOCK_MS).toISOString() : null;
   const lockedReason = shouldLock
     ? `${nextCount} failed login attempts in ${Math.round(ACCOUNT_LOCK_MS / 60000)} minutes`
@@ -99,7 +110,10 @@ async function login(req, res) {
 
   if (!user || !passwordMatch || !user.is_active) {
     recordLoginFailure(cleanUsername, ip);
-    const lock = user ? bumpAccountFailure(user) : { count: 0, lockedUntil: null };
+    // If this IP has now exhausted its own throttle, it is already blocked —
+    // don't let it also drive the account into a platform-wide lock.
+    const sourceStillAllowed = !isLoginThrottled(cleanUsername, ip);
+    const lock = user ? bumpAccountFailure(user, sourceStillAllowed) : { count: 0, lockedUntil: null };
     recordLoginEvent(user, cleanUsername, user && !user.is_active ? 'disabled_login_failed' : 'login_failed', ip, req, { failed_count: lock.count });
     logger.warn('login_failed', { username: cleanUsername, ip, reqId: req.id, locked: !!lock.lockedUntil });
     if (user && !user.is_active) {
