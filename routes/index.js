@@ -20,6 +20,7 @@ const gradRoutes   = require('./graduation');
 const pathRoutes   = require('./paths');
 const noteRoutes   = require('./notes');
 const capstoneRoutes = require('./capstone');
+const faqRoutes    = require('./faq');
 
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALERT_ID_RE = /^ALT-\d{3,6}$/;
@@ -378,6 +379,17 @@ async function router(req, res) {
     const drafts = {};
     rows.forEach(r => { drafts[r.question_id] = r.draft_answer; });
     return jsonRes(res, 200, { ok: true, drafts });
+  }
+
+  // ── FAQ questions ─────────────────────────────────────────────────────
+  if (method === 'POST' && url === '/api/faq/questions') return faqRoutes.submitQuestion(req, res);
+  if (method === 'GET'  && url === '/api/faq/questions') return faqRoutes.listMyQuestions(req, res);
+  if (method === 'GET'  && url === '/api/admin/faq/questions') return faqRoutes.adminListQuestions(req, res);
+  const faqUpdateMatch = url.match(/^\/api\/admin\/faq\/questions\/(\d+)$/);
+  if (method === 'PUT' && faqUpdateMatch) {
+    const id = validNumericId(faqUpdateMatch[1]);
+    if (!id) return invalidParam(res);
+    return faqRoutes.adminUpdateQuestion(req, res, id);
   }
 
   // ── Leaderboard ───────────────────────────────────────────────────────
