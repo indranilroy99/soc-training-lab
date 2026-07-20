@@ -31,11 +31,16 @@ function getStudentPerformance(userId) {
     : 0;
 
   // ── Pillar 2: Alert Triage Quality (30%) ─────────────────────────────
+  // Only 'resolved' true-positive closures run the IR rubric; a correct
+  // false-positive closure stores investigation_score 0 because there is no
+  // investigation to score. Averaging those zeros in punished analysts for
+  // correctly identifying false positives, so they are excluded here.
   const alertStats = db.prepare(`
     SELECT
       COUNT(*)                                          AS total_closures,
       SUM(CASE WHEN is_correct=1 THEN 1 ELSE 0 END)   AS correct_closures,
-      COALESCE(AVG(CASE WHEN is_correct=1 THEN investigation_score ELSE NULL END), 0) AS avg_ir_score
+      SUM(CASE WHEN is_correct=1 AND classification='resolved' THEN 1 ELSE 0 END) AS scored_ir_closures,
+      COALESCE(AVG(CASE WHEN is_correct=1 AND classification='resolved' THEN investigation_score ELSE NULL END), 0) AS avg_ir_score
     FROM alert_closures
     WHERE user_id = ?
   `).get(userId);
@@ -43,9 +48,15 @@ function getStudentPerformance(userId) {
   let alertScore = 0;
   if (alertStats.total_closures > 0) {
     const classificationAcc = (alertStats.correct_closures / alertStats.total_closures) * 100;
-    const irQuality         = alertStats.avg_ir_score || 0; // 0-100
-    // Weight classification more heavily than IR depth
-    alertScore = classificationAcc * 0.6 + irQuality * 0.4;
+    if (alertStats.scored_ir_closures > 0) {
+      const irQuality = alertStats.avg_ir_score || 0; // 0-100
+      // Weight classification more heavily than IR depth
+      alertScore = classificationAcc * 0.6 + irQuality * 0.4;
+    } else {
+      // No IR-scored work yet — grading on classification alone beats blending
+      // in a 0 the analyst had no opportunity to earn.
+      alertScore = classificationAcc;
+    }
   }
 
   // ── Pillar 3: Efficiency (20%) ────────────────────────────────────────
@@ -67,13 +78,22 @@ function getStudentPerformance(userId) {
   // ── Pillar 4: Coverage & Breadth (10%) ───────────────────────────────
   const totalLabs   = db.prepare(`SELECT COUNT(*) as c FROM labs WHERE is_visible=1 OR is_visible IS NULL`).get().c;
   const totalAlerts = db.prepare(`SELECT COUNT(*) as c FROM soc_alerts`).get().c;
-  const labsDone    = db.prepare(`SELECT COUNT(*) as c FROM user_progress WHERE user_id=? AND status='completed'`).get(userId).c;
+  // Numerator must count the same lab population as the denominator above —
+  // counting completions of hidden labs against a visible-only total pushed
+  // coverage past 100 and inflated the composite.
+  const labsDone    = db.prepare(`
+    SELECT COUNT(*) as c
+      FROM user_progress up
+      JOIN labs l ON l.id = up.lab_id
+     WHERE up.user_id=? AND up.status='completed'
+       AND (l.is_visible=1 OR l.is_visible IS NULL)
+  `).get(userId).c;
   const alertsDone  = db.prepare(`SELECT COUNT(DISTINCT alert_id) as c FROM alert_closures WHERE user_id=?`).get(userId).c;
 
   let coverageScore = 0;
   if (totalLabs > 0 || totalAlerts > 0) {
-    const labCov   = totalLabs   > 0 ? (labsDone   / totalLabs)   * 100 : 0;
-    const alertCov = totalAlerts > 0 ? (alertsDone / totalAlerts) * 100 : 0;
+    const labCov   = totalLabs   > 0 ? Math.min(100, (labsDone   / totalLabs)   * 100) : 0;
+    const alertCov = totalAlerts > 0 ? Math.min(100, (alertsDone / totalAlerts) * 100) : 0;
     // Weight labs more, alerts secondary
     coverageScore  = labCov * 0.7 + alertCov * 0.3;
   }

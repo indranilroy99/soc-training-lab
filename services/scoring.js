@@ -8,6 +8,8 @@ const { db } = require('../db');
 
 const STEP_NAMES = ['triage_reason','containment_steps','eradication_steps','recovery_steps','rca_notes'];
 const MIN_WORDS_PER_STEP = 15;
+// Ceiling applied when an answer fails the rubric's required-evidence check.
+const EVIDENCE_GATE_MAX_SCORE = 60;
 
 function scoreIRAnswers(alertId, answers) {
   const rubricRow = db.prepare('SELECT rubric_json FROM alert_rubrics WHERE alert_id=?').get(alertId);
@@ -35,9 +37,11 @@ function scoreIRAnswers(alertId, answers) {
 
   // Global keyword check across all answers combined
   const allText = Object.values(answers).join(' ').toLowerCase();
+  let evidenceGateMet = true;
   if (rubric.required_keywords?.length && rubric.min_keywords_required) {
     const found = rubric.required_keywords.filter(kw => allText.includes(kw.toLowerCase()));
     if (found.length < rubric.min_keywords_required) {
+      evidenceGateMet = false;
       feedback.push(
         `Answer must reference specific alert evidence. Expected keywords include: ${rubric.required_keywords.slice(0, 3).join(', ')}.`
       );
@@ -76,9 +80,16 @@ function scoreIRAnswers(alertId, answers) {
     }
   }
 
-  const investigationScore = totalPossible > 0
+  let investigationScore = totalPossible > 0
     ? Math.round((totalEarned / totalPossible) * 100)
     : 0;
+
+  // The required-evidence gate used to only emit feedback text and had no
+  // effect on the score, so an answer that cited no alert evidence could still
+  // score full marks. Cap it instead of zeroing — the step work still counts.
+  if (!evidenceGateMet) {
+    investigationScore = Math.min(investigationScore, EVIDENCE_GATE_MAX_SCORE);
+  }
 
   return { investigation_score: investigationScore, step_scores: stepScores, feedback, rubric_used: true };
 }

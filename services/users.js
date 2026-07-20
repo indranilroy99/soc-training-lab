@@ -8,9 +8,15 @@ const { getLeaderboardRankInfo } = require('./leaderboard_model');
 
 // ── Score ─────────────────────────────────────────────────────────────────
 function getUserTotalScore(userId) {
+  // Exam labs are excluded to match the leaderboard: assessment results stay
+  // hidden until the instructor releases them, so capstone points must not
+  // appear in the trainee's live score either. Showing them here while the
+  // leaderboard omitted them made the same trainee see two different totals.
   const lab = db.prepare(
-    `SELECT COALESCE(SUM(pts_awarded),0) as total
-     FROM user_answers WHERE user_id=? AND is_correct=1`
+    `SELECT COALESCE(SUM(ua.pts_awarded),0) as total
+     FROM user_answers ua
+     JOIN labs l ON l.id = ua.lab_id
+     WHERE ua.user_id=? AND ua.is_correct=1 AND COALESCE(l.is_exam,0)=0`
   ).get(userId);
   const closure = db.prepare(
     `SELECT COALESCE(SUM(points_awarded),0) as total

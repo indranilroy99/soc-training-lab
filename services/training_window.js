@@ -73,6 +73,9 @@ function effectiveState(row = getRawTrainingWindow(), referenceMs = Date.now()) 
   if (state === 'review') {
     return reviewUntilMs && referenceMs > reviewUntilMs ? 'closed' : 'review';
   }
+  // A window explicitly saved as 'scheduled' stays scheduled until its start
+  // time. Previously, 'scheduled' with no start_at fell through to 'live'.
+  if (state === 'scheduled' && !startMs) return 'scheduled';
   if (startMs && referenceMs < startMs) return 'scheduled';
   if (endMs && referenceMs > endMs) {
     if (graceUntilMs && referenceMs <= graceUntilMs) return 'grace';
@@ -218,6 +221,9 @@ function buildLeaderboardSnapshot() {
     accuracy: r.accuracy,
     performance_score: r.performance_score,
     assignment_score: r.assignment_score,
+    // Kept in sync with the live payload in routes/leaderboard.js — a frozen
+    // board that drops these renders differently from the live one.
+    project_quality: r.project_quality,
   }));
 }
 
@@ -279,14 +285,29 @@ function applyTrainingAction(action, body = {}, adminId = null) {
   const normalized = String(action || '').trim().toLowerCase();
 
   if (normalized === 'start') {
-    db.prepare(`UPDATE training_windows SET state='live', start_at=COALESCE(start_at, ?), submissions_locked=0, paused_at=NULL, updated_by=?, updated_at=? WHERE id=?`)
-      .run(now, adminId || null, now, TRAINING_WINDOW_ID);
+    // Clear a start_at in the future and an end_at in the past. Otherwise
+    // effectiveState() immediately re-derives 'scheduled' or 'closed' from the
+    // stale schedule and "Start Now" appears to do nothing.
+    db.prepare(`UPDATE training_windows
+                   SET state='live',
+                       start_at=?,
+                       end_at=CASE WHEN end_at IS NOT NULL AND end_at <= ? THEN NULL ELSE end_at END,
+                       review_until=CASE WHEN review_until IS NOT NULL AND review_until <= ? THEN NULL ELSE review_until END,
+                       submissions_locked=0, paused_at=NULL, updated_by=?, updated_at=?
+                 WHERE id=?`)
+      .run(now, now, now, adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'pause') {
     db.prepare(`UPDATE training_windows SET state='paused', paused_at=?, updated_by=?, updated_at=? WHERE id=?`)
       .run(now, adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'resume' || normalized === 'unlock' || normalized === 'open_submissions') {
-    db.prepare(`UPDATE training_windows SET state='live', submissions_locked=0, paused_at=NULL, updated_by=?, updated_at=? WHERE id=?`)
-      .run(adminId || null, now, TRAINING_WINDOW_ID);
+    db.prepare(`UPDATE training_windows
+                   SET state='live',
+                       start_at=CASE WHEN start_at IS NOT NULL AND start_at > ? THEN ? ELSE start_at END,
+                       end_at=CASE WHEN end_at IS NOT NULL AND end_at <= ? THEN NULL ELSE end_at END,
+                       review_until=CASE WHEN review_until IS NOT NULL AND review_until <= ? THEN NULL ELSE review_until END,
+                       submissions_locked=0, paused_at=NULL, updated_by=?, updated_at=?
+                 WHERE id=?`)
+      .run(now, now, now, now, adminId || null, now, TRAINING_WINDOW_ID);
   } else if (normalized === 'lock') {
     db.prepare(`UPDATE training_windows SET submissions_locked=1, updated_by=?, updated_at=? WHERE id=?`)
       .run(adminId || null, now, TRAINING_WINDOW_ID);

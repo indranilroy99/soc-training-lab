@@ -27,6 +27,9 @@ function getGrade(primaryScore) {
 function computeFinalScore(userId) {
 
   // ── 1. Curriculum labs (mandatory tagged labs only) ───────────────────────
+  // is_visible=1 must match the denominator below. Without it, hiding a lab
+  // after trainees answered it removed its points from the max but kept them in
+  // the earned total, pushing the percentage above 100.
   const curriculumEarned = db.prepare(`
     SELECT COALESCE(SUM(ua.pts_awarded),0) AS s
     FROM user_answers ua
@@ -34,6 +37,7 @@ function computeFinalScore(userId) {
     JOIN labs      l  ON l.id  = q.lab_id
     WHERE ua.user_id=? AND ua.is_correct=1
       AND l.lab_id IS NOT NULL
+      AND l.is_visible=1
       AND l.slug != 'graduation-capstone'
   `).get(userId).s;
 
@@ -62,15 +66,25 @@ function computeFinalScore(userId) {
 
   let alertsPct = 0;
   if (curriculumAlertIds.length > 0) {
+    // Scoped to curriculum alerts, matching this component's definition.
+    // It previously measured accuracy across ALL closures, so optional practice
+    // alerts moved the official grade and a wrong answer on an extra alert cost
+    // marks that had nothing to do with the curriculum.
+    const placeholders = curriculumAlertIds.map(() => '?').join(',');
     const alertRow = db.prepare(`
       SELECT COUNT(*) AS total,
              SUM(CASE WHEN is_correct=1 THEN 1 ELSE 0 END) AS correct
       FROM alert_closures
-      WHERE user_id=?
-    `).get(userId);
-    // Use overall accuracy — all triage practice counts
+      WHERE user_id=? AND alert_id IN (${placeholders})
+    `).get(userId, ...curriculumAlertIds);
+    // Accuracy over the curriculum alerts the trainee actually triaged.
+    // Scoping to curriculum alerts is the fix (optional practice alerts used to
+    // move the official grade); the denominator stays "attempted" rather than
+    // the full curriculum set, which would retroactively re-grade every cohort
+    // against 100+ alerts they were never asked to complete.
     alertsPct = alertRow.total > 0
-      ? (alertRow.correct / alertRow.total) * 100 : 0;
+      ? (Number(alertRow.correct || 0) / alertRow.total) * 100
+      : 0;
   }
 
   // ── 3. Graduation theory + practical ─────────────────────────────────────
@@ -159,17 +173,17 @@ function computeFinalScore(userId) {
     : 0;
 
   // ── 6. Bonus — extra alerts triaged ──────────────────────────────────────
-  const totalAlerts = db.prepare(
-    `SELECT COUNT(*) AS c FROM alert_closures WHERE user_id=?`
-  ).get(userId).c;
-
-  const requiredAlertCount = Math.max(curriculumAlertIds.length, 1);
-  const extraAlerts = Math.max(0, totalAlerts - requiredAlertCount);
-  // Each 10 extra alerts correctly triaged = 1 bonus point, capped at 5
-  const correctExtra = db.prepare(`
-    SELECT COUNT(*) AS c FROM alert_closures
-    WHERE user_id=? AND is_correct=1
-  `).get(userId).c - Math.min(requiredAlertCount, totalAlerts);
+  // Count correct closures on alerts OUTSIDE the curriculum set. The previous
+  // arithmetic (all correct closures minus the required count) assumed the
+  // required alerts had all been triaged and answered correctly, so a trainee
+  // who skipped required alerts had their curriculum work counted as bonus.
+  const correctExtra = curriculumAlertIds.length > 0
+    ? db.prepare(`
+        SELECT COUNT(*) AS c FROM alert_closures
+        WHERE user_id=? AND is_correct=1
+          AND alert_id NOT IN (${curriculumAlertIds.map(() => '?').join(',')})
+      `).get(userId, ...curriculumAlertIds).c
+    : db.prepare(`SELECT COUNT(*) AS c FROM alert_closures WHERE user_id=? AND is_correct=1`).get(userId).c;
 
   const bonusAlertPts = Math.min(
     BONUS_ALERT_MAX,

@@ -4584,6 +4584,21 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+// Safely embed a string as a JS argument inside an HTML event attribute:
+// JSON.stringify supplies the quotes and escapes, escapeHtml neutralises the
+// attribute delimiters. Use instead of hand-rolled '${x.replace(...)}' quoting.
+function jsonArg(value) {
+  return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
+// Neutralise a value before it goes inside a CSS url("..."). Only base64 image
+// data URLs are ever expected here; anything else is dropped rather than given
+// a chance to close the url() and inject further CSS.
+function cssUrlValue(value) {
+  const text = String(value ?? '');
+  return /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(text) ? text : '';
+}
+
 function formatRankLabel(row) {
   const rank = Number(row?.rank || 0);
   if (!rank) return '–';
@@ -5221,19 +5236,32 @@ const App = {
     } catch {}
   },
 
+  // True when the lab view holds work the user has not submitted yet. The
+  // live refresh rebuilds the panel with innerHTML, so re-rendering while this
+  // is set would silently discard typed answers, the capstone report text and
+  // any chosen file. Focus alone was not enough: the user loses focus as soon
+  // as they click the file picker or anywhere outside the field.
+  labViewHasUnsavedInput() {
+    if (App.activePage !== 'lab-view') return false;
+    const active = document.activeElement;
+    if (active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)) return true;
+    if (App._labViewDirty) return true;
+    const fileInput = document.getElementById('cs-file-input');
+    if (fileInput?.files?.length) return true;
+    return false;
+  },
+
   async refreshCurrentLabView() {
     if (App.activePage !== 'lab-view' || !App.currentLabSlug) return;
-    const active = document.activeElement;
-    const isEditing = !!(active && (
-      ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)
-      || active.isContentEditable
-    ));
-    if (isEditing) return;
+    if (App.labViewHasUnsavedInput()) return;
     try {
       const refreshed = await API.get('/api/labs/' + App.currentLabSlug);
       if (!refreshed || !Array.isArray(refreshed.questions)) return;
+      // Re-check: the fetch is async, so the user may have started typing while
+      // it was in flight.
+      if (App.labViewHasUnsavedInput()) return;
       App.currentLabData = refreshed;
-      Pages.renderLabView(refreshed);
+      Pages.renderLabView(refreshed, { isRefresh: true });
       if (Pages.isAssessmentLab(refreshed) && !refreshed.locked) {
         await Pages.renderCapstoneSubmission(refreshed);
       }
@@ -5725,6 +5753,7 @@ const App = {
     App.activePage = 'lab-view';
     Pages._currentLabSlug = slug;
     App.currentLabSlug = slug;
+    App._labViewDirty = false;
 
     // Save current state to localStorage AND server (for resume banner)
     localStorage.setItem('diaas_last_page', 'lab-view');
@@ -5976,8 +6005,8 @@ function BadgeImage(raw, options = {}) {
   const slug = getAchievementBadgeAsset(a);
   const locked = options.locked ?? !a.earned;
   return `<picture class="achievement-badge-picture">
-    <source srcset="/badges/webp/${slug}.webp" type="image/webp">
-    <img class="ach-badge-art" src="/badges/icons_png/${slug}.png" alt="${escapeHtml(a.title)} badge" width="155" height="155" loading="lazy" decoding="async" data-locked="${locked ? 'true' : 'false'}">
+    <source srcset="/badges/webp/${encodeURIComponent(slug)}.webp" type="image/webp">
+    <img class="ach-badge-art" src="/badges/icons_png/${encodeURIComponent(slug)}.png" alt="${escapeHtml(a.title)} badge" width="155" height="155" loading="lazy" decoding="async" data-locked="${locked ? 'true' : 'false'}">
   </picture>`;
 }
 
@@ -6869,7 +6898,9 @@ const Pages = {
     if (!q && !diff) { Pages.renderLabsGrid(cat); return; }
     const filtered = App.labsData.filter(l => {
       if (cat !== 'all' && l.category !== cat) return false;
-      if (diff && l.difficulty !== diff) return false;
+      // Filter values are lowercase; stored difficulties are capitalised
+      // ("Beginner", "Advanced"), so a strict compare excluded every lab.
+      if (diff && String(l.difficulty || '').toLowerCase() !== diff) return false;
       if (q) {
         const evidence = Array.isArray(l.evidence_files) ? l.evidence_files.map(e => [e.filename, e.label, e.hint, e.type].join(' ')) : [];
         const alertRefs = Array.isArray(l.alert_refs) ? l.alert_refs : [l.alert_refs];
@@ -7126,10 +7157,10 @@ const Pages = {
       const pct  = l.questions_total > 0 ? Math.round(l.questions_done / l.questions_total * 100) : 0;
       const btnText = l.status === 'completed' ? 'Review' : l.status === 'in_progress' ? 'Continue' : 'Start Lab';
       const btnClass = l.status === 'completed' ? 'btn-outline' : 'btn-green';
-      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''}" onclick="App.openLab('${l.slug}')">
+      return `<div class="lab-card hover-lift ${l.status === 'completed' ? 'completed' : ''}" onclick="App.openLab(${jsonArg(l.slug)})">
         <div class="lab-card-top">
           <div class="lab-card-badges">
-            <span class="diff diff-${diff}">${escapeHtml(l.difficulty)}</span>
+            <span class="diff diff-${escapeHtml(diff)}">${escapeHtml(l.difficulty)}</span>
             <span class="cat">${escapeHtml(l.category)}</span>
             ${l.lab_id ? `<span class="lab-card-labid">${escapeHtml(l.lab_id)}</span>` : ''}
             ${l.status === 'completed' ? '<span style="font-size:10px;color:var(--blue);font-weight:700;margin-left:4px">✓</span>' : ''}
@@ -7555,7 +7586,7 @@ const Pages = {
       <div style="border:2px solid var(--blue);border-radius:8px;overflow:hidden;max-height:90vh;overflow-y:auto">
         <div style="background:var(--blue);padding:12px 16px;display:flex;align-items:center;justify-content:space-between">
           <span style="color:#FFFFFF;font-weight:700;font-size:14px;letter-spacing:.3px">${escapeHtml(submissionLabel.toUpperCase())}</span>
-          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${statusLabels[existing.status]||existing.status}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
+          ${existing ? `<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:3px;background:${statusColors[existing.status]||'#808080'};color:#FFFFFF">${escapeHtml(statusLabels[existing.status]||existing.status)}</span>` : '<span style="font-size:11px;color:rgba(255,255,255,.7)">Not yet submitted</span>'}
         </div>
         <div class="p-6">
           <p style="font-size:13px;color:var(--dim);margin:0 0 14px">
@@ -7635,6 +7666,7 @@ const Pages = {
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || 'Submission failed');
+      App._labViewDirty = false; // report and files are persisted server-side now
       toast(data.completed ? 'Assessment submitted successfully!' : 'Assessment draft saved successfully!', 'success');
       status.textContent = data.completed
         ? `Submitted for instructor review — ${data.completed_questions}/${data.total_questions} questions recorded`
@@ -7658,7 +7690,10 @@ const Pages = {
     }
   },
 
-  renderLabView(lab) {
+  // opts.isRefresh marks the 5-second live-refresh re-render. Refreshes must
+  // not scroll the panel, because manual scrolling never updates the saved
+  // position and the view jumped back to the saved question every tick.
+  renderLabView(lab, opts = {}) {
     // Handle locked lab (prerequisites not met)
     if (lab.locked) {
       const isTrainingLock = !!lab.training_locked;
@@ -7666,7 +7701,7 @@ const Pages = {
       document.getElementById('lab-breadcrumb').textContent = lab.title;
       document.getElementById('lab-view-title').textContent = lab.title;
       document.getElementById('lab-view-desc').textContent  = lab.description || '';
-      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-${String(lab.difficulty || 'advanced').toLowerCase()}">${escapeHtml(lab.difficulty || 'Advanced')}</span><span class="cat">${escapeHtml(isAssessmentLab ? 'Assessment' : (lab.category || 'Lab'))}</span>`;
+      document.getElementById('lab-badges').innerHTML = `<span class="diff diff-${escapeHtml(String(lab.difficulty || 'advanced').toLowerCase())}">${escapeHtml(lab.difficulty || 'Advanced')}</span><span class="cat">${escapeHtml(isAssessmentLab ? 'Assessment' : (lab.category || 'Lab'))}</span>`;
       document.getElementById('lab-meta').innerHTML = '';
       document.getElementById('q-dots').innerHTML = '';
       document.getElementById('lab-completion-banner').innerHTML = '';
@@ -7696,7 +7731,7 @@ const Pages = {
     document.getElementById('lab-view-title').textContent = lab.title;
     document.getElementById('lab-view-desc').textContent  = lab.description;
     document.getElementById('lab-badges').innerHTML = `
-      <span class="diff diff-${lab.difficulty.toLowerCase()}">${escapeHtml(lab.difficulty)}</span>
+      <span class="diff diff-${escapeHtml(String(lab.difficulty||"").toLowerCase())}">${escapeHtml(lab.difficulty)}</span>
       <span class="cat">${escapeHtml(lab.category)}</span>`;
 
     const totalDone = lab.is_exam
@@ -7751,9 +7786,19 @@ const Pages = {
     }
 
     // Investigation gate
-    const alertRefs = (() => { try { return JSON.parse(lab.alert_refs || '[]'); } catch { return []; } })();
+    // The API already returns alert_refs as a parsed array. JSON.parse on an
+    // array stringifies it first ("ALT-001,ALT-016") and always throws, so the
+    // catch returned [] and the "review the required alerts" gate never fired.
+    const alertRefs = Array.isArray(lab.alert_refs)
+      ? lab.alert_refs
+      : (() => { try { return JSON.parse(lab.alert_refs || '[]'); } catch { return []; } })();
     const gateEl = document.getElementById('questions-panel');
     const allViewed = alertRefs.length === 0 || alertRefs.every(id => App.viewedAlerts.has(id));
+    // Must be set before the gated return below: _renderQuestion reads
+    // App.currentLabData.evidence_files, so leaving it pointed at the
+    // previously opened lab listed the wrong lab's artefacts on gated cards.
+    Pages._activeLabSlug = lab.slug;
+    App.currentLabData = lab;
     if (!allViewed) {
       const notViewed = alertRefs.filter(id => !App.viewedAlerts.has(id));
       gateEl.innerHTML = `<div class="inv-gate">
@@ -7763,7 +7808,7 @@ const Pages = {
           <span class="text-base text-dim">Click each alert to open it, then return here to answer.</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
-          ${notViewed.map(id => `<button class="btn btn-outline btn-sm" onclick="SocDash.openDetail('${escapeHtml(id)}');App.viewedAlerts.add('${escapeHtml(id)}');setTimeout(()=>Pages.openLab(Pages._currentLabSlug),300)">${escapeHtml(id)} — View Alert</button>`).join('')}
+          ${notViewed.map(id => `<button class="btn btn-outline btn-sm" onclick="SocDash.openDetail(${jsonArg(id)});App.viewedAlerts.add(${jsonArg(id)});setTimeout(()=>App.openLab(${jsonArg(lab.slug)}),300)">${escapeHtml(id)} — View Alert</button>`).join('')}
         </div>
       </div>
       ${lab.questions.map((q, i) => {
@@ -7786,8 +7831,7 @@ const Pages = {
     }
 
     // All required alerts viewed — render normally
-    Pages._activeLabSlug = lab.slug;
-    App.currentLabData = lab; // make evidence_files accessible inside renderQuestion
+    // (_activeLabSlug / currentLabData are set above, before the gated return)
     if (lab.training_access) renderTrainingAccess(lab.training_access);
     const labWriteLocked = !!lab.training_locked && !(lab.training_access && lab.training_access.can_submit);
     Pages._activeLabQuestionIds = lab.questions.map(q => q.id);
@@ -7851,7 +7895,7 @@ const Pages = {
         if (firstUnsolved >= 0) targetIdx = firstUnsolved;
       }
       
-      Pages.scrollToQuestion(targetIdx);
+      if (!opts.isRefresh) Pages.scrollToQuestion(targetIdx);
     }, 100);
 
     // Attach event handlers
@@ -7917,7 +7961,10 @@ const Pages = {
       });
       
       if (indicator) {
-        indicator.textContent = res.saved ? 'Draft saved' : '';
+        // API.post resolves { ok, status, data } — the flag lives on data, so
+        // the confirmation never showed and silent failures (403/423) looked
+        // identical to a successful save.
+        indicator.textContent = res.ok && res.data?.saved ? 'Draft saved' : 'Not saved';
         setTimeout(() => { if (indicator) indicator.textContent = ''; }, 2000);
       }
     } catch(e) {
@@ -8000,7 +8047,7 @@ const Pages = {
 
     const choices = opts.map(opt => `
       <label class="exam-choice ${saved === opt ? 'selected' : ''} ${locked ? 'locked' : ''}"
-             onclick="${locked ? '' : `Pages._examSelect('${slug}',${q.id},'${opt.replace(/'/g,"\\'")}',this)`}">
+             onclick="${locked ? '' : `Pages._examSelect('${escapeHtml(slug)}',${q.id},${jsonArg(opt)},this)`}">
         <span class="exam-radio ${saved === opt ? 'checked' : ''}"></span>
         <span class="exam-opt-text">${escapeHtml(opt)}</span>
       </label>`).join('');
@@ -8104,9 +8151,13 @@ const Pages = {
             ? `<span style="font-size:11px;font-weight:700;color:var(--blue);font-family:var(--mono)">+${q.pts_earned} pts</span>`
             : `<span id="q-pts-live-${q.id}" style="font-size:11px;font-weight:700;color:var(--muted);font-family:var(--mono)" title="Points available for this question">${
                 (() => {
+                  // Mirror services/users.js getHintPenalty: the deductions are
+                  // totals, not cumulative. Applying -5 and -15 together
+                  // under-reported the available points by 5 after two hints.
                   let p = q.points || 0;
-                  if (hintsUsed >= 1) p = Math.max(0, p - 5);
-                  if (hintsUsed >= 2) p = Math.max(0, p - 15);
+                  if (hintsUsed >= 3) p = 0;
+                  else if (hintsUsed === 2) p = Math.max(0, p - 15);
+                  else if (hintsUsed === 1) p = Math.max(0, p - 5);
                   const w = q.wrong_count || 0;
                   if (w > 0) p = Math.max(0, p - Math.min(w, 3) * 3);
                   return p + ' pts';
@@ -8118,10 +8169,11 @@ const Pages = {
       </div>
       <div class="q-card-body">
         ${inputHtml}
+        ${q.hints_allowed === false ? '' : `
         <div class="mb-4">
-          <button class="q-hint-btn" onclick="Pages.requestHint('${slug}', ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
+          <button class="q-hint-btn" onclick="Pages.requestHint(${jsonArg(slug)}, ${q.id})" ${locked || done || hintsUsed >= 3 ? 'disabled' : ''}>${hintsUsed === 0 ? 'Hint 1 (-5 pts)' : hintsUsed === 1 ? 'Hint 2 (-10 pts)' : 'Final Hint (0 pts)'}</button>
           <div class="q-hint-text ${hintsUsed > 0 ? 'visible' : ''}" id="q-hint-${q.id}">${hintsUsed > 0 ? escapeHtml(q.hint_plan?.[hintsUsed - 1] || '') : ''}</div>
-        </div>
+        </div>`}
         ${(App.currentLabData && App.currentLabData.evidence_files && App.currentLabData.evidence_files.length) ? `
         <div style="margin:10px 0;padding:10px 12px;background:rgba(37,68,130,.06);border:1px solid rgba(37,68,130,.2);border-radius:6px">
           <div style="font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.4px;margin-bottom:6px;text-transform:uppercase">Lab Artefacts</div>
@@ -8137,7 +8189,7 @@ const Pages = {
         <div class="q-actions">
           ${done
             ? `<span class="text-blue font-semibold">✓ Solved (+${q.pts_earned} pts)</span>`
-            : `<button class="btn btn-green btn-sm" onclick="Pages.submitAnswer('${slug}', ${q.id}, '${q.answer_type}')" ${locked ? 'disabled' : ''}>Submit Answer</button>
+            : `<button class="btn btn-green btn-sm" onclick="Pages.submitAnswer(${jsonArg(slug)}, ${q.id}, ${jsonArg(q.answer_type)})" ${locked ? 'disabled' : ''}>Submit Answer</button>
                <span class="q-attempts">${hintsUsed > 0 ? `Hints used: ${hintsUsed}/3` : ''}</span>
                <span class="autosave-indicator" id="autosave-${q.id}" style="font-size:11px;color:var(--muted);margin-left:8px;font-style:italic"></span>`
           }
@@ -8226,6 +8278,7 @@ const Pages = {
         return;
       }
       const d = res.data;
+      App._labViewDirty = false; // answer is persisted server-side now
       const fbEl = document.getElementById('q-fb-' + questionId);
       const card = document.getElementById('q-card-' + questionId);
 
@@ -8303,10 +8356,14 @@ const Pages = {
             setTimeout(() => App.openLab(slug), 600);
             return;
           }
-          if (d.exam_locked) {
+          // d.exam_locked only comes back on the SECOND attempt. The server
+          // already locked the question on the first one (routes/labs.js
+          // one-attempt gate), so an exam lab must lock the UI immediately
+          // rather than offering a retry that is silently discarded.
+          if (d.exam_locked || App.currentLabData?.is_exam) {
             // Exam mode — lock question, do NOT reveal correct answer to trainee
             fbEl.className = 'q-feedback wrong visible';
-            fbEl.innerHTML = `<div class="fb-title">Exam locked</div>${msg}<div style="margin-top:8px;font-size:11px;color:var(--muted)">This was your one attempt. Your answer has been recorded.</div>`;
+            fbEl.innerHTML = `<div class="fb-title">Answer recorded</div>${escapeHtml(d.exam_locked ? d.message : 'Exam mode — this question allows a single attempt.')}<div style="margin-top:8px;font-size:11px;color:var(--muted)">This was your one attempt. Your answer has been recorded.</div>`;
             if (btn) { btn.disabled = true; btn.textContent = 'Locked'; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
             if (card) card.classList.add('exam-locked');
             const inp = document.getElementById('q-input-' + questionId);
@@ -8414,7 +8471,9 @@ const Pages = {
 
       const name         = me.display_name || me.username;
       const verdict      = grad.verdict || 'Pass';
-      const score        = grad.overall_score || 0;
+      // generateGraduationReport now returns overall_score (primary weighted
+      // score); fall back to dps for reports generated before that change.
+      const score        = grad.overall_score ?? grad.primary_score ?? grad.dps ?? 0;
       const labsDone     = (App.labsData || []).filter(l => l.status === 'completed').length;
       const date         = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
       const rawHash      = btoa(unescape(encodeURIComponent(name + score + date))).replace(/[^A-Z0-9]/gi,'').toUpperCase();
@@ -8448,7 +8507,7 @@ const Pages = {
           ? me.display_name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase()
           : (me.username || 'A').slice(0, 2).toUpperCase();
         _avatarEl.textContent = initials;
-        _avatarEl.style.backgroundImage = me.profile_image ? `url(${me.profile_image})` : '';
+        _avatarEl.style.backgroundImage = me.profile_image ? `url("${cssUrlValue(me.profile_image)}")` : '';
         _avatarEl.style.backgroundSize = me.profile_image ? 'cover' : '';
         _avatarEl.style.backgroundPosition = me.profile_image ? 'center' : '';
       }
@@ -8830,7 +8889,7 @@ const Pages = {
       const dataUrl = e.target.result;
       const avatarEl = document.getElementById('profile-avatar');
       if (avatarEl) {
-        avatarEl.style.backgroundImage = `url(${dataUrl})`;
+        avatarEl.style.backgroundImage = `url("${cssUrlValue(dataUrl)}")`;
         avatarEl.style.backgroundSize  = 'cover';
         avatarEl.style.backgroundPosition = 'center';
         avatarEl.textContent = '';
@@ -8894,11 +8953,15 @@ const Pages = {
       const initials = body.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
       if (_av) {
         if (body.profile_image) {
-          _av.style.backgroundImage = `url(${body.profile_image})`;
+          _av.style.backgroundImage = `url("${cssUrlValue(body.profile_image)}")`;
           _av.style.backgroundSize = 'cover';
           _av.style.backgroundPosition = 'center';
           _av.textContent = '';
-        } else {
+        } else if (body.profile_image === '') {
+          // Only clear the avatar when the user explicitly removed it.
+          // body.profile_image is undefined when the picture was left
+          // untouched, and this branch used to wipe the displayed avatar on
+          // every profile save even though the server still had the image.
           _av.style.backgroundImage = '';
           _av.style.backgroundSize = '';
           _av.style.backgroundPosition = '';
@@ -9759,34 +9822,70 @@ const Notes = {
   _timer: null,
   _slug: null,
 
+  _listenerBound: false,
+  _loaded: false,
+
   init(slug) {
+    // Flush any note still pending for the PREVIOUS lab before switching, or
+    // its text would be written under the new lab's slug when the shared
+    // debounce timer fires.
+    if (this._slug && this._slug !== slug && this._timer) {
+      clearTimeout(this._timer);
+      this._timer = null;
+      this._save(this._slug);
+    }
+
     this._slug = slug;
+    this._loaded = false;
     const textarea = document.getElementById('lab-notes-input');
     const status   = document.getElementById('notes-status');
     if (!textarea) return;
 
+    // Blank immediately so the previous lab's notes cannot be saved under this
+    // slug if the user types before the fetch resolves.
+    textarea.value = '';
+
+    this._typedSinceInit = false;
+
     // Load existing notes
     API.get('/api/labs/' + slug + '/notes').then(data => {
-      textarea.value = data.content || '';
-    }).catch(() => {});
+      if (this._slug !== slug) return; // user switched labs mid-flight
+      // Don't clobber text typed while the fetch was in flight.
+      if (!this._typedSinceInit) textarea.value = data.content || '';
+      this._loaded = true;
+    }).catch(() => { this._loaded = true; });
 
-    // Auto-save on input with 1.5s debounce
+    // Bind once: the textarea persists across labs, so re-binding on every
+    // openLab stacked duplicate listeners and duplicate saves.
+    if (this._listenerBound) return;
+    this._listenerBound = true;
     textarea.addEventListener('input', () => {
+      this._typedSinceInit = true;
       if (status) { status.textContent = 'Saving…'; status.className = 'notes-saved-status'; }
       clearTimeout(this._timer);
-      this._timer = setTimeout(() => this._save(), 1500);
+      const slugAtEdit = this._slug;
+      this._timer = setTimeout(() => this._save(slugAtEdit), 1500);
     });
   },
 
-  async _save() {
+  async _save(slug = this._slug) {
     const textarea = document.getElementById('lab-notes-input');
     const status   = document.getElementById('notes-status');
-    if (!textarea || !this._slug) return;
+    if (!textarea || !slug) return;
+    // Never persist to a lab other than the one the text belongs to.
+    if (slug !== this._slug) return;
+    if (!this._loaded) {
+      // Fetch still in flight — the textarea content is not this lab's yet.
+      // Re-queue instead of dropping the text the user just typed.
+      clearTimeout(this._timer);
+      this._timer = setTimeout(() => this._save(slug), 500);
+      return;
+    }
     try {
-      await API.put('/api/labs/' + this._slug + '/notes', { content: textarea.value });
-      if (status) { status.textContent = 'Saved ✓'; status.className = 'notes-saved-status saved'; }
+      await API.put('/api/labs/' + slug + '/notes', { content: textarea.value });
+      if (status && slug === this._slug) { status.textContent = 'Saved ✓'; status.className = 'notes-saved-status saved'; }
     } catch(e) {
-      if (status) { status.textContent = 'Save failed'; status.className = 'notes-saved-status'; }
+      if (status && slug === this._slug) { status.textContent = 'Save failed'; status.className = 'notes-saved-status'; }
     }
   }
 };
@@ -10020,6 +10119,20 @@ html,body{width:100%;height:100%;background:#F2F2F2;display:flex;align-items:cen
 </body>
 </html>`;
 }
+
+// Any edit to an answer or capstone field marks the lab view dirty so the
+// 5-second live refresh will not rebuild the panel and throw the work away.
+// Cleared on open and on a successful submit/save.
+//
+// The notes textarea is excluded: it has its own autosave, it is never
+// destroyed by the re-render, and nothing on that path clears the flag — so
+// including it froze the live refresh permanently after a single keystroke.
+function markLabViewDirty(event) {
+  if (event.target?.id === 'lab-notes-input') return;
+  App._labViewDirty = true;
+}
+document.getElementById('lab-view')?.addEventListener('input', markLabViewDirty);
+document.getElementById('lab-view')?.addEventListener('change', markLabViewDirty);
 
 document.addEventListener('DOMContentLoaded', App.init);
 

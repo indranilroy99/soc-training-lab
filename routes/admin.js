@@ -346,16 +346,30 @@ function labHasTraineeWork(labId) {
   );
 }
 
+// Returns true when the request was BLOCKED (response already sent) so callers
+// can `if (guardLabContentEdit(...)) return;`. Must not return the badRequest()
+// result directly — the response helpers return undefined, which made every
+// caller fall through and run the destructive mutation anyway.
 function guardLabContentEdit(res, labId) {
   if (!labHasTraineeWork(labId)) return false;
-  return badRequest(
+  badRequest(
     res,
     'This lab already has trainee progress. Create a new lab/version instead of editing published content in place.'
   );
+  return true;
 }
 
 function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+// Trainees choose their own display_name and institution, so exported cells are
+// attacker-controlled. Excel/Sheets execute any cell starting with = + - @ (or
+// a leading tab/CR), so prefix those with a quote to neutralise the formula.
+function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 function generateUsername({ firstName, lastName, email, explicit }) {
@@ -1096,7 +1110,7 @@ function exportUsers(req, res) {
       u.institution || '',
       u.username,
     ]
-      .map(v => `"${String(v).replace(/"/g, '""')}"`)
+      .map(csvCell)
       .join(',')
   );
   const csv = [header, ...rows].join('\n');
