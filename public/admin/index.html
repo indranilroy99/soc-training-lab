@@ -2626,7 +2626,7 @@ body::before {
           </div>
         </div>
         <div id="scores-loading" style="text-align:center;padding:40px;color:var(--muted)">Loading...</div>
-        <div id="scores-table-wrap" style="display:none"></div>
+        <div id="scores-table-wrap" style="display:none;overflow-x:auto"></div>
         <div id="scores-selected-info" style="font-size:12px;color:var(--muted);margin-top:8px;display:none">
           <span id="scores-selected-count">0</span> analyst(s) selected
         </div>
@@ -2819,15 +2819,15 @@ body::before {
               <div class="card-hdr"><span class="card-title">Password Settings</span></div>
               <div class="card-body">
                 <div class="form-group">
-                  <label class="form-label">Current Password</label>
+                  <label class="form-label" for="sp-current-pw">Current Password</label>
                   <input class="form-input" type="password" id="sp-current-pw" placeholder="Current password">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">New Password</label>
+                  <label class="form-label" for="sp-new-pw">New Password</label>
                   <input class="form-input" type="password" id="sp-new-pw" placeholder="New password (min 8 chars)">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Confirm New Password</label>
+                  <label class="form-label" for="sp-confirm-pw">Confirm New Password</label>
                   <input class="form-input" type="password" id="sp-confirm-pw" placeholder="Repeat new password">
                 </div>
                 <div class="password-form-actions">
@@ -4358,6 +4358,39 @@ const Pages = {
     const r = await API.put('/api/admin/faq/questions/' + id, { status });
     if (r.ok) { toast('Question updated', 'success'); Pages.loadFaqInbox(); }
     else toast(r.data?.error || 'Could not update the question.', 'error');
+  },
+
+  async changeAdminPassword() {
+    const cur     = document.getElementById('sp-current-pw');
+    const next    = document.getElementById('sp-new-pw');
+    const confirm = document.getElementById('sp-confirm-pw');
+    const result  = document.getElementById('sp-result');
+    const show = (msg, ok) => {
+      if (!result) return;
+      result.style.display = 'block';
+      result.style.background = ok ? 'var(--green-dim)' : 'var(--red-dim)';
+      result.style.color = ok ? 'var(--green)' : 'var(--red)';
+      result.textContent = msg;
+    };
+
+    const currentPassword = cur?.value || '';
+    const newPassword     = next?.value || '';
+    if (!currentPassword) { show('Enter your current password.', false); cur?.focus(); return; }
+    if (newPassword.length < 8) { show('New password must be at least 8 characters.', false); next?.focus(); return; }
+    if (newPassword !== (confirm?.value || '')) { show('New passwords do not match.', false); confirm?.focus(); return; }
+
+    const res = await API.post('/api/user/password', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+    if (!res.ok) {
+      show(res.data?.error || 'Could not update the password.', false);
+      return;
+    }
+    if (cur) cur.value = ''; if (next) next.value = ''; if (confirm) confirm.value = '';
+    show('Password updated. Log in again with your new password.', true);
+    // The server invalidates other sessions on a non-forced change.
+    setTimeout(() => App.logout(), 1500);
   },
 
   async loadSettings() {
