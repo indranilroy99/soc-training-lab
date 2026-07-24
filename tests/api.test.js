@@ -1666,6 +1666,58 @@ test('admin can create a lab with evidence and progressive hint questions in one
   try { fs.unlinkSync(path.join(repoRoot, 'public', 'evidence', evidenceFile.type, evidenceFile.filename)); } catch {}
 });
 
+test('gradebook: admin grades a report, analyst sees it only after release', async () => {
+  const adminToken = await login('admin', 'Admin@2024');
+  const analyst = db.prepare(`SELECT id, username FROM users WHERE username=?`).get('analyst_05');
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(analyst.id);
+  db.prepare(`UPDATE training_windows SET results_released=0 WHERE id=1`).run();
+
+  // cohort view
+  const gb = await api('/api/admin/gradebook', { token: adminToken });
+  assert.equal(gb.status, 200, JSON.stringify(gb.data));
+  assert.ok(Array.isArray(gb.data.analysts));
+  assert.ok(gb.data.analysts.some(r => r.user_id === analyst.id));
+
+  // grade one report 0-5
+  const graded = await api(`/api/admin/gradebook/${analyst.id}/report`, {
+    method: 'PUT', token: adminToken, body: { slug: 'week-2-lab-report', marks: 4 },
+  });
+  assert.equal(graded.status, 200, JSON.stringify(graded.data));
+  assert.equal(graded.data.reports.marks, 4);
+
+  // out-of-range and unknown slug rejected
+  const bad = await api(`/api/admin/gradebook/${analyst.id}/report`, {
+    method: 'PUT', token: adminToken, body: { slug: 'week-2-lab-report', marks: 9 },
+  });
+  assert.equal(bad.status, 400);
+  const badSlug = await api(`/api/admin/gradebook/${analyst.id}/report`, {
+    method: 'PUT', token: adminToken, body: { slug: 'not-a-report', marks: 3 },
+  });
+  assert.equal(badSlug.status, 400);
+
+  // analyst view: reports + total held until release
+  const analystToken = await login('analyst_05', 'Analyst@2024');
+  let mine = await api('/api/me/training-score', { token: analystToken });
+  assert.equal(mine.status, 200, JSON.stringify(mine.data));
+  assert.equal(mine.data.released, false);
+  assert.equal(mine.data.training_score, null, 'total hidden before release');
+  assert.equal(mine.data.components.reports.marks, null, 'report marks hidden before release');
+  assert.ok(typeof mine.data.provisional_score === 'number', 'provisional (stacks) always visible');
+
+  // release → analyst now sees the full score
+  const rel = await api('/api/admin/gradebook/release', { method: 'POST', token: adminToken, body: { released: true } });
+  assert.equal(rel.status, 200);
+  assert.equal(rel.data.results_released, true);
+  mine = await api('/api/me/training-score', { token: analystToken });
+  assert.equal(mine.data.released, true);
+  assert.equal(typeof mine.data.training_score, 'number');
+  assert.equal(mine.data.components.reports.marks, 4);
+
+  // cleanup
+  db.prepare(`UPDATE training_windows SET results_released=0 WHERE id=1`).run();
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(analyst.id);
+});
+
 test('training score applies earned/available x marks to each bucket', async () => {
   const { computeTrainingScore } = require('../services/training_score');
   const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_02');
