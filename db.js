@@ -312,34 +312,69 @@ function openDatabase() {
 }
 
 const db = openDatabase();
-db.pragma('journal_mode = WAL');    // concurrent readers, fast writes
+
+const requestedJournal = ['WAL', 'DELETE', 'TRUNCATE', 'PERSIST', 'MEMORY'].includes(cfg.DB_JOURNAL_MODE)
+  ? cfg.DB_JOURNAL_MODE
+  : 'WAL';
+const usingWal = db.pragma(`journal_mode = ${requestedJournal}`, { simple: true }) === 'wal';
+if (requestedJournal === 'WAL' && !usingWal) {
+  // The filesystem refused WAL (common on network/shared mounts). SQLite fell
+  // back to a rollback journal; make that explicit and safe rather than leaving
+  // a half-initialised WAL that corrupts.
+  console.warn('[db] WAL not available on this filesystem — using TRUNCATE journal instead');
+  db.pragma('journal_mode = TRUNCATE');
+}
 db.pragma('foreign_keys = ON');     // enforce referential integrity
 db.pragma('synchronous = NORMAL');  // safe + fast (WAL makes full sync unnecessary)
 db.pragma('cache_size = -32000');   // 32MB page cache — reduces disk I/O under load
 db.pragma('temp_store = MEMORY');   // temp tables in RAM
 db.pragma('busy_timeout = 5000');   // wait up to 5s if DB is locked (cluster safety)
-db.pragma('wal_autocheckpoint = 1000'); // checkpoint every 1000 pages (WAL size control)
+if (usingWal) db.pragma('wal_autocheckpoint = 1000'); // checkpoint every 1000 pages
 
-// ── Hourly DB backup ──────────────────────────────────────────────────────
-// Runs an atomic online backup every hour. Zero impact on active queries.
-// Only one process may run it: every cluster worker loads this module, and N
-// simultaneous backups to the same path make N-1 fail with SQLITE_BUSY and can
-// leave the backup file half-written.
+// ── Clean shutdown ─────────────────────────────────────────────────────────
+// Every process that loads this module (workers, primary, one-off scripts,
+// tests) must checkpoint and close the connection. A WAL left un-checkpointed
+// by an abrupt exit is replayed on the next open and is the main source of the
+// recurring "malformed database schema" corruption. Idempotent + safe to call
+// from any exit path.
+let dbClosed = false;
+function closeDatabase() {
+  if (dbClosed) return;
+  dbClosed = true;
+  try {
+    if (usingWal && db.open) db.pragma('wal_checkpoint(TRUNCATE)');
+  } catch { /* best effort */ }
+  try {
+    if (db.open) db.close();
+  } catch { /* already closing */ }
+}
+
+// process.on('exit') fires on normal termination and process.exit() — the
+// safety net for one-off scripts and tests. The signal-driven shutdown
+// sequence (drain HTTP, then close) is owned by app.js (workers) and server.js
+// (primary), which call closeDatabase() explicitly; process.exit() there then
+// triggers this too (idempotent). db.js deliberately does NOT trap signals, so
+// it can't pre-empt the graceful request drain.
+process.once('exit', closeDatabase);
+
+// ── Hourly DB backup + periodic checkpoint (primary only) ───────────────────
+// Both run only in the primary: every cluster worker loads this module, and N
+// simultaneous backups/checkpoints to the same file contend and can leave a
+// half-written file.
 if (isPrimaryProcess()) {
   setInterval(() => {
     db.backup(BACKUP_PATH).catch(e => {
-      // Non-fatal — log and continue
       console.error('[db:backup] Backup failed:', e.message);
     });
-  }, 60 * 60 * 1000).unref(); // .unref() so this never prevents process exit
-}
+  }, 60 * 60 * 1000).unref();
 
-// ── Periodic WAL checkpoint ───────────────────────────────────────────────
-// Force a WAL truncate every 10 minutes to keep WAL file small.
-setInterval(() => {
-  try { db.pragma('wal_checkpoint(TRUNCATE)'); }
-  catch { /* non-fatal */ }
-}, 10 * 60 * 1000).unref();
+  if (usingWal) {
+    setInterval(() => {
+      try { db.pragma('wal_checkpoint(TRUNCATE)'); }
+      catch { /* non-fatal */ }
+    }, 10 * 60 * 1000).unref();
+  }
+}
 
 // ── Schema migrations (idempotent — safe to run on every startup) ─────────
 function runMigrations() {
@@ -785,4 +820,4 @@ if (!cluster.isWorker) {
 }
 // Workers share the same SQLite file — all tables and indexes already exist
 
-module.exports = { db, startSessionCleanup, healthCheck, getNextReportId };
+module.exports = { db, closeDatabase, startSessionCleanup, healthCheck, getNextReportId };

@@ -65,8 +65,9 @@ function shutdown(signal) {
   server.close(() => {
     console.log('[app] HTTP server closed');
     try {
-      const { db } = require('./db');
-      db.close();
+      // Checkpoint the WAL before closing — closing without merging the WAL is
+      // what leaves the malformed state the next open trips over.
+      require('./db').closeDatabase();
       console.log('[app] Database connection closed');
     } catch {}
     process.exit(0);

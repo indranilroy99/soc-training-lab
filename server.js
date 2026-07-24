@@ -34,6 +34,18 @@ if (cluster.isPrimary) {
 
   for (let i = 0; i < numWorkers; i++) cluster.fork();
 
+  // The primary holds its own DB connection (migrations, hourly backup, WAL
+  // checkpoint timer) but is not an HTTP server, so app.js's shutdown never
+  // runs here. Without this, Ctrl+C / systemd stop / VM shutdown killed the
+  // primary with an un-checkpointed WAL — the recurring corruption source.
+  const shutdownPrimary = (signal) => {
+    console.log(`[cluster] ${signal} received — closing primary database`);
+    try { require('./db').closeDatabase(); } catch {}
+    process.exit(0);
+  };
+  process.once('SIGTERM', () => shutdownPrimary('SIGTERM'));
+  process.once('SIGINT',  () => shutdownPrimary('SIGINT'));
+
   cluster.on('exit', (worker, code, signal) => {
     if (code === 2) {
       // Exit code 2 = EADDRINUSE — do NOT restart, it will just loop forever
