@@ -23,3 +23,8 @@ tmp/
 *.bak
 *.backup
 *.old
+
+# never track local DB backups / recovery artifacts
+database/local-backups/
+database/*.recovered-*
+database/*.recover-*.sql
