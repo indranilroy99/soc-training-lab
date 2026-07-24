@@ -9,7 +9,7 @@
   ╚═════╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝      ╚══════╝╚══════╝ ╚═════╝
 ```
 
-Version: v3.1.5
+Version: v3.2.0
 
 DIAAS-SEC is a self-hosted Security Operations training platform for classroom SOC analyst labs. It includes analyst onboarding, hands-on labs, alert triage, evidence artifacts, scoring, achievements, leaderboards, admin visibility, CSV imports, account lockout controls, and capstone workflows.
 
@@ -19,13 +19,13 @@ The platform is designed for a local classroom LAN on Ubuntu, Debian, or macOS. 
 
 | Area | Status |
 |---|---|
-| Version | `3.1.5` |
+| Version | `3.2.0` |
 | Visible labs | 141 |
 | Questions | 809 auto-scored questions |
 | Alerts | 229 simulated SOC alerts |
 | Evidence | 37 local artifacts |
 | Achievements | 40 local badge assets with WebP and PNG fallback |
-| Runtime | Node.js 20-26, SQLite WAL, Apache reverse proxy |
+| Runtime | Node.js 20-26, SQLite (WAL by default, configurable), Apache reverse proxy |
 
 ## Requirements
 
@@ -54,9 +54,23 @@ Default first-login admin account:
 |---|---|
 | URL | `http://<server-ip>/admin` |
 | Username | `admin` |
-| Password | `Admin@2024` |
+| Password | printed once by the seed step (see below) |
 
-Change the admin password before sharing analyst access.
+The seed no longer ships a hardcoded password. On first seed it prints a
+one-time random admin password to the console — copy it. To set your own
+instead, seed with `DIAAS_ADMIN_PASSWORD` set:
+
+```bash
+DIAAS_ADMIN_PASSWORD='YourStrong@Pass1' node database/seed.js
+```
+
+The admin must change this password at first login. Change it before sharing
+analyst access.
+
+**Updating an existing install does not change your admin login.** The seed
+only creates the admin when none exists; on an existing database it skips the
+admin and leaves the current password untouched. The one-time random password
+above applies to fresh installs only.
 
 ## Manual Install
 
@@ -152,6 +166,33 @@ SESSION_COOKIE_NAME=diaas_session
 ```
 
 If HTTPS is not ready yet, keep `ENFORCE_HTTPS=false` and `COOKIE_SECURE=false`.
+
+## Database Storage
+
+The database is a single SQLite file at `database/diaas.db` (git-ignored). By
+default it runs in WAL journal mode, which is fastest on local disk.
+
+**Important:** WAL is unsafe on network or shared filesystems (NFS, SMB, and
+VMware/VirtualBox shared folders). If the app directory is a shared folder —
+for example an Ubuntu VM reading the project from a macOS/Windows host — WAL
+causes recurring "malformed database schema" corruption. In that case, use a
+rollback journal, which is safe on any filesystem:
+
+```bash
+DB_JOURNAL_MODE=TRUNCATE
+```
+
+To check whether the DB directory is a shared filesystem:
+
+```bash
+df -T database
+# fuse.vmhgfs / vboxsf / nfs / cifs  -> shared, set DB_JOURNAL_MODE=TRUNCATE
+# ext4 / xfs / apfs                  -> local disk, WAL is fine
+```
+
+Alternatively, point `DB_PATH` at native local storage on the VM. The server
+checkpoints and closes the database cleanly on shutdown; always stop it with
+`systemctl stop diaas-sec` (or Ctrl+C), not `kill -9`.
 
 ## Analyst Onboarding
 
