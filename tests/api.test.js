@@ -1666,6 +1666,62 @@ test('admin can create a lab with evidence and progressive hint questions in one
   try { fs.unlinkSync(path.join(repoRoot, 'public', 'evidence', evidenceFile.type, evidenceFile.filename)); } catch {}
 });
 
+test('training score applies earned/available x marks to each bucket', async () => {
+  const { computeTrainingScore } = require('../services/training_score');
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_02');
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id=?`).run(analyst.id);
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(analyst.id);
+
+  const s2Available = db.prepare(`
+    SELECT COALESCE(SUM(q.points),0) AS s FROM questions q JOIN labs l ON l.id=q.lab_id
+     WHERE substr(l.session_tag,1,2)='S2' AND COALESCE(l.is_exam,0)=0 AND l.is_visible=1
+       AND l.slug NOT IN ('lab-s2-20','graduation-capstone')`).get().s;
+  assert.ok(s2Available > 0, 'expected S2 questions in the seed');
+
+  const q = db.prepare(`
+    SELECT q.id, q.points, q.lab_id FROM questions q JOIN labs l ON l.id=q.lab_id
+     WHERE substr(l.session_tag,1,2)='S2' AND COALESCE(l.is_exam,0)=0 AND l.is_visible=1
+       AND l.slug NOT IN ('lab-s2-20','graduation-capstone') AND q.points > 0
+     ORDER BY q.id LIMIT 1`).get();
+  db.prepare(`INSERT INTO user_answers (user_id, lab_id, question_id, submitted_answer, is_correct, pts_awarded, attempt_number, submitted_at)
+              VALUES (?,?,?,?,?,?,?,datetime('now'))`)
+    .run(analyst.id, q.lab_id, q.id, 'x', 1, q.points, 1);
+
+  let score = computeTrainingScore(analyst.id);
+  assert.equal(score.components.stack2.earned, q.points);
+  assert.equal(score.components.stack2.available, s2Available);
+  const expectedStack2 = Math.round((q.points / s2Available) * 25 * 10) / 10;
+  assert.equal(score.components.stack2.marks, expectedStack2, 'stack2 = earned/available x 25');
+  assert.equal(score.components.stack2.max, 25);
+
+  db.prepare(`INSERT INTO capstone_submissions (user_id, lab_slug, report_marks) VALUES (?,?,?)`)
+    .run(analyst.id, 'week-1-lab-report', 4);
+  score = computeTrainingScore(analyst.id);
+  assert.equal(score.components.reports.marks, 4, 'one report graded 4/5');
+  assert.equal(score.components.reports.graded_count, 1);
+  assert.equal(score.components.reports.max, 20);
+
+  assert.equal(score.provisional_score,
+    Math.round(score.components.stack2.marks + score.components.stack3.marks));
+  assert.equal(score.training_score,
+    Math.round(score.components.stack2.marks + score.components.stack3.marks
+             + score.components.reports.marks + score.components.capstone.marks));
+  assert.ok(['Distinction', 'Merit', 'Pass', 'Refer'].includes(score.grade.grade));
+
+  db.prepare(`UPDATE training_windows SET results_released=0 WHERE id=1`).run();
+  assert.equal(computeTrainingScore(analyst.id).components.capstone.held, true);
+  db.prepare(`UPDATE training_windows SET results_released=1 WHERE id=1`).run();
+  assert.equal(computeTrainingScore(analyst.id).components.capstone.held, false);
+  db.prepare(`UPDATE training_windows SET results_released=0 WHERE id=1`).run();
+
+  assert.equal(typeof score.xp.total, 'number');
+  assert.ok(score.xp.level >= 1);
+
+  db.prepare(`DELETE FROM user_answers WHERE user_id=?`).run(analyst.id);
+  db.prepare(`DELETE FROM capstone_submissions WHERE user_id=?`).run(analyst.id);
+});
+
 test('guided hints reduce points progressively without revealing the full answer', async () => {
   const token = await login('analyst_06', 'Analyst@2024');
   const labRow = db.prepare(`SELECT l.slug, q.id AS question_id, q.points, q.correct_answer
