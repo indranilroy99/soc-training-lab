@@ -21,6 +21,7 @@ const pathRoutes   = require('./paths');
 const noteRoutes   = require('./notes');
 const capstoneRoutes = require('./capstone');
 const faqRoutes    = require('./faq');
+const gradebookRoutes = require('./gradebook');
 
 const LAB_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALERT_ID_RE = /^ALT-\d{3,6}$/;
@@ -364,6 +365,7 @@ async function router(req, res) {
   if (method === 'PUT'  && url === '/api/me/profile')       return userRoutes.updateProfile(req, res);
   if (method === 'POST' && url === '/api/me/draft')         return userRoutes.saveDraft(req, res);
   if (method === 'POST' && url === '/api/me/position')      return userRoutes.savePosition(req, res);
+  if (method === 'GET'  && url === '/api/me/training-score') return gradebookRoutes.getMyScore(req, res);
   if (method === 'GET'  && url === '/api/me/performance') return perfRoutes.myPerformance(req, res);
   if (method === 'GET'  && url === '/api/admin/performance/all') return perfRoutes.allPerformance(req, res);
 
@@ -624,6 +626,22 @@ async function router(req, res) {
   if (method === 'GET' && url === '/api/admin/graduation-exam') return adminRoutes.getGraduationExamResults(req, res);
   if (method === 'GET' && url === '/api/admin/analyst-scores') return adminRoutes.getAnalystScores(req, res);
   if (method === 'GET' && url === '/api/admin/final-scores') return adminRoutes.getFinalScores(req, res);
+
+  // ── Gradebook (centralised Training Score) ──────────────────────────────
+  if (method === 'GET'  && url === '/api/admin/gradebook') return gradebookRoutes.getGradebook(req, res);
+  if (method === 'POST' && url === '/api/admin/gradebook/release') return gradebookRoutes.setRelease(req, res);
+  const gbUserMatch = url.match(/^\/api\/admin\/gradebook\/(\d+)$/);
+  if (method === 'GET' && gbUserMatch) {
+    const id = validNumericId(gbUserMatch[1]);
+    if (!id) return invalidParam(res);
+    return gradebookRoutes.getAnalystGradebook(req, res, id);
+  }
+  const gbGradeMatch = url.match(/^\/api\/admin\/gradebook\/(\d+)\/report$/);
+  if (method === 'PUT' && gbGradeMatch) {
+    const id = validNumericId(gbGradeMatch[1]);
+    if (!id) return invalidParam(res);
+    return gradebookRoutes.gradeReport(req, res, id);
+  }
 
   const analystProfileMatch = url.match(/^\/api\/admin\/analysts\/(\d+)\/profile$/);
   if (method === 'GET' && analystProfileMatch) {

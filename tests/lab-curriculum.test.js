@@ -845,7 +845,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /Results will be shared later by your instructor\./, 'assessment completion should suppress immediate result disclosure');
   assert.match(analystHtml, /data-page="results"/, 'analyst sidebar should expose the dedicated Results destination');
   assert.match(analystHtml, /Pages\.renderResultsPage\(\)/, 'analyst shell should render a dedicated released-results page');
-  assert.match(analystHtml, /\/api\/me\/results/, 'analyst results page should load gated released result data');
+  assert.match(analystHtml, /\/api\/me\/training-score/, 'analyst results page should load the gated Training Score');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
   assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');
@@ -928,11 +928,11 @@ test('v3.0.3 follow-up UI fixes are encoded in admin analyst and login shells', 
   const loginHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'login.html'), 'utf8');
   const profileActionGridCardCss = analystHtml.match(/\.profile-action-grid \.card \{(?<css>[\s\S]*?)\n\}/)?.groups?.css || '';
 
-  assert.match(adminHtml, /renderManualReviewSignals/, 'grading page should have a dedicated manual review renderer');
-  assert.match(adminHtml, /No manual review signals yet\./, 'manual review panel should expose an empty state');
-  assert.match(adminHtml, /Unable to load manual review signals\./, 'manual review panel should expose an error state');
-  assert.match(adminHtml, /Loading review signals/, 'manual review panel should reset loading before refresh');
-  assert.match(adminHtml, /safeGet\('\/api\/admin\/alerts\/activity'\)/, 'grading alert activity fetch should be partial-safe');
+  // The old Assessment page's manual-review panel was replaced by the
+  // centralised Gradebook (single source of truth for the Training Score).
+  assert.match(adminHtml, /<h1 class="page-title">Gradebook<\/h1>/, 'scoring should live on one Gradebook page');
+  assert.match(adminHtml, /Pages\.openReportGrading/, 'gradebook should open the report-grading drawer');
+  assert.match(adminHtml, /Pages\.toggleRelease/, 'gradebook should control results release');
   assert.match(adminHtml, /password-settings-card/, 'admin password card should use the unclipped password layout');
   assert.match(analystHtml, /password-settings-card/, 'analyst password card should use the unclipped password layout');
   assert.match(analystHtml, /\.profile-layout \{[\s\S]*align-items: start;[\s\S]*min-height: 0;/, 'analyst profile should not stretch account cards into large empty panels');
