@@ -1432,22 +1432,38 @@ test('password change invalidates old session and allows login with new password
   db.prepare('DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?)').run('analyst_02');
 });
 
-test('leaderboard score includes alert closure points', async () => {
+test('leaderboard ranks by Training Score, not alert (XP) points', async () => {
+  const { invalidateLeaderboardCache } = require('../routes/leaderboard');
   const token = await login('analyst_03', 'Analyst@2024');
   const user = db.prepare('SELECT id FROM users WHERE username = ?').get('analyst_03');
   assert.ok(user);
-
+  db.prepare('DELETE FROM user_answers WHERE user_id = ?').run(user.id);
   db.prepare('DELETE FROM alert_closures WHERE user_id = ? AND alert_id = ?').run(user.id, 'ALT-001');
-  db.prepare('INSERT INTO alert_closures (alert_id, user_id, classification, fp_reason, triage_reason, containment_steps, eradication_steps, recovery_steps, rca_notes, is_correct, points_awarded, investigation_score, closed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
-    .run('ALT-001', user.id, 'false_positive', 'Test justification', null, null, null, null, null, 1, 15, 100, new Date().toISOString());
 
-  const board = await api('/api/leaderboard', { token });
-  assert.equal(board.status, 200);
-  const row = board.data.find(r => r.username === 'analyst_03');
+  // Alert closures are XP, so they must NOT change the leaderboard score.
+  db.prepare('INSERT INTO alert_closures (alert_id, user_id, classification, fp_reason, is_correct, points_awarded, investigation_score, closed_at) VALUES (?,?,?,?,?,?,?,?)')
+    .run('ALT-001', user.id, 'false_positive', 'Test justification', 1, 15, 100, new Date().toISOString());
+  invalidateLeaderboardCache?.();
+  let board = await api('/api/leaderboard', { token });
+  let row = board.data.find(r => r.username === 'analyst_03');
   assert.ok(row, 'leaderboard row missing');
-  assert.ok(row.score >= 15, `expected closure points in score, got ${row.score}`);
+  assert.equal(row.score, 0, `alert XP must not enter the leaderboard score, got ${row.score}`);
+  assert.ok(row.xp >= 15, 'alert points count as XP');
+
+  // Curriculum answers DO raise the leaderboard (Training Score) number.
+  const s2 = db.prepare(`SELECT q.id, q.lab_id, q.points FROM questions q JOIN labs l ON l.id=q.lab_id
+     WHERE substr(l.session_tag,1,2)='S2' AND COALESCE(l.is_exam,0)=0 AND l.is_visible=1 AND q.points>0
+     ORDER BY q.id LIMIT 40`).all();
+  const insCurr = db.prepare(`INSERT INTO user_answers (user_id, lab_id, question_id, submitted_answer, is_correct, pts_awarded, attempt_number, submitted_at)
+              VALUES (?,?,?,?,1,?,1,datetime('now'))`);
+  for (const q of s2) insCurr.run(user.id, q.lab_id, q.id, 'x', q.points);
+  invalidateLeaderboardCache?.();
+  board = await api('/api/leaderboard', { token });
+  row = board.data.find(r => r.username === 'analyst_03');
+  assert.ok(row.score > 0, 'a correct curriculum answer should raise the Training Score');
 
   db.prepare('DELETE FROM alert_closures WHERE user_id = ? AND alert_id = ?').run(user.id, 'ALT-001');
+  db.prepare('DELETE FROM user_answers WHERE user_id = ?').run(user.id);
 });
 
 test('leaderboard uses shared competition ranks for equal scores', async () => {
@@ -1461,8 +1477,14 @@ test('leaderboard uses shared competition ranks for equal scores', async () => {
   `).all();
   assert.equal(users.length, 3);
 
-  const question = db.prepare(`SELECT id, lab_id FROM questions ORDER BY id LIMIT 1`).get();
-  assert.ok(question, 'expected a seeded question');
+  // The leaderboard ranks by Training Score, so a genuine tie needs matching
+  // curriculum work. Give the first two identical S2 answers (same Training
+  // Score) and leave the third with none.
+  const s2Questions = db.prepare(`
+    SELECT q.id, q.lab_id, q.points FROM questions q JOIN labs l ON l.id=q.lab_id
+     WHERE substr(l.session_tag,1,2)='S2' AND COALESCE(l.is_exam,0)=0 AND l.is_visible=1 AND q.points>0
+     ORDER BY q.id LIMIT 40`).all();
+  assert.ok(s2Questions.length > 10, 'expected seeded S2 questions');
 
   db.prepare(`DELETE FROM user_answers WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
   db.prepare(`DELETE FROM user_progress WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
@@ -1472,9 +1494,16 @@ test('leaderboard uses shared competition ranks for equal scores', async () => {
     INSERT INTO user_answers (user_id, lab_id, question_id, submitted_answer, is_correct, pts_awarded)
     VALUES (?,?,?,?,1,?)
   `);
-  insertScore.run(users[0].id, question.lab_id, question.id, 'test answer', 30);
-  insertScore.run(users[1].id, question.lab_id, question.id, 'test answer', 30);
-  insertScore.run(users[2].id, question.lab_id, question.id, 'test answer', 15);
+  for (const q of s2Questions) {
+    insertScore.run(users[0].id, q.lab_id, q.id, 'test answer', q.points);
+    insertScore.run(users[1].id, q.lab_id, q.id, 'test answer', q.points);
+  }
+  // The third analyst gets a strict subset — a distinct Training Score strictly
+  // between the tied leaders and the un-scored rest, so it lands uniquely at
+  // rank 3 (not tied).
+  for (const q of s2Questions.slice(0, 15)) {
+    insertScore.run(users[2].id, q.lab_id, q.id, 'test answer', q.points);
+  }
   invalidateLeaderboardCache();
 
   const board = await api('/api/leaderboard', { token: analystToken });

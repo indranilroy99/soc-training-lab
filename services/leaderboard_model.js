@@ -2,6 +2,7 @@
 
 const { db } = require('../db');
 const { getStudentPerformance } = require('./scoring_weighted');
+const { computeTrainingScore } = require('./training_score');
 
 const REQUIRED_SUBMISSION_SLUGS = [
   'week-1-lab-report',
@@ -11,7 +12,7 @@ const REQUIRED_SUBMISSION_SLUGS = [
 ];
 
 const LOGIC = {
-  primary: 'Points earned',
+  primary: 'Training Score',
   secondary: 'Performance quality',
   tertiary: 'Required submissions',
   quaternary: 'Project quality',
@@ -124,8 +125,18 @@ function buildLeaderboardRows() {
 
   const decorated = rows.map(row => {
     const perf = getStudentPerformance(row.id);
+    const ts = computeTrainingScore(row.id);
+    // Rank by the official Training Score. While results are unreleased that is
+    // the provisional (Stack 2 + Stack 3) total; after release it is the full
+    // /100. Alert triage is XP and deliberately does not affect the ranking.
+    const rankScore = ts.released ? ts.training_score : ts.provisional_score;
     return {
       ...row,
+      score: rankScore,             // the number the leaderboard shows/ranks on
+      training_score: ts.training_score,
+      provisional_score: ts.provisional_score,
+      released: ts.released,
+      xp: ts.xp.total,
       performance_score: Number(perf?.dps || 0),
       accuracy: Number(row.total_answers || 0) > 0
         ? Math.round((Number(row.correct_answers || 0) / Number(row.total_answers || 0)) * 100)
