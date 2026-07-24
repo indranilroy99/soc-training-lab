@@ -2870,6 +2870,32 @@ body::before {
 </div><!-- /#app -->
 
 <!-- CREATE USER MODAL -->
+<!-- Mandatory first-login password change. No close button — the server blocks
+     every admin action until the default password is replaced. -->
+<div class="modal-overlay" id="modal-force-pw">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Set a new admin password</span>
+    </div>
+    <div class="modal-body">
+      <div class="info-banner info">For security, replace the default password before using the console. This is required once.</div>
+      <div class="form-group">
+        <label class="form-label" for="fpw-admin-new">New Password</label>
+        <input type="password" class="form-input" id="fpw-admin-new" placeholder="New password" autocomplete="new-password">
+        <div class="form-hint">At least 8 characters, with an uppercase letter, a lowercase letter, and a digit or symbol.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fpw-admin-confirm">Confirm New Password</label>
+        <input type="password" class="form-input" id="fpw-admin-confirm" placeholder="Repeat new password" autocomplete="new-password">
+      </div>
+      <div id="fpw-admin-error" class="info-banner" style="display:none;background:var(--red-dim);border-color:var(--red);color:var(--red)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-green" id="fpw-admin-submit" onclick="App.submitForcedAdminPwChange()">Set Password & Continue</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-create-user">
   <div class="modal">
     <div class="modal-header">
@@ -4124,6 +4150,15 @@ const App = {
         window.location.href = '/analyst'; return;
       }
     }
+    // First login on the default password: force a change before anything else.
+    // The server also blocks every other API until this is done.
+    const meFull = await API.get('/api/me').catch(() => null);
+    if (meFull?.force_pw_change) {
+      document.getElementById('modal-force-pw').classList.add('open');
+      document.getElementById('fpw-admin-new')?.focus();
+      return;
+    }
+
     document.getElementById('sidebar-username').textContent = user.username;
     document.getElementById('sidebar-avatar').textContent   = user.username.slice(0,2).toUpperCase();
     const settingsProfileName = document.getElementById('settings-profile-username');
@@ -4145,6 +4180,37 @@ const App = {
     }
     App.navigate(route.page && App._validPages.includes(route.page) ? route.page : 'overview', null, false);
     GuidedTour.maybeStart();
+  },
+
+  async submitForcedAdminPwChange() {
+    const pw1  = document.getElementById('fpw-admin-new').value;
+    const pw2  = document.getElementById('fpw-admin-confirm').value;
+    const err  = document.getElementById('fpw-admin-error');
+    const btn  = document.getElementById('fpw-admin-submit');
+    const show = (msg) => { err.textContent = msg; err.style.display = 'block'; };
+
+    if (pw1.length < 8)                 { show('Password must be at least 8 characters.'); return; }
+    if (!/[A-Z]/.test(pw1))             { show('Include at least one uppercase letter (A-Z).'); return; }
+    if (!/[a-z]/.test(pw1))             { show('Include at least one lowercase letter (a-z).'); return; }
+    if (!/[0-9!@#$%^&*()\-_=+[\]{};:,.<>?]/.test(pw1)) { show('Include at least one digit or symbol.'); return; }
+    if (pw1 !== pw2)                    { show('Passwords do not match.'); return; }
+    err.style.display = 'none';
+
+    if (btn) btn.disabled = true;
+    const res = await API.post('/api/user/password', { new_password: pw1 });
+    if (!res.ok) {
+      show(res.data?.error || 'Could not update the password.');
+      if (btn) btn.disabled = false;
+      return;
+    }
+    // Flag is cleared server-side and the session stays active — reload so the
+    // console boots normally.
+    try {
+      const u = JSON.parse(localStorage.getItem('diaas_user') || '{}');
+      u.force_pw_change = false;
+      localStorage.setItem('diaas_user', JSON.stringify(u));
+    } catch {}
+    window.location.reload();
   },
 
   navigate(page, subId = null, pushUrl = true, opts = {}) {

@@ -54,23 +54,25 @@ Default first-login admin account:
 |---|---|
 | URL | `http://<server-ip>/admin` |
 | Username | `admin` |
-| Password | printed once by the seed step (see below) |
+| Password | `Admin@2024` |
 
-The seed no longer ships a hardcoded password. On first seed it prints a
-one-time random admin password to the console — copy it. To set your own
-instead, seed with `DIAAS_ADMIN_PASSWORD` set:
+**You must set a new password at first login.** This is enforced by the
+server, not just the UI: while the default password is still in place, the
+admin can do nothing but change it — every other admin action is refused. Log
+in with `admin` / `Admin@2024`, set your own password on the prompt, and the
+default is gone for good.
+
+To pick your own initial password instead of the default, seed with
+`DIAAS_ADMIN_PASSWORD` set:
 
 ```bash
 DIAAS_ADMIN_PASSWORD='YourStrong@Pass1' node database/seed.js
 ```
 
-The admin must change this password at first login. Change it before sharing
-analyst access.
-
 **Updating an existing install does not change your admin login.** The seed
 only creates the admin when none exists; on an existing database it skips the
-admin and leaves the current password untouched. The one-time random password
-above applies to fresh installs only.
+admin and leaves the current password untouched. The forced first-login change
+applies to fresh installs only.
 
 ## Manual Install
 
