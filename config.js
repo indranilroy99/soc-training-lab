@@ -26,6 +26,13 @@ module.exports = {
   DB_PATH: process.env.DB_PATH || path.join(__dirname, 'database', 'diaas.db'),
   PUBLIC:  path.join(__dirname, 'public'),
 
+  // Journal mode. WAL is fastest on local disk but its shared-memory index
+  // (-shm) is UNSAFE on network/shared filesystems (NFS, SMB, VMware/HGFS
+  // shared folders) and causes recurring "malformed database schema"
+  // corruption there. If the DB lives on a shared folder, set
+  // DB_JOURNAL_MODE=TRUNCATE (a rollback journal that is safe on any FS).
+  DB_JOURNAL_MODE: (process.env.DB_JOURNAL_MODE || 'WAL').toUpperCase(),
+
   // ── Auth & Sessions ───────────────────────────────────────────────────────
   SESSION_TTL_HOURS:         168,   // 7 days — sessions persist across the week
   SESSION_TOUCH_INTERVAL_MS: 2 * 60 * 1000,        // touch every 2 min — keeps last_seen_at current
