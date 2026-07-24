@@ -88,25 +88,14 @@ const get  = (sql, params = []) => db.prepare(sql).get(...params);
 // ── admin account (only created if no admin exists yet) ───────────
 const existingAdmin = get('SELECT id FROM users WHERE role = ?', ['admin']);
 if (!existingAdmin) {
-  // No hardcoded default: a password committed to this repo is public, and
-  // force_pw_change is not enforced server-side, so anyone who read the source
-  // could sign in as admin on a fresh install. Use DIAAS_ADMIN_PASSWORD, or a
-  // random one is generated and printed once here.
-  const generated = !process.env.DIAAS_ADMIN_PASSWORD;
-  const bootstrapPassword = process.env.DIAAS_ADMIN_PASSWORD
-    || `Adm!n-${require('crypto').randomBytes(9).toString('base64url')}`;
+  // Known default password, but force_pw_change=1 means it is server-enforced:
+  // the admin can do nothing but set a new password until they change it at
+  // first login, so the published default can never stay in place. Override
+  // with DIAAS_ADMIN_PASSWORD to pick your own initial value.
+  const bootstrapPassword = process.env.DIAAS_ADMIN_PASSWORD || 'Admin@2024';
   run('INSERT INTO users (username, password_hash, role, is_active, force_pw_change) VALUES (?,?,?,1,1)',
     ['admin', hash(bootstrapPassword), 'admin']);
-  if (generated) {
-    console.log('\n' + '='.repeat(64));
-    console.log('  ADMIN ACCOUNT CREATED — this password is shown only once');
-    console.log(`  username: admin`);
-    console.log(`  password: ${bootstrapPassword}`);
-    console.log('  Change it after signing in, or set DIAAS_ADMIN_PASSWORD before seeding.');
-    console.log('='.repeat(64) + '\n');
-  } else {
-    console.log('✓ Admin account created (first run) using DIAAS_ADMIN_PASSWORD');
-  }
+  console.log(`✓ Admin account created — log in as "admin" with "${bootstrapPassword}"; you must set a new password at first login`);
 } else {
   console.log('✓ Admin account already exists — skipped');
 }
