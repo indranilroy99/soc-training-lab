@@ -1797,6 +1797,10 @@ body::before {
 }
 
 /* ── Gradebook ── */
+.gb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.gb-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 16px; font-size: 13px; font-weight: 650; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
+.gb-tab.is-active { color: var(--text); border-bottom-color: var(--blue); }
+.gb-tab:hover { color: var(--text); }
 .gb-table th { text-align: center; vertical-align: bottom; }
 .gb-table th:first-child, .gb-table td:first-child { text-align: left; }
 .gb-table td { text-align: center; }
@@ -2152,11 +2156,28 @@ body::before {
             <button class="btn btn-primary btn-sm" id="gb-release-btn" onclick="Pages.toggleRelease()">Release results</button>
           </div>
         </div>
-        <div class="info-banner info" style="margin-bottom:14px">
-          Training Score = Stack&nbsp;2 (25) + Stack&nbsp;3 (25) + Reports (20) + Capstone (30). Alerts, Advanced labs, achievements and streaks are XP and never affect this score.
+
+        <div class="gb-tabs">
+          <button class="gb-tab is-active" id="gb-tab-grade" onclick="Pages.showScoringTab('grade')">Gradebook</button>
+          <button class="gb-tab" id="gb-tab-rank" onclick="Pages.showScoringTab('rank')">Rankings</button>
         </div>
-        <div class="tbl-wrap" id="gb-table-wrap">
-          <div class="loading-state"><div class="spinner"></div>Loading gradebook…</div>
+
+        <div id="gb-view-grade">
+          <div class="info-banner info" style="margin-bottom:14px">
+            Training Score = Stack&nbsp;2 (25) + Stack&nbsp;3 (25) + Reports (20) + Capstone (30). Alerts, Advanced labs, achievements and streaks are XP and never affect this score.
+          </div>
+          <div class="tbl-wrap" id="gb-table-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading gradebook…</div>
+          </div>
+        </div>
+
+        <div id="gb-view-rank" style="display:none">
+          <div class="info-banner info" style="margin-bottom:14px">
+            Ranked by <strong>Training Score</strong>, then <strong>XP</strong>, then earlier completion, labs done, correct answers, and finally name — so every analyst holds a unique position. XP shows engagement but never changes the score.
+          </div>
+          <div class="tbl-wrap" id="gb-rank-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading rankings…</div>
+          </div>
         </div>
       </div>
 
@@ -4853,6 +4874,17 @@ const Pages = {
 
   _gradebook: null,
 
+  _scoringTab: 'grade',
+
+  showScoringTab(tab) {
+    Pages._scoringTab = tab;
+    document.getElementById('gb-view-grade').style.display = tab === 'grade' ? '' : 'none';
+    document.getElementById('gb-view-rank').style.display  = tab === 'rank'  ? '' : 'none';
+    document.getElementById('gb-tab-grade').classList.toggle('is-active', tab === 'grade');
+    document.getElementById('gb-tab-rank').classList.toggle('is-active', tab === 'rank');
+    if (tab === 'rank') Pages.loadRankings();
+  },
+
   async loadGrading() {
     const wrap = document.getElementById('gb-table-wrap');
     if (!wrap) return;
@@ -4863,6 +4895,41 @@ const Pages = {
       Pages.renderGradebook(data);
     } catch {
       wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Could not load the gradebook.</div><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="Pages.loadGrading()">Retry</button></div>';
+    }
+  },
+
+  async loadRankings() {
+    const wrap = document.getElementById('gb-rank-wrap');
+    if (!wrap) return;
+    wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading rankings…</div>';
+    try {
+      const board = await API.get('/api/leaderboard');
+      const rows = Array.isArray(board) ? board : [];
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No ranked analysts yet</div><div>Rankings appear once analysts earn a Training Score.</div></div>';
+        return;
+      }
+      const released = !!(Pages._gradebook && Pages._gradebook.results_released);
+      wrap.innerHTML = `
+        <table class="data-tbl gb-table">
+          <thead><tr>
+            <th>#</th><th>Analyst</th>
+            <th>${released ? 'Training Score' : 'Provisional'}<br><span class="gb-max">/${released ? 100 : 50}</span></th>
+            <th>XP</th><th>Labs</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="gb-total"><strong>${r.rank}</strong></td>
+                <td class="gb-name">${escapeHtml(r.username)}</td>
+                <td class="gb-total">${released ? (r.training_score ?? r.score) : (r.provisional_score ?? r.score)}</td>
+                <td class="gb-sub">${Number(r.xp || 0).toLocaleString()}</td>
+                <td class="gb-auto">${Number(r.labs_done || 0)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Could not load rankings.</div><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="Pages.loadRankings()">Retry</button></div>';
     }
   },
 

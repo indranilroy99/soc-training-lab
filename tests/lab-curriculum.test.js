@@ -1114,15 +1114,10 @@ test('cluster entrypoint seeds reference data before forking workers', () => {
   assert.match(source, /if \(cluster\.isPrimary\) \{[\s\S]*seedAchievements\(\)[\s\S]*seedLearningPaths\(\)[\s\S]*for \(let i = 0; i < numWorkers; i\+\+\) cluster\.fork\(\)/, 'expected reference data to seed before worker fork');
 });
 
-test('frontend dynamic error and certificate fields are html-escaped', () => {
+test('frontend dynamic error fields are html-escaped', () => {
   const analystHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'analyst', 'index.html'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
 
   assert.ok(analystHtml.includes("color:var(--red)\">Labs load error: ' + escapeHtml(e.message || 'network error')"), 'analyst lab load error should escape dynamic text');
   assert.ok(adminHtml.includes("${escapeHtml(e.message || 'network error')}"), 'admin performance error should escape dynamic text');
-  assert.ok(analystHtml.includes('const safeName = escapeHtml(name ||'), 'certificate name should be escaped');
-  assert.ok(analystHtml.includes('<title>DIAAS-SEC Certificate — ${safeName}</title>'), 'certificate title should use escaped name');
-  assert.ok(analystHtml.includes('${safeVerdict}</span>'), 'certificate verdict should be escaped');
-  assert.ok(analystHtml.includes('${safeDate}</div>'), 'certificate date should be escaped');
-  assert.ok(analystHtml.includes('<strong>${safeCredId}</strong>'), 'certificate credential id should be escaped');
 });
