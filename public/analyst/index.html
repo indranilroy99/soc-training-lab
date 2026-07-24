@@ -8522,17 +8522,17 @@ const Pages = {
     const me = App.meData;
     if (!me) return;
     try {
-      const grad = await API.get('/api/graduation/report');
-      if (!grad || !grad.verdict) {
-        toast(grad?.message || 'Your instructor has not released final assessment results yet.', 'error');
+      // The certificate carries the official Training Score, released by the
+      // instructor. Same number the Results page and gradebook show.
+      const ts = await API.get('/api/me/training-score');
+      if (!ts || !ts.released) {
+        toast('Your instructor has not released final results yet.', 'error');
         return;
       }
 
       const name         = me.display_name || me.username;
-      const verdict      = grad.verdict || 'Pass';
-      // generateGraduationReport now returns overall_score (primary weighted
-      // score); fall back to dps for reports generated before that change.
-      const score        = grad.overall_score ?? grad.primary_score ?? grad.dps ?? 0;
+      const verdict      = ts.grade?.grade || 'Pass';
+      const score        = Number(ts.training_score || 0);
       const labsDone     = (App.labsData || []).filter(l => l.status === 'completed').length;
       const date         = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
       const rawHash      = btoa(unescape(encodeURIComponent(name + score + date))).replace(/[^A-Z0-9]/gi,'').toUpperCase();

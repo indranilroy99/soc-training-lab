@@ -52,6 +52,10 @@ function getLeaderboard(req, res) {
     performance_score: r.performance_score,
     assignment_score: r.assignment_score,
     project_quality: r.project_quality,
+    training_score:  r.training_score,
+    provisional_score: r.provisional_score,
+    released:        r.released,
+    xp:              r.xp,
     leaderboard_logic: leaderboardLogic,
     is_me:           r.id === user.id,
   }));
