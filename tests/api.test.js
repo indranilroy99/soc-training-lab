@@ -1243,6 +1243,34 @@ test('user CSV export neutralises spreadsheet formula injection', async () => {
   }
 });
 
+test('force_pw_change is enforced server-side until the password is changed', async () => {
+  const analyst = db.prepare(`SELECT id FROM users WHERE username=?`).get('analyst_04');
+  db.prepare(`UPDATE users SET force_pw_change=1 WHERE id=?`).run(analyst.id);
+  db.prepare(`DELETE FROM sessions WHERE user_id=?`).run(analyst.id);
+  const token = await login('analyst_04', 'Analyst@2024');
+
+  // /api/me is allowed and reports the flag
+  const me = await api('/api/me', { token });
+  assert.equal(me.status, 200);
+  assert.equal(me.data.force_pw_change, true);
+
+  // any other endpoint is blocked until the password is changed
+  const blocked = await api('/api/labs', { token });
+  assert.equal(blocked.status, 403, JSON.stringify(blocked.data));
+  assert.equal(blocked.data.must_change_password, true);
+
+  // changing the password is allowed and clears the flag
+  const changed = await api('/api/user/password', { method: 'POST', token, body: { new_password: 'NewPass@2026' } });
+  assert.equal(changed.status, 200, JSON.stringify(changed.data));
+
+  // now the rest of the API is reachable on the same session
+  const after = await api('/api/labs', { token });
+  assert.equal(after.status, 200, JSON.stringify(after.data));
+
+  db.prepare(`UPDATE users SET force_pw_change=0 WHERE id=?`).run(analyst.id);
+  ensureAnalyst('analyst_04'); // restore password for other tests
+});
+
 test('exam labs refuse hints so a hint cannot burn the single attempt', async () => {
   const token = await login('analyst_07', 'Analyst@2024');
   db.prepare(`UPDATE training_windows SET assessments_open=1 WHERE id=1`).run();

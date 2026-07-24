@@ -264,6 +264,36 @@ async function router(req, res) {
   if (method === 'POST' && url === '/api/auth/login')  return authRoutes.login(req, res);
   if (method === 'POST' && url === '/api/auth/logout') return authRoutes.logout(req, res);
 
+  // ── Force-password-change gate ───────────────────────────────────────
+  // A user flagged force_pw_change=1 (the fresh admin on the default password,
+  // or a CSV-imported analyst on a temp password) can do nothing but read
+  // their profile and set a new password until they do. Enforced here so it
+  // cannot be bypassed by calling the API directly — not just hidden in the UI.
+  if (url.startsWith('/api/') && !(
+    (method === 'GET'  && url === '/api/me') ||
+    (method === 'POST' && url === '/api/user/password') ||
+    (method === 'PUT'  && url === '/api/me/profile')
+  )) {
+    const token = getRequestToken(req);
+    if (token) {
+      let flagged = null;
+      try {
+        flagged = db.prepare(
+          `SELECT u.force_pw_change
+             FROM sessions s JOIN users u ON u.id = s.user_id
+            WHERE s.token = ? AND s.expires_at > ? AND u.is_active = 1`
+        ).get(token, new Date().toISOString());
+      } catch { /* fall through to normal auth */ }
+      if (flagged && Number(flagged.force_pw_change) === 1) {
+        return jsonRes(res, 403, {
+          ok: false,
+          error: 'You must set a new password before continuing.',
+          must_change_password: true,
+        });
+      }
+    }
+  }
+
   // ── Router-level admin guard (defense in depth) ──────────────────────
   // All /api/admin/* routes require admin role — checked here BEFORE dispatching
   // to individual handlers (each handler also calls requireAdmin internally).
