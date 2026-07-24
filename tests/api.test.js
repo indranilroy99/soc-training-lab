@@ -1466,9 +1466,8 @@ test('leaderboard ranks by Training Score, not alert (XP) points', async () => {
   db.prepare('DELETE FROM user_answers WHERE user_id = ?').run(user.id);
 });
 
-test('leaderboard uses shared competition ranks for equal scores', async () => {
+test('leaderboard gives every analyst a unique position (no ties)', async () => {
   const { invalidateLeaderboardCache } = require('../routes/leaderboard');
-  const adminToken = await login('admin', 'Admin@2024');
   const analystToken = await login('analyst_01', 'Analyst@2024');
   const users = db.prepare(`
     SELECT id, username FROM users
@@ -1477,9 +1476,6 @@ test('leaderboard uses shared competition ranks for equal scores', async () => {
   `).all();
   assert.equal(users.length, 3);
 
-  // The leaderboard ranks by Training Score, so a genuine tie needs matching
-  // curriculum work. Give the first two identical S2 answers (same Training
-  // Score) and leave the third with none.
   const s2Questions = db.prepare(`
     SELECT q.id, q.lab_id, q.points FROM questions q JOIN labs l ON l.id=q.lab_id
      WHERE substr(l.session_tag,1,2)='S2' AND COALESCE(l.is_exam,0)=0 AND l.is_visible=1 AND q.points>0
@@ -1494,47 +1490,33 @@ test('leaderboard uses shared competition ranks for equal scores', async () => {
     INSERT INTO user_answers (user_id, lab_id, question_id, submitted_answer, is_correct, pts_awarded)
     VALUES (?,?,?,?,1,?)
   `);
+  // analyst_01 and analyst_02 get an IDENTICAL Training Score; the deterministic
+  // cascade (XP, then name) must still separate them into distinct positions.
   for (const q of s2Questions) {
     insertScore.run(users[0].id, q.lab_id, q.id, 'test answer', q.points);
     insertScore.run(users[1].id, q.lab_id, q.id, 'test answer', q.points);
   }
-  // The third analyst gets a strict subset — a distinct Training Score strictly
-  // between the tied leaders and the un-scored rest, so it lands uniquely at
-  // rank 3 (not tied).
-  for (const q of s2Questions.slice(0, 15)) {
-    insertScore.run(users[2].id, q.lab_id, q.id, 'test answer', q.points);
-  }
+  // Give analyst_02 XP (an alert closure) so it outranks the equal-scored
+  // analyst_01 by the XP tiebreak.
+  db.prepare(`INSERT INTO alert_closures (alert_id, user_id, classification, fp_reason, is_correct, points_awarded, investigation_score, closed_at) VALUES ('ALT-001',?,'false_positive','x',1,50,100,datetime('now'))`).run(users[1].id);
   invalidateLeaderboardCache();
 
   const board = await api('/api/leaderboard', { token: analystToken });
   assert.equal(board.status, 200, JSON.stringify(board.data));
   const byId = new Map(board.data.map(row => [row.id, row]));
-  const analyst01 = byId.get(users[0].id);
-  const analyst02 = byId.get(users[1].id);
-  const analyst03 = byId.get(users[2].id);
-  assert.ok(analyst01 && analyst02 && analyst03, 'expected all scored analysts on the leaderboard');
+  const a01 = byId.get(users[0].id);
+  const a02 = byId.get(users[1].id);
 
-  assert.equal(analyst01.rank, 1);
-  assert.equal(analyst02.rank, 1);
-  assert.equal(analyst03.rank, 3);
-  assert.equal(analyst01.is_tied, true);
-  assert.equal(analyst02.tie_count, 2);
-  assert.equal(analyst03.is_tied, false);
+  // No ties anywhere on the board.
+  const ranks = board.data.map(r => r.rank);
+  assert.equal(new Set(ranks).size, ranks.length, 'every rank must be unique');
+  assert.ok(board.data.every(r => r.is_tied === false), 'no row should be flagged tied');
 
-  const me = await api('/api/me', { token: analystToken });
-  assert.equal(me.status, 200, JSON.stringify(me.data));
-  assert.equal(me.data.rank, 1);
-  assert.equal(me.data.is_tied, true);
-  assert.equal(me.data.tie_count, 2);
-
-  const profile = await api(`/api/admin/analysts/${users[1].id}/profile`, { token: adminToken });
-  assert.equal(profile.status, 200, JSON.stringify(profile.data));
-  assert.equal(profile.data.stats.rank, 1);
-  assert.equal(profile.data.stats.is_tied, true);
-  assert.equal(profile.data.stats.tie_count, 2);
+  // Equal Training Score, but analyst_02 has XP → strictly ahead of analyst_01.
+  assert.equal(a01.score, a02.score, 'same Training Score for the tie test');
+  assert.ok(a02.rank < a01.rank, 'XP breaks the tie deterministically');
 
   db.prepare(`DELETE FROM user_answers WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
-  db.prepare(`DELETE FROM user_progress WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
   db.prepare(`DELETE FROM alert_closures WHERE user_id IN (${users.map(() => '?').join(',')})`).run(...users.map(u => u.id));
   invalidateLeaderboardCache();
 });

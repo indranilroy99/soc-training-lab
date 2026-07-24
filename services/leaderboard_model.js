@@ -13,11 +13,11 @@ const REQUIRED_SUBMISSION_SLUGS = [
 
 const LOGIC = {
   primary: 'Training Score',
-  secondary: 'Performance quality',
-  tertiary: 'Required submissions',
-  quaternary: 'Project quality',
-  quinary: 'Labs completed',
-  final: 'Earlier clean completion time',
+  secondary: 'XP (engagement)',
+  tertiary: 'Earlier completion',
+  quaternary: 'Labs completed',
+  quinary: 'Correct answers',
+  final: 'Name (A→Z) — guarantees every rank is unique',
 };
 
 function timeValue(value) {
@@ -25,38 +25,16 @@ function timeValue(value) {
   return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
 }
 
-function sameRankKey(left, right) {
-  return Number(left.score || 0) === Number(right.score || 0)
-    && Number(left.performance_score || 0) === Number(right.performance_score || 0)
-    && Number(left.required_submissions || 0) === Number(right.required_submissions || 0)
-    && Number(left.project_quality || 0) === Number(right.project_quality || 0)
-    && Number(left.labs_done || 0) === Number(right.labs_done || 0)
-    && timeValue(left.last_completed_at) === timeValue(right.last_completed_at);
-}
-
 function rankLeaderboardRows(rows) {
-  let currentRank = 0;
-  let previous = null;
-  return rows.map((row, index) => {
-    if (!previous || !sameRankKey(previous, row)) {
-      currentRank = index + 1;
-    }
-    previous = row;
-    return {
-      ...row,
-      rank: Number(row.score || 0) > 0 ? currentRank : 0,
-      is_tied: false,
-      tie_count: 1,
-    };
-  }).map((row, _, ranked) => {
-    if (!row.rank) return row;
-    const tieCount = ranked.filter(other => sameRankKey(row, other)).length;
-    return {
-      ...row,
-      tie_count: tieCount,
-      is_tied: tieCount > 1,
-    };
-  });
+  // Rows arrive already ordered by the full deterministic cascade (ending in a
+  // unique key), so positions are strictly sequential — no two analysts ever
+  // share a rank.
+  return rows.map((row, index) => ({
+    ...row,
+    rank: index + 1,
+    is_tied: false,
+    tie_count: 1,
+  }));
 }
 
 function buildLeaderboardRows() {
@@ -146,19 +124,20 @@ function buildLeaderboardRows() {
     };
   });
 
+  // Deterministic cascade. Training Score first, then XP, then who got there
+  // faster / did more, and finally the username — a unique key that guarantees
+  // no two analysts can ever land on the same position.
   const sorted = decorated.sort((left, right) => {
     const scoreDiff = Number(right.score || 0) - Number(left.score || 0);
     if (scoreDiff) return scoreDiff;
-    const perfDiff = Number(right.performance_score || 0) - Number(left.performance_score || 0);
-    if (perfDiff) return perfDiff;
-    const submissionDiff = Number(right.required_submissions || 0) - Number(left.required_submissions || 0);
-    if (submissionDiff) return submissionDiff;
-    const projectDiff = Number(right.project_quality || 0) - Number(left.project_quality || 0);
-    if (projectDiff) return projectDiff;
-    const labDiff = Number(right.labs_done || 0) - Number(left.labs_done || 0);
-    if (labDiff) return labDiff;
+    const xpDiff = Number(right.xp || 0) - Number(left.xp || 0);
+    if (xpDiff) return xpDiff;
     const timeDiff = timeValue(left.last_completed_at) - timeValue(right.last_completed_at);
     if (timeDiff) return timeDiff;
+    const labDiff = Number(right.labs_done || 0) - Number(left.labs_done || 0);
+    if (labDiff) return labDiff;
+    const correctDiff = Number(right.correct_answers || 0) - Number(left.correct_answers || 0);
+    if (correctDiff) return correctDiff;
     return String(left.username || '').localeCompare(String(right.username || ''));
   });
 
