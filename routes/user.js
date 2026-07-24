@@ -68,6 +68,10 @@ function getMe(req, res) {
     profile = db.prepare(`SELECT username FROM users WHERE id=?`).get(user.id);
   }
 
+  // Training Score + XP so the whole UI shows the same numbers as the gradebook
+  // and Results page. The /100 total is withheld until the instructor releases.
+  const ts = require('../services/training_score').computeTrainingScore(user.id);
+
   return ok(res, {
     id: user.id, username: user.username, role: user.role,
     display_name: profile?.display_name || null,
@@ -78,6 +82,11 @@ function getMe(req, res) {
     profile_image: profile?.profile_image || null,
     force_pw_change: !!profile?.force_pw_change,
     score,
+    training_score: ts.released ? ts.training_score : null,
+    provisional_score: ts.provisional_score,
+    results_released: ts.released,
+    xp: ts.xp.total,
+    xp_level: ts.xp.level,
     rank: rankInfo.rank,
     is_tied: rankInfo.is_tied,
     tie_count: rankInfo.tie_count,

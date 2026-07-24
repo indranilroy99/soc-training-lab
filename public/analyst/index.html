@@ -3579,7 +3579,7 @@ input, textarea, select { font-family: var(--font); }
     <div id="sidebar-xp-wrap" style="display:none;padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0">
       <div class="row-between mb-1">
         <span style="font-size:10px;font-weight:700;color:var(--blue);background:rgba(37,68,130,.12);border:1px solid rgba(37,68,130,.3);padding:2px 8px;border-radius:10px" id="xp-level-text">Level 1</span>
-        <span class="mono-xs" id="xp-pts-text">0 pts</span>
+        <span class="mono-xs" id="xp-pts-text">0 XP</span>
       </div>
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden">
         <div style="height:100%;background:linear-gradient(90deg,var(--blue),#254482);border-radius:2px;transition:width .6s" id="xp-bar-fill"></div>
@@ -3652,7 +3652,7 @@ input, textarea, select { font-family: var(--font); }
         <div class="topbar-score-group" aria-label="Score and rank">
           <div class="topbar-score-pill">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span id="topbar-score">0</span> pts
+            <span id="topbar-score">0</span> <span id="topbar-score-label">score</span>
           </div>
           <div class="topbar-rank-pill">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 6L3 12l5 6M16 6l5 6-5 6"/></svg>
@@ -3685,7 +3685,7 @@ input, textarea, select { font-family: var(--font); }
             </div>
             <div class="dashboard-stat-label">Score</div>
             <div class="dashboard-stat-value" id="ds-score">–</div>
-            <div class="dashboard-stat-sub">points earned</div>
+            <div class="dashboard-stat-sub">Training Score</div>
           </button>
           <button type="button" class="dashboard-stat is-clickable" data-tone="completed" data-kpi="completed" aria-label="Open completed labs details" onclick="KpiDetails.open('completed')">
             <div class="dashboard-stat-icon" aria-hidden="true">
@@ -3757,7 +3757,7 @@ input, textarea, select { font-family: var(--font); }
             </div>
             <div class="dashboard-roadmap-summary">
               <div class="dashboard-roadmap-scoreline">
-                <span class="dashboard-roadmap-score" id="dash-xp-pts">0 pts</span>
+                <span class="dashboard-roadmap-score" id="dash-xp-pts">0 XP</span>
                 <span class="dashboard-roadmap-next" id="dash-xp-next"></span>
               </div>
               <div class="dashboard-roadmap-track">
@@ -5413,20 +5413,22 @@ const App = {
       const me = await API.get('/api/me');
       App.meData = me;
       renderTrainingAccess(me.training_access);
-      // Basic stats
-      document.getElementById('sidebar-score').textContent  = me.score;
-      document.getElementById('topbar-score').textContent   = me.score;
+      // Prominent score = Training Score (provisional Stacks total until the
+      // instructor releases the full /100). XP is shown separately below.
+      const tsDisplay = me.results_released ? (me.training_score ?? 0) : (me.provisional_score ?? 0);
+      document.getElementById('sidebar-score').textContent  = tsDisplay;
+      document.getElementById('topbar-score').textContent   = tsDisplay;
       document.getElementById('topbar-rank').textContent    = formatRankLabel(me);
       const _dispName = (me.display_name && me.display_name !== 'undefined') ? me.display_name.split(' ')[0] : (me.username && me.username !== 'undefined' ? me.username : 'Analyst');
       document.getElementById('welcome-title').textContent  = 'Welcome back, ' + _dispName;
-      document.getElementById('ds-score').textContent       = me.score ?? 0;
+      document.getElementById('ds-score').textContent       = tsDisplay;
       document.getElementById('ds-done').textContent        = me.labs_done ?? 0;
       document.getElementById('ds-progress').textContent    = me.labs_in_progress ?? 0;
       const dashAccuracy = document.getElementById('ds-accuracy');
       if (dashAccuracy) dashAccuracy.textContent = Number.isFinite(Number(me.accuracy)) ? me.accuracy + '%' : '–';
       const dashRank = document.getElementById('ds-rank');
       if (dashRank) dashRank.textContent = formatRankLabel(me);
-      document.getElementById('prof-score').textContent     = me.score;
+      document.getElementById('prof-score').textContent     = tsDisplay;
       document.getElementById('prof-rank').textContent      = formatRankLabel(me);
       document.getElementById('prof-done').textContent  = me.labs_done;
       document.getElementById('prof-acc').textContent   = me.accuracy + '%';
@@ -5452,15 +5454,17 @@ const App = {
         const initials = me.display_name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
         document.getElementById('sidebar-avatar').textContent = initials;
       }
-      // XP / Level in sidebar
-      const lv = App.getLevelInfo(me.score || 0);
+      // XP / Level — driven by the XP ledger (engagement), never the Training
+      // Score. Named levels still come from the XP total.
+      const xp = Number(me.xp || 0);
+      const lv = App.getLevelInfo(xp);
       const xpWrap = document.getElementById('sidebar-xp-wrap');
       if (xpWrap) {
         xpWrap.style.display = 'block';
         document.getElementById('xp-level-text').textContent = 'Lv.' + lv.level + ' ' + lv.name;
-        document.getElementById('xp-pts-text').textContent   = me.score + ' pts';
+        document.getElementById('xp-pts-text').textContent   = xp.toLocaleString() + ' XP';
         document.getElementById('xp-bar-fill').style.width   = lv.progress + '%';
-        document.getElementById('xp-bar-fill').title = lv.title || (lv.next ? (lv.pts_to_next + ' pts to ' + lv.next.name) : 'Max level!');
+        document.getElementById('xp-bar-fill').title = lv.title || (lv.next ? (lv.pts_to_next + " XP to " + lv.next.name) : 'Max level!');
       }
       // Dashboard XP block
       const dashXpPts   = document.getElementById('dash-xp-pts');
@@ -5468,17 +5472,17 @@ const App = {
       const dashXpNext  = document.getElementById('dash-xp-next');
       const dashXpLabel = document.getElementById('dash-xp-label');
       const dashLvBadge = document.getElementById('dash-level-badge');
-      if (dashXpPts)   dashXpPts.textContent   = (me.score || 0) + ' pts';
+      if (dashXpPts)   dashXpPts.textContent   = xp.toLocaleString() + ' XP';
       if (dashXpBar)   setTimeout(() => { dashXpBar.style.width = lv.progress + '%'; }, 100);
       if (dashXpNext)  dashXpNext.textContent   = lv.next ? `→ ${lv.next.name}` : '★ Max Level';
-      if (dashXpLabel) dashXpLabel.textContent  = lv.next ? `${lv.pts_to_next} pts to reach ${lv.next.name}` : 'Maximum level reached!';
+      if (dashXpLabel) dashXpLabel.textContent  = lv.next ? `${lv.pts_to_next} XP to ${lv.next.name}` : 'Maximum level reached!';
       if (dashLvBadge) dashLvBadge.textContent  = `Lv.${lv.level} ${lv.name}`;
 
       // Level ladder
       const ladder = document.getElementById('dash-level-ladder');
       if (ladder) {
         const levels = App.levels;
-        const score = me.score || 0;
+        const score = xp;  // level ladder tracks XP, not the Training Score
         ladder.innerHTML = levels.map(l => {
           const isCurrent = l.level === lv.level;
           const isDone    = score >= l.max || (l.level < lv.level);
@@ -5719,11 +5723,14 @@ const App = {
       if (!d) return;
       const tpts = document.getElementById('xp-pts-text');
       const trank = document.getElementById('topbar-rank');
-      if (tpts)  tpts.textContent  = (d.score ?? 0) + ' pts';
+      const tsDisplay = d.results_released ? (d.training_score ?? 0) : (d.provisional_score ?? 0);
+      if (tpts)  tpts.textContent  = Number(d.xp || 0).toLocaleString() + ' XP';
       if (trank) trank.textContent = formatRankLabel(d);
+      const tscore = document.getElementById('topbar-score');
+      if (tscore) tscore.textContent = tsDisplay;
       const ds = document.getElementById('ds-score');
       if (ds) {
-        document.getElementById('ds-score').textContent = d.score ?? 0;
+        document.getElementById('ds-score').textContent = tsDisplay;
         const dashRank = document.getElementById('ds-rank');
         if (dashRank) dashRank.textContent  = formatRankLabel(d);
         const dashAccuracy = document.getElementById('ds-accuracy');
