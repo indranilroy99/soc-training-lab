@@ -7116,131 +7116,69 @@ const Pages = {
     const wrap = document.getElementById('results-wrap');
     const subEl = document.getElementById('results-count-sub');
     if (!wrap) return;
-    wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading results...</div>';
-    if (subEl) subEl.textContent = 'Released final assessment outcomes and weighted programme summary.';
+    wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div>Loading your score...</div>';
     try {
-      const data = await API.get('/api/me/results');
-      const progress = data?.progress || {};
-      const submission = data?.submission || null;
-      const submitted = !!data?.assessment_submitted;
-      const completed = !!data?.assessment_completed;
-      const released = !!data?.released;
-      const available = !!data?.available;
-      const finalScore = data?.final_score || null;
-      const report = data?.graduation_report || null;
-      const components = finalScore?.components || {};
-      const bonus = finalScore?.bonus || {};
-      const releasedAt = data?.results_released_at
-        ? new Date(data.results_released_at).toLocaleString()
-        : '';
+      const d = await API.get('/api/me/training-score');
+      const c = d.components || {};
+      const released = !!d.released;
 
       if (subEl) {
-        if (!submitted) subEl.textContent = 'Finish the final assessment and submit it to unlock the results workflow.';
-        else if (!released) subEl.textContent = 'Final assessment submitted. Results stay hidden until your instructor releases them.';
-        else subEl.textContent = `Released final assessment outcomes${releasedAt ? ` · published ${releasedAt}` : ''}.`;
+        subEl.textContent = released
+          ? 'Your instructor has released results — this is your official Training Score.'
+          : 'Live provisional score. Reports and the capstone appear once your instructor releases results.';
       }
 
-      if (!submitted || !available) {
-        const title = !submitted
-          ? 'No released result yet'
-          : 'Submitted — awaiting release';
-        const copy = escapeHtml(data?.message || 'Your instructor will share the final outcome later.');
-        const done = Number(progress.questions_done || 0);
-        const total = Number(progress.total_questions || 0);
-        wrap.innerHTML = `
-          <div class="results-note-card">
-            <div class="results-note-title">${title}</div>
-            <div class="results-note-copy">${copy}</div>
-            <div class="results-chip-row">
-              <span class="results-chip">${done}/${total || 0} questions recorded</span>
-              <span class="results-chip">${submission ? 'assessment submitted' : 'submission pending'}</span>
-              <span class="results-chip">${completed ? 'marked complete' : 'still in progress'}</span>
-            </div>
-          </div>
-        `;
-        return;
-      }
+      const headline = released ? `${d.training_score} / 100` : `${d.provisional_score} / 50`;
+      const grade = released ? escapeHtml(d.grade?.grade || '—') : 'Provisional';
 
-      const scoreCards = [
-        {
-          label: 'Final score',
-          value: Number(finalScore.final_score || 0),
-          copy: 'Overall released score'
-        },
-        {
-          label: 'Primary score',
-          value: Number(finalScore.primary_score || 0),
-          copy: 'Weighted mandatory score'
-        },
-        {
-          label: 'Bonus',
-          value: Number(finalScore.bonus_points || 0),
-          copy: 'Extra lab and alert credit'
-        },
-        {
-          label: 'Grade',
-          value: escapeHtml(finalScore.grade || 'Pending'),
-          copy: finalScore.ir_pending ? 'IR review still pending' : 'Final released grade'
-        }
-      ];
-
-      const componentRows = [
-        ['Curriculum labs', `${Number(components.curriculum_labs?.pct || 0)}%`, `${Math.round(Number((components.curriculum_labs?.weight || 0) * 100))}%`, `${Number(components.curriculum_labs?.earned || 0)} / ${Number(components.curriculum_labs?.max || 0)}`],
-        ['Alert triage', `${Number(components.alert_triage?.pct || 0)}%`, `${Math.round(Number((components.alert_triage?.weight || 0) * 100))}%`, 'weighted into final score'],
-        ['Theory', `${Number(components.theory?.pct || 0)}%`, `${Math.round(Number((components.theory?.weight || 0) * 100))}%`, 'questions 1-40'],
-        ['Practical', `${Number(components.practical?.pct || 0)}%`, `${Math.round(Number((components.practical?.weight || 0) * 100))}%`, 'questions 41-54'],
-        ['IR report', components.ir_report?.pending ? 'Pending' : `${Number(components.ir_report?.score || 0)} / 100`, `${Math.round(Number((components.ir_report?.weight || 0) * 100))}%`, components.ir_report?.pending ? 'awaiting manual review' : 'manual instructor scoring'],
-      ];
+      // One row per component. Auto Stacks always show; reports + capstone are
+      // held (—) until results are released.
+      const compRow = (comp, heldNote) => {
+        if (!comp) return '';
+        const held = comp.marks === null || comp.marks === undefined;
+        const marks = held ? '—' : `${comp.marks} / ${comp.max}`;
+        const detail = held
+          ? `<span class="text-dim">⧗ ${heldNote}</span>`
+          : (comp.pct != null ? `${comp.pct}%` : (comp.graded_count != null ? `${comp.graded_count}/${comp.total_count} graded` : ''));
+        return `<tr><td>${escapeHtml(comp.label)}</td><td>${marks}</td><td>${detail}</td></tr>`;
+      };
 
       wrap.innerHTML = `
         <div class="results-hero-grid">
-          ${scoreCards.map(card => `
-            <div class="results-metric-card">
-              <div class="results-metric-label">${card.label}</div>
-              <div class="results-metric-value">${card.value}</div>
-              <div class="results-metric-copy">${card.copy}</div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="results-summary-grid" style="margin-top:16px">
-          <div class="results-note-card">
-            <div class="results-note-title">Release summary</div>
-            <div class="results-note-copy">Your instructor has released the final assessment outcome. The exam itself stays locked after submission, and this page becomes the single place to review the published result.</div>
-            <div class="results-chip-row">
-              <span class="results-chip">${escapeHtml(report?.verdict || finalScore.grade || 'Result available')}</span>
-              <span class="results-chip">${Number(report?.questions?.accuracy || 0)}% question accuracy</span>
-              <span class="results-chip">${Number(report?.alerts?.triage_accuracy || 0)}% alert accuracy</span>
-              <span class="results-chip">${Number(bonus.total || 0)} bonus pts</span>
-            </div>
+          <div class="results-metric-card">
+            <div class="results-metric-label">Training Score</div>
+            <div class="results-metric-value">${headline}</div>
+            <div class="results-metric-copy">${released ? 'Official released score' : 'Labs auto-scored so far'}</div>
           </div>
-          <div class="results-note-card">
-            <div class="results-note-title">Programme snapshot</div>
-            <div class="results-note-copy">This summary combines curriculum labs, alert triage, theory, practical investigation, and the final IR report workflow into one released scorecard.</div>
-            <div class="results-chip-row">
-              <span class="results-chip">${Number(report?.labs?.completed || 0)} labs completed</span>
-              <span class="results-chip">${Number(report?.questions?.correct || 0)} correct answers</span>
-              <span class="results-chip">${Number(report?.alerts?.correct || 0)} correct triage decisions</span>
-              <span class="results-chip">${releasedAt ? `released ${escapeHtml(releasedAt)}` : 'released now'}</span>
-            </div>
+          <div class="results-metric-card">
+            <div class="results-metric-label">Grade</div>
+            <div class="results-metric-value">${grade}</div>
+            <div class="results-metric-copy">${released ? 'Final band' : 'Set when results are released'}</div>
+          </div>
+          <div class="results-metric-card">
+            <div class="results-metric-label">XP · Level ${Number(d.xp?.level || 1)}</div>
+            <div class="results-metric-value">${Number(d.xp?.total || 0).toLocaleString()}</div>
+            <div class="results-metric-copy">Engagement only — never affects your score</div>
           </div>
         </div>
 
         <div class="results-note-card" style="margin-top:16px">
-          <div class="results-note-title">Weighted breakdown</div>
-          <div class="results-note-copy">The released score blends mandatory lab performance, alert quality, theory, practical work, and the final report workflow.</div>
+          <div class="results-note-title">How your score is built</div>
+          <div class="results-note-copy">Training Score = Stack&nbsp;2 (25) + Stack&nbsp;3 (25) + Reports (20) + Capstone (30). Each is <strong>points earned ÷ points available × marks</strong>. Alerts, extra labs, achievements and streaks are XP and never change this number.</div>
           <table class="results-table" style="margin-top:14px">
-            <thead>
-              <tr><th>Component</th><th>Outcome</th><th>Weight</th><th>Detail</th></tr>
-            </thead>
+            <thead><tr><th>Component</th><th>Marks</th><th>Detail</th></tr></thead>
             <tbody>
-              ${componentRows.map(row => `<tr>${row.map(col => `<td>${col}</td>`).join('')}</tr>`).join('')}
+              ${compRow(c.stack2, '')}
+              ${compRow(c.stack3, '')}
+              ${compRow(c.reports, 'graded &amp; released by your instructor')}
+              ${compRow(c.capstone, 'released by your instructor')}
             </tbody>
           </table>
+          ${released ? '' : '<div class="results-note-copy" style="margin-top:12px"><span class="text-dim">Your Stack&nbsp;2 and Stack&nbsp;3 marks are live now. Reports and the Capstone stay hidden until your instructor publishes the final results.</span></div>'}
         </div>
       `;
     } catch (e) {
-      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Results unavailable</div><div>We could not load the released results right now. Please refresh and try again.</div></div>';
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Score unavailable</div><div>We could not load your Training Score right now. Please refresh and try again.</div></div>';
     }
   },
 

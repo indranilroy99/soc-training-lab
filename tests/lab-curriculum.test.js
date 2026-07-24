@@ -845,7 +845,7 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.match(analystHtml, /Results will be shared later by your instructor\./, 'assessment completion should suppress immediate result disclosure');
   assert.match(analystHtml, /data-page="results"/, 'analyst sidebar should expose the dedicated Results destination');
   assert.match(analystHtml, /Pages\.renderResultsPage\(\)/, 'analyst shell should render a dedicated released-results page');
-  assert.match(analystHtml, /\/api\/me\/results/, 'analyst results page should load gated released result data');
+  assert.match(analystHtml, /\/api\/me\/training-score/, 'analyst results page should load the gated Training Score');
   assert.match(adminHtml, /Required Submissions/, 'admin analyst profile should track required submissions');
   assert.match(adminHtml, /Not Submitted/, 'admin analyst profile should show missing submission slots');
   assert.match(adminHtml, /id="reports-submissions-wrap"/, 'admin reports should expose cohort-wide submission tracking');
