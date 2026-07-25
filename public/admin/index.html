@@ -466,13 +466,15 @@ td.td-mono { font-family: var(--mono); font-size: 12.5px; }
 .progress-sticky {
   position: sticky;
   left: 0;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgba(6,16,31,0.995) 0%, rgba(6,16,31,0.99) 78%, rgba(6,16,31,0.96) 100%);
+  z-index: 3;
+  /* Solid, fully opaque — a translucent fill let scrolled cells bleed through. */
+  background: #05080D;
   box-shadow: 14px 0 22px rgba(3,5,7,0.72);
   border-right: 1px solid rgba(148,163,184,0.10);
 }
-.progress-matrix-table thead .progress-sticky { z-index: 4; }
+/* Keep the frozen column opaque on row hover, otherwise cells show through. */
+.progress-matrix-table tbody tr:hover td.progress-sticky { background: #06101F; }
+.progress-matrix-table thead .progress-sticky { z-index: 5; background: #05080D; }
 .progress-analyst-col {
   min-width: 250px;
   width: 250px;
@@ -2268,9 +2270,8 @@ body::before {
             <div class="loading-state"><div class="spinner"></div>Loading required uploads...</div>
           </div>
         </div>
-        <div class="grid-2col" style="margin-top:16px">
+        <div style="margin-top:16px">
           <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Logic Summary</span></div><div class="panel-body" id="reports-feedback-wrap"><div class="loading-state"><div class="spinner"></div>Loading summary...</div></div></div>
-          <div class="panel"><div class="panel-head"><span class="panel-title">Leaderboard Weighting</span></div><div class="panel-body" id="reports-feedback-bars"><div class="loading-state"><div class="spinner"></div>Loading weighting...</div></div></div>
         </div>
       </div>
 
@@ -5219,7 +5220,6 @@ const Pages = {
   async loadReports() {
     Pages.loadSubmissionTracker();
     const wrap = document.getElementById('reports-feedback-wrap');
-    const bars = document.getElementById('reports-feedback-bars');
     try {
       const [leaderboard, submissions, training] = await Promise.all([
         API.get('/api/leaderboard').catch(() => ({ leaderboard: [] })),
@@ -5230,15 +5230,6 @@ const Pages = {
       const top = rows.slice(0, 5);
       const summary = submissions.summary || {};
       const access = training.window || {};
-      // Real ranking cascade (services/leaderboard_model.js): Training Score is
-      // the driver; the rest only break ties, in this order.
-      const weighting = [
-        ['Training Score', 5],
-        ['XP (engagement)', 4],
-        ['Earlier completion', 3],
-        ['Labs completed', 2],
-        ['Correct answers', 1],
-      ];
       if (wrap) {
         wrap.innerHTML = `<div class="attention-list">
           <div class="attention-item"><div><div class="item-title">Ranking is Training Score first, then tie-breakers</div><div class="item-meta">Positions come from the /100 Training Score. Ties break by XP, then earlier completion, then labs completed, then correct answers — so every analyst gets a unique rank. Grade reports in the Gradebook; the leaderboard follows automatically.</div></div><span class="status-chip online">Active</span></div>
@@ -5253,17 +5244,8 @@ const Pages = {
             </div>`).join('') : '<div class="feedback-note-card"><div class="feedback-note-copy">Leaderboard data will appear here once analysts begin working.</div></div>'}
         </div>`;
       }
-      if (bars) {
-        bars.innerHTML = `<div class="feedback-bars">
-          ${weighting.map(([label, weight]) => `<div class="feedback-bar-row"><span>${escapeHtml(label)}</span><div class="mini-bar"><div style="width:${Math.round((weight / 5) * 100)}%"></div></div><strong>${weight}/5</strong></div>`).join('')}
-          <div style="height:1px;background:var(--admin-border);margin:2px 0"></div>
-          <div class="feedback-bar-row"><span>Manual override</span><div class="mini-bar"><div style="width:0%"></div></div><strong>Off</strong></div>
-          <div class="feedback-bar-row"><span>Admin guidance</span><div class="mini-bar"><div style="width:100%"></div></div><strong>Use grading and uploads, not manual rank edits</strong></div>
-        </div>`;
-      }
     } catch (e) {
       if (wrap) wrap.innerHTML = '<div class="empty-state compact"><div class="empty-title">Reports summary unavailable</div><div>Refresh after the API is reachable.</div></div>';
-      if (bars) bars.innerHTML = '<div class="empty-state compact"><div class="empty-title">No weighting summary</div><div>Leaderboard logic details will appear here once data loads.</div></div>';
     }
   },
 
