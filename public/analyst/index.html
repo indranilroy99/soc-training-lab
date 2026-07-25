@@ -7129,8 +7129,9 @@ const Pages = {
           : 'Live provisional score. Reports and the capstone appear once your instructor releases results.';
       }
 
-      const headline = released ? `${d.training_score} / 100` : `${d.provisional_score} / 50`;
-      const grade = released ? escapeHtml(d.grade?.grade || '—') : 'Provisional';
+      const headline = released ? `${d.training_score}%` : `${d.provisional_score} / 50`;
+      const grade = released ? escapeHtml(d.grade?.grade || '—') : '—';
+      const gradeTier = released ? 'SOC mastery level' : 'Set when results are released';
 
       // One row per component. Auto Stacks always show; reports + capstone are
       // held (—) until results are released.
@@ -7154,7 +7155,7 @@ const Pages = {
           <div class="results-metric-card">
             <div class="results-metric-label">Grade</div>
             <div class="results-metric-value">${grade}</div>
-            <div class="results-metric-copy">${released ? 'Final band' : 'Set when results are released'}</div>
+            <div class="results-metric-copy">${gradeTier}</div>
           </div>
           <div class="results-metric-card">
             <div class="results-metric-label">XP · Level ${Number(d.xp?.level || 1)}</div>
