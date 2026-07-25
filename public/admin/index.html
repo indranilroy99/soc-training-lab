@@ -1797,18 +1797,22 @@ body::before {
 }
 
 /* ── Gradebook ── */
-.gb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-.gb-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 16px; font-size: 13px; font-weight: 650; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
+.gb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.gb-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 9px 18px; font-size: 14px; font-weight: 650; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
 .gb-tab.is-active { color: var(--text); border-bottom-color: var(--blue); }
 .gb-tab:hover { color: var(--text); }
-.gb-table th { text-align: center; vertical-align: bottom; }
+.gb-table { font-size: 14px; }
+.gb-table thead th { font-size: 12px; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); text-align: center; vertical-align: bottom; padding: 12px 14px; }
 .gb-table th:first-child, .gb-table td:first-child { text-align: left; }
-.gb-table td { text-align: center; }
-.gb-max { font-size: 10px; font-weight: 600; color: var(--muted); }
-.gb-name { font-weight: 650; }
-.gb-auto { color: var(--muted); }
-.gb-total strong { font-size: 15px; color: var(--text); }
-.gb-sub { font-size: 11px; color: var(--muted); }
+.gb-table tbody td { text-align: center; padding: 14px; vertical-align: middle; }
+.gb-table tbody tr { border-top: 1px solid var(--border); }
+.gb-max { font-size: 11px; font-weight: 600; color: var(--muted); }
+.gb-name { font-weight: 650; font-size: 14px; color: var(--text); }
+.gb-grade { font-weight: 650; font-size: 14px; color: var(--text); }
+.gb-auto { color: var(--muted); font-size: 14px; }
+.gb-reports { font-size: 14px; }
+.gb-total strong { font-size: 19px; font-weight: 750; color: var(--text); }
+.gb-sub { font-size: 12px; color: var(--muted); }
 .gb-report-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
 .gb-report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .gb-report-title { font-weight: 650; font-size: 13px; }
@@ -4971,10 +4975,10 @@ const Pages = {
               <td class="gb-name">${escapeHtml(r.display_name || r.username)}</td>
               <td class="gb-auto">${cell(r.stack2)}</td>
               <td class="gb-auto">${cell(r.stack3)}</td>
-              <td class="gb-reports">${cell(r.reports)} <span class="gb-sub">(${r.reports_graded}/4)</span></td>
+              <td class="gb-reports">${cell(r.reports)} <span class="gb-sub">${r.reports_graded}/4</span></td>
               <td class="gb-auto">${cell(r.capstone)}</td>
-              <td class="gb-total">${released ? '<strong>' + r.training_score + '</strong>' : '<span class="gb-sub">' + r.provisional_score + ' prov.</span>'}</td>
-              <td class="gb-name">${released ? escapeHtml(r.grade) : '—'}</td>
+              <td class="gb-total"><strong>${r.training_score}</strong>${released ? '' : ' <span class="gb-sub">prov.</span>'}</td>
+              <td class="gb-grade">${escapeHtml(r.grade)}</td>
               <td class="gb-sub">${Number(r.xp).toLocaleString()}</td>
               <td><button class="btn btn-outline btn-xs" onclick="Pages.openReportGrading(${r.user_id})">Grade reports</button></td>
             </tr>`).join('')}
