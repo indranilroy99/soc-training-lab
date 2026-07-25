@@ -35,7 +35,7 @@ const REPORT_MAX_EACH = 5;
 
 // SOC mastery level off the /100 Training Score.
 const BANDS = [
-  { min: 90, grade: 'Elite Operator', color: '#22C55E' },
+  { min: 90, grade: 'Expert', color: '#22C55E' },
   { min: 80, grade: 'Advanced',       color: '#38BDF8' },
   { min: 70, grade: 'Skilled',        color: '#254482' },
   { min: 60, grade: 'Apprentice',     color: '#FBBF24' },
