@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -99,220 +99,6 @@
   --focus-ring: rgba(37,68,130,0.48);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: var(--brand-light);
-  --sidebar: var(--brand-white);
-  --card: rgba(255,255,255,0.86);
-  --card2: rgba(242,242,242,0.92);
-  --input-bg: rgba(255,255,255,0.84);
-  --border: rgba(37,68,130,0.22);
-  --border-strong: rgba(37,68,130,0.36);
-  --accent-dim: rgba(255,140,0,0.12);
-  --accent-muted: rgba(255,140,0,0.08);
-  --blue-dim: rgba(37,68,130,0.13);
-  --blue-muted: rgba(37,68,130,0.08);
-  --green-dim: rgba(34,197,94,0.10);
-  --red-dim: rgba(244,63,94,0.10);
-  --orange-dim: rgba(255,140,0,0.10);
-  --yellow-dim: rgba(251,191,36,0.10);
-  --text: var(--brand-black);
-  --muted: rgba(0,0,0,0.80);
-  --dim: rgba(0,0,0,0.66);
-  --surface-solid: var(--brand-white);
-  --surface-panel: rgba(255,255,255,0.82);
-  --surface-panel-strong: var(--brand-white);
-  --surface-row: rgba(242,242,242,0.82);
-  --surface-hover: rgba(37,68,130,0.11);
-  --topbar-bg: rgba(255,255,255,0.86);
-  --content-base: var(--brand-light);
-  --content-glow: radial-gradient(circle at 64% 38%, rgba(37,68,130,0.14), rgba(255,255,255,0) 34%);
-  --content-line: linear-gradient(145deg, rgba(37,68,130,0.12) 0%, rgba(255,255,255,0) 45%);
-  --content-sheen: linear-gradient(180deg, rgba(37,68,130,0.08), rgba(255,255,255,0) 170px);
-  --dashboard-hero-surface:
-    radial-gradient(circle at 18% -18%, rgba(37,68,130,0.13), rgba(255,255,255,0) 34%),
-    radial-gradient(circle at 86% 18%, rgba(56,189,248,0.10), rgba(255,255,255,0) 38%),
-    linear-gradient(180deg, rgba(255,255,255,0.95), rgba(242,242,242,0.985));
-  --dashboard-shell-surface:
-    radial-gradient(circle at 17% 0%, rgba(37,68,130,0.12), rgba(255,255,255,0) 34%),
-    radial-gradient(circle at 77% 18%, rgba(56,189,248,0.06), rgba(255,255,255,0) 34%),
-    linear-gradient(180deg, rgba(255,255,255,0.90), rgba(242,242,242,0.98));
-  --dashboard-stat-surface:
-    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dash-accent, #254482) 12%, transparent), transparent 42%),
-    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.99));
-  --dashboard-panel-surface:
-    radial-gradient(circle at 18% -10%, rgba(37,68,130,0.075), transparent 34%),
-    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,242,242,0.99));
-  --dashboard-row-surface:
-    radial-gradient(circle at 15% 0%, rgba(37,68,130,0.055), transparent 40%),
-    rgba(255,255,255,0.86);
-  --dashboard-row-hover:
-    radial-gradient(circle at 15% 0%, rgba(37,68,130,0.09), transparent 42%),
-    rgba(255,255,255,0.96);
-  --dashboard-active-surface:
-    radial-gradient(circle at 14% 0%, rgba(37,68,130,0.13), transparent 42%),
-    rgba(255,255,255,0.94);
-  --dashboard-bubble-border: rgba(37,68,130,0.13);
-  --dashboard-active-border: rgba(37,68,130,0.26);
-  --dashboard-bubble-shadow: 0 16px 38px rgba(37,68,130,0.10), inset 0 1px 0 rgba(255,255,255,0.74);
-  --dashboard-shell-shadow: 0 24px 64px rgba(37,68,130,0.13), inset 0 1px 0 rgba(255,255,255,0.74);
-  --modal-surface: var(--brand-white);
-  --overlay-detail: rgba(242,242,242,0.74);
-  --overlay-action: rgba(242,242,242,0.78);
-  --focus-ring: rgba(37,68,130,0.36);
-}
-:root[data-theme="light"] .dashboard-stat {
-  box-shadow: 0 14px 28px rgba(37,68,130,0.10), inset 0 1px 0 rgba(255,255,255,0.92);
-}
-:root[data-theme="light"] .dashboard-stat::before {
-  background:
-    radial-gradient(circle at 18% 48%, color-mix(in srgb, var(--dash-icon-accent) 13%, transparent), transparent 28%),
-    radial-gradient(circle at 86% 0%, rgba(37,68,130,0.06), transparent 34%);
-}
-:root[data-theme="light"] .dashboard-stat-label { color: rgba(0,0,0,0.82); }
-:root[data-theme="light"] .dashboard-stat-value { color: #010307; }
-:root[data-theme="light"] .dashboard-stat-sub { color: rgba(0,0,0,0.72); }
-:root[data-theme="light"] .dashboard-context,
-:root[data-theme="light"] .analyst-status-line,
-:root[data-theme="light"] .dash-row-sub,
-:root[data-theme="light"] .lab-card-desc,
-:root[data-theme="light"] .lab-progress-label,
-:root[data-theme="light"] .filter-tab,
-:root[data-theme="light"] .profile-track-item-copy,
-:root[data-theme="light"] .profile-submission-meta,
-:root[data-theme="light"] .profile-submission-copy { color: rgba(0,0,0,0.78); }
-:root[data-theme="light"] .help-step-title,
-:root[data-theme="light"] .help-hero-title,
-:root[data-theme="light"] .lab-card-title,
-:root[data-theme="light"] .dash-row-title,
-:root[data-theme="light"] .profile-submission-title { color: #010307; }
-:root[data-theme="light"] .dash-row-sub,
-:root[data-theme="light"] .page-sub,
-:root[data-theme="light"] .help-hero-copy,
-:root[data-theme="light"] .help-faq-answer,
-:root[data-theme="light"] .help-step-copy,
-:root[data-theme="light"] .help-doc-card .card-body,
-:root[data-theme="light"] .help-faq-question { color: rgba(0,0,0,0.80); }
-
-/* KPI detail overlay ("Analyst KPI" drawer) — the panel and every inner
-   surface were hardcoded to dark backgrounds while text used var(--text),
-   which is black in light mode, so the whole drawer was black-on-black. */
-:root[data-theme="light"] .kpi-detail-overlay {
-  background: rgba(37,68,130,0.28);
-}
-:root[data-theme="light"] .kpi-detail-panel {
-  background:
-    radial-gradient(circle at 12% 0%, rgba(37,68,130,0.10), transparent 34%),
-    linear-gradient(180deg, #ffffff, #f2f2f2);
-  border-color: rgba(37,68,130,0.20);
-  box-shadow: 0 24px 80px rgba(37,68,130,0.22), inset 0 1px 0 rgba(255,255,255,0.8);
-}
-:root[data-theme="light"] .kpi-detail-head { border-bottom-color: rgba(37,68,130,0.16); }
-:root[data-theme="light"] .kpi-detail-title,
-:root[data-theme="light"] .kpi-summary-value,
-:root[data-theme="light"] .kpi-row-title { color: #010307; }
-:root[data-theme="light"] .kpi-detail-subtitle,
-:root[data-theme="light"] .kpi-pill { color: rgba(0,0,0,0.72); }
-:root[data-theme="light"] .kpi-summary-label,
-:root[data-theme="light"] .kpi-row-meta,
-:root[data-theme="light"] .kpi-row-meta span { color: rgba(0,0,0,0.62); }
-:root[data-theme="light"] .kpi-detail-close {
-  background: rgba(37,68,130,0.06);
-  border-color: rgba(37,68,130,0.22);
-  color: rgba(0,0,0,0.72);
-}
-:root[data-theme="light"] .kpi-summary-card {
-  background:
-    radial-gradient(circle at 18% 0%, rgba(37,68,130,0.08), transparent 42%),
-    rgba(255,255,255,0.92);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .kpi-row {
-  background: rgba(255,255,255,0.9);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .kpi-row.is-action:hover,
-:root[data-theme="light"] .kpi-row.is-action:focus-visible {
-  background: rgba(37,68,130,0.08);
-}
-:root[data-theme="light"] .kpi-pill {
-  background: rgba(37,68,130,0.06);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .kpi-progress { background: rgba(37,68,130,0.14); }
-:root[data-theme="light"] .kpi-empty,
-:root[data-theme="light"] .kpi-loading,
-:root[data-theme="light"] .kpi-error {
-  background: rgba(255,255,255,0.9);
-  border-color: rgba(37,68,130,0.24);
-  color: rgba(0,0,0,0.72);
-}
-
-/* ── Light-mode fixes for components that hardcode a dark background ──────────
-   Each of these painted an opaque/near-opaque dark background while text used
-   var(--text)/var(--muted)/var(--dim), which flip to black in light mode —
-   producing black-on-black. Same class of bug as the KPI drawer above. */
-
-/* Achievement unlock modal — pure-black gradient */
-:root[data-theme="light"] #ach-unlock-modal {
-  background: linear-gradient(145deg, #FFFFFF 0%, #F2F2F2 60%, #E5EDF7 100%);
-  border-color: rgba(37,68,130,0.20);
-}
-:root[data-theme="light"] #ach-unlock-name { color: #010307; }
-:root[data-theme="light"] #ach-unlock-desc { color: rgba(0,0,0,0.72); }
-:root[data-theme="light"] #ach-unlock-quote { color: rgba(0,0,0,0.60); }
-
-/* Results page metric + note cards */
-:root[data-theme="light"] .results-metric-card {
-  background: linear-gradient(180deg, #FFFFFF, #E5EDF7);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .results-metric-value { color: #010307; }
-:root[data-theme="light"] .results-metric-label { color: rgba(0,0,0,0.60); }
-:root[data-theme="light"] .results-metric-copy,
-:root[data-theme="light"] .results-note-copy { color: rgba(0,0,0,0.72); }
-:root[data-theme="light"] .results-note-card {
-  background: rgba(255,255,255,0.92);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .results-note-title { color: #010307; }
-
-/* Profile submission group panel */
-:root[data-theme="light"] .profile-submission-group {
-  background: rgba(255,255,255,0.9);
-  border-color: rgba(37,68,130,0.16);
-}
-:root[data-theme="light"] .profile-submission-group-title { color: #010307; }
-
-/* Dashboard completed-labs row (default, non-hover) */
-:root[data-theme="light"] .dash-completed-row {
-  background:
-    radial-gradient(circle at 18% 0%, rgba(34,197,94,0.10), transparent 36%),
-    rgba(255,255,255,0.9);
-  border-color: rgba(37,68,130,0.14);
-}
-
-/* Locked-lab overlay scrim + text */
-:root[data-theme="light"] .lab-locked-overlay { background: rgba(242,242,242,0.82); }
-:root[data-theme="light"] .lab-locked-text { color: #010307; }
-:root[data-theme="light"] .lab-locked-sub { color: rgba(0,0,0,0.66); }
-
-/* Achievements: lock glyph, chips, points on earned/available cards */
-:root[data-theme="light"] .ach-lock {
-  background: rgba(37,68,130,0.10);
-  color: rgba(0,0,0,0.55);
-}
-:root[data-theme="light"] .ach-chip {
-  background: rgba(37,68,130,0.06);
-  color: rgba(0,0,0,0.70);
-}
-:root[data-theme="light"] .ach-pts { background: rgba(37,68,130,0.08); }
-
-/* Learning-path card icon — keep the navy tint but drop the near-black half so
-   the fixed white glyph keeps contrast. */
-:root[data-theme="light"] .path-card-icon {
-  background: linear-gradient(145deg, #1F5FA8, #254482);
-}
 
 html, body { height: 100%; font-family: var(--font); font-size: 16px; line-height: 1.55; background: var(--bg); color: var(--text); overflow: hidden; }
 a { color: inherit; text-decoration: none; }
@@ -367,14 +153,6 @@ input, textarea, select { font-family: var(--font); }
   object-fit: contain;
   background: var(--brand-white);
   border: 1px solid rgba(37,68,130,0.22);
-}
-:root[data-theme="light"] .sidebar-logo-name { color: var(--brand-black); }
-:root[data-theme="light"] .brand-wordmark {
-  color: var(--brand-black);
-}
-:root[data-theme="light"] .brand-wordmark .brand-logo-dark { display: none; }
-:root[data-theme="light"] .brand-wordmark .brand-logo-light {
-  display: block;
 }
 .brand-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .sidebar-logo-name {
@@ -526,16 +304,6 @@ input, textarea, select { font-family: var(--font); }
   color: var(--text);
 }
 .topbar-feedback-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
-:root[data-theme="light"] .topbar-feedback-btn {
-  border-color: rgba(34,197,94,0.24);
-  background: rgba(34,197,94,0.10);
-  color: var(--green);
-}
-:root[data-theme="light"] .topbar-feedback-btn:hover {
-  border-color: rgba(34,197,94,0.34);
-  background: rgba(34,197,94,0.16);
-  color: var(--green);
-}
 .topbar-score-group { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-width: max-content; }
 .topbar-score-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); font-family: var(--mono); background: none; }
 .topbar-rank-pill { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 28px; white-space: nowrap; border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); background: none; }
@@ -1550,13 +1318,6 @@ input, textarea, select { font-family: var(--font); }
   overflow: hidden;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
 }
-:root[data-theme="light"] .lab-evidence-panel {
-  background:
-    radial-gradient(circle at 12% 0%, rgba(37, 68, 130, 0.08), rgba(255,255,255,0) 34%),
-    linear-gradient(180deg, rgba(255,255,255,0.98), rgba(242,242,242,0.98));
-  border-color: rgba(37, 68, 130, 0.20);
-  box-shadow: 0 18px 38px rgba(37, 68, 130, 0.10);
-}
 .lab-evidence-header {
   display: flex;
   align-items: flex-start;
@@ -1599,10 +1360,6 @@ input, textarea, select { font-family: var(--font); }
   background: rgba(0, 0, 0, 0.34);
   overflow: hidden;
 }
-:root[data-theme="light"] .lab-evidence-snippet {
-  background: rgba(255,255,255,0.94);
-  border-color: rgba(37, 68, 130, 0.16);
-}
 .lab-evidence-snippet-head {
   display: flex;
   align-items: center;
@@ -1642,11 +1399,6 @@ input, textarea, select { font-family: var(--font); }
   font-size: 12px;
   line-height: 1.65;
   scrollbar-gutter: stable;
-}
-:root[data-theme="light"] .lab-evidence-pre {
-  background: rgba(242,242,242,0.98);
-  border-top-color: rgba(37, 68, 130, 0.08);
-  color: rgba(1, 3, 7, 0.92);
 }
 .lab-evidence-full {
   grid-column: 1 / -1;
@@ -1707,6 +1459,8 @@ input, textarea, select { font-family: var(--font); }
 .lb-table tbody td { padding: 11px 14px; font-size: 13px; color: var(--muted); }
 .lb-table tbody td.td-main { color: var(--text); font-weight: 500; }
 .lb-table tbody td.td-mono { font-family: var(--mono); }
+.lb-level-num { font-family: var(--mono); font-weight: 700; color: var(--blue); font-size: 12px; }
+.lb-level-name { color: var(--text); font-weight: 500; }
 .lb-rank { font-family: var(--mono); font-weight: 600; font-size: 13px; }
 .lb-rank.r1 { color: #FF8C00; }
 .lb-rank.r2 { color: #808080; }
@@ -2005,11 +1759,6 @@ input, textarea, select { font-family: var(--font); }
   gap: 12px;
   margin-top: 14px;
   flex-wrap: wrap;
-}
-:root[data-theme="light"] .profile-feedback-status {
-  border-color: rgba(34,197,94,0.24);
-  background: rgba(34,197,94,0.10);
-  color: var(--green);
 }
 .profile-submission-note {
   width: 100%;
@@ -2953,15 +2702,6 @@ input, textarea, select { font-family: var(--font); }
   background: rgba(0,0,0,0.24);
 }
 .ach-card.locked .ach-rarity-chip { color: rgba(71,85,105,0.70); }
-:root[data-theme="light"] .ach-card.locked .ach-title { color: rgba(0,0,0,0.58); }
-:root[data-theme="light"] .ach-card.locked .ach-rarity-label,
-:root[data-theme="light"] .ach-card.locked .ach-desc { color: rgba(0,0,0,0.46); }
-:root[data-theme="light"] .ach-card.locked .ach-chip,
-:root[data-theme="light"] .ach-card.locked .ach-pts {
-  color: rgba(0,0,0,0.52);
-  background: rgba(255,255,255,0.50);
-  border-color: rgba(37,68,130,0.16);
-}
 .ach-rarity-label {
   margin-top: 3px;
   color: var(--badge-secondary);
@@ -3211,7 +2951,6 @@ input, textarea, select { font-family: var(--font); }
 .xp-bar-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-bottom:4px; font-family:var(--mono); }
 .xp-bar-outer { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
 .xp-bar-inner { height:100%; background:linear-gradient(90deg,var(--blue),#254482); border-radius:4px; transition:width .8s; }
-
 
 /* ── Graduation / Final Assessment ──────────────────────────────────────── */
 .lab-card.graduation {
@@ -3511,7 +3250,6 @@ input, textarea, select { font-family: var(--font); }
   .tour-restart-card .btn { justify-content: center; }
 }
 
-
 .exam-choices { display:flex; flex-direction:column; gap:10px; }
 .exam-choice { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:6px; cursor:pointer; transition:border-color .12s, background .12s; user-select:none; }
 .exam-choice:hover:not(.locked) { border-color:var(--blue); background:rgba(37,68,130,.04); }
@@ -3559,10 +3297,6 @@ input, textarea, select { font-family: var(--font); }
         <span class="nav-label">Capstones</span>
         <span class="nav-badge" id="badge-assessments" style="display:none">Exam</span>
       </div>
-      <div class="nav-item" data-page="results">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 4-5"/></svg>
-        <span class="nav-label">Results</span>
-      </div>
       <div class="nav-item" data-page="artefacts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         <span class="nav-label">Artefacts</span>
@@ -3575,6 +3309,10 @@ input, textarea, select { font-family: var(--font); }
       <div class="nav-item" data-page="leaderboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L3 12l5 6M16 6l5 6-5 6M11 3l2 18"/></svg>
         <span class="nav-label">Leaderboard</span>
+      </div>
+      <div class="nav-item" data-page="results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 4-5"/></svg>
+        <span class="nav-label">Results</span>
       </div>
       <div class="nav-item" data-page="profile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -3635,12 +3373,6 @@ input, textarea, select { font-family: var(--font); }
         </button>
       </div>
       <div class="topbar-right">
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Toggle light and dark mode" onclick="App.toggleTheme()">
-          <svg id="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A8 8 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"></path>
-          </svg>
-          <span id="theme-toggle-label">Dark</span>
-        </button>
         <button class="theme-toggle topbar-help-btn" id="help-topbar-btn" type="button" aria-label="Open FAQ" title="Open FAQ" onclick="App.navigate('help')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle><path d="M9.2 9a3 3 0 1 1 5.6 1.5c-.7 1-2 1.2-2 3"></path><path d="M12 17h.01"></path>
@@ -4653,7 +4385,7 @@ input, textarea, select { font-family: var(--font); }
 <script>
 'use strict';
 
-document.documentElement.setAttribute('data-theme', localStorage.getItem('diaas_theme') === 'light' ? 'light' : 'dark');
+document.documentElement.setAttribute('data-theme', 'dark');
 
 // ── API ─────────────────────────────────────────────────
 const API = {
@@ -5222,30 +4954,6 @@ const App = {
     { level:10, name:'The Architect',  title:'Supreme Commander · Legend',   min:15000,max:99999 },
   ],
 
-  applyTheme(theme = localStorage.getItem('diaas_theme') || 'dark') {
-    const next = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('diaas_theme', next);
-    const btn = document.getElementById('theme-toggle');
-    const label = document.getElementById('theme-toggle-label');
-    const icon = document.getElementById('theme-toggle-icon');
-    const isLight = next === 'light';
-    if (label) label.textContent = isLight ? 'Light' : 'Dark';
-    if (btn) {
-      btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-      btn.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
-    }
-    if (icon) {
-      icon.innerHTML = isLight
-        ? '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>'
-        : '<path d="M21 12.8A8 8 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"></path>';
-    }
-  },
-
-  toggleTheme() {
-    App.applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-  },
-
   applySidebarState() {
     const collapsed = localStorage.getItem('diaas_sidebar_collapsed') === '1';
     const app = document.getElementById('app');
@@ -5282,7 +4990,7 @@ const App = {
     const user  = API.user();
     if (!token || !user) { window.location.href = '/'; return; }
     if (user.role === 'admin') { window.location.href = '/admin'; return; }
-    App.applyTheme(localStorage.getItem('diaas_theme') || 'dark');
+    document.documentElement.setAttribute('data-theme', 'dark');
     App.applySidebarState();
 
     // Set sidebar user
@@ -7146,6 +6854,9 @@ const Pages = {
       const headline = released ? `${d.training_score}%` : `${d.provisional_score} / 50`;
       const grade = released ? escapeHtml(d.grade?.grade || '—') : '—';
       const gradeTier = released ? 'SOC mastery level' : 'Set when results are released';
+      // XP level comes from the same ladder the sidebar uses, so the number
+      // and name always match (no more "Level 1" here vs "Lv.2" in the sidebar).
+      const xpLv = App.getLevelInfo(Number(d.xp?.total || 0));
 
       // The mastery ladder. Top-to-bottom, each with its score band + meaning.
       const GRADE_SCALE = [
@@ -7192,7 +6903,7 @@ const Pages = {
           <div class="results-metric-card">
             <div class="results-metric-label">XP</div>
             <div class="results-metric-value">${Number(d.xp?.total || 0).toLocaleString()}</div>
-            <div class="results-metric-copy">Level ${Number(d.xp?.level || 1)}</div>
+            <div class="results-metric-copy">Lv.${xpLv.level} · ${escapeHtml(xpLv.name)}</div>
           </div>
         </div>
 
@@ -8548,15 +8259,16 @@ const Pages = {
       if (board.length === 0) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No data yet</div></div>'; return; }
       wrap.innerHTML = `<table class="lb-table">
         <thead><tr>
-          <th>Rank</th><th>Analyst</th><th>${board[0] && board[0].released ? 'Training Score' : 'Score (provisional)'}</th><th>XP</th><th>Labs Done</th>
+          <th>Rank</th><th>Analyst</th><th>Level</th><th>${board[0] && board[0].released ? 'Training Score' : 'Score (provisional)'}</th><th>XP</th><th>Labs Done</th>
         </tr></thead>
-        <tbody>${board.map(r => `<tr class="${r.is_me ? 'me' : ''}">
+        <tbody>${board.map(r => { const lv = App.getLevelInfo(Number(r.xp || 0)); return `<tr class="${r.is_me ? 'me' : ''}">
           <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${formatRankLabel(r)}</td>
           <td class="td-main">${escapeHtml(r.username)}${r.is_me ? ' <span style="color:var(--blue);font-size:10px">(you)</span>' : ''}</td>
+          <td class="lb-level"><span class="lb-level-num">Lv.${lv.level}</span> <span class="lb-level-name">${escapeHtml(lv.name)}</span></td>
           <td class="td-mono" style="color:var(--blue);font-weight:700">${r.released ? r.score + '%' : r.score}</td>
           <td class="td-mono">${Number(r.xp || 0).toLocaleString()}</td>
           <td>${r.labs_done}</td>
-        </tr>`).join('')}</tbody>
+        </tr>`; }).join('')}</tbody>
       </table>`;
     } catch(e) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Failed to load</div></div>'; }
   },

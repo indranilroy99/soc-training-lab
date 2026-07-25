@@ -828,10 +828,11 @@ test('frontend shell enforces the DIAAS brand palette and collapsible navigation
   assert.doesNotMatch(analystHtml + adminHtml, /Training Report|ReportCard|api\/admin\/report/, 'training report UI should be removed');
   assert.match(analystHtml, /id="sidebar-toggle"/, 'analyst shell should expose sidebar toggle');
   assert.match(analystHtml, /diaas_sidebar_collapsed/, 'analyst sidebar collapsed state should persist');
-  assert.match(analystHtml, /id="theme-toggle"/, 'analyst shell should expose a light/dark theme toggle');
-  assert.match(analystHtml, /diaas_theme/, 'analyst theme preference should persist');
-  assert.match(analystHtml, /data-theme/, 'analyst shell should theme via document data attribute');
-  assert.match(analystHtml, /toggleTheme/, 'analyst shell should wire the theme toggle action');
+  // Light mode was removed — the platform is strictly dark. No toggle, no theme persistence.
+  assert.doesNotMatch(analystHtml, /id="theme-toggle"/, 'analyst shell should not expose a theme toggle (dark-only)');
+  assert.doesNotMatch(analystHtml, /diaas_theme|toggleTheme|applyTheme/, 'analyst shell should not carry theme-switching logic');
+  assert.doesNotMatch(analystHtml, /data-theme="light"/, 'analyst shell should not ship any light-theme styles');
+  assert.match(analystHtml, /setAttribute\('data-theme', 'dark'\)/, 'analyst shell should lock the theme to dark');
   assert.match(analystHtml, /id="profile-earned-badges"/, 'profile should render earned badge artwork in the main profile column');
   assert.doesNotMatch(analystHtml, /id="profile-badge-strip"/, 'profile should not render the old cramped left-column badge strip');
   assert.match(analystHtml, /id="profile-submissions-list"/, 'profile should expose required submission tracking');
@@ -1032,7 +1033,6 @@ test('alert action modals use opaque focus layers over alert details', () => {
   assert.match(html, /--overlay-detail: rgba\(0,0,0,0\.66\)/, 'dark theme should softly dim alert detail background');
   assert.match(html, /--overlay-action: rgba\(0,0,0,0\.72\)/, 'dark theme should softly dim action modal background');
   assert.match(html, /--modal-surface: #000000/, 'dark theme action dialogs should be opaque');
-  assert.match(html, /--modal-surface: var\(--brand-white\)/, 'light theme action dialogs should be opaque');
   assert.match(alertOverlay, /z-index: 4000/, 'alert detail should sit above the page');
   assert.match(alertOverlay, /background: var\(--overlay-detail\)/, 'alert detail should use the themed opaque focus layer');
   assert.match(alertOverlay, /backdrop-filter: blur\(16px\)/, 'alert detail should blur the page behind it');
