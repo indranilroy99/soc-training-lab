@@ -33,20 +33,18 @@ const REPORT_SLUGS = [
 ];
 const REPORT_MAX_EACH = 5;
 
-// SOC readiness level off the /100 Training Score, mapped to the industry
-// SOC-analyst tier ladder — the grade tells you where the trainee would sit on
-// a real SOC team.
+// SOC mastery level off the /100 Training Score.
 const BANDS = [
-  { min: 90, grade: 'Threat Hunter',      tier: 'Tier 3', color: '#22C55E' },
-  { min: 80, grade: 'Incident Responder', tier: 'Tier 2', color: '#38BDF8' },
-  { min: 70, grade: 'SOC Analyst',        tier: 'Tier 1', color: '#254482' },
-  { min: 60, grade: 'SOC Trainee',        tier: 'Trainee', color: '#FBBF24' },
-  { min: 0,  grade: 'Not SOC-Ready',      tier: '',       color: '#F43F5E' },
+  { min: 90, grade: 'Elite Operator', color: '#22C55E' },
+  { min: 80, grade: 'Advanced',       color: '#38BDF8' },
+  { min: 70, grade: 'Skilled',        color: '#254482' },
+  { min: 60, grade: 'Apprentice',     color: '#FBBF24' },
+  { min: 0,  grade: 'Novice',         color: '#F43F5E' },
 ];
 
 function gradeBand(score) {
   const b = BANDS.find(x => score >= x.min) || BANDS[BANDS.length - 1];
-  return { grade: b.grade, tier: b.tier, color: b.color };
+  return { grade: b.grade, color: b.color };
 }
 
 function round1(n) {

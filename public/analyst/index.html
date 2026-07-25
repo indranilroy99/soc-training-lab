@@ -7131,7 +7131,7 @@ const Pages = {
 
       const headline = released ? `${d.training_score}%` : `${d.provisional_score} / 50`;
       const grade = released ? escapeHtml(d.grade?.grade || '—') : '—';
-      const gradeTier = released ? escapeHtml(d.grade?.tier || 'SOC readiness') : 'Set when results are released';
+      const gradeTier = released ? 'SOC mastery level' : 'Set when results are released';
 
       // One row per component. Auto Stacks always show; reports + capstone are
       // held (—) until results are released.
