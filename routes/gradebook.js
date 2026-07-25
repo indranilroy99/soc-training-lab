@@ -54,6 +54,7 @@ function getGradebook(req, res) {
       training_score: s.training_score,
       provisional_score: s.provisional_score,
       grade: s.grade.grade,
+      grade_tier: s.grade.tier,
       xp: s.xp.total,
     };
   });

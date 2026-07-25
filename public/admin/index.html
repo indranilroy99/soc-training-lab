@@ -4974,7 +4974,7 @@ const Pages = {
               <td class="gb-reports">${cell(r.reports)} <span class="gb-sub">(${r.reports_graded}/4)</span></td>
               <td class="gb-auto">${cell(r.capstone)}</td>
               <td class="gb-total">${released ? '<strong>' + r.training_score + '</strong>' : '<span class="gb-sub">' + r.provisional_score + ' prov.</span>'}</td>
-              <td>${released ? '<span class="chip chip-blue">' + escapeHtml(r.grade) + '</span>' : '—'}</td>
+              <td>${released ? '<span class="chip chip-blue"' + (r.grade_tier ? ' title="' + escapeHtml(r.grade_tier) + '"' : '') + '>' + escapeHtml(r.grade) + '</span>' : '—'}</td>
               <td class="gb-sub">${Number(r.xp).toLocaleString()}</td>
               <td><button class="btn btn-outline btn-xs" onclick="Pages.openReportGrading(${r.user_id})">Grade reports</button></td>
             </tr>`).join('')}

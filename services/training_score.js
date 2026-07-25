@@ -33,20 +33,20 @@ const REPORT_SLUGS = [
 ];
 const REPORT_MAX_EACH = 5;
 
-// Proficiency level off the /100 Training Score (which is already a percentage).
-// Uses the Dreyfus skill-acquisition model — the standard competency scale for
-// professional skills assessment — instead of school-style letter grades.
+// SOC readiness level off the /100 Training Score, mapped to the industry
+// SOC-analyst tier ladder — the grade tells you where the trainee would sit on
+// a real SOC team.
 const BANDS = [
-  { min: 90, grade: 'Expert',     color: '#22C55E' },
-  { min: 80, grade: 'Proficient', color: '#38BDF8' },
-  { min: 70, grade: 'Competent',  color: '#254482' },
-  { min: 60, grade: 'Developing', color: '#FBBF24' },
-  { min: 0,  grade: 'Novice',     color: '#F43F5E' },
+  { min: 90, grade: 'Threat Hunter',      tier: 'Tier 3', color: '#22C55E' },
+  { min: 80, grade: 'Incident Responder', tier: 'Tier 2', color: '#38BDF8' },
+  { min: 70, grade: 'SOC Analyst',        tier: 'Tier 1', color: '#254482' },
+  { min: 60, grade: 'SOC Trainee',        tier: 'Trainee', color: '#FBBF24' },
+  { min: 0,  grade: 'Not SOC-Ready',      tier: '',       color: '#F43F5E' },
 ];
 
 function gradeBand(score) {
   const b = BANDS.find(x => score >= x.min) || BANDS[BANDS.length - 1];
-  return { grade: b.grade, color: b.color };
+  return { grade: b.grade, tier: b.tier, color: b.color };
 }
 
 function round1(n) {
