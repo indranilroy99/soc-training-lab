@@ -1813,6 +1813,9 @@ body::before {
 .gb-reports { font-size: 14px; }
 .gb-total strong { font-size: 19px; font-weight: 750; color: var(--text); }
 .gb-sub { font-size: 12px; color: var(--muted); }
+.gb-scale { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 16px; padding: 0 2px; }
+.gb-scale strong { color: var(--text); font-weight: 650; }
+.gb-scale-label { color: var(--text); font-weight: 650; }
 .gb-report-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
 .gb-report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .gb-report-title { font-weight: 650; font-size: 13px; }
@@ -2167,8 +2170,16 @@ body::before {
         </div>
 
         <div id="gb-view-grade">
-          <div class="info-banner info" style="margin-bottom:14px">
+          <div class="info-banner info" style="margin-bottom:10px">
             Training Score = Stack&nbsp;2 (25) + Stack&nbsp;3 (25) + Reports (20) + Capstone (30). Alerts, Advanced labs, achievements and streaks are XP and never affect this score.
+          </div>
+          <div class="gb-scale">
+            <span class="gb-scale-label">Grade scale:</span>
+            <span><strong>Elite Operator</strong> 90–100%</span>
+            <span><strong>Advanced</strong> 80–89%</span>
+            <span><strong>Skilled</strong> 70–79%</span>
+            <span><strong>Apprentice</strong> 60–69%</span>
+            <span><strong>Novice</strong> below 60%</span>
           </div>
           <div class="tbl-wrap" id="gb-table-wrap">
             <div class="loading-state"><div class="spinner"></div>Loading gradebook…</div>
@@ -4926,7 +4937,7 @@ const Pages = {
               <tr>
                 <td class="gb-total"><strong>${r.rank}</strong></td>
                 <td class="gb-name">${escapeHtml(r.username)}</td>
-                <td class="gb-total">${released ? (r.training_score ?? r.score) : (r.provisional_score ?? r.score)}</td>
+                <td class="gb-total">${released ? `${r.training_score ?? r.score}%` : `${r.provisional_score ?? r.score} / 50`}</td>
                 <td class="gb-sub">${Number(r.xp || 0).toLocaleString()}</td>
                 <td class="gb-auto">${Number(r.labs_done || 0)}</td>
               </tr>`).join('')}
@@ -4964,7 +4975,7 @@ const Pages = {
           <th title="Auto-scored">Stack 3<br><span class="gb-max">/25</span></th>
           <th>Reports<br><span class="gb-max">/20</span></th>
           <th title="Auto-scored, released by you">Capstone<br><span class="gb-max">/30</span></th>
-          <th>Training Score<br><span class="gb-max">/100</span></th>
+          <th>Training Score<br><span class="gb-max">out of 100 = %</span></th>
           <th>Grade</th>
           <th>XP</th>
           <th></th>
@@ -4977,7 +4988,7 @@ const Pages = {
               <td class="gb-auto">${cell(r.stack3)}</td>
               <td class="gb-reports">${cell(r.reports)} <span class="gb-sub">${r.reports_graded}/4</span></td>
               <td class="gb-auto">${cell(r.capstone)}</td>
-              <td class="gb-total"><strong>${r.training_score}</strong>${released ? '' : ' <span class="gb-sub">prov.</span>'}</td>
+              <td class="gb-total"><strong>${r.training_score}%</strong>${released ? '' : ' <span class="gb-sub">prov.</span>'}</td>
               <td class="gb-grade">${escapeHtml(r.grade)}</td>
               <td class="gb-sub">${Number(r.xp).toLocaleString()}</td>
               <td><button class="btn btn-outline btn-xs" onclick="Pages.openReportGrading(${r.user_id})">Grade reports</button></td>
