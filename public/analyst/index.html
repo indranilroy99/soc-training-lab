@@ -3354,6 +3354,20 @@ input, textarea, select { font-family: var(--font); }
 .results-table th:last-child {
   text-align:right;
 }
+/* Grade-scale ladder — meaning column reads left, current tier highlighted. */
+.scale-table td:last-child,
+.scale-table th:last-child { text-align:left; }
+.scale-table .scale-name { font-weight:700; color:var(--text); white-space:nowrap; }
+.scale-table .scale-band { color:var(--dim); white-space:nowrap; padding-right:18px; }
+.scale-table .scale-mean { color:var(--dim); }
+.scale-table tr.scale-here td { background:rgba(56,189,248,.10); }
+.scale-table tr.scale-here .scale-name,
+.scale-table tr.scale-here .scale-mean { color:var(--text); }
+.scale-you {
+  display:inline-block; margin-left:8px; padding:1px 7px;
+  font-size:10px; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+  color:#05080D; background:var(--blue); border-radius:999px; vertical-align:middle;
+}
 .results-chip-row {
   display:flex;
   flex-wrap:wrap;
@@ -7133,6 +7147,24 @@ const Pages = {
       const grade = released ? escapeHtml(d.grade?.grade || '—') : '—';
       const gradeTier = released ? 'SOC mastery level' : 'Set when results are released';
 
+      // The mastery ladder. Top-to-bottom, each with its score band + meaning.
+      const GRADE_SCALE = [
+        { grade: 'Elite Operator', band: '90–100%', meaning: 'SOC-ready expert — top-tier command of the workflow' },
+        { grade: 'Advanced',       band: '80–89%',  meaning: 'Strong analyst — handles most scenarios confidently' },
+        { grade: 'Skilled',        band: '70–79%',  meaning: 'Solid working proficiency across the core skills' },
+        { grade: 'Apprentice',     band: '60–69%',  meaning: 'Developing — the fundamentals are landing' },
+        { grade: 'Novice',         band: 'below 60%', meaning: 'Foundational — keep building the basics' },
+      ];
+      const currentGrade = released ? (d.grade?.grade || '') : '';
+      const scaleRows = GRADE_SCALE.map(g => {
+        const here = g.grade === currentGrade;
+        return `<tr class="${here ? 'scale-here' : ''}">
+          <td class="scale-name">${escapeHtml(g.grade)}${here ? ' <span class="scale-you">you</span>' : ''}</td>
+          <td class="scale-band">${g.band}</td>
+          <td class="scale-mean">${escapeHtml(g.meaning)}</td>
+        </tr>`;
+      }).join('');
+
       // One row per component. Auto Stacks always show; reports + capstone are
       // held (—) until results are released.
       const compRow = (comp, heldNote) => {
@@ -7177,6 +7209,15 @@ const Pages = {
             </tbody>
           </table>
           ${released ? '' : '<div class="results-note-copy" style="margin-top:12px"><span class="text-dim">Your Stack&nbsp;2 and Stack&nbsp;3 marks are live now. Reports and the Capstone stay hidden until your instructor publishes the final results.</span></div>'}
+        </div>
+
+        <div class="results-note-card" style="margin-top:16px">
+          <div class="results-note-title">What your grade means</div>
+          <div class="results-note-copy">Your grade is your SOC mastery level, set by your Training Score percentage.${released ? '' : ' It appears once your instructor releases results.'}</div>
+          <table class="results-table scale-table" style="margin-top:14px">
+            <thead><tr><th>Mastery level</th><th>Score</th><th>What it means</th></tr></thead>
+            <tbody>${scaleRows}</tbody>
+          </table>
         </div>
       `;
     } catch (e) {
