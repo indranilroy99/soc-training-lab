@@ -33,11 +33,15 @@ const REPORT_SLUGS = [
 ];
 const REPORT_MAX_EACH = 5;
 
+// Proficiency level off the /100 Training Score (which is already a percentage).
+// Uses the Dreyfus skill-acquisition model — the standard competency scale for
+// professional skills assessment — instead of school-style letter grades.
 const BANDS = [
-  { min: 85, grade: 'Distinction', color: '#22C55E' },
-  { min: 70, grade: 'Merit',       color: '#254482' },
-  { min: 55, grade: 'Pass',        color: '#FBBF24' },
-  { min: 0,  grade: 'Refer',       color: '#F43F5E' },
+  { min: 90, grade: 'Expert',     color: '#22C55E' },
+  { min: 80, grade: 'Proficient', color: '#38BDF8' },
+  { min: 70, grade: 'Competent',  color: '#254482' },
+  { min: 60, grade: 'Developing', color: '#FBBF24' },
+  { min: 0,  grade: 'Novice',     color: '#F43F5E' },
 ];
 
 function gradeBand(score) {

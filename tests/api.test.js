@@ -1798,7 +1798,7 @@ test('training score applies earned/available x marks to each bucket', async () 
   assert.equal(score.training_score,
     Math.round(score.components.stack2.marks + score.components.stack3.marks
              + score.components.reports.marks + score.components.capstone.marks));
-  assert.ok(['Distinction', 'Merit', 'Pass', 'Refer'].includes(score.grade.grade));
+  assert.ok(['Expert', 'Proficient', 'Competent', 'Developing', 'Novice'].includes(score.grade.grade), 'grade is a proficiency level');
 
   db.prepare(`UPDATE training_windows SET results_released=0 WHERE id=1`).run();
   assert.equal(computeTrainingScore(analyst.id).components.capstone.held, true);
