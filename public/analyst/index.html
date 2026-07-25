@@ -3915,15 +3915,15 @@ input, textarea, select { font-family: var(--font); }
       <div class="page" id="page-leaderboard">
         <div class="page-hdr">
           <h1 class="page-title">Leaderboard</h1>
-          <p class="page-sub">Live cohort rankings weighted by score, performance quality, required uploads, project quality, completed labs, and pace.</p>
+          <p class="page-sub">Live cohort rankings by Training Score, with XP, completed labs, and pace breaking any ties — every analyst gets a unique rank.</p>
         </div>
         <div class="card" style="margin-bottom:16px">
           <div class="card-hdr"><span class="card-title">How Ranking Works</span></div>
           <div class="card-body">
             <div class="help-step-list">
-              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Score Still Leads</div><div class="help-step-copy">Total points remain the main driver, but the board also checks how cleanly and completely those points were earned.</div></div></div>
-              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">Performance And Accuracy Matter</div><div class="help-step-copy">Accuracy, weighted performance, and completed lab quality help separate analysts who land on the same raw point total.</div></div></div>
-              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Required Work Counts</div><div class="help-step-copy">Required submissions and completed labs help break ties, with earlier clean completion used as the final fallback.</div></div></div>
+              <div class="help-step"><span class="help-step-index">1</span><div><div class="help-step-title">Training Score Leads</div><div class="help-step-copy">Your /100 Training Score is the main driver. It already rewards how cleanly and completely you earned your marks (points earned ÷ points available).</div></div></div>
+              <div class="help-step"><span class="help-step-index">2</span><div><div class="help-step-title">XP Breaks Ties</div><div class="help-step-copy">When two analysts share the same Training Score, higher XP — alert triage, extra labs, achievements — ranks first.</div></div></div>
+              <div class="help-step"><span class="help-step-index">3</span><div><div class="help-step-title">Then Labs And Pace</div><div class="help-step-copy">Still tied? More completed labs wins, and earlier completion is the final fallback — so every analyst gets a unique rank.</div></div></div>
             </div>
           </div>
         </div>
@@ -4406,7 +4406,7 @@ input, textarea, select { font-family: var(--font); }
                 </details>
                 <details class="help-faq-item" data-help-category="progress scoring">
                   <summary><span>How do bonus XP and rank work?</span><span class="help-faq-caret">⌄</span></summary>
-                  <div class="help-faq-answer">Your visible score comes from saved lab and triage work. Rank uses total points first, then performance quality, required submissions, project quality, completed labs, and finally earlier clean completion if analysts still tie.</div>
+                  <div class="help-faq-answer">Rank uses your Training Score first, then XP, then completed labs, and finally earlier completion if analysts still tie — so no two analysts share a rank.</div>
                 </details>
                 <details class="help-faq-item" data-help-category="progress labs">
                   <summary><span>Why does the lab count differ from completed labs?</span><span class="help-faq-caret">⌄</span></summary>
@@ -8548,14 +8548,14 @@ const Pages = {
       if (board.length === 0) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">No data yet</div></div>'; return; }
       wrap.innerHTML = `<table class="lb-table">
         <thead><tr>
-          <th>Rank</th><th>Analyst</th><th>Score</th><th>Labs Done</th><th>Accuracy</th>
+          <th>Rank</th><th>Analyst</th><th>${board[0] && board[0].released ? 'Training Score' : 'Score (provisional)'}</th><th>XP</th><th>Labs Done</th>
         </tr></thead>
         <tbody>${board.map(r => `<tr class="${r.is_me ? 'me' : ''}">
           <td class="lb-rank ${r.rank <= 3 && r.rank > 0 ? 'r'+r.rank : ''}">${formatRankLabel(r)}</td>
           <td class="td-main">${escapeHtml(r.username)}${r.is_me ? ' <span style="color:var(--blue);font-size:10px">(you)</span>' : ''}</td>
-          <td class="td-mono" style="color:var(--blue);font-weight:700">${r.score}</td>
+          <td class="td-mono" style="color:var(--blue);font-weight:700">${r.released ? r.score + '%' : r.score}</td>
+          <td class="td-mono">${Number(r.xp || 0).toLocaleString()}</td>
           <td>${r.labs_done}</td>
-          <td>${r.accuracy}%</td>
         </tr>`).join('')}</tbody>
       </table>`;
     } catch(e) { wrap.innerHTML = '<div class="empty-state"><div class="empty-title">Failed to load</div></div>'; }
