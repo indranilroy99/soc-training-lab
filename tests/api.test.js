@@ -687,7 +687,7 @@ test('graduation capstone marks complete after all exam questions are answered a
 
     const form = new FormData();
     form.append('report_text', 'Operation Nightfall final report.');
-    form.append('files', new Blob(['final report evidence\n'], { type: 'text/plain' }), 'nightfall-report.txt');
+    form.append('files', new Blob(['%PDF-1.4\nfinal report evidence\n'], { type: 'application/pdf' }), 'nightfall-report.pdf');
 
     const upload = await fetch(baseUrl + '/api/labs/graduation-capstone/capstone/submit', {
       method: 'POST',
@@ -784,7 +784,7 @@ test('final assessment results stay hidden until an admin releases them', async 
 
     const form = new FormData();
     form.append('report_text', 'Operation Nightfall release-gating report.');
-    form.append('files', new Blob(['released later\n'], { type: 'text/plain' }), 'nightfall-release.txt');
+    form.append('files', new Blob(['%PDF-1.4\nreleased later\n'], { type: 'application/pdf' }), 'nightfall-release.pdf');
 
     const upload = await fetch(baseUrl + '/api/labs/graduation-capstone/capstone/submit', {
       method: 'POST',
@@ -1028,7 +1028,7 @@ test('profile submission slots support upload, replacement tracking, and removal
 
   const form = new FormData();
   form.append('report_text', 'Week 1 report notes for instructor review.');
-  form.append('files', new Blob(['week 1 report evidence\n'], { type: 'text/plain' }), 'week-1-report.txt');
+  form.append('files', new Blob(['%PDF-1.4\nweek 1 report evidence\n'], { type: 'application/pdf' }), 'week-1-report.pdf');
   const upload = await fetch(baseUrl + '/api/labs/week-1-lab-report/capstone/submit', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
@@ -1043,7 +1043,19 @@ test('profile submission slots support upload, replacement tracking, and removal
   const weekOne = listed.data.slots.find(slot => slot.slug === 'week-1-lab-report');
   assert.equal(weekOne.submitted, true);
   assert.equal(weekOne.submission.files.length, 1);
-  assert.equal(weekOne.submission.files[0].original_name, 'week-1-report.txt');
+  assert.equal(weekOne.submission.files[0].original_name, 'week-1-report.pdf');
+
+  // Report/capstone uploads accept PDF and Word only — a plain-text file (or any
+  // non-document) must be rejected, even though the analyst has weekly access.
+  const badForm = new FormData();
+  badForm.append('report_text', 'trying a disallowed type');
+  badForm.append('files', new Blob(['not a document\n'], { type: 'text/plain' }), 'notes.txt');
+  const badUpload = await fetch(baseUrl + '/api/labs/week-2-lab-report/capstone/submit', {
+    method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: badForm,
+  });
+  assert.equal(badUpload.status, 400, 'non-document upload should be rejected');
+  const badData = await badUpload.json();
+  assert.match(badData.error || '', /not allowed|type/i, JSON.stringify(badData));
 
   const adminView = await api(`/api/admin/analysts/${analyst.id}/capstone-submissions`, { token: adminToken });
   assert.equal(adminView.status, 200, JSON.stringify(adminView.data));
