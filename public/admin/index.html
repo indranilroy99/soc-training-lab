@@ -2350,7 +2350,7 @@ body::before {
             <div class="live-row"><div><div class="live-title">Where analysts upload files</div><div class="live-meta">Analysts upload weekly report files from <strong>My Profile → Weekly Uploads</strong>. Capstone evidence is submitted inside each capstone exam page itself once the instructor opens the assessment window.</div></div></div>
             <div class="live-row"><div><div class="live-title">What is currently tracked</div><div class="live-meta">The structured library tracks two required weekly reports plus the two capstone deliverables that are submitted during the controlled exam window.</div></div></div>
             <div class="live-row"><div><div class="live-title">Where admins review uploads</div><div class="live-meta">Use <strong>Reports → Required Uploads</strong> to see the analyst-by-assignment tracker. Click <strong>Open</strong> on any analyst row to inspect every uploaded file, written note, review status, and instructor comment in one place.</div></div></div>
-            <div class="live-row"><div><div class="live-title">How review works</div><div class="live-meta">Inside the analyst submission drill-down, mark each upload as <strong>Pending Review</strong>, <strong>Reviewed</strong>, <strong>Passed</strong>, or <strong>Needs Revision</strong>. Files can be downloaded directly, and instructor notes are saved back to the analyst view.</div></div></div>
+            <div class="live-row"><div><div class="live-title">How review works</div><div class="live-meta">Download and read each submission from the analyst drill-down, then grade the report <strong>0&ndash;5</strong> in <strong>Gradebook &rarr; Grade reports</strong>. That mark feeds the student's Training&nbsp;Score — the Capstone Reports tab is for viewing files only.</div></div></div>
             <div class="live-row"><div><div class="live-title">Why uploads may appear unavailable</div><div class="live-meta">Uploads are accepted only while the training window allows submissions. If the session is paused, closed, or locked in Settings, analysts can still sign in but cannot submit files, lab answers, hints, notes, or alert triage work.</div></div></div>
             <div class="live-row"><div><div class="live-title">Feedback collection</div><div class="live-meta">The platform no longer collects in-app trainee feedback. Use the instructor-provided external feedback link for the wider training, VM, content, and instructor review.</div></div></div>
           </div>
@@ -5230,17 +5230,18 @@ const Pages = {
       const top = rows.slice(0, 5);
       const summary = submissions.summary || {};
       const access = training.window || {};
+      // Real ranking cascade (services/leaderboard_model.js): Training Score is
+      // the driver; the rest only break ties, in this order.
       const weighting = [
-        ['Score', 5],
-        ['Accuracy / performance', 4],
-        ['Required submissions', 3],
-        ['Project quality', 3],
+        ['Training Score', 5],
+        ['XP (engagement)', 4],
+        ['Earlier completion', 3],
         ['Labs completed', 2],
-        ['Earlier completion time', 1],
+        ['Correct answers', 1],
       ];
       if (wrap) {
         wrap.innerHTML = `<div class="attention-list">
-          <div class="attention-item"><div><div class="item-title">Ranking blends more than raw points</div><div class="item-meta">Positions are calculated from score first, then analyst performance, required submission completion, project quality, completed labs, and finally completion time as a tie-breaker.</div></div><span class="status-chip online">Active</span></div>
+          <div class="attention-item"><div><div class="item-title">Ranking is Training Score first, then tie-breakers</div><div class="item-meta">Positions come from the /100 Training Score. Ties break by XP, then earlier completion, then labs completed, then correct answers — so every analyst gets a unique rank. Grade reports in the Gradebook; the leaderboard follows automatically.</div></div><span class="status-chip online">Active</span></div>
           <div class="attention-item"><div><div class="item-title">${Number(summary.required_assignments || 0)} required upload slots · ${Number(summary.submitted || 0)} uploaded</div><div class="item-meta">Required reports and capstone deliverables are part of the leaderboard support model and remain visible in the structured upload tracker above.</div></div><span class="status-chip ${Number(summary.pending_review || 0) ? 'warn' : 'completed'}">${Number(summary.pending_review || 0)} pending review</span></div>
           <div class="attention-item"><div><div class="item-title">Assessment window is ${access.assessments_open ? 'open' : 'closed'}</div><div class="item-meta">Capstone 1 and the Graduation Capstone stay in the separate assessment area and only unlock when the instructor opens the exam window.</div></div><span class="status-chip ${access.assessments_open ? 'online' : 'completed'}">${access.assessments_open ? 'Exam live' : 'Locked'}</span></div>
         </div>
@@ -5248,7 +5249,7 @@ const Pages = {
           ${top.length ? top.map((row, index) => `
             <div class="feedback-note-card">
               <div class="feedback-note-meta"><span>#${index + 1} ${escapeHtml(row.display_name || row.username || 'Analyst')}</span><span>${Number(row.score || 0)} pts</span></div>
-              <div class="feedback-note-copy">Accuracy ${Number(row.accuracy || 0)}% · Performance ${Number(row.performance_score || 0)} · Assignment ${Number(row.assignment_score || 0)} · Project ${Number(row.project_quality || 0)} · Labs ${Number(row.labs_done || 0)}</div>
+              <div class="feedback-note-copy">Training Score ${Number(row.training_score ?? row.score ?? 0)} · XP ${Number(row.xp || 0).toLocaleString()} · Labs ${Number(row.labs_done || 0)}</div>
             </div>`).join('') : '<div class="feedback-note-card"><div class="feedback-note-copy">Leaderboard data will appear here once analysts begin working.</div></div>'}
         </div>`;
       }
@@ -6017,25 +6018,9 @@ const Pages = {
           <div style="background:rgba(255,140,0,.1);border:1px solid #FF8C00;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:12px">
             <strong>Your notes:</strong> ${escapeHtml(s.admin_notes)}
           </div>` : ''}
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <select id="cs-status-${s.id}" style="font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text)">
-              <option value="submitted" ${s.status==='submitted'?'selected':''}>Pending Review</option>
-              <option value="reviewed" ${s.status==='reviewed'?'selected':''}>Reviewed</option>
-              <option value="passed" ${s.status==='passed'?'selected':''}>Passed</option>
-              <option value="failed" ${s.status==='failed'?'selected':''}>Needs Revision</option>
-            </select>
-            <input type="text" id="cs-notes-${s.id}" value="${escapeHtml(s.admin_notes||'')}" placeholder="Instructor note (optional)"
-              style="flex:1;min-width:160px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text)">
-            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-              <label style="font-size:11px;color:var(--dim);white-space:nowrap">IR Report Score</label>
-              <input type="number" id="cs-ir-${s.id}" min="0" max="100" value="${s.ir_score !== null && s.ir_score !== undefined ? s.ir_score : ''}"
-                placeholder="0-100"
-                style="width:70px;font-size:12px;padding:4px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center">
-              <span style="font-size:11px;color:var(--dim)">/100</span>
-            </div>
-            <button onclick="Pages.saveCapstoneReview(${s.id})" style="background:var(--blue);color:#FFFFFF;border:none;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">
-              Save Review
-            </button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+            <span style="font-weight:600;color:var(--text)">Scored in the Gradebook.</span>
+            <span>Grade this report 0&ndash;5 in <strong style="color:var(--text)">Gradebook &rarr; Grade reports</strong> — that mark feeds the student's Training&nbsp;Score. This tab is for viewing the submission and downloading files.</span>
           </div>
         </div>
       </div>`;
@@ -6062,25 +6047,6 @@ const Pages = {
     const extraCards = subs.filter(s => !slotSlugs.has(s.lab_slug)).map(renderSubmission);
     const cards = [...trackedCards, ...extraCards];
     container.innerHTML = cards.length ? cards.join('') : '<p class="p-8 text-muted">No required submissions configured.</p>';
-  },
-
-  async saveCapstoneReview(subId) {
-    const status  = document.getElementById('cs-status-' + subId)?.value;
-    const notes   = document.getElementById('cs-notes-'  + subId)?.value || '';
-    const irInput = document.getElementById('cs-ir-'     + subId);
-    const irScore = irInput && irInput.value !== '' ? parseInt(irInput.value, 10) : null;
-    try {
-      // API.put only throws on 401 — every other failure (400/404/500)
-      // resolves with { ok:false }, so the success toast used to fire even when
-      // the grade was never saved.
-      const res = await API.put('/api/admin/capstone-submissions/' + subId + '/review',
-        { status, admin_notes: notes, ir_score: irScore });
-      if (!res.ok) {
-        toast('Failed to save review: ' + (res.data?.error || `HTTP ${res.status}`), 'error');
-        return;
-      }
-      toast(irScore !== null ? `Review saved — IR score: ${irScore}/100` : 'Review saved', 'success');
-    } catch(e) { toast('Failed to save review: ' + e.message, 'error'); }
   },
 
   async showAnalyst(userId, pushRoute = true) {
