@@ -38,6 +38,16 @@ const ALLOWED = [
   { ext: '.webp', mime: 'image/webp',                magic: null },
 ];
 
+// Report / capstone deliverables are documents only — a written report is a
+// PDF or a Word file. Nothing else is accepted (no images, archives, or text
+// dumps), which keeps the deliverable format consistent and the attack surface
+// minimal. PDF is the recommended format; .docx/.doc are accepted for drafts.
+const REPORT_ALLOWED = [
+  { ext: '.pdf',  mime: 'application/pdf',           magic: [0x25, 0x50, 0x44, 0x46] },
+  { ext: '.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', magic: [0x50, 0x4B, 0x03, 0x04] },
+  { ext: '.doc',  mime: 'application/msword',        magic: [0xD0, 0xCF, 0x11, 0xE0] },
+];
+
 const EVIDENCE_ALLOWED = [
   ...ALLOWED,
   { ext: '.csv',   mime: 'text/csv',                         magic: null },
@@ -264,4 +274,4 @@ function parseUpload(req, opts = {}) {
   });
 }
 
-module.exports = { parseUpload, UPLOAD_DIR, MAX_FILE_BYTES, MAX_FILES, EVIDENCE_ALLOWED };
+module.exports = { parseUpload, UPLOAD_DIR, MAX_FILE_BYTES, MAX_FILES, EVIDENCE_ALLOWED, REPORT_ALLOWED };

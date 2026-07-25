@@ -5,7 +5,7 @@ const fs     = require('fs');
 const { db } = require('../db');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { ok, badRequest, notFound, forbidden } = require('../middleware/response');
-const { parseUpload, UPLOAD_DIR } = require('../middleware/upload');
+const { parseUpload, UPLOAD_DIR, REPORT_ALLOWED } = require('../middleware/upload');
 const { requireTrainingWriteAccess } = require('../services/training_window');
 const { syncLabProgress, isAssessmentLabSlug } = require('../services/lab_progress');
 
@@ -234,7 +234,8 @@ async function submitCapstone(req, res, slug) {
 
   let fields, files, warnings;
   try {
-    ({ fields, files, warnings } = await parseUpload(req));
+    // Reports and capstone deliverables accept PDF/Word documents only.
+    ({ fields, files, warnings } = await parseUpload(req, { allowed: REPORT_ALLOWED }));
   } catch (error) {
     return badRequest(res, error.message || 'Upload failed');
   }
