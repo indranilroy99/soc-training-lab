@@ -8110,6 +8110,26 @@ const Pages = {
       const fbEl = document.getElementById('q-fb-' + questionId);
       const card = document.getElementById('q-card-' + questionId);
 
+      // Exam mode: the server withholds correctness — show a neutral "recorded"
+      // state and never reveal right/wrong or points during the capstone.
+      if (d.assessment) {
+        if (card) card.classList.add('done');
+        const dot = document.getElementById('qdot-' + questionId);
+        if (dot) dot.classList.add('done');
+        const actEl = card ? card.querySelector('.q-actions') : null;
+        if (actEl) actEl.innerHTML = `<span class="text-dim font-semibold">✓ Answer recorded</span>`;
+        const inp = document.getElementById('q-input-' + questionId);
+        if (inp) inp.disabled = true;
+        document.querySelectorAll(`#q-choices-${questionId} .q-choice`).forEach(el => { el.style.pointerEvents = 'none'; });
+        if (fbEl) {
+          fbEl.className = 'q-feedback revealed visible';
+          fbEl.innerHTML = `<div class="fb-title">Answer recorded</div>${escapeHtml(d.message || 'Your instructor will publish results later.')}`;
+        }
+        toast('Answer recorded.', 'success');
+        if (btn) { btn.disabled = true; btn.textContent = 'Recorded'; }
+        return;
+      }
+
       if (d.correct) {
         if (card) card.classList.add('done');
         const dot = document.getElementById('qdot-' + questionId);

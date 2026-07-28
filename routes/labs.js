@@ -132,20 +132,23 @@ function getLab(req, res, slug) {
     // answer key to anyone opening devtools. Only hints already paid for are
     // returned; the rest arrive one at a time via POST /hint.
     const { hint, hint_levels, ...safeQuestion } = q;
+    // In an exam, never reveal per-question correctness or points — only whether
+    // the question was answered. Results are published later by the instructor.
+    const isExam = Number(lab.is_exam || 0) === 1;
     return {
       ...safeQuestion,
       answered:         !!answerMap[q.id],
-      completed:        !!(answerMap[q.id]?.is_correct),
+      completed:        isExam ? false : !!(answerMap[q.id]?.is_correct),
       attempts:         answerMap[q.id]?.attempt_number || 0,
       // Needed by the analyst card's live "points available" preview, which
       // applies the wrong-attempt deduction.
-      wrong_count:      answerMap[q.id]?.wrong_count     || 0,
-      pts_earned:       answerMap[q.id]?.pts_awarded    || 0,
+      wrong_count:      isExam ? 0 : (answerMap[q.id]?.wrong_count || 0),
+      pts_earned:       isExam ? 0 : (answerMap[q.id]?.pts_awarded || 0),
       hints_used:       hintsUsed,
       submitted_answer: answerMap[q.id]?.submitted_answer || '',
-      hint_plan:        lab.is_exam ? [] : plan.slice(0, hintsUsed),
-      max_hints:        lab.is_exam ? 0 : plan.length,
-      hints_allowed:    !lab.is_exam,
+      hint_plan:        isExam ? [] : plan.slice(0, hintsUsed),
+      max_hints:        isExam ? 0 : plan.length,
+      hints_allowed:    !isExam,
     };
   });
 
@@ -408,6 +411,27 @@ async function submitAnswer(req, res, slug) {
   const assessmentNeedsSubmission = isAssessmentLabSlug(lab.slug)
     && labSnapshot.questions_satisfied
     && !labSnapshot.report_submitted;
+
+  // Exam mode: the answer is saved and scored server-side, but the student is
+  // NOT told whether it was right or how many points it earned. Capstone results
+  // stay hidden until the instructor publishes them. (Admins still see feedback.)
+  if (isAssessmentLabSlug(lab.slug) && user.role !== 'admin') {
+    return ok(res, {
+      recorded: true,
+      assessment: true,
+      correct: null,           // withheld during the exam
+      pts: null,               // withheld during the exam
+      lab_status: labSnapshot.status,
+      completed_questions: doneQ, total_questions: totalQ,
+      report_submitted: labSnapshot.report_submitted,
+      requires_submission: labSnapshot.requires_submission,
+      total_score: getUserTotalScore(user.id),
+      new_achievements: [],    // don't pop achievement toasts mid-exam
+      message: assessmentNeedsSubmission
+        ? 'Answer recorded. Submit the required report to complete this capstone.'
+        : 'Answer recorded. Your instructor will publish results later.',
+    });
+  }
 
   return ok(res, {
     correct: isCorrect, pts: ptsAwarded, hints_used: hintsUsed,
