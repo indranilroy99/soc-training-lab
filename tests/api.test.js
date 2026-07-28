@@ -620,7 +620,13 @@ test('graduation capstone practical questions unlock after theory questions are 
     });
     assert.equal(submitPractical.status, 200, JSON.stringify(submitPractical.data));
     assert.equal(submitPractical.data.theory_locked, undefined, 'practical section should not remain theory-locked once theory questions were answered');
-    assert.equal(submitPractical.data.correct, true, 'first practical checkpoint should accept the correct answer');
+    // Exam mode: correctness is withheld from the student during the exam, but
+    // the answer is still saved and scored server-side for the instructor.
+    assert.equal(submitPractical.data.assessment, true, 'exam submit should be flagged as an assessment');
+    assert.equal(submitPractical.data.correct, null, 'exam must not reveal correctness to the student during the exam');
+    const savedPractical = db.prepare('SELECT is_correct FROM user_answers WHERE user_id=? AND question_id=?')
+      .get(analyst.id, practicalQuestion.id);
+    assert.equal(savedPractical.is_correct, 1, 'a correct exam answer is still scored server-side, just hidden from the student');
   } finally {
     db.prepare(`DELETE FROM user_answers WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
     db.prepare(`DELETE FROM user_progress WHERE user_id=? AND lab_id=?`).run(analyst.id, gradLab.id);
