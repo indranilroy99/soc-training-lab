@@ -880,13 +880,23 @@ async function updateLab(req, res, labId) {
   const id = parseInt(labId, 10);
   if (!db.prepare(`SELECT id FROM labs WHERE id=?`).get(id)) return notFound(res, 'Lab not found');
   const body = await parseBody(req);
-  if (Object.keys(body || {}).length && guardLabContentEdit(res, id)) return;
+  // is_visible is a publish/show-hide flag, not content — toggling it must work
+  // even on labs that already have trainee progress (e.g. hiding a capstone).
+  // Only guard when the edit actually changes lab content.
+  const contentKeys = ['title','description','category','difficulty','points','alert_refs','evidence','evidence_files','questions'];
+  const touchesContent = contentKeys.some(k => body?.[k] !== undefined);
+  if (touchesContent && guardLabContentEdit(res, id)) return;
   const fields = ['title','description','category','difficulty','points','is_visible'];
   const setClauses = []; const vals = [];
   fields.forEach(f => {
     if (body[f] !== undefined) {
       setClauses.push(`${f}=?`);
-      vals.push(typeof body[f] === 'string' ? cleanText(body[f], f === 'description' ? 5000 : 200) : body[f]);
+      let v = body[f];
+      // is_visible arrives as a JS boolean from the toggle; SQLite can't bind
+      // booleans, so normalise to 1/0.
+      if (f === 'is_visible') v = (v === true || v === 1 || v === '1') ? 1 : 0;
+      else if (typeof v === 'string') v = cleanText(v, f === 'description' ? 5000 : 200);
+      vals.push(v);
     }
   });
   if (body.alert_refs !== undefined) { setClauses.push('alert_refs=?'); vals.push(JSON.stringify(body.alert_refs)); }
