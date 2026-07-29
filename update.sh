@@ -28,9 +28,15 @@ APP_USER=$(stat -c '%U' /var/www/diaas-sec/server.js 2>/dev/null || echo "")
 if [ "$(id -u)" = "0" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
   # Running as root — delegate all node calls to the app user
   RUN_NODE="sudo -u $APP_USER $NODE"
-  echo "  Running DB scripts as: $APP_USER (not root — prevents WAL permission issues)"
+  # ...and git/npm too, so they never write root-owned files into .git/objects
+  # or node_modules. A single `sudo bash update.sh` that ran `git pull` as root
+  # would otherwise leave .git owned by root and break every later `git pull`
+  # ("insufficient permission for adding an object to .git/objects").
+  RUN_AS="sudo -u $APP_USER"
+  echo "  Running git/npm/DB scripts as: $APP_USER (not root — prevents permission issues)"
 else
   RUN_NODE="$NODE"
+  RUN_AS=""
 fi
 #
 # What this does:
@@ -53,14 +59,14 @@ echo "  DIAAS-SEC — Safe Production Update"
 echo "  ──────────────────────────────────"
 echo ""
 
-# 1. Pull latest code
+# 1. Pull latest code (as the app user so .git stays app-user-owned)
 echo "→ Pulling latest code from GitHub..."
-git pull origin main
+$RUN_AS git pull origin main
 echo "  ✓ Code updated"
 
-# 2. Install dependencies (only installs new ones, safe)
+# 2. Install dependencies (only installs new ones, safe) — also as the app user
 echo "→ Installing dependencies..."
-npm install --production 2>/dev/null || true
+$RUN_AS npm install --production 2>/dev/null || true
 echo "  ✓ Dependencies ready"
 
 # 3. Run schema migrations only (safe — ADD COLUMN IF NOT EXISTS never breaks data)
@@ -213,6 +219,14 @@ try {
 } catch(e) { console.log('  (skipped — ' + e.message + ')'); }
 db.close();
 " 2>/dev/null || true
+
+# Safety net: keep the repo, git metadata, and node_modules owned by the app
+# user so the NEXT `git pull` / `npm install` works even if this run was root.
+if [ "$(id -u)" = "0" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
+  chown -R "$APP_USER":"$APP_USER" \
+    /var/www/diaas-sec/.git \
+    /var/www/diaas-sec/node_modules 2>/dev/null || true
+fi
 
 echo "  ✓ Update complete — all analyst data preserved"
 echo ""
