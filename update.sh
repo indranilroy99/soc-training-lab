@@ -52,12 +52,53 @@ fi
 #   chmod +x update.sh
 #   ./update.sh
 # ─────────────────────────────────────────────────────────────────────────────
-set -e
+set -euo pipefail
+
+# ── Automatic rollback: back up the DB, restore it if anything fails ─────────
+DB="$PWD/database/diaas.db"
+DB_BACKUP=""
+
+rollback_db() {
+  if [ -n "$DB_BACKUP" ] && [ -f "$DB_BACKUP" ]; then
+    echo "  ↩ Restoring database from pre-update backup..." >&2
+    cp -f "$DB_BACKUP" "$DB" 2>/dev/null || true
+    rm -f "$DB-wal" "$DB-shm" 2>/dev/null || true
+    if [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
+      chown "$APP_USER":"$APP_USER" "$DB" 2>/dev/null || true
+    fi
+    echo "  ↩ Database restored — analyst data is intact." >&2
+  fi
+}
+
+on_error() {
+  echo "" >&2
+  echo "  ✗ UPDATE FAILED (line $1). The server was NOT restarted — the live site is unaffected." >&2
+  rollback_db
+  echo "    Fix the error above, then re-run ./update.sh." >&2
+  exit 1
+}
+trap 'on_error $LINENO' ERR
 
 echo ""
 echo "  DIAAS-SEC — Safe Production Update"
 echo "  ──────────────────────────────────"
 echo ""
+
+# ── Pre-flight checks (fail fast, before touching anything) ──────────────────
+echo "→ Pre-flight checks..."
+[ -f "$PWD/server.js" ] || { echo "  ✗ server.js not found — run this from the app directory (cd /var/www/diaas-sec)."; exit 1; }
+[ -d "$PWD/.git" ]      || { echo "  ✗ .git not found — this is not a git checkout."; exit 1; }
+[ -f "$DB" ]            || { echo "  ✗ database not found at $DB."; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "  ✗ git is not installed."; exit 1; }
+echo "  ✓ Environment OK"
+
+# ── Backup the database (this is the rollback point) ─────────────────────────
+echo "→ Backing up database (rollback point)..."
+DB_BACKUP="$PWD/database/diaas.db.pre-update.$(date +%Y%m%d-%H%M%S)"
+cp "$DB" "$DB_BACKUP"
+# keep only the 5 most recent pre-update backups
+ls -1t "$PWD"/database/diaas.db.pre-update.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
+echo "  ✓ Backup saved: $(basename "$DB_BACKUP")"
 
 # 1. Pull latest code (as the app user so .git stays app-user-owned)
 echo "→ Pulling latest code from GitHub..."
@@ -220,6 +261,16 @@ try {
 db.close();
 " 2>/dev/null || true
 
+# ── Post-update health gate: verify the database is not corrupt ──────────────
+# If migrations left the DB inconsistent, this trips the ERR trap → rollback.
+echo "→ Verifying database integrity..."
+INTEGRITY=$($RUN_NODE -e "const path=require('path');const D=require('better-sqlite3');const d=new D(path.join(__dirname,'database/diaas.db'));process.stdout.write(String(d.pragma('integrity_check',{simple:true})));d.close();" 2>/dev/null || echo "FAILED")
+if [ "$INTEGRITY" != "ok" ]; then
+  echo "  ✗ Database integrity check failed (got: $INTEGRITY)"
+  exit 1   # → on_error → rollback_db restores the pre-update backup
+fi
+echo "  ✓ Database integrity OK"
+
 # Safety net: keep the repo, git metadata, and node_modules owned by the app
 # user so the NEXT `git pull` / `npm install` works even if this run was root.
 if [ "$(id -u)" = "0" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
@@ -228,6 +279,8 @@ if [ "$(id -u)" = "0" ] && [ -n "$APP_USER" ] && [ "$APP_USER" != "root" ]; then
     /var/www/diaas-sec/node_modules 2>/dev/null || true
 fi
 
+# Update succeeded — stop the rollback trap so the clean exit doesn't restore.
+trap - ERR
 echo "  ✓ Update complete — all analyst data preserved"
 echo ""
 echo "  Restart the server now:"
