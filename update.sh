@@ -100,10 +100,16 @@ cp "$DB" "$DB_BACKUP"
 ls -1t "$PWD"/database/diaas.db.pre-update.* 2>/dev/null | tail -n +6 | xargs -r rm -f 2>/dev/null || true
 echo "  ✓ Backup saved: $(basename "$DB_BACKUP")"
 
-# 1. Pull latest code (as the app user so .git stays app-user-owned)
-echo "→ Pulling latest code from GitHub..."
-$RUN_AS git pull origin main
-echo "  ✓ Code updated"
+# 1. Sync code to match GitHub exactly — fetch + hard reset (as the app user).
+#    A deploy box should TRACK origin, never MERGE into it. `git pull` merges,
+#    and a conflicted merge leaves <<<<<<< markers in source files that crash
+#    the server on startup (SyntaxError). A hard reset can't conflict and
+#    auto-heals a previously botched working tree. Data is safe: the SQLite DB
+#    (database/diaas.db*) and uploads/ are gitignored, so reset never touches them.
+echo "→ Syncing latest code from GitHub (fetch + hard reset)..."
+$RUN_AS git fetch origin --quiet
+$RUN_AS git reset --hard origin/main
+echo "  ✓ Code synced to origin/main"
 
 # 2. Install dependencies (only installs new ones, safe) — also as the app user
 echo "→ Installing dependencies..."
