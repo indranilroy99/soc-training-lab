@@ -70,7 +70,10 @@ function listLabs(req, res) {
 // GET /api/labs/:slug
 function getLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
-  syncExamProgressForUser(user.id);
+  // Best-effort progress sync — a failure here (e.g. a write hiccup) must not
+  // block viewing the lab, or the whole page 500s with "Lab failed to load".
+  try { syncExamProgressForUser(user.id); }
+  catch (e) { console.error('[getLab] syncExamProgressForUser failed for', slug, '-', e && e.message); }
   const lab  = db.prepare(`SELECT * FROM labs WHERE slug=?`).get(slug);
   if (!lab) return notFound(res, 'Lab not found');
   const access = getTrainingAccess(user);
@@ -89,7 +92,9 @@ function getLab(req, res, slug) {
 
   // Graduation lab: check prerequisites
   if (gatedLab.slug === GRADUATION_LAB_SLUG) {
-    const prereq = getPrerequisiteStatus(user.id);
+    let prereq = { unlocked: true };
+    try { prereq = getPrerequisiteStatus(user.id); }
+    catch (e) { console.error('[getLab] getPrerequisiteStatus failed for', slug, '-', e && e.message); }
     if (!prereq.unlocked) {
       return ok(res, {
         ...gatedLab, locked: true, prereq,
@@ -126,7 +131,9 @@ function getLab(req, res, slug) {
 
   const questionsWithStatus = questions.map(q => {
     const hintsUsed = answerMap[q.id]?.hints_used || 0;
-    const plan = getHintPlan(q);
+    let plan = [];
+    try { plan = getHintPlan(q) || []; }
+    catch (e) { console.error('[getLab] getHintPlan failed q', q.id, 'in', slug, '-', e && e.message); }
     // Never ship unpurchased hints to the browser. The final hint is a masked
     // form of the correct answer, so sending the whole plan up front handed the
     // answer key to anyone opening devtools. Only hints already paid for are
@@ -155,7 +162,12 @@ function getLab(req, res, slug) {
   const prog = db.prepare(
     `SELECT status, score, started_at, completed_at FROM user_progress WHERE user_id=? AND lab_id=?`
   ).get(user.id, lab.id);
-  const snapshot = getLabProgressSnapshot(user.id, lab);
+  let snapshot;
+  try { snapshot = getLabProgressSnapshot(user.id, lab); }
+  catch (e) {
+    console.error('[getLab] getLabProgressSnapshot failed for', slug, '-', e && e.message);
+    snapshot = { status: prog?.status || 'not_started', score: prog?.score || 0, report_submitted: false };
+  }
 
   // Only advertise alerts that actually exist. The analyst UI gates a lab's
   // questions until every referenced alert has been opened, so a reference to a
