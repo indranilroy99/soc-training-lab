@@ -267,7 +267,9 @@ echo "→ Verifying database integrity..."
 INTEGRITY=$($RUN_NODE -e "const path=require('path');const D=require('better-sqlite3');const d=new D(path.join(__dirname,'database/diaas.db'));process.stdout.write(String(d.pragma('integrity_check',{simple:true})));d.close();" 2>/dev/null || echo "FAILED")
 if [ "$INTEGRITY" != "ok" ]; then
   echo "  ✗ Database integrity check failed (got: $INTEGRITY)"
-  exit 1   # → on_error → rollback_db restores the pre-update backup
+  # Call the handler directly — an explicit `exit` does NOT fire the ERR trap,
+  # so relying on the trap here would skip the rollback.
+  on_error "$LINENO"
 fi
 echo "  ✓ Database integrity OK"
 
