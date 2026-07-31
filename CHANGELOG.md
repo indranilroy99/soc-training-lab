@@ -1,5 +1,34 @@
 # Changelog
 
+## v3.3.0
+
+Strict dark mode, capstone exam integrity, admin scoring consolidation, and a self-healing deploy.
+
+### Assessments / Capstones
+- Results are hidden during Capstone 1 and the Final Capstone — answers show 'Answer recorded'; the instructor publishes results later.
+- Removed the 'complete all Stack 2/3 labs to unlock' prerequisite gate on the graduation capstone. Capstones are controlled solely by the admin exam window.
+- Lab load never hard-500s: getLab wraps its risky calls and logs the real cause ([getLab:fatal]) instead of showing a raw error.
+
+### Scoring & UI
+- Grade scale legend + Training Score shown as a percentage; top grade renamed 'Elite Operator' -> 'Expert' (no clash with XP handles).
+- Leaderboard shows XP and Level (accuracy column removed); every analyst gets a unique rank.
+- Strict dark mode — light mode removed entirely (toggle gone).
+- Results moved above My Profile; XP card shows XP + Level.
+- My Labs search no longer loses focus during the live refresh.
+
+### Admin
+- Reports are scored in one place (Gradebook, 0-5); removed the dead IR-score control; corrected the leaderboard weighting panel.
+- Content visibility toggle works on labs that already have trainee progress (including capstones).
+- Capstone Reports tab shows a clear 'no file uploaded' note.
+
+### Uploads
+- Report and capstone uploads restricted to PDF and Word (.pdf, .docx, .doc).
+
+### Deploy / ops
+- update.sh runs git/npm as the app user, syncs with fetch + hard reset (no merge conflicts), adds pre-flight checks, a DB backup rollback point, and a post-migration integrity gate.
+- Student-facing lab-load error is generic (removed a hardcoded server user/path).
+
+
 ## v3.2.0
 
 Security audit remediation, database durability, scoring correctness, and light-mode UI fixes.
