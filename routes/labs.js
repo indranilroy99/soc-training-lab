@@ -70,6 +70,7 @@ function listLabs(req, res) {
 // GET /api/labs/:slug
 function getLab(req, res, slug) {
   const user = requireAuth(req, res); if (!user) return;
+  try {
   // Best-effort progress sync — a failure here (e.g. a write hiccup) must not
   // block viewing the lab, or the whole page 500s with "Lab failed to load".
   try { syncExamProgressForUser(user.id); }
@@ -141,7 +142,9 @@ function getLab(req, res, slug) {
     const { hint, hint_levels, ...safeQuestion } = q;
     // In an exam, never reveal per-question correctness or points — only whether
     // the question was answered. Results are published later by the instructor.
-    const isExam = Number(lab.is_exam || 0) === 1;
+    // Key off BOTH the is_exam flag and the capstone slugs, so Capstone 1
+    // (lab-s2-20) is covered even if its is_exam flag was never set.
+    const isExam = Number(lab.is_exam || 0) === 1 || isAssessmentLabSlug(lab.slug);
     return {
       ...safeQuestion,
       answered:         !!answerMap[q.id],
@@ -205,6 +208,21 @@ function getLab(req, res, slug) {
       report_submitted: snapshot.report_submitted,
     },
   });
+  } catch (e) {
+    // Last-resort safety net: never hard-500 a lab view. Log the FULL stack so
+    // the real cause is captured (grep '[getLab:fatal]'), and return a graceful
+    // shell instead of the "Lab failed to load" error screen.
+    console.error('[getLab:fatal]', slug, '-', (e && e.stack) || e);
+    let meta = { slug, title: slug };
+    try { const r = db.prepare(`SELECT slug, title FROM labs WHERE slug=?`).get(slug); if (r) meta = r; } catch {}
+    return ok(res, {
+      ...meta,
+      questions: [],
+      locked: true,
+      message: 'This lab could not load right now. Please refresh; if it keeps happening, tell your instructor.',
+      progress: { status: 'locked', score: 0 },
+    });
+  }
 }
 
 // Assessment answers/hints are writable only while the admin-controlled exam
