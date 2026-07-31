@@ -7,7 +7,6 @@ const { ok, notFound, badRequest, forbidden } = require('../middleware/response'
 const { getLabsWithProgress }      = require('../services/labs');
 const { getUserTotalScore, getHintPlan, getHintPenalty, getWrongAttemptPenalty } = require('../services/users');
 const { requireInt }   = require('../middleware/validate');
-const { getPrerequisiteStatus, GRADUATION_LAB_SLUG } = require('../services/graduation');
 const { checkAchievements, checkLabAchievements } = require('../services/achievements');
 const { updateStreak } = require('../services/streaks');
 const { getTrainingAccess, requireTrainingWriteAccess } = require('../services/training_window');
@@ -91,19 +90,9 @@ function getLab(req, res, slug) {
     });
   }
 
-  // Graduation lab: check prerequisites
-  if (gatedLab.slug === GRADUATION_LAB_SLUG) {
-    let prereq = { unlocked: true };
-    try { prereq = getPrerequisiteStatus(user.id); }
-    catch (e) { console.error('[getLab] getPrerequisiteStatus failed for', slug, '-', e && e.message); }
-    if (!prereq.unlocked) {
-      return ok(res, {
-        ...gatedLab, locked: true, prereq,
-        message: `Complete ${prereq.completed_count}/${prereq.required_count} required labs to unlock this assessment.`,
-      });
-    }
-  }
-
+  // NOTE: the old "complete all Stack 2/3 labs to unlock" prerequisite gate on
+  // the graduation capstone was removed — capstones are now controlled solely by
+  // the admin exam window (assessments_open, enforced in withAssessmentAccess).
   if (gatedLab.locked) {
     return ok(res, {
       ...gatedLab,
