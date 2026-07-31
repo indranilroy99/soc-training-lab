@@ -5325,21 +5325,8 @@ const App = {
       const raw = await API.get('/api/labs');
       App.labsData = Array.isArray(raw) ? raw : [];
 
-      // Check graduation status - mark lab as locked if prereqs not met
-      API.get('/api/graduation/status').then(grad => {
-        if (!grad) return;
-        // Only lock graduation lab if prerequisites are actively enforced
-        // (required_count > 0 means admin has enabled the prereq check)
-        const shouldLock = grad.required_count > 0 && !grad.unlocked;
-        if (shouldLock) {
-          App.labsData = App.labsData.map(l =>
-            l.slug === 'graduation-capstone' ? { ...l, locked: true, prereq: grad } : l
-          );
-          Pages.renderLabsGrid(Pages._currentCat || 'all');
-          Pages.renderAssessmentsGrid();
-          Pages.renderDashboardLabs();
-        }
-      }).catch(() => {});
+      // Capstones are controlled solely by the admin exam window now — no
+      // "complete all labs first" prerequisite lock on the graduation capstone.
       const regularLabs = Pages.regularLabs(App.labsData);
       const visibleAssessments = Pages.visibleAssessmentLabs(App.labsData);
       const labsBadge = document.getElementById('badge-labs');
