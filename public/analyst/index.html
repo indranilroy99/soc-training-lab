@@ -5361,7 +5361,15 @@ const App = {
         App.navigate('labs', false);
       }
       Pages.renderDashboardLabs();
-      Pages.renderLabsGrid('all');
+      // Don't rebuild the labs grid while the user is actively searching/filtering
+      // — the 5s live-refresh calls loadLabs(), and re-rendering to 'all' would
+      // wipe their search and steal focus mid-keystroke.
+      const _searchEl = document.getElementById('lab-search');
+      const _diffEl   = document.getElementById('lab-diff-filter');
+      const _midSearch = App.activePage === 'labs'
+        && ((_searchEl && (_searchEl.value.trim() !== '' || document.activeElement === _searchEl))
+            || (_diffEl && _diffEl.value !== ''));
+      if (!_midSearch) Pages.renderLabsGrid('all');
       Pages.renderAssessmentsGrid();
     } catch(e) {
       console.error('[loadLabs error]', e);

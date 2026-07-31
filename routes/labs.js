@@ -142,7 +142,9 @@ function getLab(req, res, slug) {
     const { hint, hint_levels, ...safeQuestion } = q;
     // In an exam, never reveal per-question correctness or points — only whether
     // the question was answered. Results are published later by the instructor.
-    const isExam = Number(lab.is_exam || 0) === 1;
+    // Key off BOTH the is_exam flag and the capstone slugs, so Capstone 1
+    // (lab-s2-20) is covered even if its is_exam flag was never set.
+    const isExam = Number(lab.is_exam || 0) === 1 || isAssessmentLabSlug(lab.slug);
     return {
       ...safeQuestion,
       answered:         !!answerMap[q.id],
